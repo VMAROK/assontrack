@@ -4155,6 +4155,7 @@ html body #view .bpx-s.off{display:inline-flex;align-items:center;gap:6px;height
 .bpx-r .bpx-t{min-width:0;display:grid;gap:2px}.bpx-r .bpx-t b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bpx-r .bpx-t small{font-size:13.5px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bpx-r.inc .bpx-t b{color:#3ddc84}.bpx-r .bpx-a{font-family:var(--mono);font-size:15px;font-weight:600;white-space:nowrap}.bpx-r .bpx-a.pos{color:#3ddc84}
 .bpx-r.off{opacity:.5}.bpx-r svg{color:rgba(255,255,255,.5)}
+html.phone body #view#view#view .bpx .bpx-r.inc .bpx-t b{color:inherit}   /* income names plain like expenses; the amount carries the faint group colour */
 /* preview banner */
 #pvBar{display:none}
 html.preview #pvBar{display:flex;position:fixed;z-index:9000;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);align-items:center;gap:10px;padding:5px 5px 5px 14px;border-radius:99px;background:rgba(18,20,26,.92);border:1px solid rgba(255,182,72,.45);box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;color:#dfe4ee;white-space:nowrap;max-width:calc(100vw - 24px)}
@@ -4162,10 +4163,14 @@ html.preview #pvBar b{color:#ffb648}
 html.preview #pvBar button{height:28px;padding:0 12px;border:0;border-radius:99px;background:#ffb648;color:#1a1000;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 html.phone.preview #pvBar i{display:none}
 html.preview #pvBar i{font-style:normal}
-html.phone.preview #pvBar{top:auto;bottom:calc(var(--pvb,84px) + 10px)}   /* phone: just above the tab bar, so it never covers a page title */
+/* phone: a slim strip across the very top that pushes the page down, so it covers nothing (was floating above the tab bar and sat on the tabs in Safari) */
+html.phone.preview #pvBar{top:0;bottom:auto;left:0;right:0;transform:none;max-width:none;border-radius:0;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;border:0;border-bottom:1px solid rgba(255,182,72,.35);box-shadow:none;background:rgba(14,15,19,.97)}
+html.phone.preview:not(.pv-hid) #view{margin-top:46px!important}
+html.preview #pvBar .pv-x{width:28px;height:28px;padding:0;border-radius:50%;background:none;color:rgba(255,255,255,.6);font-size:20px;line-height:1;font-weight:400}
+html.pv-hid #pvBar{display:none!important}
 .auth-link.auth-pv{color:#ffb648!important;font-weight:600}
 /* phone, every view: expense amounts and each group's total in the group colour (was red: too alarming) */
-html.phone body #view#view#view .bpx .bpx-r:not(.inc) .bpx-a,html.phone body #view#view#view .bpx .bpx-vx .bi-amt,html.phone body #view#view#view .bpx .bpx-vx .bl-v b{color:#dfe4ee!important;color:color-mix(in srgb,var(--cc) 38%,#f4f6fb)!important}   /* items: a faint tint of the group colour, close to white; the group total keeps the full colour */
+html.phone body #view#view#view .bpx .bpx-r .bpx-a,html.phone body #view#view#view .bpx .bpx-v .bi-amt,html.phone body #view#view#view .bpx .bpx-v .bl-v b{color:#dfe4ee!important;color:color-mix(in srgb,var(--cc) 38%,#f4f6fb)!important}   /* items: a faint tint of the group colour, close to white; the group total keeps the full colour */
 html.phone body #view#view#view .bpx .bpx-ch>b,html.phone body #view#view#view .bpx .bpx-vx .bk-v,html.phone body #view#view#view .bpx .bpx-vx .bl-ch>b{color:var(--cc)!important}
 /* phone list: three shades, darkest to lightest — Income / Expenses strip, group strip, items — all darker than the panel and edge to edge.
    The group tabs sit flush right under the Expenses strip */
@@ -5695,7 +5700,7 @@ html body .nh-r>b{font-variant-numeric:tabular-nums}
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<div id="pvBar" role="status"><span><b>Preview</b><i> · sample data</i> · nothing saved</span><button type="button" data-pvx>Sign up</button></div>
+<div id="pvBar" role="status"><span><b>Preview</b><i> · sample data</i> · nothing saved</span><button type="button" data-pvx>Sign up</button><button type="button" class="pv-x" data-pvhide aria-label="Hide this bar" title="Hide">×</button></div>
 <div id="auth" hidden data-mode="in" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="auth-card">
   <div class="auth-logo"><svg viewBox="0 0 40 40" width="56" height="56" aria-hidden="true"><circle cx="20" cy="20" r="6" fill="#4cc9ff" filter="url(#glow)"/><ellipse cx="20" cy="20" rx="17" ry="7" fill="none" stroke="#8fd8ff" stroke-width="1.6" transform="rotate(-25 20 20)"/><ellipse cx="20" cy="20" rx="17" ry="7" fill="none" stroke="#2f7bff" stroke-width="1.2" opacity=".7" transform="rotate(35 20 20)"/><circle cx="35" cy="13" r="2" fill="#ffb648"/></svg><b>Ass<span>On</span>Track</b></div>
   <h2 id="authTitle">Welcome back</h2><p id="authSub" class="auth-sub"></p>
@@ -5929,8 +5934,9 @@ function pvPlace(){try{const a=document.querySelector("html.phone aside");if(a){
 addEventListener("resize",()=>{if(window.aotPreview)pvPlace()});
 function enterPreview(){window.aotPreview=true;try{sessionStorage.setItem("aot-preview","1")}catch(_){}document.documentElement.classList.add("preview");
   data=Object.assign(EMPTY(),makePreview());if(typeof hideAuth==="function")hideAuth();render();requestAnimationFrame(pvPlace);setTimeout(pvPlace,600)}
-function exitPreview(){window.aotPreview=false;try{sessionStorage.removeItem("aot-preview")}catch(_){}document.documentElement.classList.remove("preview");
+function exitPreview(){window.aotPreview=false;try{sessionStorage.removeItem("aot-preview")}catch(_){}document.documentElement.classList.remove("preview","pv-hid");
   data=EMPTY();try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(_){}render()}
+document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("[data-pvhide]")))return;e.preventDefault();document.documentElement.classList.add("pv-hid")},true);   /* × hides the bar; still a preview, still nothing saved */
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-pvx]");if(!t)return;e.preventDefault();exitPreview();if(typeof showAuth==="function")showAuth("up")},true);
 const D=()=>demoOn()?DEMO:data;
 
@@ -11716,7 +11722,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1039",APPT="2026-11-28T21:50:00Z";   /* APPT: when this update was made */
+const APPV="1041",APPT="2026-11-28T22:00:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -12404,7 +12410,7 @@ function bPhone(S){const b=B(),CY=c=>((BCYC.find(x=>x[0]===c)||BCYC[1])[1]),chev
   const pv=["cards","rich","list"].includes(b.viewC)?b.viewC:"list";/* same Cards / Detailed / List choice as iPad and computer */const act=b.items.filter(i=>bActiveMonth?bActiveMonth(i,today().slice(0,7))||i.paused:true),inc=b.items.filter(i=>i.kind==="inc"),exp=b.items.filter(i=>i.kind!=="inc");
   const cats=(()=>{const h=[...new Set(exp.map(i=>bItCat(i)))];let o=[];try{o=bCatsShown(S,"x").map(c=>c.n)}catch(_){}return [...o.filter(n=>h.includes(n)),...h.filter(n=>!o.includes(n))]})(),chip=bPChip!=="all"&&!cats.includes(bPChip)?"all":bPChip,E=chip==="all"?exp:exp.filter(i=>bItCat(i)===chip);
   const row=(i,isInc)=>{const c=bCol?bCol(bItCat(i)):"#888",nm=bTitle(i),sub=[i.paused?"Paused":"",i.muted?"Excluded":""].filter(Boolean).join(" · ");   /* one line per item: "Monthly" under every name repeated the header (/mo) */
-    return `<button type="button" class="bpx-r${isInc?" inc":""}${i.paused||i.muted?" off":""}" data-bedit="${i.id}" style="--cc:${isInc?"#3ddc84":c}">${isInc?`<span class="bpx-av">${esc((nm||"?").trim().charAt(0).toUpperCase())}</span>`:`<span class="bpx-dot"></span>`}<span class="bpx-t"><b>${esc(nm)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="bpx-a${isInc?" pos":""}">${isInc?"+":"−"}${(i.cur||bHome())!==bHome()?"≈":""}${bMoney(bPX(bMo(i)))}</span></button>`};
+    return `<button type="button" class="bpx-r${isInc?" inc":""}${i.paused||i.muted?" off":""}" data-bedit="${i.id}" style="--cc:${c}">${isInc?`<span class="bpx-av">${esc((nm||"?").trim().charAt(0).toUpperCase())}</span>`:`<span class="bpx-dot"></span>`}<span class="bpx-t"><b>${esc(nm)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="bpx-a${isInc?" pos":""}">${isInc?"+":"−"}${(i.cur||bHome())!==bHome()?"≈":""}${bMoney(bPX(bMo(i)))}</span></button>`};
   /* List · All: one titled section per group (same order as iPad), not one mixed list */
   const grp=(L,m,isInc)=>{let order=[];try{order=bCatsShown(S,m).map(c=>c.n)}catch(_){}const have=[...new Set(L.map(i=>bItCat(i)))];have.forEach(n=>{if(!order.includes(n))order.push(n)});
     return order.filter(n=>have.includes(n)).map(n=>{const G=L.filter(i=>bItCat(i)===n),t=G.filter(i=>!i.paused&&!i.muted).reduce((a,i)=>a+bMo(i),0),c=isInc?"#3ddc84":(bCol?bCol(n):"#888");
