@@ -41,7 +41,6 @@ html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit .ob-p{f
 html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit .ob-ov{font-size:10px!important;margin-top:5px!important}
 html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile.ob-art{display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;padding-top:22px!important}
 html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile.ob-art canvas{position:relative!important;inset:auto!important;width:62px!important;height:62px!important;max-width:100%}
-#aotSplash .sp-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 40% at 50% 41%,rgba(5,6,10,0) 0,rgba(5,6,10,0) 50%,rgba(5,6,10,.55) 100%),linear-gradient(to bottom,rgba(5,6,10,0) 58%,rgba(5,6,10,.6) 72%,rgba(5,6,10,.5) 100%)}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -248,7 +247,7 @@ window.aotFullH=()=>{const sw=screen.width,sh=screen.height,land=innerWidth>inne
     if(STY.indexOf(id)<0)id="specks";
     const R=matchMedia("(prefers-reduced-motion:reduce)").matches;
     const el=document.createElement("div");el.id="aotSplash";el.setAttribute("aria-hidden","true");
-    el.innerHTML='<canvas></canvas>'+(id==="aurora"||id==="threads"||id==="threadsmono"?'<div class="sp-grain"></div>':'')+(id==="halftone"?'<div class="sp-veil"></div>':'')/* halftone: a faint dark veil over the background ribbons (not the figure) so they don't pull the eye or run through the words */+'<div class="sp-mid"><div class="sp-word">Ass<b>On</b>Track</div><div class="sp-line"><i></i></div><div class="sp-sub">one quiet step at a time</div></div><div class="sp-tap">Tap to enter</div>';
+    el.innerHTML='<canvas></canvas>'+(id==="aurora"||id==="threads"||id==="threadsmono"?'<div class="sp-grain"></div>':'')+'<div class="sp-mid"><div class="sp-word">Ass<b>On</b>Track</div><div class="sp-line"><i></i></div><div class="sp-sub">one quiet step at a time</div></div><div class="sp-tap">Tap to enter</div>';
     (document.body||document.documentElement).appendChild(el);
     const cv=el.querySelector("canvas"),x=cv.getContext("2d",{alpha:false}),mid=el.querySelector(".sp-mid");
     let W=0,H=0,dpr=1,raf=0,S={},t0=performance.now();
@@ -2236,8 +2235,12 @@ html.tpl-plain .btn.primary,html.tpl-plain .seg2 [aria-pressed="true"],html.tpl-
 html.tpl-plain .seg2{background:var(--bg0)!important;border-color:var(--line)!important;box-shadow:none!important}
 html.tpl-plain #bgimg,html.tpl-plain #bgimg2,html.tpl-plain #bglive,html.tpl-plain .bgshade,html.tpl-plain #bubbles,html.tpl-plain .bubbles{visibility:hidden!important}
 html.tpl-plain .week,html.tpl-plain .psched .week{background:var(--bg0)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+/* ===== Light template: soft grey page, white panels, dark text ===== */
+html.tpl-light{color-scheme:light;--bg0:#eef1f5;--card:#ffffff;--card2:#f3f5f8;--line:#dfe3ea;--fg:#161b22;--muted:#5e6878;--accent:#2f6bff;--cyan:#1f7ae0;background:#eef1f5!important}
+html.tpl-light body{color:var(--fg)!important;background:#eef1f5!important}
 .tpl-pv-onyx{background:#000}.tpl-pv-onyx i{position:absolute;left:12%;right:12%;height:16px;border-radius:5px;background:#111;border:1px solid #2a2a2a}.tpl-pv-onyx i:nth-child(1){top:16%;right:52%}.tpl-pv-onyx i:nth-child(2){top:16%;left:52%}.tpl-pv-onyx i:nth-child(3){top:42%;height:40px}.tpl-pv-onyx em{position:absolute;bottom:12%;width:22%;height:8px;border-radius:4px;left:12%;background:#cfcfcf}.tpl-pv-onyx em+em{left:38%;background:#3a3a3a;width:18%}
 .tpl-pv-plain{background:#121212}.tpl-pv-midnight{background:#0b1120}.tpl-pv-slate{background:#1d2229}
+.tpl-pv-light{background:#eef1f5}.tpl-pv-light i{position:absolute;left:12%;right:12%;height:16px;border-radius:5px;background:#fff;border:1px solid #dde2ea}.tpl-pv-light i:nth-child(1){top:16%;right:52%}.tpl-pv-light i:nth-child(2){top:16%;left:52%}.tpl-pv-light i:nth-child(3){top:42%;height:40px}.tpl-pv-light em{position:absolute;bottom:12%;width:22%;height:8px;border-radius:4px;left:12%;background:#2f6bff}.tpl-pv-light em+em{left:38%;background:#c9d0db;width:18%}
 .tpl-pv-plain i,.tpl-pv-midnight i,.tpl-pv-slate i{position:absolute;left:12%;right:12%;height:16px;border-radius:5px;background:#1c1c1e;border:1px solid #2c2c30}
 .tpl-pv-midnight i{background:#121a2c;border-color:#22304d}.tpl-pv-slate i{background:#262c35;border-color:#39414d}
 .tpl-pv-plain i:nth-child(1),.tpl-pv-midnight i:nth-child(1),.tpl-pv-slate i:nth-child(1){top:16%;right:52%}
@@ -3398,6 +3401,7 @@ html.tpl-stipple{--bg0:#09090c;--card:rgba(15,15,19,.86);--card2:#1a1a20;--line:
 html.tpl-stipple body{background:#09090c!important}
 html.tpl-stipple.tpl-bg #tplbg{background:#09090c!important}
 #stipbg{display:none}html.tpl-stipple.tpl-bg #stipbg{display:block;position:fixed;inset:0;width:100%;height:var(--apph,100%);z-index:0;pointer-events:none}
+html.tpl-stipple.tpl-bg #stipbg{filter:brightness(.58)}   /* a faint dark veil over the drifting dots, so the backdrop stays calm behind the panels */
 html.tpl-stipple .panel{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:2px!important}
 /* panels a little see-through so the dots show faintly behind them (fixed by the template, not the Glass sliders); a light blur keeps them from distracting */
 html.tpl-stipple.tpl-stipple #view .panel{background:color-mix(in srgb,color-mix(in srgb,#aaa1e2 var(--vtd,15%),#000) calc(var(--vta,.15)*100%),transparent)!important;-webkit-backdrop-filter:blur(var(--vtb,0px))!important;backdrop-filter:blur(var(--vtb,0px))!important}/* follows the sliders (was fixed .15) *//* fully see-through (was .45 + 2px blur) *//* was .66 / 3px */
@@ -11723,7 +11727,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1043",APPT="2026-11-28T23:00:00Z";   /* APPT: when this update was made */
+const APPV="1044",APPT="2026-11-28T22:45:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -12504,4 +12508,63 @@ const v=document.getElementById("view");if(v)new MutationObserver(apply).observe
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-fitedit],[data-fitsex]");if(!t)return;e.preventDefault();e.stopPropagation();
   if(t.dataset.fitsex){const pr=data.profile=Object.assign({},data.profile,{fitBody:t.dataset.fitsex});pr.body=Object.assign({unit:"us",act:"mod",goal:"keep"},pr.body||{},{sex:t.dataset.fitsex==="man"?"m":"f"});/* one source: the same man/woman the calorie calculator uses */save()}else fitEdit=!fitEdit;render()},true);
 </script>
+<script>/* Light template: the app's colours were written for dark screens (thousands of hand-picked whites, greys and near-blacks).
+   Instead of patching each one, this re-maps neutral colours on the fly while Light is on: dark neutral surfaces turn light,
+   light neutral text / lines turn dark, colours keep their hue but are deepened until they read on white. Turning Light off puts every original value back. */
+(()=>{const ON=()=>document.documentElement.classList.contains("tpl-light");
+  const touched=new Set();let busy=false;
+  const parse=c=>{if(!c||c==="transparent")return null;let m=c.match(/[\d.]+/g);if(!m||m.length<3)return null;let [r,g,b,a]=m.map(Number);if(a===undefined)a=1;if(/^color\(/.test(c)){r*=255;g*=255;b*=255}return {r,g,b,a}};
+  const hsl=({r,g,b})=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let h=0,s=0;if(d){s=l>.5?d/(2-M-m):d/(M+m);h=M===r?((g-b)/d+(g<b?6:0)):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return {h,s,l}};
+  const rgbOf=(h,s,l)=>{const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return [f(0),f(8),f(4)].map(x=>Math.round(x*255))};
+  const str=(r,g,b,a)=>a>=.999?`rgb(${r},${g},${b})`:`rgba(${r},${g},${b},${+a.toFixed(3)})`;
+  const lum=({r,g,b})=>(0.2126*r+0.7152*g+0.0722*b)/255;
+  /* surfaces */
+  function mapBg(c){const p=parse(c);if(!p||p.a<.01)return null;const H=hsl(p);
+    if(p.a<.6){ /* overlays: white wash on dark = grey wash on light; black wash stays but softer */
+      if(H.l>.6&&H.s<.25)return str(20,28,40,Math.min(.08,p.a*.9));
+      if(H.l<.2&&H.s<.4)return str(20,28,40,Math.min(.07,p.a*.35));
+      if(H.s>=.25&&H.l<.45)return str(...rgbOf(H.h,Math.min(1,H.s+.1),Math.min(.92,1-H.l*.35)),Math.min(1,p.a+.2)); /* dark tinted glass → pale tint */
+      return null}
+    if(H.l<.32&&H.s<.45){const L=Math.min(.985,1-H.l*.55);return str(...rgbOf(H.h,Math.min(H.s,.18),L),p.a)}  /* near-black / charcoal / navy → light grey */
+    if(H.l<.32&&H.s>=.45){return str(...rgbOf(H.h,Math.min(1,H.s),Math.max(.88,1-H.l*.4)),p.a)} /* deep tinted surface → pale tint */
+    return null}
+  function mapGrad(v){if(!v||v==="none"||!/gradient/.test(v))return null;let ch=false;const o=v.replace(/(rgba?\([^)]*\)|color\(srgb[^)]*\))/g,m=>{const n=mapBg(m);if(n){ch=true;return n}return m});return ch?o:null}
+  /* text & lines on a light surface */
+  function mapFg(c,bgL,line){const p=parse(c);if(!p||p.a<.02)return null;const H=hsl(p),L=lum(p);
+    if(bgL<.55)return null;   /* still on something dark (an accent button, a photo): leave it */
+    if(H.s<.28||H.l>.86){ if(L<.45)return null; const t=line?Math.min(.16,p.a*.9):p.a; const nl=line?.15:Math.max(.08,Math.min(.5,(1-H.l)*.9)); return str(...rgbOf(H.h,Math.min(H.s,.22),nl),line?t:Math.max(.55,t))}
+    if(line)return null;
+    if(H.l>.45){const nl=Math.max(.3,Math.min(.42,H.l-.25));return str(...rgbOf(H.h,Math.min(1,H.s*1.05),nl),Math.max(.75,p.a))}   /* bright accents (neon green, pink…) → deeper shade of the same colour */
+    return null}
+  const save=(el,prop)=>{const st=el.style;el.__lt=el.__lt||{};if(!(prop in el.__lt))el.__lt[prop]=[st.getPropertyValue(prop),st.getPropertyPriority(prop)];touched.add(el)};
+  const setP=(el,prop,v)=>{save(el,prop);el.style.setProperty(prop,v,"important")};
+  function restore(el){const o=el.__lt;if(!o)return;for(const k in o){const [v,pr]=o[k];if(v)el.style.setProperty(k,v,pr);else el.style.removeProperty(k)}el.__lt=null;touched.delete(el)}
+  function bgLum(el,cache){for(let e=el;e&&e.nodeType===1;e=e.parentElement){if(cache.has(e))return cache.get(e);const cs=getComputedStyle(e),p=parse(cs.backgroundColor);
+      if(p&&p.a>.55){const L=lum(p);cache.set(e,L);return L}
+      if(cs.backgroundImage&&cs.backgroundImage!=="none"&&/gradient/.test(cs.backgroundImage)){const cols=cs.backgroundImage.match(/(rgba?\([^)]*\)|color\(srgb[^)]*\))/g)||[];const ps=cols.map(parse).filter(x=>x&&x.a>.55);if(ps.length){const L=ps.reduce((a,x)=>a+lum(x),0)/ps.length;cache.set(e,L);return L}}}
+    return lum(parse(getComputedStyle(document.body).backgroundColor)||{r:238,g:241,b:245})}
+  function pass(root){const els=[root,...root.querySelectorAll("*")].filter(e=>e.nodeType===1);
+    els.forEach(restore);
+    if(!ON())return;
+    const SK=/^(CANVAS|IMG|VIDEO|SCRIPT|STYLE|IFRAME|svg|defs|filter|linearGradient|radialGradient|stop|feGaussianBlur)$/;
+    /* 1: surfaces */
+    els.forEach(el=>{if(SK.test(el.tagName)||el.closest("#aotSplash,.holo-wrap,.lk-sw"))return;const cs=getComputedStyle(el);
+      const b=mapBg(cs.backgroundColor);if(b)setP(el,"background-color",b);
+      const g=mapGrad(cs.backgroundImage);if(g)setP(el,"background-image",g)});
+    /* 2: text, borders, svg strokes/fills against the new surfaces */
+    const cache=new Map();
+    els.forEach(el=>{if(/^(CANVAS|IMG|VIDEO|SCRIPT|STYLE|IFRAME)$/.test(el.tagName)||el.closest("#aotSplash"))return;const cs=getComputedStyle(el),bl=bgLum(el,cache);
+      const hasTxt=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())||el.tagName==="INPUT"||el.tagName==="TEXTAREA"||el.tagName==="SELECT";
+      if(hasTxt||el.tagName==="svg"||el.tagName==="BUTTON"){const f=mapFg(cs.color,bl);if(f)setP(el,"color",f)}
+      ["top","right","bottom","left"].forEach(sd=>{if(parseFloat(cs["border-"+sd+"-width"])>0){const f=mapFg(cs["border-"+sd+"-color"],bl,true);if(f)setP(el,"border-"+sd+"-color",f)}});
+      if(el instanceof SVGElement&&el.tagName!=="svg"&&el.tagName!=="g"){const st=cs.stroke;if(st&&st!=="none"&&!/url\(/.test(st)){const p=parse(st);if(p){const H=hsl(p);if(H.s<.28&&H.l>.5)setP(el,"stroke",str(20,28,40,Math.min(.12,p.a)));else if(H.l<.15&&H.s<.3&&p.a>.3)setP(el,"stroke",str(20,28,40,.12))}}
+        const fl=cs.fill;if(fl&&fl!=="none"&&!/url\(/.test(fl)){const p=parse(fl);if(p){const H=hsl(p);if(H.s<.28&&H.l>.6&&p.a<.5)setP(el,"fill",str(20,28,40,Math.min(.1,p.a)));else if(el.tagName==="text"&&H.l>.6&&H.s<.3)setP(el,"fill","#1b2230")}}}});
+  }
+  let q=new Set(),raf=0;
+  const flush=()=>{raf=0;if(busy)return;busy=true;try{const roots=[...q];q.clear();const top=roots.filter(r=>!roots.some(o=>o!==r&&o.contains(r)));top.forEach(r=>{if(r.isConnected)pass(r)})}finally{busy=false}};
+  const mo=new MutationObserver(ms=>{if(busy)return;if(!ON()&&!touched.size)return;ms.forEach(m=>{const t=m.type==="childList"?m.target:m.target;if(t&&t.nodeType===1)q.add(t)});if(!raf){raf=1;queueMicrotask(flush)}});
+  const start=()=>{mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","aria-pressed","aria-selected","aria-expanded","hidden","open","data-on"]});
+    new MutationObserver(()=>{q.add(document.body);if(!raf){raf=1;queueMicrotask(flush)}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+    if(ON()){q.add(document.body);flush()}};
+  if(document.body)start();else addEventListener("DOMContentLoaded",start)})();</script>
 </body></html>
