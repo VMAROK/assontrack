@@ -3408,7 +3408,7 @@ html.tpl-stipple{--bg0:#09090c;--card:rgba(15,15,19,.86);--card2:#1a1a20;--line:
 html.tpl-stipple body{background:#09090c!important}
 html.tpl-stipple.tpl-bg #tplbg{background:#09090c!important}
 #stipbg{display:none}html.tpl-stipple.tpl-bg #stipbg{display:block;position:fixed;inset:0;width:100%;height:var(--apph,100%);z-index:0;pointer-events:none}
-html.tpl-stipple.tpl-bg #stipbg{filter:brightness(.58)}   /* a faint dark veil over the drifting dots, so the backdrop stays calm behind the panels */
+html.tpl-stipple.tpl-bg .shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(6,6,9,.45)}   /* a faint dark veil over the drifting dots, so the backdrop stays calm behind the panels. A real layer, not a filter: a filter on the phone's WebGL backdrop did nothing */
 html.tpl-stipple .panel{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:2px!important}
 /* panels a little see-through so the dots show faintly behind them (fixed by the template, not the Glass sliders); a light blur keeps them from distracting */
 html.tpl-stipple.tpl-stipple #view .panel{background:color-mix(in srgb,color-mix(in srgb,#aaa1e2 var(--vtd,15%),#000) calc(var(--vta,.15)*100%),transparent)!important;-webkit-backdrop-filter:blur(var(--vtb,0px))!important;backdrop-filter:blur(var(--vtb,0px))!important}/* follows the sliders (was fixed .15) *//* fully see-through (was .45 + 2px blur) *//* was .66 / 3px */
@@ -11735,7 +11735,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1045",APPT="2026-11-28T23:40:00Z";   /* APPT: when this update was made */
+const APPV="1046",APPT="2026-11-28T23:55:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
