@@ -2241,6 +2241,13 @@ html.tpl-light{color-scheme:light;--bg0:#f3f1f6;--card:rgba(255,255,255,.62);--c
 html.tpl-light body{color:var(--fg)!important;background:radial-gradient(60% 50% at 85% 18%,rgba(186,190,245,.45),transparent 70%),radial-gradient(55% 45% at 10% 85%,rgba(214,196,240,.38),transparent 70%),radial-gradient(40% 40% at 50% 50%,rgba(255,255,255,.6),transparent 70%),#f3f1f6!important;background-attachment:fixed!important}
 html.tpl-light.tpl-light #tplbg{background:radial-gradient(60% 50% at 85% 18%,rgba(186,190,245,.45),transparent 70%),radial-gradient(55% 45% at 10% 85%,rgba(214,196,240,.38),transparent 70%),radial-gradient(40% 40% at 50% 50%,rgba(255,255,255,.6),transparent 70%),#f3f1f6!important}   /* the plain-template backdrop layer sits over the page: give it the pastel light */
 html.tpl-light.tpl-light body #view .bc-d.pad{background:rgba(255,255,255,.4)!important}
+/* Light: the figure panel per the mockup — periwinkle glass card with a soft wavy outline, a glass column behind the figure, ripple rings at its feet */
+html.tpl-light.tpl-light body #view#view#view#view#view#view#view#view .panel.holopanel{background:radial-gradient(120% 90% at 72% 18%,#e6e8fd 0,#cfd3f7 45%,#bcc1f0 100%)!important;border-radius:38px 120px 46px 140px/54px 80px 46px 96px!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 18px 40px rgba(90,90,180,.16),inset 0 1px 0 rgba(255,255,255,.9)!important}
+html.tpl-light.tpl-light body #view#view#view#view#view#view#view#view .panel.holopanel::before,html.tpl-light.tpl-light body #view#view#view#view#view#view#view#view .panel.holopanel::after{border-radius:inherit!important}
+html.tpl-light body #view .holopanel .holo{position:relative;isolation:isolate}
+html.tpl-light body #view .holopanel .holo::before{content:"";position:absolute;left:16%;right:16%;top:2%;bottom:9%;z-index:-1;border-radius:46% 46% 14% 14%/9% 9% 5% 5%;background:linear-gradient(90deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 32%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.34) 88%,rgba(255,255,255,.55));border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 0 24px rgba(255,255,255,.35)}
+html.tpl-light body #view .holopanel .holo::after{content:"";position:absolute;left:-18%;right:-18%;bottom:-2%;height:24%;z-index:-1;border-radius:50%;background:repeating-radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,0) 0 9px,rgba(255,255,255,.75) 9px 10.5px);-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 30%,transparent 72%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 30%,transparent 72%)}
+html.tpl-light body #view .holopanel .h3c{position:relative;z-index:1}
 html.tpl-light body,html.tpl-light :is(button,input,select,textarea,h1,h2,h3,h4,.big,.tile b,.bstrip b,.ph span,.ph b){font-family:-apple-system,"SF Pro Display","Inter",system-ui,"Segoe UI",sans-serif!important}
 html.tpl-light.tpl-light body #view#view#view#view#view#view#view .panel,html.tpl-light.tpl-light body #view#view#view#view#view#view#view .panel::before,html.tpl-light.tpl-light body #view#view#view#view#view#view#view .panel::after{border-radius:22px!important}   /* soft corners even if "sharp corners" is on in Fine-tune */
 html.tpl-light.tpl-light body #view#view#view#view#view .panel{background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.52))!important;-webkit-backdrop-filter:blur(18px) saturate(1.2)!important;backdrop-filter:blur(18px) saturate(1.2)!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 12px 34px rgba(76,70,140,.08),0 1px 0 rgba(255,255,255,.9) inset!important;overflow:hidden}
@@ -9229,7 +9236,13 @@ void main(){
 #include <begin_vertex>
 #include <skinning_vertex>
 vec4 w=modelMatrix*vec4(transformed,1.);w.xyz+=normalize(mat3(modelMatrix)*objectNormal)*wob*sin(w.y*14.+t*3.)*.012;vY=w.y;vN=normalize(mat3(modelMatrix)*objectNormal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
-  const holoMat=(dark,vs)=>new T.ShaderMaterial({uniforms:{t:U.t,flick:U.flick,wob:{value:0},dark:{value:dark?1:0}},vertexShader:vs||VS,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+  /* Light template: the hologram is frosted glass (white-periwinkle, bright rims, soft scan lines) drawn normally — the glowing additive one vanishes on a light page */
+  const glassMat=(dark,vs)=>new T.ShaderMaterial({uniforms:{t:U.t,flick:U.flick,wob:{value:0},dark:{value:dark?1:0}},vertexShader:vs||VS,transparent:true,depthWrite:false,side:T.DoubleSide,
+    fragmentShader:`uniform float t,flick,dark;varying vec3 vN;varying vec3 vV;varying float vY;
+    void main(){vec3 n=normalize(vN);float f=pow(1.-abs(dot(n,normalize(vV))),1.8);float up=clamp(n.y*.5+.5,0.,1.);float side=clamp(n.x*.5+.5,0.,1.);
+    vec3 b=mix(dark>.5?vec3(.56,.6,.88):vec3(.7,.75,.96),vec3(.97,.98,1.),.25+.45*up+.15*side);vec3 c=mix(b,vec3(1.),f*.85);
+    float scan=.93+.07*step(.5,fract(vY*60.-t*1.2));float a=(dark>.5?.62:.5)+f*.42;gl_FragColor=vec4(c*scan,clamp(a*flick,0.,1.));}`});
+  const holoMat=(dark,vs)=>document.documentElement.classList.contains("tpl-light")?glassMat(dark,vs):new T.ShaderMaterial({uniforms:{t:U.t,flick:U.flick,wob:{value:0},dark:{value:dark?1:0}},vertexShader:vs||VS,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
     fragmentShader:`uniform float t,flick,dark;varying vec3 vN;varying vec3 vV;varying float vY;
     void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);float scan=.55+.45*step(.5,fract(vY*55.-t*1.6));float bar=smoothstep(.0,.08,.08-abs(fract(vY*.35-t*.22)-.5)*.16);
     vec3 c=mix(vec3(.18,.62,1.),vec3(.75,.95,1.),f);float a=(dark>.5?.07:.16)+f*(dark>.5?.55:.85);a*=scan;a+=bar*.25;gl_FragColor=vec4(c,clamp(a*flick,0.,1.));}`});
@@ -9248,7 +9261,7 @@ vec4 w=modelMatrix*vec4(transformed,1.);w.xyz+=normalize(mat3(modelMatrix)*objec
     const sh=shadow?shadowMat():null,hb=holo?holoMat(false):null,hd=holo?holoMat(true):null;
     const B=(c,dark)=>real?toon(c):holo?(dark?hd:hb):sh;           // body layer follows the stage
     const cmode=av.cmode||"solid",col=Object.assign({hat:"#16171c",top:"#16171c",shoes:"#16171c"},av.colors||{});
-    const C=(hex)=>cmode==="figure"&&!real?(holo?hd:sh):toon(hex,cmode==="glass"?{transparent:true,opacity:.42,depthWrite:false}:{});   // solid, see-through, or part of the figure
+    const C=(hex)=>(cmode==="figure"&&!real)||(holo&&document.documentElement.classList.contains("tpl-light"))?(holo?hd:sh):toon(hex,cmode==="glass"?{transparent:true,opacity:.42,depthWrite:false}:{});   /* Light: a Ghost is glass from hat to boots, like the mockup */   // solid, see-through, or part of the figure
     const SKIN=av.skin?new T.Color(av.skin).getHex():0xd8a07a,HAIR=av.hairColor?new T.Color(av.hairColor).getHex():woman?0x3a2418:0x22160f,PANTS=0x2a3550,TEE=0x3c4f6e;
     const trench=av.top==="trench",fed=av.hat==="fedora",boots=av.shoes==="boots";
     const skin=B(SKIN),pants=B(PANTS,true),tee=B(TEE),hair=B(HAIR,true);
@@ -9609,7 +9622,7 @@ float musAt(vec3 c,out float ed,out float dep,out vec3 mc){float id=-1.;ed=99.;d
         gl_FragColor=vec4(o,1.);return;
       }
       gl_FragColor=vec4(c*scan*flick,a*flick);}`})};
-  function set(av,stage,md){const k=JSON.stringify(av)+stage+(md?md.key:"");if(k===figKey)return;figKey=k;if(md)md.av=av;
+  function set(av,stage,md){const k=JSON.stringify(av)+stage+(md?md.key:"")+(document.documentElement.classList.contains("tpl-light")?"|light":"");   /* switching to / from Light rebuilds the figure in its look */if(k===figKey)return;figKey=k;if(md)md.av=av;
     root.clear();parts=av.fitMesh&&fitData[av.fitMesh]?fitFig(av):md?fromModel(md,stage):build(av,stage);if(!md||av.fitMesh)mixer=null;fig=parts.g;root.add(fig);base=makeBase(stage);scene.add(base);
     scene.children.filter(o=>o.userData.isBase&&o!==base).forEach(o=>scene.remove(o));base.userData.isBase=true;
     if(flag){scene.remove(flag);flag=null}
@@ -11759,7 +11772,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1048",APPT="2026-11-29T00:20:00Z";   /* APPT: when this update was made */
+const APPV="1049",APPT="2026-11-29T00:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
