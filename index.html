@@ -2236,8 +2236,27 @@ html.tpl-plain .seg2{background:var(--bg0)!important;border-color:var(--line)!im
 html.tpl-plain #bgimg,html.tpl-plain #bgimg2,html.tpl-plain #bglive,html.tpl-plain .bgshade,html.tpl-plain #bubbles,html.tpl-plain .bubbles{visibility:hidden!important}
 html.tpl-plain .week,html.tpl-plain .psched .week{background:var(--bg0)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
 /* ===== Light template: soft grey page, white panels, dark text ===== */
-html.tpl-light{color-scheme:light;--bg0:#eef1f5;--card:#ffffff;--card2:#f3f5f8;--line:#dfe3ea;--fg:#161b22;--muted:#5e6878;--accent:#2f6bff;--cyan:#1f7ae0;background:#eef1f5!important}
-html.tpl-light body{color:var(--fg)!important;background:#eef1f5!important}
+html.tpl-light{color-scheme:light;--bg0:#f3f1f6;--card:rgba(255,255,255,.62);--card2:rgba(255,255,255,.5);--line:rgba(120,115,170,.16);--fg:#1d1c24;--muted:#6b6880;--accent:#6c6fd8;--cyan:#5b7fd6;--lt-tint:233,232,250;background:#f3f1f6!important}
+/* Light, per the mockup: soft lavender-white page with drifting pastel light, frosted glass cards with big soft corners, clean sans type, each tab tinted (Nutrition blue, Passions violet, Budget green) */
+html.tpl-light body{color:var(--fg)!important;background:radial-gradient(60% 50% at 85% 18%,rgba(186,190,245,.45),transparent 70%),radial-gradient(55% 45% at 10% 85%,rgba(214,196,240,.38),transparent 70%),radial-gradient(40% 40% at 50% 50%,rgba(255,255,255,.6),transparent 70%),#f3f1f6!important;background-attachment:fixed!important}
+html.tpl-light body,html.tpl-light :is(button,input,select,textarea,h1,h2,h3,h4,.big,.tile b,.bstrip b,.ph span,.ph b){font-family:-apple-system,"SF Pro Display","Inter",system-ui,"Segoe UI",sans-serif!important}
+html.tpl-light.tpl-light body #view#view#view#view#view#view#view .panel,html.tpl-light.tpl-light body #view#view#view#view#view#view#view .panel::before,html.tpl-light.tpl-light body #view#view#view#view#view#view#view .panel::after{border-radius:22px!important}   /* soft corners even if "sharp corners" is on in Fine-tune */
+html.tpl-light.tpl-light body #view#view#view#view#view .panel{background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.52))!important;-webkit-backdrop-filter:blur(18px) saturate(1.2)!important;backdrop-filter:blur(18px) saturate(1.2)!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 12px 34px rgba(76,70,140,.08),0 1px 0 rgba(255,255,255,.9) inset!important;overflow:hidden}
+html.tpl-light.tpl-light body #view#view#view#view#view .panel .panel{background:rgba(255,255,255,.55)!important;box-shadow:none!important;border-color:rgba(120,115,170,.12)!important}
+html.tpl-light.tpl-light body #view#view#view#view#view[data-tab="fuel"] .panel{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(226,234,252,.62))!important}
+html.tpl-light.tpl-light body #view#view#view#view#view[data-tab="pass"] .panel{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(238,228,252,.62))!important}
+html.tpl-light.tpl-light body #view#view#view#view#view[data-tab="budget"] .panel{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(230,242,226,.62))!important}
+html.tpl-light :is(header,.topbar){background:rgba(246,244,249,.75)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;border-bottom:1px solid rgba(120,115,170,.12)!important}
+html.tpl-light aside,html.tpl-light nav{background:rgba(246,244,249,.7)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;border-color:rgba(120,115,170,.12)!important}
+html.tpl-light .navbtn{color:#2c2b36!important;border-radius:12px!important}
+html.tpl-light .navbtn[aria-selected="true"]{background:#e2e1f7!important;color:#1d1c24!important;box-shadow:none!important;font-weight:600}
+html.tpl-light .navbtn svg{filter:none!important}
+html.tpl-light.tpl-light body #view#view#view#view#view :is(.bstrip,.ph.bstrip,.dt-strip,.bp-h,.panel>.ph){background:transparent!important;background-image:none!important;border-bottom:0!important;box-shadow:none!important;justify-content:flex-start!important;text-align:left!important}
+html.tpl-light.tpl-light body #view#view#view#view#view :is(.bstrip b,.ph>span,.ph>b,.dt-strip b,.dt-strip span){text-align:left!important;margin-left:0!important;margin-right:auto!important;font-size:24px!important;font-weight:700!important;letter-spacing:-.01em!important;text-transform:none!important;color:#1d1c24!important;-webkit-text-fill-color:#1d1c24!important;background:none!important;text-shadow:none!important}
+html.tpl-light body #view :is(h1,.pghead h1,.phead .ph-t){font-weight:800!important;color:#141319!important;letter-spacing:-.02em}
+html.tpl-light body #view .phead .ph-sub,html.tpl-light body #view .pghead p{color:#6b6880!important}
+html.tpl-light .seg2,html.tpl-light .bvsw{background:rgba(255,255,255,.6)!important;border-color:rgba(120,115,170,.16)!important;border-radius:12px!important}
+html.tpl-light .seg2 [aria-pressed="true"],html.tpl-light .bvsw [aria-pressed="true"]{background:#e2e1f7!important;color:#1d1c24!important;border-color:transparent!important}
 html[data-ltnow] *,html[data-ltnow] *::before,html[data-ltnow] *::after{transition:none!important}
 html.tpl-light [style*="--lt-after-bg"]::after{background-color:var(--lt-after-bg)!important}
 html.tpl-light [style*="--lt-after-c"]::after{color:var(--lt-after-c)!important;-webkit-text-fill-color:var(--lt-after-c)!important}
@@ -3260,6 +3279,9 @@ html body #view .panel.hasStrip::before{display:none!important}   /* the top-lef
 #view .us2-shelf>.us2-add .us2-pic{height:100px!important}
 @media (min-width:1100px){html:not(.phone) #view[data-tab="budget"]>:is(.bco,.panel:has(.bstrip-amt)).panel{max-width:none!important;margin-left:300px!important;margin-right:300px!important}}   /* landscape: Income & expenses and Extras = same width as Nutrition's Meals / Usuals / Calories trend */
 @media (min-width:1100px){html:not(.phone) #view[data-tab="fuel"]>:not(.nmp):not(.usp):not(.wtr):not(.foot){max-width:980px;margin-left:auto!important;margin-right:auto!important}}   /* Nutrition top (tiles, week+macros, body + Add food) = same width as Budget's tiles-to-calendar */
+/* Dashboard and the BMI panel on Nutrition use the same centred 980px column as Budget and Nutrition on wide screens (they ran edge to edge) */
+@media (min-width:1100px){html:not(.phone) body #view#view#view[data-tab="dash"]>:not(.foot){max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
+html:not(.phone) body #view#view[data-tab="fuel"]>.panel.bmi-fuel{max-width:980px!important;margin-left:auto!important;margin-right:auto!important}}
 /* iPad landscape: tabs on the left side (bottom bar stays for portrait). The ‹ at the top of the side bar slides it in to icons only, › slides it back out. */
 .navtog{display:none}
 @media (orientation:landscape){
@@ -11735,7 +11757,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1046",APPT="2026-11-28T23:55:00Z";   /* APPT: when this update was made */
+const APPV="1047",APPT="2026-11-29T00:05:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -12533,14 +12555,14 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
       if(H.l<.2&&H.s<.4)return str(20,28,40,Math.min(.035,p.a*.2));
       if(H.s>=.25&&H.l<.45)return str(...rgbOf(H.h,Math.min(1,H.s+.1),Math.min(.92,1-H.l*.35)),Math.min(1,p.a+.2)); /* dark tinted glass → pale tint */
       return null}
-    if(H.l<.32&&H.s<.45){const L=Math.min(.985,1-H.l*.55);return str(...rgbOf(H.h,Math.min(H.s,.18),L),p.a)}  /* near-black / charcoal / navy → light grey */
+    if(H.l<.32&&H.s<.45){const L=Math.min(.975,1-H.l*.6);return str(...rgbOf(248,.32,L),Math.min(p.a,.72))}  /* near-black / charcoal / navy → soft lavender-white, a little see-through so the glass shows */
     if(H.l<.32&&H.s>=.45){return str(...rgbOf(H.h,Math.min(1,H.s),Math.max(.88,1-H.l*.4)),p.a)} /* deep tinted surface → pale tint */
     return null}
   function mapGrad(v){if(!v||v==="none"||!/gradient/.test(v))return null;let ch=false;const o=v.replace(/(rgba?\([^)]*\)|color\(srgb[^)]*\))/g,m=>{const n=mapBg(m);if(n){ch=true;return n}return m});return ch?o:null}
   /* text & lines on a light surface */
   function mapFg(c,bgL,line){const p=parse(c);if(!p||p.a<.02)return null;const H=hsl(p),L=lum(p);
     if(bgL<.55)return null;   /* still on something dark (an accent button, a photo): leave it */
-    if(H.s<.28||H.l>.86){ if(L<.45)return null; const t=line?Math.min(.16,p.a*.9):p.a; const nl=line?.15:Math.max(.08,Math.min(.5,(1-H.l)*.9)); return str(...rgbOf(H.h,Math.min(H.s,.22),nl),line?t:Math.max(.55,t))}
+    if(H.s<.28||H.l>.86){ if(L<.45)return null; const t=line?Math.min(.16,p.a*.9):p.a; const nl=line?.4:Math.max(.1,Math.min(.48,(1-H.l)*.9)); return str(...rgbOf(248,line?.25:.12,nl),line?t:Math.max(.6,t))}
     if(line)return null;
     if(H.l>.45){const nl=Math.max(.3,Math.min(.42,H.l-.25));return str(...rgbOf(H.h,Math.min(1,H.s*1.05),nl),Math.max(.75,p.a))}   /* bright accents (neon green, pink…) → deeper shade of the same colour */
     return null}
