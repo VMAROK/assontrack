@@ -4155,6 +4155,15 @@ html body #view .bpx-s.off{display:inline-flex;align-items:center;gap:6px;height
 .bpx-r .bpx-t{min-width:0;display:grid;gap:2px}.bpx-r .bpx-t b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bpx-r .bpx-t small{font-size:13.5px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bpx-r.inc .bpx-t b{color:#3ddc84}.bpx-r .bpx-a{font-family:var(--mono);font-size:15px;font-weight:600;white-space:nowrap}.bpx-r .bpx-a.pos{color:#3ddc84}
 .bpx-r.off{opacity:.5}.bpx-r svg{color:rgba(255,255,255,.5)}
+/* preview banner */
+#pvBar{display:none}
+html.preview #pvBar{display:flex;position:fixed;z-index:9000;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);align-items:center;gap:10px;padding:5px 5px 5px 14px;border-radius:99px;background:rgba(18,20,26,.92);border:1px solid rgba(255,182,72,.45);box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;color:#dfe4ee;white-space:nowrap;max-width:calc(100vw - 24px)}
+html.preview #pvBar b{color:#ffb648}
+html.preview #pvBar button{height:28px;padding:0 12px;border:0;border-radius:99px;background:#ffb648;color:#1a1000;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+html.phone.preview #pvBar i{display:none}
+html.preview #pvBar i{font-style:normal}
+html.phone.preview #pvBar{top:auto;bottom:calc(var(--pvb,84px) + 10px)}   /* phone: just above the tab bar, so it never covers a page title */
+.auth-link.auth-pv{color:#ffb648!important;font-weight:600}
 /* phone, every view: expense amounts and each group's total in the group colour (was red: too alarming) */
 html.phone body #view#view#view .bpx .bpx-r:not(.inc) .bpx-a,html.phone body #view#view#view .bpx .bpx-vx .bi-amt,html.phone body #view#view#view .bpx .bpx-vx .bl-v b{color:#dfe4ee!important;color:color-mix(in srgb,var(--cc) 38%,#f4f6fb)!important}   /* items: a faint tint of the group colour, close to white; the group total keeps the full colour */
 html.phone body #view#view#view .bpx .bpx-ch>b,html.phone body #view#view#view .bpx .bpx-vx .bk-v,html.phone body #view#view#view .bpx .bpx-vx .bl-ch>b{color:var(--cc)!important}
@@ -5686,6 +5695,7 @@ html body .nh-r>b{font-variant-numeric:tabular-nums}
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div id="pvBar" role="status"><span><b>Preview</b><i> · sample data</i> · nothing saved</span><button type="button" data-pvx>Sign up</button></div>
 <div id="auth" hidden data-mode="in" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="auth-card">
   <div class="auth-logo"><svg viewBox="0 0 40 40" width="56" height="56" aria-hidden="true"><circle cx="20" cy="20" r="6" fill="#4cc9ff" filter="url(#glow)"/><ellipse cx="20" cy="20" rx="17" ry="7" fill="none" stroke="#8fd8ff" stroke-width="1.6" transform="rotate(-25 20 20)"/><ellipse cx="20" cy="20" rx="17" ry="7" fill="none" stroke="#2f7bff" stroke-width="1.2" opacity=".7" transform="rotate(35 20 20)"/><circle cx="35" cy="13" r="2" fill="#ffb648"/></svg><b>Ass<span>On</span>Track</b></div>
   <h2 id="authTitle">Welcome back</h2><p id="authSub" class="auth-sub"></p>
@@ -5697,6 +5707,7 @@ html body .nh-r>b{font-variant-numeric:tabular-nums}
   <p id="authMsg" class="auth-msg" role="alert"></p>
   <button class="btn" id="authGo">Sign in</button></form>
   <button type="button" class="auth-link" id="authSwap" data-auth="swap">Create an account</button>
+  <button type="button" class="auth-link auth-pv" data-auth="preview">Just looking? Preview the app</button>
   <button type="button" class="auth-link dim" data-auth="skip">Use on this device only</button>
 </div></div>
 
@@ -5722,6 +5733,7 @@ const demoOn=()=>false;
 let writing=false,pending=false,lastLocal=0,pulledOnce=false;const canceledRuns=new Set();
 const stripCanceled=d=>{let n=0;(d.passions||[]).forEach(p=>(p.tasks||[]).forEach(t=>{const b=(t.runs||[]).length;t.runs=(t.runs||[]).filter(r=>!canceledRuns.has(t.id+":"+r.s));n+=b-t.runs.length}));return n};
 async function save(){
+  if(window.aotPreview)return;   /* preview: sample data lives in memory only, nothing is written anywhere */
   lastLocal=Date.now();data._rev=Math.max(Date.now(),(data._rev||0)+1);
   try{localStorage.setItem("aot",JSON.stringify(data))}catch(e){}
   if(!saveRef)return;
@@ -5823,6 +5835,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
   if(t.id==="pwCancel"){pwOpen=false;render();return}
   if(t.dataset.auth==="swap"){const a=$("#auth"),m=a.dataset.mode;a.dataset.mode=m==="up"||m==="forgot"?"in":"up";$("#authMsg").textContent="";paintAuth()}
   else if(t.dataset.auth==="forgot"){const a=$("#auth");a.dataset.mode="forgot";$("#authMsg").textContent="";paintAuth();$("#authEmail").focus()}
+  else if(t.dataset.auth==="preview"){enterPreview()}
   else if(t.dataset.auth==="skip"){try{localStorage.setItem("aot-skip-auth","1")}catch(_){}hideAuth();toast("Saving on this device only")}
   else if(t.id==="signInBtn")showAuth("in");
   else if(t.id==="signOutBtn"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent=syncDirty?"Unsynced changes will be lost. Tap again":"Tap again to sign out";return}
@@ -5873,7 +5886,7 @@ document.addEventListener("change",async e=>{if(e.target.id!=="importIn")return;
   }catch(_){toast("That file isn't an AssOnTrack backup")}
 });
 if(sb){
-  sb.auth.getSession().then(({data:r})=>{if(r&&r.session)onSession(r.session);else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
+  sb.auth.getSession().then(({data:r})=>{if(r&&r.session){if(window.aotPreview)exitPreview();onSession(r.session)}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;onSession(session);showAuth("reset");return}if(ev==="SIGNED_OUT")onSession(null);else if(session)onSession(session)});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull();else if(sbUser&&!writing&&!pending)setTimeout(()=>{if(document.visibilityState!=="visible")pulledOnce=false},60000)});
   addEventListener("online",()=>{storeNote="";pull()});
@@ -5896,6 +5909,29 @@ function makeDemo(){
   return d;
 }
 const DEMO=makeDemo();
+/* ---------- preview: no account? look around with a full set of sample data, exactly like a member would see it. Nothing is saved ---------- */
+function makePreview(){const d=makeDemo(),now=Date.now(),ago=n=>dayStr(n),T=today(),dw=x=>(new Date(x+"T12:00").getDay()+6)%7,   /* slot days count from Monday = 0, like dayIdx */from=ago(35),cr=+new Date(from+"T08:00");
+  d.profile=Object.assign({},d.profile,{name:"Alex"});
+  const plan={p1:[[0,60],[2,60],[4,60]],p2:[[1,45],[3,45]],p3:[[5,40]]};d.goals=Object.assign({},d.goals,{height:165});
+  d.passions.forEach(p=>{p.modes=["schedule"];p.slots=(plan[p.id]||[]).map(([day,dur],k)=>({id:p.id+"s"+k,day,dur,from,created:cr}));p.tasks=p.tasks||[]});
+  d.sessions=d.sessions.filter(x=>false);let n=0;
+  for(let o=34;o>=0;o--){const ds=ago(o),wd=dw(ds);d.passions.forEach(p=>p.slots.forEach(sl=>{if(sl.day!==wd)return;n++;if(o===0||n%5===0)return;d.sessions.push({id:"ps"+n,pid:p.id,slotId:sl.id,d:ds,mins:sl.dur})}))}
+  const m1=T.slice(0,8),st=x=>{const y=new Date(m1+"01T12:00");y.setMonth(y.getMonth()-3);return ymd(y).slice(0,8)+String(x).padStart(2,"0")};
+  const it=[["inc","Paycheck","Paycheck",2100,"wk2",1],["inc","Freelance design","Side work",650,"mo",15],["bill","Rent","Housing",1450,"mo",1],["bill","Electric","Utilities",84,"mo",9],["bill","Internet","Utilities",60,"mo",12],["bill","Phone","Utilities",45,"mo",18],["bill","Car payment","Transport",310,"mo",5],["bill","Car insurance","Transport",128,"mo",22],["sub","Netflix","Entertainment",15.49,"mo",7],["sub","Spotify","Entertainment",11.99,"mo",14],["sub","Gym","Health",40,"mo",3],["sub","iCloud","Other",2.99,"mo",20]];
+  const b={items:[],spends:[],paid:{},home:"USD",cur:"$"};
+  it.forEach(([kind,name,cat,amt,cyc,day],k)=>b.items.push({id:"pi"+k,kind,name,cat,amt,cyc:cyc==="wk2"?"mo":cyc,start:st(day),cur:"USD"}));
+  b.items.forEach(i=>{for(let mo=0;mo<4;mo++){const y=new Date(i.start+"T12:00");y.setMonth(y.getMonth()+mo);const ds=ymd(y);if(ds<T&&!(i.name==="Car insurance"&&ds.slice(0,7)===T.slice(0,7)))b.paid[i.id+"|"+ds]=1}});
+  b.sgs=["Food","Gas","Fun"];
+  [["Groceries",86.4,"Food",2],["Coffee",5.5,"Food",3],["Gas",42,"Gas",4],["Lunch",14.2,"Food",6],["Movie",18,"Fun",8],["Groceries",72.1,"Food",9],["Gas",39.5,"Gas",12],["Dinner out",46,"Fun",13],["Coffee",6,"Food",15],["Groceries",91.3,"Food",17],["Gas",44,"Gas",20],["Lunch",12.8,"Food",22]].forEach(([note,amt,sg,day],k)=>{const ds=m1+String(day).padStart(2,"0");if(ds<=T)b.spends.push({id:"pp"+k,amt,note,sg,d:ds,cur:"USD"})});
+  d.budget=b;d.events=(d.events||[]);return d}
+(function(){try{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.aotPreview&&this===window.localStorage&&(k==="aot"||k==="aot-snaps"))return;return o.call(this,k,v)}}catch(_){}})();   /* preview never touches the saved tracker, whichever code path tries */
+function pvPlace(){try{const a=document.querySelector("html.phone aside");if(a){const r=a.getBoundingClientRect();if(r.height)document.documentElement.style.setProperty("--pvb",Math.max(0,innerHeight-r.top)+"px")}}catch(_){}}
+addEventListener("resize",()=>{if(window.aotPreview)pvPlace()});
+function enterPreview(){window.aotPreview=true;try{sessionStorage.setItem("aot-preview","1")}catch(_){}document.documentElement.classList.add("preview");
+  data=Object.assign(EMPTY(),makePreview());if(typeof hideAuth==="function")hideAuth();render();requestAnimationFrame(pvPlace);setTimeout(pvPlace,600)}
+function exitPreview(){window.aotPreview=false;try{sessionStorage.removeItem("aot-preview")}catch(_){}document.documentElement.classList.remove("preview");
+  data=EMPTY();try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(_){}render()}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-pvx]");if(!t)return;e.preventDefault();exitPreview();if(typeof showAuth==="function")showAuth("up")},true);
 const D=()=>demoOn()?DEMO:data;
 
 /* ---------- scoring ---------- */
@@ -11680,7 +11716,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1038",APPT="2026-11-28T21:15:00Z";   /* APPT: when this update was made */
+const APPV="1039",APPT="2026-11-28T21:50:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
