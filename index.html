@@ -1424,7 +1424,7 @@ aside{background:rgba(var(--tD),calc(.82*var(--go)))!important;backdrop-filter:b
 .pdetail .pd-hero{padding-top:14px}
 @media (max-width:760px){.pd-inline .pstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .snd-row{margin-top:10px}.mixrow{flex-wrap:wrap}.mixrow .seg2 button{padding-left:10px;padding-right:10px;white-space:nowrap}
-.dashtop{margin-bottom:18px}
+.dashtop{margin-bottom:18px}html.gap-in .dashtop{margin-bottom:var(--gin)}
 .dtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0!important;overflow:hidden}.dtile{border-left:1px solid rgba(var(--lr),.18);padding:16px 8px 10px;display:grid;justify-items:center;gap:6px;min-width:0}.dtile:first-child{border-left:0}.dview{font:inherit;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted);opacity:.75;background:none;border:0;padding:4px 10px;margin-top:2px;cursor:pointer;border-radius:6px}.dview:hover{opacity:1;color:rgba(var(--tL),1);background:rgba(var(--tL),.08)}
 .dt-ring{width:62px;height:62px}.dtile b{font-size:14px}.dtile small{font-size:11.5px;font-weight:600;text-align:center;line-height:1.25}
 .dstack{--dph:138px}.dtiles{height:var(--dph);box-sizing:border-box;align-items:center}.dtile{padding:8px 8px 4px!important;gap:3px!important;align-content:center;height:100%;box-sizing:border-box}.dtiles .dt-ring{width:54px;height:54px}
@@ -3860,8 +3860,8 @@ html body #view[data-tab="budget"] .bsum-c.bsum-off>span{display:inline!importan
 html:not(.phone) body #view[data-tab="fuel"]{display:flex!important;flex-wrap:wrap;align-content:flex-start;align-items:stretch;--fw:980px}
 @media (max-width:1099px){html:not(.phone) body #view[data-tab="fuel"]{--fw:9999px}}
 html:not(.phone) body #view[data-tab="fuel"]>*{flex:0 0 100%;min-width:0;box-sizing:border-box}
-html:not(.phone) body #view[data-tab="fuel"]>.nmp.panel.panel.panel{flex:0 0 calc(min(100%,var(--fw)) / 2 - 8px)!important;width:auto!important;max-width:none!important;margin-left:auto!important;margin-right:8px!important}
-html:not(.phone) body #view[data-tab="fuel"]>.usp.panel.panel.panel{flex:0 0 calc(min(100%,var(--fw)) / 2 - 8px)!important;width:auto!important;max-width:none!important;margin-left:8px!important;margin-right:auto!important}
+html:not(.phone) body #view[data-tab="fuel"]>.nmp.panel.panel.panel{flex:0 0 calc(min(100%,var(--fw)) / 2 - 7.5px)!important;width:auto!important;max-width:none!important;margin-left:auto!important;margin-right:7.5px!important}
+html:not(.phone) body #view[data-tab="fuel"]>.usp.panel.panel.panel{flex:0 0 calc(min(100%,var(--fw)) / 2 - 7.5px)!important;width:auto!important;max-width:none!important;margin-left:7.5px!important;margin-right:auto!important}
 html:not(.phone) body #view[data-tab="fuel"]>.nmp.panel .nm-secs:not(.list){grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html:not(.phone) body #view[data-tab="fuel"]>.wtr.panel.panel.panel{flex:0 0 min(100%,var(--fw))!important;width:auto!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important}/* Calories trend as wide as the panels above */
 /* Budget · Where it goes: no lines between the legend rows — the colour dots already separate them */
@@ -4233,7 +4233,7 @@ html body #view#view .tk2-thr .tk2-media :is(button):not(.att-x){color:rgba(255,
 html.tpl-light body #view#view .tk2-thr .tk2-media,html.tpl-light body #view#view .tk2-thr .tk2-media *{--ltp:none}
 /* the open task (second column) is its own dark "theater" surface: deep charcoal card, the media band darker still, with a soft ambient glow
    of the theme colour behind the player (like YouTube's ambient mode) */
-html body #view#view .tk2.two .tk2-side{border-left:0!important;padding:22px 43px 22px 24px!important;margin:-12px -43px -8px 0!important;position:relative;align-self:stretch;border-radius:0;background:rgba(0,0,0,0);box-shadow:-1px 0 0 rgba(255,255,255,.06)}   /* the whole second column, edge to edge down to the bottom of the list */
+html body #view#view .tk2.two .tk2-side{border-left:0!important;padding:22px 43px 22px 24px!important;margin:-12px -43px -8px 0!important;position:relative;align-self:stretch;border-radius:0;background:rgba(255,255,255,.12);box-shadow:-1px 0 0 rgba(255,255,255,.06)}   /* the whole second column, edge to edge down to the bottom of the list */
 html.phone body #view#view .tk2.two .tk2-side{margin:-12px -35px 0!important;border-radius:0;padding:16px 35px 14px!important}
 html body #view#view .tk2-thr .tk2-media{position:relative;isolation:isolate;background:rgba(0,0,0,.22);margin:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 html body #view#view .tk2-thr .tk2-media::before{content:"";position:absolute;left:6%;right:6%;top:4%;height:62%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--tL),.22),rgba(var(--tL),0));filter:blur(28px);pointer-events:none}
@@ -4293,9 +4293,9 @@ html body #view#view .ptp .tk2-grp>.tk2-row:hover{background:rgba(255,255,255,.0
 html body #view#view .ptp .tk2-grp>.tk2-row.sel,html body #view#view .ptp .tk2-grp>.tk2-row.open{background:rgba(var(--tL),.1)!important;border-left-color:rgba(var(--tL),.85)!important}
 html.tpl-light body #view#view .ptp .tk2-grp>.tk2-row{background:rgba(120,115,190,.06)}
 /* task list column: its own dark (lighter than the strips), group names on a deeper strip, tasks as a tree on the column itself */
-html body #view#view .ptp .tk2.two .tk2-list{margin:-12px -22px 0 -42px;padding:0 38px 16px 42px;background:rgba(0,0,0,.06);align-self:stretch}
-html body #view#view .ptp .tk2.two .tk2-list::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(var(--ptpb,0px) + 8px);background:rgba(0,0,0,.06);pointer-events:none}
-html body #view#view .ptp .tk2-list .tk2-gh{margin:0 -38px 0 -42px;padding:11px 38px 11px 42px!important;width:calc(100% + 80px);background:rgba(0,0,0,.065);border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05)}
+html body #view#view .ptp .tk2.two .tk2-list{margin:-12px -22px 0 -42px;padding:0 38px 16px 42px;background:rgba(255,255,255,.07);align-self:stretch}
+html body #view#view .ptp .tk2.two .tk2-list::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(var(--ptpb,0px) + 8px);background:rgba(255,255,255,.07);pointer-events:none}
+html body #view#view .ptp .tk2-list .tk2-gh{margin:0 -38px 0 -42px;padding:11px 38px 11px 42px!important;width:calc(100% + 80px);background:rgba(0,0,0,.2);border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05)}
 html body #view#view .ptp .tk2-list .tk2-grp:first-of-type .tk2-gh{padding-right:78px!important}
 html body #view#view .ptp .tk2-list .tk2-grp{margin:0 0 14px}
 html body #view#view .ptp .tk2-list .tk2-grp:first-of-type .tk2-gh{border-top:0}
@@ -4308,7 +4308,7 @@ html.phone body #view#view .ptp .tk2-list .tk2-gh{margin:0 -15px;padding:11px 15
 html.phone body #view#view .ptp .tk2-list .tk2-grp:first-of-type .tk2-gh{padding-right:56px!important}
 html.phone body #view#view .ptp .tk2-list>.tk2-new-l{right:15px}
 /* the dark media backdrop covers the whole top half of the open task: from the column's top edge (title included) down to the timer bar, side to side */
-html body #view#view .tk2.two .tk2-side .tk2-thr-h,html body #view#view .tk2.two .tk2-side .tk2-media{background:rgba(0,0,0,.14)!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.14)!important}
+html body #view#view .tk2.two .tk2-side .tk2-thr-h,html body #view#view .tk2.two .tk2-side .tk2-media{background:rgba(0,0,0,.2)!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.2)!important}
 html body #view#view .tk2.two .tk2-side .tk2-thr-h{clip-path:inset(-22px -43px -16px -24px)}
 html body #view#view .tk2.two .tk2-side .tk2-media{clip-path:inset(0 -43px 0 -24px);border-radius:0!important}
 html body #view#view .tk2.two .tk2-side .tk2-media::before{display:none}
@@ -4317,7 +4317,7 @@ html.phone body #view#view .tk2.two .tk2-side .tk2-media{clip-path:inset(0 -35px
 /* gallery row under the player: its own dark tray, exactly the player's width, attached to it */
 html body #view#view .tk2-side .att-theater{gap:0!important}
 html body #view#view .tk2-side .att-theater .att-stage{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
-html body #view#view#view .tk2-side .att-theater .att-strip{background:rgba(0,0,0,.14)!important;padding:8px!important;margin:0!important;gap:8px!important;border-radius:0 0 10px 10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+html body #view#view#view .tk2-side .att-theater .att-strip{background:rgba(0,0,0,.2)!important;padding:8px!important;margin:0!important;gap:8px!important;border-radius:0 0 10px 10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 /* Dashboard calendar panel: its border (drawn on ::after) was switched off with the old divider — give it a real border that follows the theme's border setting */
 html:not(.phone):not(.tpl-bd-none):not(.tpl-bd-dark) body #view#view#view .panel:has(+ .cal-tab){border:1px solid rgba(255,255,255,.11)!important}
 html.tpl-bd-dark:not(.phone) body #view#view#view .panel:has(+ .cal-tab){border:1px solid rgba(0,0,0,.7)!important}
@@ -4326,12 +4326,21 @@ html body #view#view#view#view .panel.cs-combo>.cs{margin:-16px -18px 0!importan
 html body #view#view .panel.cs-combo>.cs-split{margin-top:0!important}
 html.phone body #view#view#view#view .panel.cs-combo>.cs{margin:-11px -11px 0!important;padding:11px 11px 14px!important}
 html.tpl-light body #view#view#view#view .panel.cs-combo>.cs{background:rgba(120,115,190,.08)!important}
+/* every title strip one colour: Meals today / Your usuals were near-black */
+html body #view#view#view#view .panel>.ph.bp-h{background:rgba(0,0,0,.18)!important}
+html body #view#view#view#view#view[data-tab="fuel"]>.bpan>.ph.bp-h{height:52px!important;min-height:52px!important;box-sizing:border-box!important;align-items:center!important;padding-top:0!important;padding-bottom:0!important}
+html body #view#view#view#view#view[data-tab="fuel"]>.bpan>.ph.bp-h>*{margin-top:0!important;margin-bottom:0!important}
+html body #view#view#view#view#view[data-tab="fuel"]>.bpan>.ph.bp-h .bmode{margin-top:0!important;margin-bottom:0!important}
+html:not(.phone) body #view#view#view#view#view[data-tab="dash"] .panel.holopanel>.ph{height:40px!important;min-height:40px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;align-items:center!important}
+/* one spacing everywhere on iPad / computer: the gap setting (15px by default) between panels, rows and columns, every tab */
+html.gap-in:not(.phone) body #view#view#view>:not(.dhead):not(.bstick-s)+:not(.foot):not(.ptp-below):not(.bstick){margin-top:var(--gin)!important}
+html.gap-in:not(.phone) body #view#view#view>:is(.passtop,.dcal-row,.grid,.pgrid,.figtop){gap:var(--gin)!important}
 html body #view .panel.ptp{position:relative}
 html body #view .panel.ptp>.ptp-strip{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(0,0,0,.18);border-bottom:0}
 html body #view .panel.ptp>:not(.ptp-strip){position:relative;z-index:1}
 html body #view .panel.ptp>.pd-danger{z-index:2;background:none!important}
 html body #view .panel.ptp:has(.tk2.two)>.pd-danger{border-top-color:transparent!important}
-html body #view#view .tk2.two .tk2-side::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--ptpb,0px);background:rgba(0,0,0,0);box-shadow:-1px 0 0 rgba(255,255,255,.06);pointer-events:none}   /* carries the dark column on to the bottom of the panel */
+html body #view#view .tk2.two .tk2-side::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--ptpb,0px);background:rgba(255,255,255,.12);box-shadow:-1px 0 0 rgba(255,255,255,.06);pointer-events:none}   /* carries the dark column on to the bottom of the panel */
 html.tpl-light body #view .panel.ptp>.ptp-strip{background:rgba(120,115,190,.08);border-bottom-color:rgba(120,115,170,.14)}
 html body #view#view .psum .psm-pl{max-height:186px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}   /* fixed height: more projects scroll inside */
 html body #view#view .psum>.psm-plan{margin:14px -18px -18px;padding:16px 18px 18px;background:rgba(0,0,0,.18);border-top:1px solid rgba(255,255,255,.08)}   /* strip from "Where you planned your time" to the bottom of the panel */
@@ -4339,6 +4348,13 @@ html.phone body #view#view .psum>.psm-plan{margin:12px -11px -11px;padding:14px 
 html.tpl-light body #view#view .psum>.psm-plan{background:rgba(120,115,190,.08);border-top-color:rgba(120,115,170,.14)}
 html.phone body #view#view .psum>.psm-band{margin:-11px -11px 12px;padding:11px 11px 14px}
 html.tpl-light body #view#view .psum>.psm-band{background:rgba(120,115,190,.08);border-bottom-color:rgba(120,115,170,.14)}
+html body #view#view#view .psum>.psm-band:has(+.psm-sec:not(.psm-plan)){margin-bottom:0;border-bottom:0}
+html body #view#view#view .pleft .ptabs-in{background:rgba(0,0,0,.18)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.tpl-light body #view#view#view .pleft .ptabs-in{background:rgba(120,115,190,.08)!important}
+html body #view#view#view .psum>.psm-band+.psm-sec:not(.psm-plan){margin-top:calc(-1 * var(--psg,18px))}
+html body #view#view#view .psum>.psm-band+.psm-sec:not(.psm-plan)>.psm-l:first-child{margin:0 -18px;padding:4px 18px 12px;background:rgba(0,0,0,.18)}
+html.phone body #view#view#view .psum>.psm-band+.psm-sec:not(.psm-plan)>.psm-l:first-child{margin:0 -11px;padding:2px 11px 10px}
+html.tpl-light body #view#view#view .psum>.psm-band+.psm-sec:not(.psm-plan)>.psm-l:first-child{background:rgba(120,115,190,.08)}
 html.phone body #view#view#view .bpx .bpx-r.inc .bpx-t b{color:inherit}   /* income names plain like expenses; the amount carries the faint group colour */
 /* preview banner */
 #pvBar{display:none}
@@ -11914,7 +11930,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1089",APPT="2026-11-29T06:25:00Z";   /* APPT: when this update was made */
+const APPV="1091",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
