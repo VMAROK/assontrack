@@ -324,6 +324,11 @@ html.tpl-light body #view#view#view[data-tab="fuel"] .panel.holopanel{isolation:
 html.tpl-light body #view#view#view[data-tab="fuel"] .panel.holopanel::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;border-radius:inherit!important;pointer-events:none;z-index:-1!important;background:radial-gradient(70% 55% at 50% 45%,rgba(120,150,230,.28),rgba(120,150,230,0) 70%),linear-gradient(165deg,rgba(236,241,255,.84),rgba(206,218,252,.66))!important;-webkit-mask:none!important;mask:none!important;filter:none!important}
 /* Light theme: panel edges shine — bright rim on top and left, a soft glow around (like the mockup) */
 html.tpl-light body #view#view#view#view#view .panel:not(.panel .panel):not(.holopanel),html.tpl-light body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel{border:1px solid rgba(255,255,255,.95)!important;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,1),inset -1px -1px 0 rgba(255,255,255,.55),inset 0 0 22px rgba(255,255,255,.45),0 0 0 1px rgba(200,208,245,.35),0 0 26px -4px rgba(190,200,255,.55),0 24px 50px -20px rgba(60,70,140,.32),0 6px 16px -8px rgba(60,70,140,.22)!important}
+
+/* Light theme, Dashboard + Passions: the figure is taller and bigger — the picture fills a taller frame (scaled up, centred) */
+html.tpl-light.tpl-light body #view:not([data-tab="fuel"])#view#view#view#view#view#view#view#view#view .panel.holopanel::before{aspect-ratio:586/730!important;background-size:auto 100%!important;background-position:center top!important}
+html.tpl-light.tpl-light body #view:not([data-tab="fuel"])#view#view#view#view .holopanel .holo3d{aspect-ratio:586/730!important}
+html.tpl-light.tpl-light body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel>.ph{padding-top:5%!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12371,7 +12376,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1125",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1126",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
