@@ -805,7 +805,7 @@ aside{background:rgba(5,10,26,.82)!important;backdrop-filter:blur(10px);-webkit-
 .slotform .ef-title .x{font-size:20px}
 .slot .slot-main,.slot .slot-main:disabled{color:var(--fg);opacity:1}
 .slot .slot-main .sl-time,.slot .slot-main .sl-time b{color:var(--fg)}
-.t-short,.sl-dur{display:none}
+.t-short,.sl-dur,.t-tiny{display:none}
 .week:not(.rows) .t-full,.week:not(.rows) .sl-time i{display:none}
 .week:not(.rows) .slot .slot-main b.t-short{display:inline;font-size:12px;font-weight:700;white-space:normal;letter-spacing:-.01em}
 .week:not(.rows) .sl-dur{white-space:nowrap;display:inline-block;margin-right:auto;font-style:normal;font-size:11px;font-weight:600;color:var(--muted);background:rgba(var(--lr),.12);border-radius:99px;padding:1px 7px;align-self:center}
@@ -4372,6 +4372,7 @@ html.tpl-light body #view#view#view#view .panel.bmi-fuel>.ph:first-child{backgro
 /* weekly schedule (on the panel): title, dates, totals, layout and Open share one row; the week fills the rest of the panel */
 .seg2 .sl-i{display:none}
 html body #view#view#view .panel.cs-combo{display:flex!important;flex-direction:column}
+html body #view#view#view .panel.cs-combo>.cs{grid-template-columns:minmax(0,1fr)!important}
 html body #view#view#view .panel.cs-combo>.psched{flex:1 1 auto;display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;align-items:center;align-content:stretch}
 html body #view#view#view .panel.cs-combo>.psched>.psched-h,html body #view#view#view .panel.cs-combo>.psched>.wknav{display:contents!important}
 html body #view#view#view .panel.cs-combo>.psched>*{grid-column:1/-1}
@@ -4383,12 +4384,11 @@ html body #view#view#view .panel.cs-combo>.psched>.wknav>.seg2{grid-column:4;gri
 html body #view#view#view .panel.cs-combo>.psched>.psched-h>.psq-open{grid-column:5;grid-row:1}
 html body #view#view#view .panel.cs-combo>.psched>.wkqs{grid-row:2;margin-top:12px}
 html body #view#view#view .panel.cs-combo>.psched>.week{grid-row:3;align-self:stretch;margin-top:14px!important}
-html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows){grid-auto-rows:1fr}
+html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows){grid-auto-rows:minmax(max-content,auto)!important;grid-template-rows:none!important;align-content:stretch!important;align-items:stretch!important}
 html:not(.phone) body #view#view#view .panel.cs-combo>.psched{flex:1 1 0;min-height:0}
 html.phone body #view#view#view .panel.cs-combo>.psched>.week{max-height:400px;overflow-y:auto!important;overscroll-behavior:contain}
 html:not(.phone) body #view#view#view .passtop>.panel.cs-combo,html:not(.phone) body #view#view#view .pgrid .panel.cs-combo{contain:size}
 html:not(.phone) body #view#view#view .panel.cs-combo>.psched>.week{min-height:0;max-height:100%;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
-html:not(.phone) body #view#view#view .panel.cs-combo>.psched>.week:not(.rows){grid-auto-rows:minmax(100%,auto)}
 html body #view#view#view .panel.cs-combo>.psched>.wknav>.wsum{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 html body #view#view#view .panel.cs-combo>.psched>.week.rows{align-self:start}
 html body #view#view#view .panel.cs-combo>.psched>.howlog{margin-top:12px;grid-row:4}
@@ -4410,6 +4410,34 @@ html.phone body #view#view#view .panel.cs-combo>.psched{grid-template-rows:auto 
 html.phone body #view#view#view .panel.cs-combo>.psched>.wkqs{grid-row:3}
 html.phone body #view#view#view .panel.cs-combo>.psched>.week{grid-row:4}
 @media (max-width:1099px){html:not(.phone) body #view#view#view#view .dcal-row>.cal-tab{grid-column:1/-1!important;justify-self:stretch!important;width:auto!important;max-width:none!important;margin:17px 0 0!important}}
+/* phone week, columns: one compact chip per slot that always fits its day */
+html.phone body .week.week:not(.rows)>.wday{padding:0 3px 6px!important;min-width:0!important;overflow:clip}
+html.phone body .week.week:not(.rows) .slot{width:100%!important;min-width:0!important;max-width:100%!important;flex:none!important;margin:0 0 5px!important}
+html.phone body .week.week:not(.rows) .slot .slot-main{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;padding:6px 2px 6px 4px!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;text-align:center!important;border-radius:8px!important;overflow:hidden}
+html.phone body .week.week:not(.rows) .slot .slot-main b.t-full,html.phone body .week.week:not(.rows) .slot .slot-main b.t-short,html.phone body .week.week:not(.rows) .slot .sl-pt{display:none!important}
+html.phone body .week.week:not(.rows) .slot .slot-main b.t-tiny{display:block!important;width:100%;font-size:11px!important;line-height:1.15!important;font-weight:700!important;white-space:nowrap!important;overflow:hidden;text-overflow:clip;letter-spacing:-.03em!important;margin:0!important}
+html.phone body .week.week:not(.rows) .slot .sl-pg{display:block!important;width:80%!important;height:3px!important;margin:0!important}
+html.phone body .week.week:not(.rows) .wnone{font-size:12px!important;padding:4px 0!important}
+html.phone body .week.week:not(.rows) .dayadd{width:100%!important;min-width:0!important;box-sizing:border-box!important;margin-top:auto!important}
+html.phone body #view#view#view .panel.cs-combo>.psched{row-gap:0!important}
+html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows)>.wday{display:flex!important;flex-direction:column!important}
+html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows)>.wday>.dayadd{margin-top:auto!important}
+html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows)>.wday>*{flex-shrink:0!important}
+html:not(.phone) body #view#view#view .panel.cs-combo>.psched>.week:not(.rows)>.wday>.wdh{margin:-6px -5px 2px!important;padding:6px 10px 6px!important}
+html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows)>.wday.now>.wdh{background:linear-gradient(rgba(76,201,255,.07),rgba(76,201,255,.07)),rgb(11,17,32);box-shadow:inset 0 2px 0 var(--cyan)}
+html.phone body .week.week:not(.rows)>.wday{border:0!important;border-right:1px solid rgba(var(--lr),.14)!important;border-radius:0!important}
+html.phone body .week.week:not(.rows)>.wday:last-child{border-right:0!important}
+html.phone body #view#view#view .panel.cs-combo>.psched>.week:not(.rows)>.wday>.wdh{margin-left:-3px!important;margin-right:-3px!important;padding-left:3px!important;padding-right:3px!important}
+html.phone body .week.week:not(.rows)>.wday.now{background:rgba(76,201,255,.07)!important}
+html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows)>.wday>.wdh{position:sticky;top:0;z-index:2;background:rgb(11,17,32)}
+html.tpl-light body #view#view#view .panel.cs-combo>.psched>.week:not(.rows)>.wday>.wdh{background:var(--card,#fff)}
+html.phone body #view#view#view .panel.cs-combo>.psched>.week:not(.rows)>.wday>.wdh{padding-top:6px!important;margin-bottom:6px!important}
+html.phone body .week.week:not(.rows) .slot .slot-main b.t-tiny>span{display:block}
+html.phone body .week.week:not(.rows) .slot .slot-main b.t-tiny>.tt-e{font-size:10px;font-weight:600;opacity:.75;margin-top:1px}
+html.phone body #view#view#view .panel.cs-combo .wsum-h{display:none}
+html.phone body #view#view#view .panel.cs-combo>.psched>.wknav>small,html.phone body #view#view#view .panel.cs-combo>.psched>.wknav>.wsum{margin-top:8px!important}
+html.phone body #view#view#view .panel.cs-combo>.psched>.wkqs:empty{display:none}
+html.phone body #view#view#view .panel.cs-combo>.psched>.week{margin-top:12px!important}
 html body #view#view#view .pleft .ptabs-in{background:rgba(0,0,0,.18)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.tpl-light body #view#view#view .pleft .ptabs-in{background:rgba(120,115,190,.08)!important}
 html body #view#view#view .psum>.psm-band+.psm-sec:not(.psm-plan){margin-top:calc(-1 * var(--psg,18px))}
@@ -11116,6 +11144,8 @@ document.addEventListener("change",e=>{const f=e.target.closest&&e.target.closes
 const slAmt=sl=>sl.dur?fmtH(sl.dur):slRange(sl.start,sl.end);
 const slFreq=(sl,full)=>sl.once?(full?"One time":"Once"):isMo(sl)?"Every month":isWk(sl)?"Every week":sl.grp?"Every day":"Every "+(full?DAYSF:DAYS)[sl.day];
 const slLabel=sl=>sl.dur?`${slFreq(sl)} · ${fmtH(sl.dur)}`:slRange(sl.start,sl.end);
+/* phone columns: start over end, e.g. "6a" / "7:30a"; or "1h" for an hours goal */
+const tinyLab=sl=>{if(sl.dur&&!sl.start)return fmtH(sl.dur);const t=x=>{if(!x)return "";let[h,m]=x.split(":").map(Number);const ap=h>=12?"p":"a";h=h%12||12;return h+(m?":"+String(m).padStart(2,"0"):"")+ap};return `<span>${t(sl.start)}</span>${sl.end?`<span class="tt-e">${t(sl.end)}</span>`:""}`};
 const slLabelS=sl=>sl.dur?`${sl.once?"Once":isMo(sl)?"Monthly":isWk(sl)?"Weekly":sl.grp?"Daily":DAYS[sl.day]}\u202f·\u202f${fmtH(sl.dur)}`:slShort(sl.start,sl.end);
 const slShort=(a,b)=>`${fmtTime(a).replace(/\s+/,"\u202f")}–${fmtTime(b).replace(/\s+/,"\u202f")}`;
 const slRange=(a,b)=>{const A=fmtTime(a),B=fmtTime(b),mA=A.match(/^(.*?)\s*([AP]\.?M\.?)$/i),mB=B.match(/^(.*?)\s*([AP]\.?M\.?)$/i);return mA&&mB&&mA[2]===mB[2]?`<span class="nw">${mA[1]}–</span><wbr><span class="nw">${B}</span>`:`<span class="nw">${A} –</span><wbr> <span class="nw">${B}</span>`};
@@ -11133,15 +11163,15 @@ function schedView(d,p){
       if(st==="missed")missN++;
       const can=st==="open"||st==="done";
       const msg={done:`✓ Done · undo until ${clock(t.close)}`,donelocked:"✓ Done",open:`Log now · until ${clock(t.close)}`,upcoming:ds===today()?`Opens ${clock(t.open)}`:sl.once?"One time":"Coming up",missed:"✗ Missed",none:sl.from&&ds<sl.from?`Starts ${fmtDate(sl.from)}`:"Not scheduled yet"}[st];
-      return `<div class="slot st-${st}" title="${esc(msg)}"><button class="slot-main${selSlot&&selSlot.id===sl.id&&selSlot.ds===ds?" sel":""}" data-selslot="${sl.id}:${ds}" aria-expanded="${!!(selSlot&&selSlot.id===sl.id&&selSlot.ds===ds)}" aria-label="${sl.dur?fmtH(sl.dur)+" at any time":fmtTime(sl.start)+" to "+fmtTime(sl.end)}. ${esc(msg)}. Tap for details"><b class="t-full">${slLabel(sl)}</b><b class="t-short">${slLabelS(sl)}</b>${sl.dur&&st!=="none"?(lg=>lg>0?`<span class="sl-pg" title="${fmtH(lg)} of ${fmtH(sl.dur)}"><i style="width:${Math.min(100,lg/sl.dur*100).toFixed(0)}%"></i></span><small class="sl-pt">${fmtH(lg)} of ${fmtH(sl.dur)}</small>`:"")(dayLogged(d,p,sl,ds)):""}</button></div>`}).join("");
-    const wk1=ymd(mon),wq=slots.filter(isWk).map(sl=>{const st=slotState(d,p,sl,wk1);if(st==="none")return "";const on=selSlot&&selSlot.id===sl.id;return `<div class="slot st-${st} wkslot"><button class="slot-main${on?" sel":""}" data-selslot="${sl.id}:${wk1}" aria-label="${fmtH(sl.dur)} this ${pw(sl)}. Tap for details"><b class="t-full">${slLabel(sl)}</b><b class="t-short">${slLabelS(sl)}</b></button></div>`}).join("");
+      return `<div class="slot st-${st}" title="${esc(msg)}"><button class="slot-main${selSlot&&selSlot.id===sl.id&&selSlot.ds===ds?" sel":""}" data-selslot="${sl.id}:${ds}" aria-expanded="${!!(selSlot&&selSlot.id===sl.id&&selSlot.ds===ds)}" aria-label="${sl.dur?fmtH(sl.dur)+" at any time":fmtTime(sl.start)+" to "+fmtTime(sl.end)}. ${esc(msg)}. Tap for details"><b class="t-full">${slLabel(sl)}</b><b class="t-short">${slLabelS(sl)}</b><b class="t-tiny">${tinyLab(sl)}</b>${sl.dur&&st!=="none"?(lg=>lg>0?`<span class="sl-pg" title="${fmtH(lg)} of ${fmtH(sl.dur)}"><i style="width:${Math.min(100,lg/sl.dur*100).toFixed(0)}%"></i></span><small class="sl-pt">${fmtH(lg)} of ${fmtH(sl.dur)}</small>`:"")(dayLogged(d,p,sl,ds)):""}</button></div>`}).join("");
+    const wk1=ymd(mon),wq=slots.filter(isWk).map(sl=>{const st=slotState(d,p,sl,wk1);if(st==="none")return "";const on=selSlot&&selSlot.id===sl.id;return `<div class="slot st-${st} wkslot"><button class="slot-main${on?" sel":""}" data-selslot="${sl.id}:${wk1}" aria-label="${fmtH(sl.dur)} this ${pw(sl)}. Tap for details"><b class="t-full">${slLabel(sl)}</b><b class="t-short">${slLabelS(sl)}</b><b class="t-tiny">${tinyLab(sl)}</b></button></div>`}).join("");
     return `<div class="wday${ds===today()?" now":""}${ss||wq?"":" free"}"><div class="wdh" data-swin role="button" tabindex="0" title="Open the schedule in a window">${dn}<small>${dt.getDate()}</small></div>${wq}${ss||(wq?"":addDay===i&&!narrow?"":`<div class="wnone">Nothing scheduled</div>`)}${addDay===i&&!narrow?dayForm(i,ds):`<button class="dayadd${addDay===i?" on":""}" data-addday="${i}" aria-label="Add a time slot on ${dn}" title="Add a time slot on ${dn}">+</button>`}</div>`});
   const wk0=ymd(mon),wkRow=(()=>{const q=slots.filter(isWk).map(sl=>{const st=slotState(d,p,sl,wk0);if(st==="none")return "";const lg=wkLogged(d,p,sl,wk0),on=selSlot&&selSlot.id===sl.id;planned+=sl.dur;doneM+=Math.min(lg,sl.dur);if(st==="done"||st==="donelocked")doneN++;
       return `<button class="wkq st-${st}${on?" sel":""}" data-selslot="${sl.id}:${wk0}" aria-expanded="${!!on}" aria-label="${fmtH(sl.dur)} this ${pw(sl)}, ${fmtH(lg)} logged. Tap for details"><b>${slFreq(sl)} · ${fmtH(sl.dur)}</b><span class="wkq-bar"><i style="width:${Math.min(100,lg/sl.dur*100).toFixed(1)}%"></i></span><small>${lg>=sl.dur?"✓ Done":fmtH(lg)+" logged · "+fmtH(sl.dur-lg)+" to go"}</small></button>`}).join("");return q?`<div class="wkqs">${q}</div>`:""})();   /* progress only: every input lives inside the days */
   const label=wkOff===0?"This week":wkOff===-1?"Last week":wkOff===1?"Next week":`${fmtDate(ymd(mon))} – ${fmtDate(ymd(end))}`;
   return `<div class="wknav"><b>This week</b><small>${fmtDate(ymd(mon))} – ${fmtDate(ymd(end))}</small>
      <span class="seg2" role="group" aria-label="Layout"><button data-slay="rows" aria-pressed="${lay==="rows"}" title="Rows" aria-label="Rows"><svg class="sl-i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sl-t">Rows</span></button><button data-slay="cols" aria-pressed="${lay==="cols"}" title="Columns" aria-label="Columns"><svg class="sl-i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/></svg><span class="sl-t">Columns</span></button></span>
-     <span class="wsum">${slots.length?`${doneN} done${missN?` · <b class="miss">${missN} missed</b>`:""} · ${fmtH(doneM)} of ${fmtH(planned)}`:"No time slots yet"}</span></div>
+     <span class="wsum">${slots.length?`${doneN} done${missN?` · <b class="miss">${missN} missed</b>`:""}<span class="wsum-h"> · ${fmtH(doneM)} of ${fmtH(planned)}</span>`:"No time slots yet"}</span></div>
    ${wkRow}<div class="week${lay==="rows"?" rows":""}">${cols.join("")}</div>${addDay!=null&&addDay!=="wk"&&narrow?(()=>{const dt=new Date(mon);dt.setDate(dt.getDate()+addDay);return dayForm(addDay,ymd(dt),true)})():""}${slots.length||addDay!=null?"":`<p class="note" style="text-align:center;margin:10px 0 0">No time slots yet. Tap + under a day to add one.</p>`}
    ${(()=>{const _h=slotDetail(d,p)+(()=>{const sl=(p.slots||[]).find(x=>x.id===editSlot);if(!sl)return "";if(isWk(sl))return `<form class="slotform editform" id="slotEditForm"><div class="ef-title">Edit ${pw(sl)}ly goal</div><label>Hours per ${pw(sl)} (h:mm)<input id="seH" inputmode="numeric" maxlength="5" autocomplete="off" value="${String(Math.floor(sl.dur/60)).padStart(2,"0")+":"+String(sl.dur%60).padStart(2,"0")}"></label><label>Ends<input id="seU" type="date" value="${sl.until||""}" min="${today()}"></label><div class="ef-btns"><button class="btn">Save</button><button type="button" class="mv" data-editslot="${sl.id}">Cancel</button></div><p class="note" style="grid-column:1/-1;margin:0">The new amount applies to this ${pw(sl)} and every ${pw(sl)} after. Leave Ends empty to keep it going.</p></form>`;const fr=sl.once||((sl.from&&sl.from>today())?sl.from:today());
      return `<form class="slotform editform" id="slotEditForm"><div class="ef-title">Edit time slot</div>
@@ -11994,7 +12024,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1096",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1097",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
