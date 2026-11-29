@@ -85,6 +85,15 @@ html.tpl-light.phone body #view#view .panel.wahead.wa-ag{padding:16px 14px 14px!
 html.tpl-light.phone .wa-ag .ag-d span{font-size:11.5px}
 html.tpl-light.phone .wa-ag .ag-tx{font-size:13.5px}
 html.tpl-light.phone .wa-ag .ag-r{gap:9px;padding:8px 10px 8px 13px}
+
+/* Light theme: This week keeps its week grid; only the panel looks like the frosted agenda card */
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag){padding:20px 22px 20px!important;border-radius:22px!important;background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(240,238,250,.56))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:0 18px 40px -18px rgba(90,80,150,.28),inset 0 1px 0 rgba(255,255,255,.92)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);overflow:hidden}
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag)>.bstrip{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px;margin:0 0 14px!important;padding:0!important;height:auto!important;min-height:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;border:0!important}
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag)>.bstrip>b{font-size:24px!important;font-weight:700!important;letter-spacing:-.02em!important;color:#1d1d2b!important;text-transform:none!important}
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag)>.bstrip>i{font-style:normal!important;font-size:13.5px!important;font-weight:500!important;color:#2b2b3a!important;padding:7px 16px!important;border-radius:999px!important;background:rgba(255,255,255,.7)!important;border:1px solid rgba(120,115,170,.16)!important;white-space:nowrap;margin:0!important}
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag)>.wa-grid{margin:0!important;border-radius:16px!important;background:rgba(255,255,255,.78)!important;border:1px solid rgba(120,115,170,.12)!important;overflow:hidden}
+html.tpl-light.phone body #view#view#view .panel.wahead:not(.wa-ag){padding:16px 14px!important}
+html.tpl-light.phone body #view#view#view .panel.wahead:not(.wa-ag)>.bstrip>b{font-size:20px!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -6491,7 +6500,7 @@ function weekAhead(d){const mon=monday(0),AG=[];const days=WKO.map(i=>{const dn=
     const TK=it.filter(x=>x.src==="p"&&x.k!=="96"),nT=TK.length,nD=TK.filter(x=>x.st==="done"||x.st==="donelocked").length,nM=TK.filter(x=>x.st==="missed").length;
     const don=!nT?"":(()=>{const C=2*Math.PI*15.5,fd=nD/nT,fm=nM/nT;return `<svg class="wa-don" viewBox="0 0 36 36" aria-hidden="true"><circle class="wd-t" cx="18" cy="18" r="15.5"/>${fd?`<circle class="wd-d${nD===nT?" all":""}" cx="18" cy="18" r="15.5" stroke-dasharray="${(fd*C).toFixed(2)} ${C.toFixed(2)}"/>`:""}${fm?`<circle class="wd-m" cx="18" cy="18" r="15.5" stroke-dasharray="${(fm*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-fd*C).toFixed(2)}"/>`:""}</svg>`})();
     return `<div class="wa-day${ds===today()?" now":""}${ds<today()?" past":""}${nT?" has-don":""}"${nT?` aria-label="${dn} ${dt.getDate()}: ${nD} of ${nT} tasks done${nM?", "+nM+" missed":""}"`:""}><div class="wa-h">${dn}<small>${don}<span class="wd-n">${dt.getDate()}</span></small></div>${it.length?it.map(x=>`<div class="wa-it st-${x.st==="donelocked"?"done":x.st} src-${x.src||"p"}${x.go?" tap":""}${x.wkg?" wa-wkg":""}" title="${esc(x.n)}"${x.go?` data-waslot="${x.go}" role="button" tabindex="0"`:""}><small>${x.t}</small><span>${x.st==="missed"?'<svg class="wa-x" viewBox="0 0 12 12" aria-label="Missed"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="#ff4d5e" stroke-width="2.4" stroke-linecap="round"/></svg>':x.st==="done"||x.st==="donelocked"?'<svg class="wa-x" viewBox="0 0 12 12" aria-label="Done"><path d="M2 6.5l2.6 2.6L10 3.5" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':""}${esc(x.n)}</span>${x.a?`<em class="wa-amt${x.inc?" pos":""}">${x.a}</em>`:""}</div>`).join(""):`<div class="wa-none">Free</div>`}</div>`});
-  if(typeof tplOf==="function"&&(tplOf()||{}).id==="light")return waAgenda(AG,mon);
+  /* was (v1103): Light theme swapped the week grid for an agenda list — if(light)return waAgenda(AG,mon); the user wants only the panel styling */
   return `<div class="panel wahead bstrip-p"><div class="bstrip"><b>This week</b><i>${fmtDate(ymd(mon))} – ${fmtDate(ymd(new Date(mon.getTime()+6*864e5)))}</i></div>${""/* was: weekly-goal strip above the days ("Xh of 5h this week" chips) — removed; the days now take that space */}<div class="wa-grid">${days.join("")}${wkTracks(d,mon)}</div></div>`}
 /* weekly goals ("5h a week"): a track across the whole week under the day strip — fill = time logged so far, a notch = where you'd need to be by today to stay on pace, dots = the days you logged */
 function wkTracks(d,mon){try{const DS=WKO.map(i=>{const x=new Date(mon);x.setDate(x.getDate()+wkD(i));return ymd(x)}),T=today(),ti=DS.indexOf(T);let goal=0,got=0,n=0,nDone=0;const per=DS.map(()=>0);
@@ -12092,7 +12101,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1103",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1104",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
