@@ -329,6 +329,35 @@ html.tpl-light body #view#view#view#view#view .panel:not(.panel .panel):not(.hol
 html.tpl-light.tpl-light body #view:not([data-tab="fuel"])#view#view#view#view#view#view#view#view#view .panel.holopanel::before{aspect-ratio:586/730!important;background-size:auto 100%!important;background-position:center top!important}
 html.tpl-light.tpl-light body #view:not([data-tab="fuel"])#view#view#view#view .holopanel .holo3d{aspect-ratio:586/730!important}
 html.tpl-light.tpl-light body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel>.ph{padding-top:5%!important}
+
+/* ===== Light theme = lavender (per the user's mockups): lavender page, ginkgo leaves at the top right, lavender-frosted panels, purple accents ===== */
+html.tpl-light{--lv:#8b6cf0;--lv2:#7454e0;--lvt:rgba(139,108,240,.14);--lvink:#1c1640}
+html.tpl-light.tpl-light body #tplbg#tplbg,html.tpl-light.tpl-light body,html.tpl-light.tpl-light{background:radial-gradient(60% 50% at 0% 100%,rgba(220,205,250,.5),transparent 70%),linear-gradient(180deg,#efeafd 0%,#e8e2fb 55%,#eae5fc 100%),#ebe6fc!important;background-attachment:fixed!important}
+/* ginkgo leaves fade into the page at the top right (masked, so no hard edge) */
+html.tpl-light.tpl-light body #tplbg#tplbg::after{content:"";position:absolute;top:0;right:0;width:min(62vw,980px);height:min(50vh,440px);pointer-events:none;background:url("light-leaf.jpg") right top/cover no-repeat;-webkit-mask-image:radial-gradient(120% 115% at 100% 0%,#000 38%,transparent 72%);mask-image:radial-gradient(120% 115% at 100% 0%,#000 38%,transparent 72%);mix-blend-mode:multiply;opacity:.95}
+html.tpl-light.phone body #tplbg#tplbg::after{width:100vw;height:240px}
+html.tpl-light.tpl-light .launch,html.tpl-light.tpl-light .shell,html.tpl-light.tpl-light main{background-color:transparent!important}
+/* panels: lavender frost (replaces the ice-blue frost) */
+html.tpl-light body #view#view#view .panel:not(.panel .panel):not(.holopanel):not(.wahead):not(.bdc)::before{background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.72),rgba(255,255,255,0) 55%),linear-gradient(165deg,rgba(250,248,255,.8),rgba(236,230,255,.6))!important}
+html.tpl-light body #view#view#view#view#view .panel:not(.panel .panel):not(.holopanel),html.tpl-light body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel{box-shadow:inset 1.5px 1.5px 0 #fff,inset -1px -1px 0 rgba(255,255,255,.55),inset 0 0 22px rgba(255,255,255,.45),0 0 0 1px rgba(214,204,250,.4),0 0 26px -4px rgba(200,185,255,.55),0 24px 50px -20px rgba(95,70,180,.28),0 6px 16px -8px rgba(95,70,180,.2)!important}
+html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.wa-grid{background-image:linear-gradient(165deg,rgba(250,247,255,.78),rgba(232,224,255,.55))!important}
+html.tpl-light body #view#view#view[data-tab="fuel"] .panel.holopanel::before{background:radial-gradient(70% 55% at 50% 45%,rgba(150,120,240,.22),rgba(150,120,240,0) 70%),linear-gradient(165deg,rgba(250,248,255,.82),rgba(232,224,255,.64))!important}
+/* text */
+html.tpl-light{--fg:#1c1640}
+html.tpl-light .dhead h1,html.tpl-light .dhead h2,html.tpl-light #view h1{color:var(--lvink)!important}
+/* side nav: active tab is a purple pill with a white icon */
+html.tpl-light .navbtn{color:#2a2450!important}
+html.tpl-light.tpl-light body .navbtn.navbtn[aria-selected="true"]{background-image:linear-gradient(135deg,#a48bf7,#7b5ce6)!important;color:#fff!important;box-shadow:0 8px 20px -8px rgba(123,92,230,.7),inset 0 1px 0 rgba(255,255,255,.35)!important}
+html.tpl-light.tpl-light body .navbtn.navbtn[aria-selected="true"]>svg,html.tpl-light.tpl-light body .navbtn.navbtn[aria-selected="true"]>svg *{color:#fff!important;stroke:#fff!important}
+html.tpl-light aside,html.tpl-light .side{background:rgba(250,248,255,.45)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:rgba(255,255,255,.7)!important}
+/* purple controls */
+html.tpl-light .bd-vsw button[aria-pressed="true"]{background:var(--lv)!important;color:#fff!important}
+html.tpl-light body #view#view#view .dcal-solo .calhead>.cal-add{background:linear-gradient(135deg,#a48bf7,#7b5ce6)!important;box-shadow:0 6px 14px -6px rgba(123,92,230,.7)!important}
+html.tpl-light .seg2 button[aria-pressed="true"],html.tpl-light .seg button[aria-pressed="true"],html.tpl-light [role="tab"][aria-selected="true"]:not(.navbtn){background:var(--lv)!important;color:#fff!important;border-color:transparent!important}
+html.tpl-light .btn:not(.ghost):not(.danger){background:linear-gradient(135deg,#a48bf7,#7b5ce6)!important;color:#fff!important;border-color:transparent!important}
+
+/* Light (lavender): top bar and side nav are see-through lavender glass so the page and leaves show through */
+html.tpl-light.tpl-light body aside#aside,html.tpl-light.tpl-light body .launch aside,html.tpl-light.tpl-light body header.topbar.topbar{background-image:linear-gradient(160deg,rgba(255,255,255,.42),rgba(240,234,255,.3))!important;background-color:transparent!important;-webkit-backdrop-filter:blur(18px) saturate(1.2)!important;backdrop-filter:blur(18px) saturate(1.2)!important;border-color:rgba(255,255,255,.6)!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12376,7 +12405,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1126",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1128",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13186,7 +13215,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     if(H.l>.45){const nl=Math.max(.3,Math.min(.42,H.l-.25));return str(...rgbOf(H.h,Math.min(1,H.s*1.05),nl),Math.max(.75,p.a))}   /* bright accents (neon green, pink…) → deeper shade of the same colour */
     return null}
   const save=(el,prop)=>{const st=el.style;el.__lt=el.__lt||{};if(!(prop in el.__lt))el.__lt[prop]=[st.getPropertyValue(prop),st.getPropertyPriority(prop)];touched.add(el)};
-  const setP=(el,prop,v)=>{save(el,prop);el.style.setProperty(prop,v,"important");const L=el.style.getPropertyValue("--ltp");if(!(" "+L+" ").includes(" "+prop+" "))el.style.setProperty("--ltp",(L+" "+prop).trim())};
+  const setP=(el,prop,v)=>{if((prop==="background-image"||prop==="background-color")&&el.matches&&el.matches("aside,header.topbar"))return;/* lavender: the top bar and side nav keep their see-through glass */save(el,prop);el.style.setProperty(prop,v,"important");const L=el.style.getPropertyValue("--ltp");if(!(" "+L+" ").includes(" "+prop+" "))el.style.setProperty("--ltp",(L+" "+prop).trim())};
   function restore(el){const o=el.__lt;if(o){for(const k in o){const [v,pr]=o[k];if(v)el.style.setProperty(k,v,pr);else el.style.removeProperty(k)}el.__lt=null;touched.delete(el);el.style.removeProperty("--ltp");return}
     /* a copy of an element made while Light was on (some views reuse their old HTML) carries the light colours but not the originals: drop them */
     const L=el.style&&el.style.getPropertyValue("--ltp");if(L){L.trim().split(/\s+/).forEach(k=>el.style.removeProperty(k));el.style.removeProperty("--ltp")}}
@@ -13198,7 +13227,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     els.forEach(restore);
     if(!ON()){PSC.clear();return}
     /* read everything first, then write once: interleaving would make the browser restyle the page after every single change */
-    const SKS="#aotSplash,.holo-wrap,.lk-sw,.tpl-pv,.wp-th,.spl-c,[data-wall],.cal-add",W=[],bgL=new Map();
+    const SKS="#aotSplash,.holo-wrap,.lk-sw,.tpl-pv,.wp-th,.spl-c,[data-wall],.cal-add,.navbtn[aria-selected=\"true\"]>svg",W=[],bgL=new Map();
     const skipTag=/^(CANVAS|IMG|VIDEO|SCRIPT|STYLE|IFRAME|defs|filter|linearGradient|radialGradient|stop|feGaussianBlur|feOffset|feMerge|feMergeNode|feFlood|feComposite|clipPath|mask)$/;
     const baseL=lum(parse(getComputedStyle(document.body).backgroundColor)||{r:238,g:241,b:245});
     const R=els.map(el=>{if(skipTag.test(el.tagName))return null;const skip=!!el.closest(SKS);const cs=getComputedStyle(el);
