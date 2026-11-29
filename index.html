@@ -459,6 +459,15 @@ html:not(.phone) body #view#view#view .pgrid>.pleft{contain:size;min-height:0;di
 html:not(.phone) body #view#view#view .pgrid>.pleft>.panel.pmine{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 html:not(.phone) body #view#view#view .pgrid>.pleft>.panel.pmine>.plist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 html:not(.phone) body #view#view#view .pgrid>.pg-next>.panel.pcal{height:auto!important}
+
+.pm-plan{align-items:center}
+.pm-pl{list-style:none;margin:0;padding:0 4px 0 0;flex:1;min-width:0;max-height:84px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:6px}
+.pm-pl li{display:grid;grid-template-columns:9px minmax(0,1fr) auto auto;align-items:center;gap:7px;font-size:13px}
+.pm-pl li i{width:9px;height:9px;border-radius:50%}
+.pm-pl li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-pl li em{font-style:normal;color:var(--muted)}
+.pm-pl li b{font-weight:600;min-width:42px;text-align:right}
+.pm-pl li.none{display:block;color:var(--muted)}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -11750,7 +11759,11 @@ function passSummary(d){const P=d.passions||[];if(!P.length)return "";const p=P.
   let cells="";for(let k=0;k<lead;k++)cells+=`<i class="pc-c pc-x"></i>`;for(let n=1;n<=nD;n++){const ds=ymd(new Date(Y,Mo,n,12));cells+=`<div class="pc-c${ds===T0?" now":""}${ds>T0?" fut":""}"><em>${n}</em>${dn(dayCnt(ds),ds)}</div>`}
   const gTot=allG,C3=2*Math.PI*30;let acc=0;const pd=gTot?byC.filter(x=>x.g).map(x=>{const f=x.g/gTot,sg=`<circle cx="40" cy="40" r="30" fill="none" stroke="${x.c}" stroke-width="12" stroke-dasharray="${(f*C3).toFixed(2)} ${C3.toFixed(2)}" stroke-dashoffset="${(-acc*C3).toFixed(2)}" transform="rotate(-90 40 40)"><title>${esc(x.n)} ${Math.round(f*100)}%</title></circle>`;acc+=f;return sg}).join(""):"";
   const MN=base.toLocaleDateString("en-US",{month:"long",year:"numeric"});
-  window.__passPlan=`<div class="pm-plan"><div class="pc-pl"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="rgba(var(--lr),.12)" stroke-width="12"/>${pd}</svg><div><b>${gTot?hm(gTot):"0h"}</b><small>planned</small></div></div><div class="pm-plan-t"><b>This week's plan</b><small>${gTot?hm(gTot)+" across your passions":"Nothing planned yet"}</small></div></div>`;
+  /* Passions list panel donut: under All, where this week's planned time goes by category; with a category tab picked, by the passions in it. Scrollable list beside it */
+  {const PAL=["#ff6b8a","#5b8cff","#3ddc84","#ffb547","#a77bff","#2fd4d4","#ff8a4c","#c9d34a"];const cSel=(typeof passCat!=="undefined"&&passCat!=="all")?C.find(c=>c.id===passCat):null;
+   const rows=cSel?P.filter(q=>q.cat===cSel.id).map((q,i)=>({n:q.name,c:PAL[i%PAL.length],g:planM(q)})):byC.map(x=>({n:x.n,c:x.c,g:x.g||0}));const RT=rows.filter(x=>x.g).sort((a,b)=>b.g-a.g),tot=RT.reduce((a,x)=>a+x.g,0),C4=2*Math.PI*30;let ac=0;
+   const segs=RT.map(x=>{const f=x.g/tot,sg=`<circle cx="40" cy="40" r="30" fill="none" stroke="${x.c}" stroke-width="12" stroke-dasharray="${(f*C4).toFixed(2)} ${C4.toFixed(2)}" stroke-dashoffset="${(-ac*C4).toFixed(2)}" transform="rotate(-90 40 40)"/>`;ac+=f;return sg}).join("");
+   window.__passPlan=`<div class="pm-plan"><div class="pc-pl"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="rgba(var(--lr),.12)" stroke-width="12"/>${segs}</svg><div><b>${tot?hm(tot):"0h"}</b><small>planned</small></div></div><ul class="pm-pl">${RT.length?RT.map(x=>`<li><i style="background:${x.c}"></i><span>${esc(x.n)}</span><em>${Math.round(x.g/tot*100)}%</em><b>${hm(x.g)}</b></li>`).join(""):`<li class="none">Nothing planned this week</li>`}</ul></div>`}
   return `<div class="panel psum pcal"><div class="psm-band pc-top"><div class="pc-hr"><div class="pc-hr-h"><b>${esc(p.name)}</b><span>${hm(wm)}${gm?` <i>of ${p.goal}h this week</i>`:` <i>this week</i>`}</span></div><div class="pc-bar"><i style="width:${(gm?pc:(wm?1:0))*100}%"></i></div></div></div>
     <div class="pc-nav"><button type="button" data-pcal="-1" aria-label="Previous month">‹</button><b>${MN}</b><button type="button" data-pcal="1" aria-label="Next month">›</button></div>
     <div class="pc-grid">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(x=>`<span class="pc-w">${x}</span>`).join("")}${cells}</div>
@@ -12518,7 +12531,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1138",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1139",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
