@@ -620,6 +620,32 @@ html body .pj2 .pj2-r.kid:has(>button.pj2-fold) .pj2-sel{padding-left:6px!import
 html body #view,html{overflow-anchor:none}
 
 html body #view#view#view>.scroll-keep{display:block!important;margin:0!important;padding:0!important;border:0!important;flex:none!important;pointer-events:none;background:none!important;box-shadow:none!important}
+
+/* ===== combined Tasks + Projects (workView) ===== */
+.pdetail .ptabs:not(:has([data-ptab]+[data-ptab])){display:none!important}
+html body #view#view#view#view .ptp .tkw .tk2-list .tk2-gh.pjh,html body #view#view#view#view .ptp .tkw .tk2-list .tk2-gh.pjnone{display:flex;align-items:center;gap:6px;padding-left:calc(30px + var(--dep,0) * 16px)!important;cursor:default}
+.tkw .tk2-gh .pj2-fold{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border:0;background:none;color:inherit;padding:0;cursor:pointer;opacity:.8}
+.tkw .tk2-gh .pj2-fold svg{width:14px;height:14px}
+.tkw .tk2-gh .pj2-sel{display:flex;align-items:center;gap:8px;min-width:0;flex:1;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;padding:2px 0;cursor:pointer}
+.tkw .tk2-gh .pj2-sel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkw .tk2-gh .pj2-sel svg{width:16px;height:16px;flex:none;opacity:.75}
+.tkw .tk2-gh>i{font-style:normal;font-size:12px;font-weight:700;opacity:.7}
+.tkw .tk2-gh .pjh-add{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;cursor:pointer;opacity:.75}
+.tkw .tk2-gh .pjh-add svg{width:14px;height:14px}
+.tkw .tk2-grp.on>.tk2-gh .pj2-sel{color:var(--cyan,#4cc9ff)}
+.tkw .pjnone .pjn-t{flex:1;font-weight:700;opacity:.75}
+.tkw .tk2-org .tkw-np{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.tkw .tk2-org .tkw-np svg{width:15px;height:15px}
+.tkw .tkw-pf{margin:8px 0 12px}
+.tkw .pj2.solo{display:block!important;padding:4px 0}
+.tkw .pj2.solo .pj2-rt{border:0!important;padding:0!important;margin:0!important}
+html body .tkw .pj-drop-on{outline:2px solid var(--cyan,#4cc9ff)!important;outline-offset:-2px;background:color-mix(in srgb,var(--cyan,#4cc9ff) 16%,transparent)!important}
+html.tpl-light .tkw .tk2-gh .pjh-add{border-color:rgba(110,90,190,.25);background:rgba(255,255,255,.6)}
+
+html body #view .tkw .tk2-list>.tk2-new{display:none!important}
+html body #view .tkw .tk2-row .tk2-tx small{display:none!important}
+html body #view#view .pdetail .ptabs:not(:has([data-ptab]+[data-ptab])){display:none!important}
+html body #view#view#view#view .ptp .tkw .tk2-list .tk2-grp:first-of-type .tk2-gh{padding-right:38px!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -11676,12 +11702,12 @@ function passHead(d,p){const on=modesOf(p).includes("schedule"),st=passStats(d,p
 function passDetail(d){
   const p=d.passions.find(x=>x.id===selP);if(!p)return "";
   /* const tabs=[...modesOf(p),"tasks","projects"]; — the weekly schedule now has its own panel (passSched) */
-  const tabs=["tasks","projects"];if(!tabs.includes(pTab))pTab=tabs[0];
+  const tabs=["tasks"];if(!tabs.includes(pTab))pTab=tabs[0];   /* Tasks and Projects are one view now (workView) */
   const MN={schedule:"Weekly schedule",tasks:"Tasks",projects:"Projects"},on=modesOf(p).includes("schedule"),st=passStats(d,p);
   return `<div class="panel pdetail" style="margin-top:18px">
     <div class="pd-hero">
     <div class="tabs ptabs" role="tablist">${tabs.map(m=>`<button class="tab" role="tab" data-ptab="${m}" aria-selected="${pTab===m}">${PTI[m]||""}<span>${MN[m]}</span>${m==="tasks"&&(p.tasks||[]).some(t=>!t.doneAt)?` <span class="tcount">${(p.tasks||[]).filter(t=>!t.doneAt).length}</span>`:""}${m==="projects"&&topsOf(d,p).some(x=>prjStats(p,x).status!=="done")?` <span class="tcount">${topsOf(d,p).filter(x=>prjStats(p,x).status!=="done").length}</span>`:""}</button>`).join("")}</div></div>
-    ${/* was: pTab==="tasks"?taskView(d,p):pTab==="projects"?projView(d,p):schedView(d,p) */""}${pTab==="tasks"?(window.taskView2?taskView2(d,p):taskView(d,p)):pTab==="projects"?(window.projView2?projView2(d,p):projView(d,p)):schedView(d,p)}
+    ${/* was: pTab==="tasks"?taskView(d,p):pTab==="projects"?projView(d,p):schedView(d,p) */""}${pTab==="tasks"?(window.workView?workView(d,p):window.taskView2?taskView2(d,p):taskView(d,p)):pTab==="projects"?(window.projView2?projView2(d,p):projView(d,p)):schedView(d,p)}
     <div class="pd-danger">${delOpen?`<form class="delform" id="delForm"><p><b>Delete ${esc(p.name)} for good?</b> This removes all of its logged hours, time slots, tasks and projects. It can't be undone.</p><label><span>Type <code>delete</code> to confirm</span><input id="delIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="delete"></label><div class="del-btns"><button class="btn red" id="delGo" disabled>Delete passion</button><button type="button" class="mv" data-delopen>Cancel</button></div></form>`:`<button class="del-trigger" data-delopen title="Delete this passion" aria-label="Delete ${esc(p.name)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`}</div>
   </div>`;
 }
@@ -12685,7 +12711,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1159",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1160",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13553,11 +13579,11 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go,200);new MutationObserver(()=>requestAnimationFrame(run)).observe(v,{childList:true,subtree:true});addEventListener("resize",run);run()};go()})();</script>
 <script>/* Projects: drag a project onto a project (it becomes its sub-project) or a task onto a project (moves it there); drop on the "Projects" heading = top level / unassigned. Mouse: drag. Touch: press and hold, then drag. */
 (function(){let st=null,swallow=false;
-  const SRC=".pj2 .pj2-r [data-pjsel],.pj2 .pj2-tr[data-pjsel],.pj2 .tk2-row .tk2-main[data-tk2]";
-  const tgtAt=(x,y)=>{if(!st)return null;if(st.ghost)st.ghost.style.display="none";const e=document.elementFromPoint(x,y);if(st.ghost)st.ghost.style.display="";const r=e&&e.closest(".pj2-r,.pj2-tr,.pj2-lh");return r&&r.closest(".pj2")?r:null};
-  const tidOf=r=>{if(!r||r.classList.contains("pj2-lh"))return null;const b=r.matches("[data-pjsel]")?r:r.querySelector("[data-pjsel]");return b?b.dataset.pjsel:null};
+  const SRC=".pj2 .pj2-r [data-pjsel],.pj2 .pj2-tr[data-pjsel],.pj2 .tk2-row .tk2-main[data-tk2],.tkw .tk2-gh [data-pjsel],.tkw .tk2-row .tk2-main[data-tk2]";
+  const tgtAt=(x,y)=>{if(!st)return null;if(st.ghost)st.ghost.style.display="none";const e=document.elementFromPoint(x,y);if(st.ghost)st.ghost.style.display="";const r=e&&e.closest(".pj2-r,.pj2-tr,.pj2-lh,.tkw .tk2-gh.pjh,.tkw .tk2-gh.pjnone");return r&&r.closest(".pj2,.tkw")?r:null};
+  const tidOf=r=>{if(!r||r.classList.contains("pj2-lh")||r.classList.contains("pjnone"))return null;const b=r.matches("[data-pjsel]")?r:r.querySelector("[data-pjsel]");return b?b.dataset.pjsel:null};
   function ok(r){if(!r||!st)return false;const tid=tidOf(r);if(st.kind==="task")return true;const A=prjById(st.id);if(!A)return false;if(!tid)return !!A.parent;const B=prjById(tid);if(!B||A.parent===B.id)return false;return !treeIds(A).includes(B.id)}   /* not into itself or anything inside it */
-  function begin(){const src=st.el.closest(".pj2-r,.pj2-tr,.tk2-row")||st.el,b=src.getBoundingClientRect(),g=src.cloneNode(true);g.className+=" pj-ghost";g.style.width=b.width+"px";g.style.left=b.left+"px";g.style.top=b.top+"px";document.body.appendChild(g);st.ghost=g;st.dx=st.x0-b.left;st.dy=st.y0-b.top;st.on=true;src.classList.add("pj-src");st.srcEl=src;document.documentElement.classList.add("pj-dragging");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
+  function begin(){const src=st.el.closest(".pj2-r,.pj2-tr,.tk2-row,.tk2-gh")||st.el,b=src.getBoundingClientRect(),g=src.cloneNode(true);g.className+=" pj-ghost";g.style.width=b.width+"px";g.style.left=b.left+"px";g.style.top=b.top+"px";document.body.appendChild(g);st.ghost=g;st.dx=st.x0-b.left;st.dy=st.y0-b.top;st.on=true;src.classList.add("pj-src");st.srcEl=src;document.documentElement.classList.add("pj-dragging");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
   function move(x,y){if(!st||!st.on)return;st.ghost.style.left=(x-st.dx)+"px";st.ghost.style.top=(y-st.dy)+"px";const r=tgtAt(x,y),v=ok(r)?r:null;if(st.over!==v){st.over&&st.over.classList.remove("pj-drop-on");v&&v.classList.add("pj-drop-on");st.over=v}}
   function end(apply){if(!st)return;clearTimeout(st.timer);const was=st.on,over=st.over,kind=st.kind,id=st.id;if(st.ghost)st.ghost.remove();st.srcEl&&st.srcEl.classList.remove("pj-src");over&&over.classList.remove("pj-drop-on");document.documentElement.classList.remove("pj-dragging");st=null;
     if(!was)return;swallow=true;setTimeout(()=>swallow=false,400);if(!apply||!over)return;const tid=tidOf(over);
@@ -13590,4 +13616,36 @@ const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go
   /* the held space melts away as you scroll back up */
   addEventListener("scroll",e=>{const v=document.getElementById("view");if(!v||e.target!==v)return;const k=v.querySelector(":scope>.scroll-keep");if(!k)return;const h0=parseFloat(k.style.height)||0;if(!h0)return;const need=Math.max(0,v.scrollTop+v.clientHeight-(v.scrollHeight-h0));if(need<h0)k.style.height=need+"px"},true);
 })();</script>
+<script>/* Tasks + Projects combined: one tree (folders with their tasks under them) on the left, the opened task or folder on the right */
+function workView(d,p){
+  const T=p.tasks||[],PRall=projOf(d,p),ids=new Set(PRall.map(x=>x.id));
+  const match={status:t=>!t.doneAt,today:t=>["overdue","prog","today"].includes(tkBucket(t)),upcoming:t=>tkBucket(t)==="up",completed:t=>!!t.doneAt}[tkOrg]||(t=>!t.doneAt);
+  const srt=(a,b)=>(a.doneAt&&b.doneAt?b.doneAt-a.doneAt:0)||(a.due||9e15)-(b.due||9e15)||(a.created||0)-(b.created||0);
+  const mine=x=>T.filter(t=>t.proj===x.id&&match(t)).sort(srt);
+  const hasAny=x=>treeIds(x).some(id=>T.some(t=>t.proj===id&&match(t)));
+  const showAll=tkOrg==="status";
+  const cnt=x=>{const s=prjStats(p,x);return s.total?`<i>${s.done}/${s.total}</i>`:""};
+  const grp=(x,dp)=>{if(!showAll&&!hasAny(x))return "";const K=dp>12?[]:kidsOf(x),fold=pjFold.has(x.id),L=mine(x),on=tkSel===false&&pjSel===x.id;
+    return `<div class="tk2-grp g-prj${on?" on":""}" style="--dep:${dp}"><div class="tk2-gh pjh">${K.length||L.length?`<button type="button" class="pj2-fold" data-pjfold="${x.id}" aria-expanded="${!fold}" aria-label="${fold?"Expand":"Collapse"}">${fold?I2.chev:I2.down}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${x.id}">${I2.fold}<span>${esc(x.title)}</span></button>${cnt(x)}<button type="button" class="pjh-add" data-prjadd="${x.id}" aria-label="New task in ${esc(x.title)}" title="New task here">${I2.plus}</button></div>${fold?"":L.map(t=>tk2Row(p,t)).join("")}</div>${fold?"":K.map(k=>grp(k,dp+1)).join("")}`};
+  const loose=T.filter(t=>(!t.proj||!ids.has(t.proj))&&match(t)).sort(srt);
+  const done=showAll?T.filter(t=>t.doneAt).sort((a,b)=>b.doneAt-a.doneAt):[];const dOpen=tkGrpOpen.has("done");
+  const tree=topsOf(d,p).map(x=>grp(x,0)).join("")
+    +((loose.length||showAll)?`<div class="tk2-grp g-none"><div class="tk2-gh pjnone"><span class="pj2-fold"></span><span class="pjn-t">No project</span>${loose.length?`<i>${loose.length}</i>`:""}<button type="button" class="pjh-add" data-tknew="${p.id}" aria-label="New task without a project" title="New task">${I2.plus}</button></div>${loose.map(t=>tk2Row(p,t)).join("")}</div>`:"")
+    +(done.length?`<div class="tk2-grp g-done"><button type="button" class="tk2-gh" data-tkgrp="done" aria-expanded="${dOpen}">${dOpen?I2.down:I2.chev}<span>Completed</span><i>${done.length}</i></button>${dOpen?done.map(t=>tk2Row(p,t)).join(""):""}</div>`:"");
+  if(tkSel&&!T.some(t=>t.id===tkSel&&tkMedia(t)))tkSel=null;
+  let right="";
+  const curT=tkSel?T.find(t=>t.id===tkSel):null;
+  if(curT)right=tk2Theater(p,curT);
+  else if(tkSel===false&&pjSel&&prjById(pjSel)&&prjById(pjSel).pid===p.id){const h=projView2(d,p),i=h.indexOf('<div class="pj2-rt">');right=i>=0?`<div class="pj2 solo">${h.slice(i,h.length-6)}</div>`:""}
+  else if(document.documentElement.classList.contains("phone")){right=""}   /* phone: nothing opens on its own above the list */
+  else{const auto=T.filter(t=>!t.doneAt&&tkMedia(t)).sort(srt)[0];if(auto&&tkSel!==false)right=tk2Theater(p,auto);else{const x=topsOf(d,p)[0];if(x){pjSel=pjSel&&prjById(pjSel)?pjSel:x.id;const h=projView2(d,p),i=h.indexOf('<div class="pj2-rt">');right=i>=0?`<div class="pj2 solo">${h.slice(i,h.length-6)}</div>`:""}}}
+  const newPrj=addingPrj?`<form class="prjform pj2-form tkw-pf" id="prjForm"><label>Project name<input id="pjT" required placeholder="e.g. Showcase routine" autocomplete="off"></label><label>Due date (optional)<input id="pjD" type="date" min="${today()}"></label><button class="btn">Create project</button></form>`:"";
+  return `<div class="tk2 two tkw">
+    <div class="tk2-top"><div class="tk2-org">${[["status","Status"],["today","Today"],["upcoming","Upcoming"],["completed","Completed"]].map(([k,l])=>`<button type="button" data-tkorg="${k}" aria-pressed="${tkOrg===k}">${l}</button>`).join("")}<button type="button" class="tkw-np" data-addprj>${addingPrj?"Close":`${I2.fold}<span>New project</span>`}</button></div></div>
+    ${newPrj}
+    <div class="tk2-body"><div class="tk2-list"><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${tree||`<div class="tk2-empty">No tasks yet. Tap + to add one.</div>`}</div>
+    ${right||!document.documentElement.classList.contains("phone")?`<div class="tk2-side">${right||`<div class="tk2-empty">Pick a task or a project</div>`}</div>`:""}</div></div>`}
+/* tapping a folder opens the folder on the right (not a task) */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".tkw [data-pjsel]");if(!b)return;e.preventDefault();e.stopPropagation();tkSel=false;pjSel=b.dataset.pjsel;try{addingSub=null}catch(_){}render()},true);
+</script>
 </body></html>
