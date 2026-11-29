@@ -2260,6 +2260,7 @@ html.tpl-light body #view .holopanel .holo::before{content:"";position:absolute;
 html.tpl-light body #view .holopanel .holo::after{content:"";position:absolute;left:-30%;right:-30%;bottom:-6%;height:28%;z-index:-1;border-radius:50%;
   background:repeating-radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,0) 0 8px,rgba(255,255,255,.85) 8px 9.5px);-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 25%,transparent 74%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 25%,transparent 74%)}
 html.tpl-light body #view .holopanel .h3c{position:relative;z-index:1}
+html.tpl-light:not(.phone) body #view#view#view .holopanel .holo3d,html.tpl-light.phone body #view#view#view:not([data-tab="dash"]) .holopanel .holo3d{width:84%!important;max-width:340px!important;aspect-ratio:300/430!important}
 html.tpl-light body,html.tpl-light :is(button,input,select,textarea,h1,h2,h3,h4,.big,.tile b,.bstrip b,.ph span,.ph b){font-family:-apple-system,"SF Pro Display","Inter",system-ui,"Segoe UI",sans-serif!important}
 html.tpl-light.tpl-light body #view#view#view#view#view#view#view .panel,html.tpl-light.tpl-light body #view#view#view#view#view#view#view .panel::before,html.tpl-light.tpl-light body #view#view#view#view#view#view#view .panel::after{border-radius:22px!important}   /* soft corners even if "sharp corners" is on in Fine-tune */
 html.tpl-light.tpl-light body #view#view#view#view#view .panel{background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.52))!important;-webkit-backdrop-filter:blur(18px) saturate(1.2)!important;backdrop-filter:blur(18px) saturate(1.2)!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 12px 34px rgba(76,70,140,.08),0 1px 0 rgba(255,255,255,.9) inset!important;overflow:hidden}
@@ -9643,7 +9644,7 @@ float musAt(vec3 c,out float ed,out float dep,out vec3 mc){float id=-1.;ed=99.;d
     wingsNow=[];root.traverse(x=>{if(x.userData.wing)wingsNow.push(x)});
     cur=stage}
   let cur="holo",raf=0,last=0,host=null,t0=performance.now();
-  function size(){if(!host)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;if(canvas.width!==Math.round(w*ren.getPixelRatio())||canvas.height!==Math.round(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}}
+  function size(){if(!host)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;{const z=LT()?4.5:5.6;if(cam.position.z!==z){cam.position.z=z;cam.lookAt(0,LT()?.98:1.02,0)}}   /* Light: the camera steps in so the glass figure fills its column, like the mockup */if(canvas.width!==Math.round(w*ren.getPixelRatio())||canvas.height!==Math.round(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}}
   /* only draw while the figure is on screen and the app is in front; phones draw at ~30fps */
   let onScreen=true;try{new IntersectionObserver(e=>{onScreen=e[e.length-1].isIntersecting}).observe(canvas)}catch(_){}
   const PH=document.documentElement.classList.contains("phone");
@@ -11785,7 +11786,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1050",APPT="2026-11-29T01:05:00Z";   /* APPT: when this update was made */
+const APPV="1051",APPT="2026-11-29T01:15:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
