@@ -4245,7 +4245,7 @@ html body #view#view .tk2-side .tk2-thr-t small{color:rgba(255,255,255,.5)}
 html body #view#view .ptp .tk2-top{border-bottom:0;padding-bottom:8px}
 html body #view#view .ptp .tk2-new-l{align-self:flex-start;height:32px;padding:0 14px;font-size:13px;margin:0 0 6px}
 html body #view#view .ptp .tk2-list{display:flex;flex-direction:column;padding-top:14px}
-html body #view#view .ptp .tk2-body{border-top:1px solid rgba(255,255,255,.08)}
+html body #view#view .ptp .tk2-body{border-top:0}
 /* open task, comfort pass: calmer header, softer controls on the dark, one tidy action bar, roomier notes */
 html body #view#view .tk2-side .tk2-thr{gap:16px}
 html body #view#view .tk2-side .tk2-thr-t small{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(var(--tL),.75)!important;margin-bottom:6px}
@@ -4267,7 +4267,7 @@ html body #view#view .tk2-side .tk2-note span{font-size:11.5px;letter-spacing:.0
 html body #view#view .tk2-side .tk2-note textarea{min-height:96px;border-radius:12px!important;padding:12px 14px!important;line-height:1.5;font-size:14.5px}
 html body #view#view .tk2-side .tk2-note textarea:focus{outline:none;border-color:rgba(var(--tL),.55)!important;box-shadow:0 0 0 3px rgba(var(--tL),.14)}
 html body #view .panel.ptp{position:relative}
-html body #view .panel.ptp>.ptp-strip{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(var(--tD),.5);border-bottom:1px solid rgba(255,255,255,.08)}
+html body #view .panel.ptp>.ptp-strip{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(var(--tD),.5);border-bottom:0}
 html body #view .panel.ptp>:not(.ptp-strip){position:relative;z-index:1}
 html body #view .panel.ptp>.pd-danger{z-index:2;background:none!important}
 html body #view .panel.ptp:has(.tk2.two)>.pd-danger{border-top-color:transparent!important}
@@ -11854,7 +11854,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1063",APPT="2026-11-29T03:20:00Z";   /* APPT: when this update was made */
+const APPV="1064",APPT="2026-11-29T03:30:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
