@@ -611,6 +611,11 @@ html.pj-dragging,html.pj-dragging *{-webkit-user-select:none!important;user-sele
 .pj-src{opacity:.35}
 html body .pj2 .pj-drop-on{outline:2px solid var(--cyan,#4cc9ff)!important;outline-offset:-2px;border-radius:8px;background:color-mix(in srgb,var(--cyan,#4cc9ff) 16%,transparent)!important}
 .pj2 .pj2-r,.pj2 .pj2-tr,.pj2 .tk2-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* projects tree: any depth */
+html body .pj2 .pj2-r.kid .pj2-sel{padding-left:calc(30px + (var(--dep,1) - 1) * 18px)!important}
+html body .pj2 .pj2-r.kid>.pj2-fold{margin-left:calc((var(--dep,1) - 1) * 18px + 4px)}
+html body .pj2 .pj2-r.kid:has(>button.pj2-fold) .pj2-sel{padding-left:6px!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -11610,9 +11615,11 @@ const topOf=x=>x&&x.parent&&prjById(x.parent)?prjById(x.parent):x;
 const ordOf=q=>q.order!=null?q.order:(q.created||0);
 const kidsOf=x=>(data.projects||[]).filter(q=>q.parent===x.id).sort((a,b)=>ordOf(a)-ordOf(b));
 const topsOf=(d,p)=>projOf(d,p).filter(x=>!x.parent||!prjById(x.parent));
-const treeIds=x=>[x.id,...kidsOf(x).map(k=>k.id)];
-const prjOrdered=(d,p)=>topsOf(d,p).flatMap(x=>[x,...kidsOf(x)]);
-const prjLabel=x=>x.parent&&prjById(x.parent)?"↳ "+x.title:x.title;
+const treeIds=(x,dp=0)=>dp>12?[x.id]:[x.id,...kidsOf(x).flatMap(k=>treeIds(k,dp+1))];
+const prjChain=x=>{const o=[];for(let k=x,i=0;k&&i<14;k=k.parent&&prjById(k.parent),i++)o.unshift(k);return o};
+const prjDepth=x=>prjChain(x).length-1;
+const prjOrdered=(d,p)=>{const f=(x,dp)=>dp>12?[x]:[x,...kidsOf(x).flatMap(k=>f(k,dp+1))];return topsOf(d,p).flatMap(x=>f(x,0))};
+const prjLabel=x=>{const dp=prjDepth(x);return dp?"\u00a0\u00a0".repeat(dp-1)+"↳ "+x.title:x.title};
 const prjColor=(d,x)=>{x=topOf(x);const i=topsOf(d,{id:x.pid}).indexOf(x);return PRJC[(i<0?0:i)%PRJC.length]};
 function prjStats(p,x){const ids=treeIds(x),T=(p.tasks||[]).filter(t=>ids.includes(t.proj)&&!t.remOnly)/* was: no remOnly filter */,done=T.filter(t=>t.doneAt).length,ms=T.reduce((a,t)=>a+taskMs(t),0),missed=T.filter(t=>["late","overdue"].includes(taskState(t))).length,started=T.some(t=>(t.runs||[]).length||t.doneAt);
   const status=T.length&&done===T.length?"done":started?"doing":"todo";return {T,done,total:T.length,ms,missed,status,next:T.filter(t=>!t.doneAt).sort((a,b)=>(a.due||9e15)-(b.due||9e15)||a.created-b.created)[0]}}
@@ -11872,7 +11879,7 @@ function passSummary(d){const P=d.passions||[];if(!P.length)return "";const p=P.
   const nProg=T.filter(t=>!t.doneAt).length,nDone=T.filter(t=>t.doneAt&&t.doneAt>=wkStart).length,soon=T.filter(t=>!t.doneAt&&t.due&&t.due-now<3*864e5),late=soon.filter(t=>t.due<now).length;
   const PR=prjOrdered(d,p),leaves=PR.filter(x=>!kidsOf(x).length);
   const prow=x=>{const ids=treeIds(x),ts=T.filter(t=>ids.includes(t.proj)),dn=ts.filter(t=>t.doneAt).length,ms=ts.reduce((a,t)=>a+taskMs(t),0),par=x.parent&&PR.find(q=>q.id===x.parent);
-    return `<div class="psm-pr"><div class="psm-prh"><span>${par?esc(par.title)+" › ":""}${esc(x.title)}</span><small>${dn}/${ts.length} tasks · ${hm(ms/6e4)}</small></div><div class="psm-bar"><i style="width:${ts.length?dn/ts.length*100:0}%;background:#3ddc84"></i></div></div>`};
+    return `<div class="psm-pr"><div class="psm-prh"><span>${esc(prjChain(x).map(q=>q.title).join(" › "))}</span><small>${dn}/${ts.length} tasks · ${hm(ms/6e4)}</small></div><div class="psm-bar"><i style="width:${ts.length?dn/ts.length*100:0}%;background:#3ddc84"></i></div></div>`};
   const C=cats(),COL=["#ff6b8a","#5b8cff","#3ddc84","#ffb547","#a77bff","#2fd4d4"],byC=C.map((c,i)=>({n:c.name,c:catColor(c)||COL[i%COL.length],m:P.filter(q=>q.cat===c.id).reduce((a,q)=>a+minsWk(q),0)})),other=P.filter(q=>!q.cat||!C.some(c=>c.id===q.cat)).reduce((a,q)=>a+minsWk(q),0);
   if(other)byC.push({n:"Other",c:"#8a93a6",m:other});const allM=byC.reduce((a,x)=>a+x.m,0);
   /* the plan: weekly goal hours per category, to set against what was actually logged */
@@ -12610,7 +12617,7 @@ document.addEventListener("click",e=>{if(e.target.closest("select"))return;
   else if(b.dataset.prjgo){tkFilter=b.dataset.prjgo;pTab="tasks";render()}
   else if(b.dataset.prjadd){tkFilter=b.dataset.prjadd;prjFocus=b.dataset.prjadd;pTab="tasks";tkNew=true;render();const f=$("#tkForm");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>{const i=$("#tkT");i&&i.focus({preventScroll:true})},350)}}
   else if(b.dataset.delprj){if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Delete?";b.classList.add("armed");return}const id=b.dataset.delprj,x=prjById(id);if(!x)return;const par=x.parent&&prjById(x.parent)?x.parent:null;
-    data.passions.forEach(q=>(q.tasks||[]).forEach(t=>{if(t.proj===id)t.proj=par}));(data.projects||[]).forEach(k=>{if(k.parent===id)k.parent=null});data.projects=(data.projects||[]).filter(q=>q.id!==id);if(tkFilter===id)tkFilter=par||"all";render();save();toast(par?"Sub-project deleted · its tasks moved up to "+prjById(par).title:kidsOf(x).length?"Project deleted · sub-projects and tasks were kept":"Project deleted · its tasks were kept")}
+    data.passions.forEach(q=>(q.tasks||[]).forEach(t=>{if(t.proj===id)t.proj=par}));(data.projects||[]).forEach(k=>{if(k.parent===id)k.parent=par});data.projects=(data.projects||[]).filter(q=>q.id!==id);if(tkFilter===id)tkFilter=par||"all";render();save();toast(par?"Sub-project deleted · its tasks moved up to "+prjById(par).title:kidsOf(x).length?"Project deleted · sub-projects and tasks were kept":"Project deleted · its tasks were kept")}
   else if(b.dataset.selslot){const [id,ds]=b.dataset.selslot.split(":");const same=selSlot&&selSlot.id===id&&selSlot.ds===ds;selSlot=same?null:{id,ds};editSlot=null;render();if(!same){const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"nearest"})}}
   else if(b.dataset.selslotx!==undefined){selSlot=null;render()}
   else if(b.dataset.manslots!==undefined){manSlots=!manSlots;if(!manSlots)editSlot=null;render()}
@@ -12674,7 +12681,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1157",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1158",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13144,7 +13151,7 @@ const TKG=[["todo","To do"],["overdue","Overdue"],["prog","In progress"],["today
    reminder-only items count in none of them */
 function wkStats(p){const P=(p.tasks||[]).filter(t=>!t.remOnly&&tkPlanned(t)),done=P.filter(t=>t.doneAt).length;return {done,total:P.length,pct:P.length?done/P.length:null}}
 function commitWeekly(){const W={Priority:3,Moderate:2,Bonus:1};let sw=0,ss=0;(data.passions||[]).forEach(p=>{const s=wkStats(p);if(s.pct==null)return;const w=W[p.lvl]||1;sw+=w;ss+=w*s.pct});return sw?ss/sw:null}
-const prjParts=t=>{const pj=t.proj&&prjById(t.proj);if(!pj)return [];const par=pj.parent&&prjById(pj.parent);return par?[par.title,pj.title]:[pj.title]};
+const prjParts=t=>{const pj=t.proj&&prjById(t.proj);if(!pj)return [];return prjChain(pj).map(q=>q.title)};
 const dtLocal=ms=>{const x=new Date(ms);return new Date(ms-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const remTxt=ms=>{const ds=ymd(new Date(ms)),tm=new Date(Date.now()+864e5);return (ds===today()?"Today":ds===ymd(tm)?"Tomorrow":fmtDate(ds))+" · "+clock(ms)};
 const I2={
@@ -13229,14 +13236,15 @@ function taskView2(d,p){
 function pj2Cnt(p,x){const s=prjStats(p,x);return s.total?`<i>${s.done}/${s.total}</i>`:""}
 function projView2(d,p){
   const TOPS=topsOf(d,p);if(pjSel&&(!prjById(pjSel)||prjById(pjSel).pid!==p.id))pjSel=null;if(!pjSel&&TOPS[0])pjSel=TOPS[0].id;const x=pjSel&&prjById(pjSel);
-  const tree=TOPS.map(tp=>{const K=kidsOf(tp),open=!pjFold.has(tp.id);
-    return `<div class="pj2-node"><div class="pj2-r top${pjSel===tp.id?" on":""}">${K.length?`<button type="button" class="pj2-fold" data-pjfold="${tp.id}" aria-expanded="${open}" aria-label="${open?"Collapse":"Expand"}">${open?I2.down:I2.chev}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${tp.id}">${I2.fold}<span>${esc(tp.title)}</span>${pj2Cnt(p,tp)}</button></div>
-      ${open?K.map(k=>`<div class="pj2-r kid${pjSel===k.id?" on":""}"><button type="button" class="pj2-sel" data-pjsel="${k.id}">${I2.fold}<span>${esc(k.title)}</span>${pj2Cnt(p,k)}</button></div>`).join(""):""}</div>`}).join("");
+  const node=(tp,dp)=>{const K=dp>12?[]:kidsOf(tp),open=!pjFold.has(tp.id);
+    return `<div class="pj2-r ${dp?"kid":"top"}${pjSel===tp.id?" on":""}" style="--dep:${dp}">${K.length?`<button type="button" class="pj2-fold" data-pjfold="${tp.id}" aria-expanded="${open}" aria-label="${open?"Collapse":"Expand"}">${open?I2.down:I2.chev}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${tp.id}">${I2.fold}<span>${esc(tp.title)}</span>${pj2Cnt(p,tp)}</button></div>
+      ${open?K.map(k=>node(k,dp+1)).join(""):""}`};
+  const tree=TOPS.map(tp=>`<div class="pj2-node">${node(tp,0)}</div>`).join("");
   const left=`<div class="pj2-l"><div class="pj2-lh">Projects</div>${TOPS.length?`<div class="pj2-tree">${tree}</div>`:`<p class="pj2-empty">No projects yet</p>`}
     ${addingPrj?`<form class="prjform pj2-form" id="prjForm"><label>Project name<input id="pjT" required placeholder="e.g. Showcase routine" autocomplete="off"></label><label>Due date (optional)<input id="pjD" type="date" min="${today()}"></label><button class="btn">Create project</button></form>`:""}
     <button type="button" class="pj2-new" data-addprj>${addingPrj?"Close":`${I2.plus}New project`}</button></div>`;
   if(!x)return `<div class="pj2">${left}<div class="pj2-rt"><div class="tk2-empty">Create a project to group related tasks under one goal.</div></div></div>`;
-  const st=prjStats(p,x),par=x.parent&&prjById(x.parent),K=kidsOf(x),pc=st.total?st.done/st.total:0,ids=treeIds(x);
+  const st=prjStats(p,x),par=null,K=kidsOf(x),pc=st.total?st.done/st.total:0,ids=treeIds(x);
   const own=(p.tasks||[]).filter(t=>ids.includes(t.proj)),rem=own.filter(t=>t.remOnly&&!t.doneAt),open=st.T.filter(t=>!t.doneAt).sort((a,b)=>(a.due||9e15)-(b.due||9e15)||(a.created||0)-(b.created||0)),fin=st.T.filter(t=>t.doneAt).sort((a,b)=>b.doneAt-a.doneAt);
   const selT=tkSel&&own.find(t=>t.id===tkSel&&tkMedia(t));
   const cont=open.filter(tkMedia).sort((a,b)=>(b.runs||[]).length-(a.runs||[]).length)[0];
@@ -13248,8 +13256,8 @@ function projView2(d,p){
       ${cont&&!selT?`<div class="pj2-sec"><h4>Continue practicing</h4><div class="pj2-cont"><span class="pj2-cth">${attThumb(cont.att[0])}</span><span class="pj2-ctx"><b>${esc(cont.title)}</b><small>${esc(prjParts(cont).slice(-1)[0]||"")} · ${({running:"In progress",paused:"Paused",new:"Not started"})[taskState(cont)]||"Open"}</small></span><button type="button" class="tk2-btn" data-tk2="${cont.id}">${I2.cmp}<span>Open theater</span></button></div></div>`:""}`
     :`<div class="pj2-sec"><div class="pj2-tl"><h4>Tasks</h4><span class="tk2-seg">${[["open",`Open (${open.length})`],["done",`Completed (${fin.length})`]].map(([k,l])=>`<button type="button" data-pjtl="${k}" aria-pressed="${pjTL===k}">${l}</button>`).join("")}</span></div>${list(pjTL==="open"?open.concat(rem):fin)}</div>`;
   return `<div class="pj2">${left}<div class="pj2-rt">
-    <div class="pj2-h"><div><small class="pj2-crumb">${esc(p.name)}  /  Projects${par?"  /  "+esc(par.title):""}</small>${isRn("prj",x.id)?rnForm("prj",x.id,x.title):`<h2>${esc(x.title)}</h2>`}</div>
-      <div class="pj2-hb"><button type="button" class="tk2-ic" data-rn="prj:${x.id}" aria-label="Rename project" title="Rename">${I2.pen}</button><button type="button" class="tk2-ic del" data-delprj="${x.id}" aria-label="Delete project" title="Delete">${I2.del}</button>${x.parent?"":`<button type="button" class="tk2-btn" data-addsub="${x.id}">${I2.sub}<span>${addingSub===x.id?"Cancel":"Sub-project"}</span></button>`}<button type="button" class="tk2-btn acc" data-prjadd="${x.id}">${I2.plus}<span>Task</span></button></div></div>
+    <div class="pj2-h"><div><small class="pj2-crumb">${esc(p.name)}  /  Projects${prjChain(x).slice(0,-1).map(q=>"  /  "+esc(q.title)).join("")}</small>${isRn("prj",x.id)?rnForm("prj",x.id,x.title):`<h2>${esc(x.title)}</h2>`}</div>
+      <div class="pj2-hb"><button type="button" class="tk2-ic" data-rn="prj:${x.id}" aria-label="Rename project" title="Rename">${I2.pen}</button><button type="button" class="tk2-ic del" data-delprj="${x.id}" aria-label="Delete project" title="Delete">${I2.del}</button>${`<button type="button" class="tk2-btn" data-addsub="${x.id}">${I2.sub}<span>${addingSub===x.id?"Cancel":"Sub-project"}</span></button>`}<button type="button" class="tk2-btn acc" data-prjadd="${x.id}">${I2.plus}<span>Task</span></button></div></div>
     ${addingSub===x.id?`<form class="pj-subform pj2-subf" id="subForm" data-parent="${x.id}"><input id="sbT" required placeholder="Sub-project name" autocomplete="off" aria-label="Sub-project name"><input id="sbD" type="date" min="${today()}" aria-label="Due date (optional)"><button class="btn">Add</button></form>`:""}
     <div class="pj2-prog"><div class="pj2-pm"><b>${st.total?`${st.done} of ${st.total} task${st.total>1?"s":""} complete`:"No tasks yet"}</b><span class="pj2-pb"><span class="tk2-bar big${pc>=1?" ok":""}"><i style="width:${pc*100}%"></i></span><em>${Math.round(pc*100)}%</em></span></div><div class="pj2-pt"><small>All time</small><b>${fmtH(Math.round(st.ms/6e4))} logged to this project</b></div></div>
     ${selT?`<div class="pj2-thr">${tk2Theater(p,selT)}</div>`:""}
@@ -13544,13 +13552,13 @@ const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go
   const SRC=".pj2 .pj2-r [data-pjsel],.pj2 .pj2-tr[data-pjsel],.pj2 .tk2-row .tk2-main[data-tk2]";
   const tgtAt=(x,y)=>{if(!st)return null;if(st.ghost)st.ghost.style.display="none";const e=document.elementFromPoint(x,y);if(st.ghost)st.ghost.style.display="";const r=e&&e.closest(".pj2-r,.pj2-tr,.pj2-lh");return r&&r.closest(".pj2")?r:null};
   const tidOf=r=>{if(!r||r.classList.contains("pj2-lh"))return null;const b=r.matches("[data-pjsel]")?r:r.querySelector("[data-pjsel]");return b?b.dataset.pjsel:null};
-  function ok(r){if(!r||!st)return false;const tid=tidOf(r);if(st.kind==="task")return true;const A=prjById(st.id);if(!A)return false;if(!tid)return !!A.parent;const B=prjById(tid);if(!B||B.id===A.id||B.parent===A.id)return false;const P=B.parent||B.id;return P!==A.id&&A.parent!==P}
+  function ok(r){if(!r||!st)return false;const tid=tidOf(r);if(st.kind==="task")return true;const A=prjById(st.id);if(!A)return false;if(!tid)return !!A.parent;const B=prjById(tid);if(!B||A.parent===B.id)return false;return !treeIds(A).includes(B.id)}   /* not into itself or anything inside it */
   function begin(){const src=st.el.closest(".pj2-r,.pj2-tr,.tk2-row")||st.el,b=src.getBoundingClientRect(),g=src.cloneNode(true);g.className+=" pj-ghost";g.style.width=b.width+"px";g.style.left=b.left+"px";g.style.top=b.top+"px";document.body.appendChild(g);st.ghost=g;st.dx=st.x0-b.left;st.dy=st.y0-b.top;st.on=true;src.classList.add("pj-src");st.srcEl=src;document.documentElement.classList.add("pj-dragging");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
   function move(x,y){if(!st||!st.on)return;st.ghost.style.left=(x-st.dx)+"px";st.ghost.style.top=(y-st.dy)+"px";const r=tgtAt(x,y),v=ok(r)?r:null;if(st.over!==v){st.over&&st.over.classList.remove("pj-drop-on");v&&v.classList.add("pj-drop-on");st.over=v}}
   function end(apply){if(!st)return;clearTimeout(st.timer);const was=st.on,over=st.over,kind=st.kind,id=st.id;if(st.ghost)st.ghost.remove();st.srcEl&&st.srcEl.classList.remove("pj-src");over&&over.classList.remove("pj-drop-on");document.documentElement.classList.remove("pj-dragging");st=null;
     if(!was)return;swallow=true;setTimeout(()=>swallow=false,400);if(!apply||!over)return;const tid=tidOf(over);
     if(kind==="task"){const t=findTaskAny(id);if(!t)return;if(tid)t.proj=tid;else delete t.proj}
-    else{const A=prjById(id);if(!A)return;if(!tid){A.parent=null}else{const B=prjById(tid);const P=B.parent||B.id;(data.projects||[]).forEach(k=>{if(k.parent===A.id)k.parent=P});A.parent=P;if(!pjFold||!pjFold.delete)0;else pjFold.delete(P)}}
+    else{const A=prjById(id);if(!A)return;if(!tid){A.parent=null}else{const B=prjById(tid);if(!B||treeIds(A).includes(B.id))return;A.parent=B.id;A.pid=B.pid;try{pjFold.delete(B.id)}catch(_){}}}   /* the dragged project keeps everything inside it */
     try{save()}catch(_){}render()}
   addEventListener("pointerdown",e=>{if(e.button>0||st)return;const h=e.target.closest&&e.target.closest(SRC);if(!h)return;st={el:h,kind:h.dataset.pjsel?"prj":"task",id:h.dataset.pjsel||h.dataset.tk2,x0:e.clientX,y0:e.clientY,pt:e.pointerType,on:false};
     if(e.pointerType!=="mouse")st.timer=setTimeout(()=>{if(st&&!st.on){begin();move(st.x0,st.y0)}},380)},true);
@@ -13562,4 +13570,7 @@ const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go
   addEventListener("contextmenu",e=>{if(st)e.preventDefault()},true);
   addEventListener("click",e=>{if(swallow){e.preventDefault();e.stopPropagation();swallow=false}},true);
 })();</script>
+<script>/* one-time repair: v1157's drag flattened "Isolations" folders (Head, Arms, Chest, Belly, Hips, Feet) into its parent - put them back inside Isolations */
+(function(){const K="aot-fix-iso1";const run=()=>{try{if(localStorage.getItem(K))return;const PR=(typeof data!=="undefined"&&data&&data.projects)||[];const iso=PR.find(x=>/^isolations$/i.test((x.title||"").trim())&&x.parent);if(!iso)return;const N=["head","arms","chest","belly","hips","feet"];let n=0;PR.forEach(x=>{if(x.parent===iso.parent&&x.id!==iso.id&&N.includes((x.title||"").trim().toLowerCase())){x.parent=iso.id;n++}});localStorage.setItem(K,"1");if(n){try{save()}catch(_){}try{render()}catch(_){}}}catch(_){}};
+  const r0=window.render;if(typeof r0==="function"){window.render=function(){const o=r0.apply(this,arguments);setTimeout(run,0);return o};try{render=window.render}catch(_){}}setTimeout(run,1500)})();</script>
 </body></html>
