@@ -4244,7 +4244,7 @@ html body #view#view .tk2-side .tk2-thr-t small{color:rgba(255,255,255,.5)}
 /* New task lives at the top of the list (next to the To do groups); the top row is just This week + Organize by, so the dark task column meets the strip */
 html body #view#view .ptp .tk2-top{border-bottom:0;padding-bottom:8px}
 html body #view#view .ptp .tk2-new-l{align-self:flex-start;height:32px;padding:0 14px;font-size:13px;margin:0 0 6px}
-html body #view#view .ptp .tk2-list{display:flex;flex-direction:column;padding-top:14px}
+html body #view#view .ptp .tk2-list{display:flex;flex-direction:column}
 html body #view#view .ptp .tk2-body{border-top:0}
 /* open task, comfort pass: calmer header, softer controls on the dark, one tidy action bar, roomier notes */
 html body #view#view .tk2-side .tk2-thr{gap:16px}
@@ -4282,7 +4282,6 @@ html.phone body #view#view#view[data-tab="pass"] .holopanel>.ph{margin:-11px -11
 html body #view#view .ptp .tk2-list{position:relative}
 html body #view#view .ptp .tk2-list>.tk2-new-l{position:absolute;right:0;top:18px;width:30px;height:30px;padding:0;margin:0;border-radius:9px;display:grid;place-items:center;z-index:2}
 html body #view#view .ptp .tk2-list>.tk2-new-l svg{width:16px;height:16px}
-html body #view#view .ptp .tk2-list .tk2-grp:first-of-type .tk2-gh{padding-right:40px}
 html body #view#view .ptp .tk2-grp{margin:0 0 10px}
 html body #view#view .ptp .tk2-grp>.tk2-row{position:relative;margin:0 0 0 11px!important;padding-left:16px;border:0!important;border-left:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;background:rgba(0,0,0,.18)}
 html body #view#view .ptp .tk2-grp>.tk2-row::before{content:"";position:absolute;left:0;top:50%;width:11px;height:1px;background:rgba(255,255,255,.14);pointer-events:none}
@@ -4293,6 +4292,20 @@ html body #view#view .ptp .tk2-grp>.tk2-row+.tk2-row{box-shadow:inset 0 1px 0 rg
 html body #view#view .ptp .tk2-grp>.tk2-row:hover{background:rgba(255,255,255,.04)}
 html body #view#view .ptp .tk2-grp>.tk2-row.sel,html body #view#view .ptp .tk2-grp>.tk2-row.open{background:rgba(var(--tL),.1)!important;border-left-color:rgba(var(--tL),.85)!important}
 html.tpl-light body #view#view .ptp .tk2-grp>.tk2-row{background:rgba(120,115,190,.06)}
+/* task list column: its own dark (lighter than the strips), group names on a deeper strip, tasks as a tree on the column itself */
+html body #view#view .ptp .tk2.two .tk2-list{margin:-12px -22px 0 -42px;padding:12px 38px 16px 42px;background:rgba(0,0,0,.09);align-self:stretch}
+html body #view#view .ptp .tk2.two .tk2-list::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(var(--ptpb,0px) + 8px);background:rgba(0,0,0,.09);pointer-events:none}
+html body #view#view .ptp .tk2-list .tk2-gh{margin:0 -38px 0 -42px;padding:11px 38px 11px 42px!important;width:calc(100% + 80px);background:rgba(0,0,0,.2);border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05)}
+html body #view#view .ptp .tk2-list .tk2-grp:first-of-type .tk2-gh{padding-right:78px!important}
+html body #view#view .ptp .tk2-list .tk2-grp{margin:0 0 14px}
+html body #view#view .ptp .tk2-list .tk2-gh+.tk2-row{margin-top:8px!important}
+html body #view#view .ptp .tk2-list>.tk2-new-l{top:var(--plus-top,19px);right:38px}
+html body #view#view .ptp .tk2-grp>.tk2-row{background:transparent}
+html body #view#view .ptp .tk2-grp>.tk2-row+.tk2-row{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+html.phone body #view#view .ptp .tk2.two .tk2-list{margin:0 -15px;padding:0 15px 12px}
+html.phone body #view#view .ptp .tk2-list .tk2-gh{margin:0 -15px;padding:11px 15px!important;width:calc(100% + 30px)}
+html.phone body #view#view .ptp .tk2-list .tk2-grp:first-of-type .tk2-gh{padding-right:56px!important}
+html.phone body #view#view .ptp .tk2-list>.tk2-new-l{right:15px}
 html body #view .panel.ptp{position:relative}
 html body #view .panel.ptp>.ptp-strip{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(0,0,0,.18);border-bottom:0}
 html body #view .panel.ptp>:not(.ptp-strip){position:relative;z-index:1}
@@ -11881,7 +11894,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1071",APPT="2026-11-29T04:25:00Z";   /* APPT: when this update was made */
+const APPV="1072",APPT="2026-11-29T04:35:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -12343,7 +12356,7 @@ const tkMedia=t=>(t.att||[]).length>0;
 const tkPlanned=t=>!!t.wk&&t.wk===WK();
 function tkBucket(t){if(t.doneAt)return "done";if(t.remOnly)return "rem";const n=Date.now();if(t.due&&n>t.due)return "overdue";if(taskRunning(t)||(t.runs||[]).length)return "prog";
   if(t.due&&ymd(new Date(t.due))===today())return "today";if(t.due||(t.startOn&&t.startOn>today()))return "up";return "todo"}
-const TKG=[["overdue","Overdue"],["prog","In progress"],["today","Today"],["up","Upcoming"],["todo","To do"],["rem","Reminders"],["done","Completed"]];
+const TKG=[["todo","To do"],["overdue","Overdue"],["prog","In progress"],["today","Today"],["up","Upcoming"],["rem","Reminders"],["done","Completed"]];   /* To do first (was after Upcoming) */
 /* the three measures, kept apart:
    project bar  = done / all tasks in the project tree (backlog and sub-projects included)   → prjStats
    passion week = done / tasks planned for this passion this week                            → wkStats
