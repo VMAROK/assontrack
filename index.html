@@ -284,6 +284,23 @@ html.tpl-light .bdc-eye{background:rgba(255,255,255,.7);border-color:rgba(120,12
 .bdc-tr>i>b{position:absolute;left:0;right:0;top:0;background:#ff4d5e;border-radius:7px 7px 0 0}
 html.tpl-light .bdc-tr>i>b{background:#e0505e}
 .bdc-lim{position:absolute;left:-3px;right:-3px;height:0;border-top:2px dashed color-mix(in srgb,var(--bc) 75%,#888);z-index:1;pointer-events:none;text-decoration:none}
+
+/* calendar ＋: white plus on blue in every theme */
+html body #view#view#view .dcal-solo .calhead>.cal-add svg,html body #view#view#view .dcal-solo .calhead>.cal-add svg *{stroke:#fff!important;color:#fff!important}
+/* every tab: panels cast a soft shadow on the wallpaper (two layers: a wide soft one + a close contact one) */
+html body #view#view#view#view .panel:not(.panel .panel):not(.holopanel){box-shadow:0 22px 48px -18px rgba(0,0,0,.55),0 6px 14px -6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05)!important}
+html.tpl-light body #view#view#view#view .panel:not(.panel .panel):not(.holopanel){box-shadow:0 24px 50px -20px rgba(60,70,140,.32),0 6px 16px -8px rgba(60,70,140,.22),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(170,185,240,.14)!important}
+html body #view#view#view#view .holopanel{filter:drop-shadow(0 18px 26px rgba(0,0,0,.35))}
+html.tpl-light body #view#view#view#view .holopanel{filter:drop-shadow(0 18px 26px rgba(60,70,140,.22))}
+
+/* Budget card hidden: numbers become password dots (was: blur); bar and donut stay */
+.bdc-hid :is(.bdc-big strong,.bdc-big span,.bdc-don b,.bdc-cat em,.bdc-cat b){filter:none!important}
+.bdc-hid .bdc-bar i{opacity:1!important}
+.bdc-dots{letter-spacing:.12em;font-weight:700}
+.bdc-big strong .bdc-dots{letter-spacing:.06em}
+
+html body #view#view#view#view#view#view#view#view .dcal-solo .calhead>.cal-add.cal-add svg path{stroke:#fff!important}
+html body #view .bdc-big strong .bdc-dots{font-size:30px;line-height:1;letter-spacing:.04em}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -6919,10 +6936,11 @@ function bdCards(d){const T=today(),mon=monday(0),W=WKO.map(i=>{const x=new Date
   let G=[],inc=0;try{const S=bStats(),b=B(),on=i=>!i.paused&&!i.muted;inc=+S.inc||0;G=bCatsShown(S,"e").map(c=>({n:c.n,v:b.items.filter(i=>i.kind!=="inc"&&on(i)&&bItCat(i)===c.n).reduce((a,i)=>a+bMo(i),0)+(+((S.spCat||{})[c.n])||0)})).filter(x=>x.v>0).sort((a,z)=>z.v-a.v)}catch(_){}
   const out=G.reduce((a,x)=>a+x.v,0),top=G,rest=0,fB=inc?out/inc:0,SH=G.map((_,i)=>G.length<2?1:+(1-i*(.78/(G.length-1))).toFixed(2));/* every expense group (was: top 3) — one gold shade each, darkest = biggest */
   const C=2*Math.PI*38;let acc=0;const segs=[...top.map((x,i)=>({v:x.v,o:SH[i]})),...(rest>0?[{v:rest,o:.16}]:[])].map(x=>{const f=out?x.v/out:0,sgm=`<circle cx="50" cy="50" r="38" fill="none" stroke="var(--bc)" stroke-opacity="${x.o}" stroke-width="14" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc*C).toFixed(2)}" transform="rotate(-90 50 50)"/>`;acc+=f;return sgm}).join("");
-  const bDon=`<div class="bdc-don"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="var(--bc)" stroke-opacity=".12" stroke-width="14"/>${segs}</svg><div><b>${bMoney(out,0)}</b><span>spent</span></div></div>`;
-  const bList=`<ul class="bdc-cat">${top.length?top.map((x,i)=>`<li><i style="opacity:${SH[i]}"></i><span>${esc(x.n)}</span><em>${out?Math.round(x.v/out*100):0}%</em><b>${bMoney(x.v,0)}</b></li>`).join(""):`<li class="none">No expenses yet</li>`}</ul>`;
+  const bDon=`<div class="bdc-don"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="var(--bc)" stroke-opacity=".12" stroke-width="14"/>${segs}</svg><div><b>${(()=>{let h=false;try{h=localStorage.getItem("aot-bdbhide")==="1"}catch(_){}return h?'<span class="bdc-dots">••••</span>':bMoney(out,0)})()}</b><span>spent</span></div></div>`;
+  const bList=`<ul class="bdc-cat">${top.length?top.map((x,i)=>`<li><i style="opacity:${SH[i]}"></i><span>${esc(x.n)}</span><em>${(()=>{let h=false;try{h=localStorage.getItem("aot-bdbhide")==="1"}catch(_){}return h?'<span class="bdc-dots">••</span>':(out?Math.round(x.v/out*100):0)+'%'})()}</em><b>${(()=>{let h=false;try{h=localStorage.getItem("aot-bdbhide")==="1"}catch(_){}return h?'<span class="bdc-dots">••••</span>':bMoney(x.v,0)})()}</b></li>`).join(""):`<li class="none">No expenses yet</li>`}</ul>`;
   const bHid=(()=>{try{return localStorage.getItem("aot-bdbhide")==="1"}catch(_){return false}})(),EYE2=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${bHid?'<path d="M3 3l18 18"/>':""}</svg>`;
-  const cB=`<div class="panel bdc bdc-b${bHid?" bdc-hid":""}"><button type="button" class="bdc-eye" data-bdbhide aria-pressed="${bHid}" title="${bHid?"Show":"Hide"} amounts" aria-label="${bHid?"Show":"Hide"} budget amounts">${EYE2}</button>${head("b","Budget","This month",true)}<div class="bdc-big"><strong${inc&&out>inc?' class="ov"':""}>${inc?pc(fB):"–"}</strong><span>${inc?`${bMoney(out,0)} of ${bMoney(inc,0)}`:"No income set"}</span></div>${bar(fB)}<div class="bdc-bot bdc-bot-b">${bDon}${bList}</div></div>`;
+  const HM=v=>bHid?'<span class="bdc-dots">••••</span>':v,HP=v=>bHid?'<span class="bdc-dots">••</span>':v;
+  const cB=`<div class="panel bdc bdc-b${bHid?" bdc-hid":""}"><button type="button" class="bdc-eye" data-bdbhide aria-pressed="${bHid}" title="${bHid?"Show":"Hide"} amounts" aria-label="${bHid?"Show":"Hide"} budget amounts">${EYE2}</button>${head("b","Budget","This month",true)}<div class="bdc-big"><strong${inc&&out>inc&&!bHid?' class="ov"':""}>${inc?HP(pc(fB)):"–"}</strong><span>${inc?`${HM(bMoney(out,0))} of ${HM(bMoney(inc,0))}`:"No income set"}</span></div>${bar(fB)}<div class="bdc-bot bdc-bot-b">${bDon}${bList}</div></div>`;
   return `<div class="bdc-row" data-akg="bd">${cN}${cP}${cB}</div>`+(setTimeout(bdSync,0),"")}
 /* the two Breakdown views keep one height: the classic panel's height is remembered and the cards take it */
 function bdSync(){const c=document.querySelector("#view .bdown"),r=document.querySelector("#view .bdc-row"),ph=document.documentElement.classList.contains("phone");if(c&&!ph){const h=c.offsetHeight;if(h>200)try{localStorage.setItem("aot-bdh",String(h))}catch(_){}}if(r){let h=402;try{h=+localStorage.getItem("aot-bdh")||402}catch(_){}r.style.height=ph?"":h+"px"}}
@@ -12330,7 +12348,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1119",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1122",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13152,7 +13170,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     els.forEach(restore);
     if(!ON()){PSC.clear();return}
     /* read everything first, then write once: interleaving would make the browser restyle the page after every single change */
-    const SKS="#aotSplash,.holo-wrap,.lk-sw,.tpl-pv,.wp-th,.spl-c,[data-wall]",W=[],bgL=new Map();
+    const SKS="#aotSplash,.holo-wrap,.lk-sw,.tpl-pv,.wp-th,.spl-c,[data-wall],.cal-add",W=[],bgL=new Map();
     const skipTag=/^(CANVAS|IMG|VIDEO|SCRIPT|STYLE|IFRAME|defs|filter|linearGradient|radialGradient|stop|feGaussianBlur|feOffset|feMerge|feMergeNode|feFlood|feComposite|clipPath|mask)$/;
     const baseL=lum(parse(getComputedStyle(document.body).backgroundColor)||{r:238,g:241,b:245});
     const R=els.map(el=>{if(skipTag.test(el.tagName))return null;const skip=!!el.closest(SKS);const cs=getComputedStyle(el);
@@ -13174,7 +13192,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
       o.ps.forEach(([ps,,,pc])=>{if(pc){const f=mapFg(pc,bl);if(f)W.push([el,"--lt-"+ps+"-c",f])}});   /* words written by ::before / ::after (sheet titles…) */
       if(hasTxt){const f=mapFg(o.c,bl);if(f)W.push([el,"color",f]);if(o.tf&&o.tf!==o.c){const g=mapFg(o.tf,bl);if(g)W.push([el,"-webkit-text-fill-color",g])}}
       o.bw.forEach((c,k)=>{if(!c)return;const f=mapFg(c,bl,true);if(f)W.push([el,"border-"+["top","right","bottom","left"][k]+"-color",f])});
-      if(o.svg&&el.tagName!=="svg"&&el.tagName!=="g"){const st=o.st;if(st&&st!=="none"&&!/url\(/.test(st)){const p=parse(st);if(p){const H=hsl(p);if(H.s<.28&&H.l>.5)W.push([el,"stroke",str(20,28,40,Math.min(.12,p.a))]);else if(H.l<.15&&H.s<.3&&p.a>.3)W.push([el,"stroke",str(20,28,40,.12)])}}
+      if(o.svg&&!o.skip&&el.tagName!=="svg"&&el.tagName!=="g"){/* skipped areas (the calendar ＋ etc.) keep their icon colours */const st=o.st;if(st&&st!=="none"&&!/url\(/.test(st)){const p=parse(st);if(p){const H=hsl(p);if(H.s<.28&&H.l>.5)W.push([el,"stroke",str(20,28,40,Math.min(.12,p.a))]);else if(H.l<.15&&H.s<.3&&p.a>.3)W.push([el,"stroke",str(20,28,40,.12)])}}
         const fl=o.fl;if(fl&&fl!=="none"&&!/url\(/.test(fl)){const p=parse(fl);if(p){const H=hsl(p);if(H.s<.28&&H.l>.6&&p.a<.5)W.push([el,"fill",str(20,28,40,Math.min(.1,p.a))]);else if(el.tagName==="text"&&H.l>.6&&H.s<.3)W.push([el,"fill","#1b2230"])}}}});
     if(!W.length)return;const H=document.documentElement;H.setAttribute("data-ltnow","");   /* no fade from the dark colour to the light one */
     W.forEach(([el,k,v])=>setP(el,k,v));void document.body.offsetHeight;requestAnimationFrame(()=>H.removeAttribute("data-ltnow"))}
