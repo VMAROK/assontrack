@@ -2262,13 +2262,11 @@ html.tpl-light body #view .holopanel .holo::after{content:"";position:absolute;l
 html.tpl-light body #view .holopanel .h3c{position:relative;z-index:1}
 html.tpl-light:not(.phone) body #view#view#view .holopanel .holo3d,html.tpl-light.phone body #view#view#view:not([data-tab="dash"]) .holopanel .holo3d{width:84%!important;max-width:340px!important;aspect-ratio:300/430!important}
 /* Light: the figure panel IS the mockup — its glass sheet, column, rings and figure as one picture (the 3D figure is hidden in Light).
-   Disturbed / Ghost / Alive still change it: rosy, as drawn, or warm pearl */
-html.tpl-light.tpl-light body #view#view#view#view#view#view#view#view#view .panel.holopanel::before{content:""!important;display:block!important;position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:auto!important;width:100%!important;height:auto!important;aspect-ratio:520/542!important;z-index:-1!important;border-radius:0!important;
-  background:url("light-figure.jpg") top center/100% 100% no-repeat!important;-webkit-mask:none!important;mask:none!important;filter:none!important;border-radius:0!important;opacity:1!important;transition:filter .5s}
+   Same colours for every look */
+html.tpl-light.tpl-light body #view#view#view#view#view#view#view#view#view .panel.holopanel::before{content:""!important;display:block!important;position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:auto!important;width:100%!important;height:auto!important;aspect-ratio:586/575!important;z-index:-1!important;border-radius:0!important;
+  background:url("light-figure.png") top center/100% 100% no-repeat!important;-webkit-mask:none!important;mask:none!important;filter:none!important;border-radius:0!important;opacity:1!important;transition:filter .5s}
 html.tpl-light.tpl-light body #view#view#view#view#view#view#view#view#view .panel.holopanel::after{display:none!important}
-html.tpl-light.tpl-light body #view#view#view#view#view#view#view#view#view .panel.holopanel:has([data-hstage="shadow"][aria-pressed="true"])::before{filter:hue-rotate(75deg) saturate(1.25) brightness(.97)!important}
-html.tpl-light.tpl-light body #view#view#view#view#view#view#view#view#view .panel.holopanel:has([data-hstage="real"][aria-pressed="true"])::before{filter:sepia(.35) saturate(1.1) brightness(1.03)!important}
-html.tpl-light body #view#view#view .holopanel .holo3d{width:100%!important;max-width:none!important;aspect-ratio:520/542!important;margin:0!important;visibility:hidden}
+html.tpl-light body #view#view#view .holopanel .holo3d{width:100%!important;max-width:none!important;aspect-ratio:586/575!important;margin:0!important;visibility:hidden}
 html.tpl-light body #view .holopanel{container-type:inline-size}
 html.tpl-light.tpl-light body #view#view#view#view#view#view#view .holopanel>.ph>span{font-size:clamp(15px,6.2cqw,24px)!important}
 html.tpl-light body #view .holopanel .holo::before,html.tpl-light body #view .holopanel .holo::after{display:none!important}
@@ -11804,7 +11802,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1053",APPT="2026-11-29T01:40:00Z";   /* APPT: when this update was made */
+const APPV="1054",APPT="2026-11-29T01:50:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
