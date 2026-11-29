@@ -3314,7 +3314,7 @@ html body #view .panel.hasStrip::before{display:none!important}   /* the top-lef
 @media (min-width:1100px){html:not(.phone) #view[data-tab="budget"]>:is(.bco,.panel:has(.bstrip-amt)).panel{max-width:none!important;margin-left:300px!important;margin-right:300px!important}}   /* landscape: Income & expenses and Extras = same width as Nutrition's Meals / Usuals / Calories trend */
 @media (min-width:1100px){html:not(.phone) #view[data-tab="fuel"]>:not(.nmp):not(.usp):not(.wtr):not(.foot){max-width:980px;margin-left:auto!important;margin-right:auto!important}}   /* Nutrition top (tiles, week+macros, body + Add food) = same width as Budget's tiles-to-calendar */
 /* Dashboard and the BMI panel on Nutrition use the same centred 980px column as Budget and Nutrition on wide screens (they ran edge to edge) */
-@media (min-width:1100px){html:not(.phone) body #view#view#view[data-tab="dash"]>:not(.foot){max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
+@media (min-width:1100px){html:not(.phone) body #view#view#view[data-tab="dash"]>:not(.foot),html:not(.phone) body #view#view#view[data-tab="pass"]>:not(.foot){max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
 html:not(.phone) body #view#view[data-tab="fuel"]>.panel.bmi-fuel{max-width:980px!important;margin-left:auto!important;margin-right:auto!important}}
 /* iPad landscape: tabs on the left side (bottom bar stays for portrait). The ‹ at the top of the side bar slides it in to icons only, › slides it back out. */
 .navtog{display:none}
@@ -4224,7 +4224,22 @@ html body #view .bpx-s.off{display:inline-flex;align-items:center;gap:6px;height
 .bpx-r.inc .bpx-t b{color:#3ddc84}.bpx-r .bpx-a{font-family:var(--mono);font-size:15px;font-weight:600;white-space:nowrap}.bpx-r .bpx-a.pos{color:#3ddc84}
 .bpx-r.off{opacity:.5}.bpx-r svg{color:rgba(255,255,255,.5)}
 /* Passions: a dark strip behind the top of the progress panel — title, ring and counts — down to Projects */
-html body #view#view .psum>.psm-band{margin:-16px -18px 14px;padding:16px 18px 18px;background:rgb(12,13,15);border-bottom:1px solid rgba(var(--lr),.14)}
+html body #view#view .psum>.psm-band{margin:-16px -18px 14px;padding:16px 18px 18px;background:rgba(var(--tD),.5);border-bottom:1px solid rgba(255,255,255,.08)}   /* same strip colour as the other panel strips, follows the theme */
+/* task media, like YouTube theater mode: the player sits in a dark band with the thumbnails and add-buttons on the same dark, easy on the eyes */
+html body #view#view .tk2-thr .tk2-media{background:#0b0c0e;margin:0 -14px;padding:14px 14px 12px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+html body #view#view .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
+html body #view#view .tk2-thr .tk2-media :is(.att-t,.att-open){background:#17181c!important;border-color:rgba(255,255,255,.08)!important}
+html body #view#view .tk2-thr .tk2-media :is(button):not(.att-x){color:rgba(255,255,255,.85)}
+html.phone body #view#view .tk2-thr .tk2-media{margin:0 -11px;border-radius:0}
+html.tpl-light body #view#view .tk2-thr .tk2-media,html.tpl-light body #view#view .tk2-thr .tk2-media *{--ltp:none}
+html body #view .panel.ptp{position:relative}
+html body #view .panel.ptp>.ptp-strip{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(var(--tD),.5);border-bottom:1px solid rgba(255,255,255,.08)}
+html body #view .panel.ptp>:not(.ptp-strip){position:relative;z-index:1}
+html.tpl-light body #view .panel.ptp>.ptp-strip{background:rgba(120,115,190,.08);border-bottom-color:rgba(120,115,170,.14)}
+html body #view#view .psum .psm-pl{max-height:186px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}   /* fixed height: more projects scroll inside */
+html body #view#view .psum>.psm-plan{margin:14px -18px -18px;padding:16px 18px 18px;background:rgba(var(--tD),.5);border-top:1px solid rgba(255,255,255,.08)}   /* strip from "Where you planned your time" to the bottom of the panel */
+html.phone body #view#view .psum>.psm-plan{margin:12px -11px -11px;padding:14px 11px 11px}
+html.tpl-light body #view#view .psum>.psm-plan{background:rgba(120,115,190,.08);border-top-color:rgba(120,115,170,.14)}
 html.phone body #view#view .psum>.psm-band{margin:-11px -11px 12px;padding:11px 11px 14px}
 html.tpl-light body #view#view .psum>.psm-band{background:rgba(120,115,190,.08);border-bottom-color:rgba(120,115,170,.14)}
 html.phone body #view#view#view .bpx .bpx-r.inc .bpx-t b{color:inherit}   /* income names plain like expenses; the amount carries the faint group colour */
@@ -4503,9 +4518,9 @@ html.tpl-onyx2 .navbtn[aria-selected="true"]:not(.nav-done){background:linear-gr
 /* panel borders: neutral grey in every theme (they were tinted blue — the default look, Midnight, Slate — or lavender in Silk/Threads).
    Themes with a deliberate warm border keep theirs: Spa, Bronze, Pyramids */
 html:not(.tpl-spa):not(.tpl-bronze):not(.tpl-pyramid) body #view .panel:not(.panel .panel),html:not(.tpl-spa):not(.tpl-bronze):not(.tpl-pyramid) body #view .panel .panel{border-color:rgba(255,255,255,.11)!important}
-html.tpl-midnight{--line:#262a31}html.tpl-slate{--line:#353a40}
+html.tpl-slate{--line:#353a40}
 /* ===== no blue tint on any panel, in any theme (fills, strips, inner highlights) ===== */
-html.tpl-midnight{--card:#16171a;--card2:#1d1e22;--bg0:#0c0d0f}
+/* Midnight keeps its deep navy (was greyed out here on Nov 25 with every other theme) */
 html.tpl-slate{--bg0:#1f2022;--card:#27282b;--card2:#2f3034}
 html.tpl-silk.tpl-silk,html.tpl-flow.tpl-flow{--p1:22,22,24;--p2:17,17,19;--p3:12,12,13;--pin:rgba(255,255,255,.06);--psh:rgba(0,0,0,.5)}
 html body #view .panel{--lrd:30,30,33}
@@ -11037,8 +11052,8 @@ function passSummary(d){const P=d.passions||[];if(!P.length)return "";const p=P.
   return `<div class="panel psum"><div class="psm-band"><div class="ph"><span>${esc(p.name)} · progress</span><i>This week</i></div>
     <div class="psm-top"><div class="psm-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="11"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--cyan)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(pc*CIRC).toFixed(1)} ${CIRC.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b>${hm(wm)}</b><small>${gm?"of "+p.goal+"h goal":"no weekly goal"}</small></div></div>
       <div class="psm-n"><div><b>${nProg}</b><small>In progress</small></div><div><b style="color:#3ddc84">${nDone}</b><small>Done this week</small></div><div><b style="color:${late?"var(--red)":"#ffb547"}">${soon.length}</b><small>${late?"Due / overdue":"Due in 3 days"}</small></div></div></div></div>
-    ${leaves.length?`<div class="psm-sec"><div class="psm-l">Projects</div>${leaves.map(prow).join("")}</div>`:`<div class="psm-sec"><div class="psm-l">Projects</div><p class="psm-empty">No projects yet. Add one in the Projects tab below.</p></div>`}
-    ${C.length?`<div class="psm-sec"><div class="psm-l">Where you planned your time · this week's schedule</div>${allG?split("g",allG)+key("g",allG):`<p class="psm-empty">Nothing planned this week yet. Add time slots to your weekly schedule, or a weekly hours goal.</p>`}
+    ${leaves.length?`<div class="psm-sec"><div class="psm-l">Projects</div><div class="psm-pl">${leaves.map(prow).join("")}</div></div>`:`<div class="psm-sec"><div class="psm-l">Projects</div><p class="psm-empty">No projects yet. Add one in the Projects tab below.</p></div>`}
+    ${C.length?`<div class="psm-sec psm-plan"><div class="psm-l">Where you planned your time · this week's schedule</div>${allG?split("g",allG)+key("g",allG):`<p class="psm-empty">Nothing planned this week yet. Add time slots to your weekly schedule, or a weekly hours goal.</p>`}
       <div class="psm-l" style="margin-top:4px">Where it actually went · this week</div>${allM?split("m",allM)+key("m",allM):`<p class="psm-empty">No time logged this week yet.</p>`}</div>`:""}
   </div>`}
 function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.find(x=>x.id===selP);
@@ -11397,7 +11412,7 @@ const wallColor=new Map();
 function sampleColor(src){if(wallColor.has(src))return Promise.resolve(wallColor.get(src));return new Promise(ok=>{const i=new Image();i.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=32;const x=c.getContext("2d");x.drawImage(i,0,0,32,32);const d=x.getImageData(0,0,32,32).data;let vx=0,vy=0,sw=0,ss=0;
   for(let j=0;j<d.length;j+=4){const r=d[j]/255,g=d[j+1]/255,b=d[j+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dl=mx-mn;if(!dl)continue;const s=dl/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/dl)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;h=h*60;if(h<0)h+=360;const w=s*s*(l>.1&&l<.88?1:.15);vx+=Math.cos(h*Math.PI/180)*w;vy+=Math.sin(h*Math.PI/180)*w;sw+=w;ss+=s*w}
   let h=Math.atan2(vy,vx)*180/Math.PI;if(h<0)h+=360;const res=sw?{h,s:Math.max(.08,Math.min(.75,(ss/sw)*Math.min(1,Math.hypot(vx,vy)/sw*1.4)))}:{h:220,s:.08};wallColor.set(src,res);ok(res)}catch(_){ok({h:223,s:.69})}};i.onerror=()=>ok({h:223,s:.69});i.src=src})}
-let toneNow=.5;function setTint(h,s,l=.27){const r=document.documentElement.style,q=toneNow,sf=.4+1.2*q,lf=1.45-.9*q;r.setProperty("--tA",hsl2rgb(h,Math.min(s*sf,.95),l*lf));r.setProperty("--tD",hsl2rgb(h,Math.min(1,s*.75*sf),.075*lf));r.setProperty("--tX",hsl2rgb(h,Math.min(1,s*.8*sf),.045*lf));const tl=hsl2rgb(h,Math.max(.35,Math.min(1,s*1.4)),.66);r.setProperty("--tL",tl);const lines=lookOf().lines!==false;r.setProperty("--lr",lines?tl:"76,170,255");r.setProperty("--lrd",lines?hsl2rgb(h,Math.min(.7,s),.27):"27,42,99");r.setProperty("--tB",hsl2rgb(h,Math.min(.65,s),.59));if((h>=165&&h<=285)||s<.08){r.setProperty("--tA",hsl2rgb(0,0,.15*lf));r.setProperty("--tD",hsl2rgb(0,0,.065*lf));r.setProperty("--tX",hsl2rgb(0,0,.04*lf))}/* no blue tint on panels: blue looks get neutral grey panel fills */}
+let toneNow=.5;function setTint(h,s,l=.27){const r=document.documentElement.style,q=toneNow,sf=.4+1.2*q,lf=1.45-.9*q;r.setProperty("--tA",hsl2rgb(h,Math.min(s*sf,.95),l*lf));r.setProperty("--tD",hsl2rgb(h,Math.min(1,s*.75*sf),.075*lf));r.setProperty("--tX",hsl2rgb(h,Math.min(1,s*.8*sf),.045*lf));const tl=hsl2rgb(h,Math.max(.35,Math.min(1,s*1.4)),.66);r.setProperty("--tL",tl);const lines=lookOf().lines!==false;r.setProperty("--lr",lines?tl:"76,170,255");r.setProperty("--lrd",lines?hsl2rgb(h,Math.min(.7,s),.27):"27,42,99");r.setProperty("--tB",hsl2rgb(h,Math.min(.65,s),.59));if(((h>=165&&h<=285)||s<.08)&&!(typeof tplOf==="function"&&(tplOf()||{}).id==="midnight")){r.setProperty("--tA",hsl2rgb(0,0,.15*lf));r.setProperty("--tD",hsl2rgb(0,0,.065*lf));r.setProperty("--tX",hsl2rgb(0,0,.04*lf))}/* no blue tint on panels: blue looks get neutral grey panel fills */}
 const passLook=()=>{if(mainOnly())return null;const p=ctxPass(),c=ctxCat(),o=Object.assign({},c&&c.look||{},p&&p.look||{});return Object.keys(o).length?o:null};
 /* templates: a whole-page look (colours, glass, type, backdrop). Your own Boxes settings come back when you turn it off */
 /* Spa backdrop: thin streaks of dark energy drifting through the glow (a slow flow field). Light on the iPad: ~30 fps, stops when hidden or off */
@@ -11802,7 +11817,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1054",APPT="2026-11-29T01:50:00Z";   /* APPT: when this update was made */
+const APPV="1056",APPT="2026-11-29T02:15:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -12657,4 +12672,10 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     new MutationObserver(()=>{PSC.clear();q.add(document.body);if(!raf){raf=1;queueMicrotask(flush)}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
     if(ON()){q.add(document.body);flush()}};
   if(document.body)start();else addEventListener("DOMContentLoaded",start)})();</script>
+<script>/* Passions "Tasks / Projects" panel: dark strip from the top down to the "This week · …" row */
+(function(){function strip(){document.querySelectorAll("#view .panel.ptp").forEach(e=>{const w=e.querySelector(".tk2-week,.tk2-org");let b=e.querySelector(":scope>.ptp-strip");if(!w){if(b)b.remove();return}
+  if(!b){b=document.createElement("i");b.className="ptp-strip";b.setAttribute("aria-hidden","true");e.prepend(b)}
+  const R=e.getBoundingClientRect(),rows=[...e.querySelectorAll(".tk2-week,.tk2-org")].map(x=>x.getBoundingClientRect().bottom),h=Math.max(...rows)-R.top+10;b.style.height=Math.max(0,h)+"px"})}
+  const r0=window.render;if(typeof r0==="function"){window.render=function(){const o=r0.apply(this,arguments);try{strip();requestAnimationFrame(strip)}catch(_){}return o};try{render=window.render}catch(_){}}
+  addEventListener("resize",()=>requestAnimationFrame(strip));setTimeout(strip,300)})();</script>
 </body></html>
