@@ -301,6 +301,16 @@ html.tpl-light body #view#view#view#view .holopanel{filter:drop-shadow(0 18px 26
 
 html body #view#view#view#view#view#view#view#view .dcal-solo .calhead>.cal-add.cal-add svg path{stroke:#fff!important}
 html body #view .bdc-big strong .bdc-dots{font-size:30px;line-height:1;letter-spacing:.04em}
+
+/* Dashboard This week: fixed height on every theme; a busy week scrolls inside the grid (day names stay pinned) instead of stretching the panel */
+html:not(.phone) body #view#view#view#view .panel.wahead>.wa-grid{height:238px!important;max-height:238px!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;align-content:start;align-items:stretch}
+html:not(.phone) body #view#view#view#view .panel.wahead>.wa-grid>.wa-day{min-height:100%;box-sizing:border-box}
+html:not(.phone) body #view#view#view#view .panel.wahead>.wa-grid>.wa-day>.wa-h{position:sticky;top:0;z-index:2;background:var(--card,#121a2c)}
+html.tpl-light:not(.phone) body #view#view#view#view .panel.wahead>.wa-grid>.wa-day>.wa-h{background:rgb(232,237,253)}
+/* Light theme: Breakdown cards a bit heavier in their tab colours */
+html.tpl-light .bdc-row>.bdc-n{--fa:rgba(230,237,253,.86);--fb:rgba(198,214,248,.66)}
+html.tpl-light .bdc-row>.bdc-p{--fa:rgba(241,233,253,.86);--fb:rgba(218,200,248,.64)}
+html.tpl-light .bdc-row>.bdc-b{--fa:rgba(252,245,226,.86);--fb:rgba(244,226,180,.62)}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12348,7 +12358,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1122",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1123",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
