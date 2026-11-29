@@ -450,6 +450,15 @@ html body #view .pcal>.pc-top{margin-bottom:0!important}
 .pm-plan-t{display:flex;flex-direction:column;gap:3px;min-width:0}
 .pm-plan-t b{font-size:16px}.pm-plan-t small{color:var(--muted);font-size:13px}
 .pcal .pc-top{min-height:0}
+
+/* Passions calendar: square day cells; the calendar sets the row height and the passion list beside it scrolls within that height */
+html body #view .pcal .pc-grid{flex:none!important;grid-template-rows:auto!important;grid-auto-rows:auto!important}
+html body #view .pcal .pc-c:not(.pc-x){aspect-ratio:1/1;min-height:0!important}
+html body #view .pcal .pc-c.pc-x{aspect-ratio:1/1}
+html:not(.phone) body #view#view#view .pgrid>.pleft{contain:size;min-height:0;display:flex;flex-direction:column}
+html:not(.phone) body #view#view#view .pgrid>.pleft>.panel.pmine{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+html:not(.phone) body #view#view#view .pgrid>.pleft>.panel.pmine>.plist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html:not(.phone) body #view#view#view .pgrid>.pg-next>.panel.pcal{height:auto!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12509,7 +12518,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1136",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1137",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
