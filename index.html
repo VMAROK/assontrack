@@ -650,6 +650,16 @@ html body #view#view#view#view .ptp .tkw .tk2-list .tk2-grp:first-of-type .tk2-g
 .ptp-pj{margin:14px 0 6px}
 .ptp-pj .pj2.solo{display:block!important}
 .ptp-pj .pj2-rt{border:0!important;padding:0!important;margin:0!important}
+
+/* folder progress (moved from the top list): stats + bar on each folder in the tree */
+.tkw .tk2-gh .pjh-st{font-size:12px;font-weight:600;opacity:.7;white-space:nowrap}
+.tkw .tk2-gh .pjh-bar{position:absolute;left:calc(58px + var(--dep,0) * 16px);right:38px;bottom:5px;height:4px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;pointer-events:none}
+.tkw .tk2-gh .pjh-bar i{display:block;height:100%;background:#3ddc84;border-radius:3px}
+html.tpl-light .tkw .tk2-gh .pjh-bar{background:rgba(110,90,190,.12)}
+html body #view#view#view#view .ptp .tkw .tk2-list .tk2-gh.pjh{padding-bottom:16px!important}
+
+html body .tkw .tk2-gh .pjh-bar>i{min-width:0!important;padding:0!important;margin:0!important}
+html body .tkw .tk2-gh .pjh-bar>i[style*="width:0%"]{display:none!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -11935,7 +11945,7 @@ function passSummary(d){const P=d.passions||[];if(!P.length)return "";const p=P.
   /* progress content (ring, counts, projects) now lives at the top of the passion's tasks panel — see passProg */
   window.__passProg=`<div class="ptp-prog"><div class="psm-top"><div class="psm-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(var(--lr),.1)" stroke-width="11"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--cyan)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(pc*CIRC).toFixed(1)} ${CIRC.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b>${gm?Math.round(Math.min(wm/gm,9.99)*100)+"%":"–"}</b><small>${gm?hm(wm)+" of "+p.goal+"h":"no weekly goal"}</small></div></div>
       <div class="psm-n"><div><b>${nProg}</b><small>In progress</small></div><div><b style="color:#3ddc84">${nDone}</b><small>Done this week</small></div><div><b style="color:${late?"var(--red)":"#ffb547"}">${soon.length}</b><small>${late?"Due / overdue":"Due in 3 days"}</small></div></div></div>
-    ${leaves.length?`<div class="psm-sec"><div class="psm-l">Projects</div><div class="psm-pl">${leaves.map(prow).join("")}</div></div>`:""}</div>`;
+    </div>`;   /* per-project bars now live on each folder in the tree */
   /* the panel: a month calendar for this passion — each day a donut of planned sessions done; on top, where this week's planned time goes (donut) and this week's hours (bar) */
   const T0=today(),base=new Date(T0+"T12:00");base.setDate(1);base.setMonth(base.getMonth()+pcalOff);const Y=base.getFullYear(),Mo=base.getMonth(),nD=new Date(Y,Mo+1,0).getDate(),lead=new Date(Y,Mo,1).getDay();
   const dayCnt=ds=>{let pl=0,dn=0,miss=0;if(modesOf(p).includes("schedule"))(p.slots||[]).forEach(sl=>{if(isWk(sl))return;if(sl.once?sl.once!==ds:dow(ds)!==sl.day)return;const st=slotState(d,p,sl,ds);if(st==="none")return;pl++;if(st==="done"||st==="donelocked")dn++;else if(st==="missed")miss++});return {pl,dn,miss}};
@@ -12716,7 +12726,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1161",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1162",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13629,7 +13639,7 @@ function workView(d,p){
   const mine=x=>T.filter(t=>t.proj===x.id&&match(t)).sort(srt);
   const hasAny=x=>treeIds(x).some(id=>T.some(t=>t.proj===id&&match(t)));
   const showAll=tkOrg==="status";
-  const cnt=x=>{const s=prjStats(p,x);return s.total?`<i>${s.done}/${s.total}</i>`:""};
+  const cnt=x=>{const ids=treeIds(x),ts=T.filter(t=>ids.includes(t.proj)),dn=ts.filter(t=>t.doneAt).length,ms=ts.reduce((a,t)=>a+taskMs(t),0);return `<small class="pjh-st">${dn}/${ts.length} tasks · ${(m=>(m=Math.round(m),m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m"))(ms/6e4)}</small><span class="pjh-bar"><i style="width:${ts.length?dn/ts.length*100:0}%"></i></span>`};
   const grp=(x,dp)=>{if(!showAll&&!hasAny(x))return "";const K=dp>12?[]:kidsOf(x),fold=pjFold.has(x.id),L=mine(x),on=tkSel===false&&pjSel===x.id;
     return `<div class="tk2-grp g-prj${on?" on":""}" style="--dep:${dp}"><div class="tk2-gh pjh">${K.length||L.length?`<button type="button" class="pj2-fold" data-pjfold="${x.id}" aria-expanded="${!fold}" aria-label="${fold?"Expand":"Collapse"}">${fold?I2.chev:I2.down}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${x.id}">${I2.fold}<span>${esc(x.title)}</span></button>${cnt(x)}<button type="button" class="pjh-add" data-prjadd="${x.id}" aria-label="New task in ${esc(x.title)}" title="New task here">${I2.plus}</button></div>${fold?"":L.map(t=>tk2Row(p,t)).join("")}</div>${fold?"":K.map(k=>grp(k,dp+1)).join("")}`};
   const loose=T.filter(t=>(!t.proj||!ids.has(t.proj))&&match(t)).sort(srt);
