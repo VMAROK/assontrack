@@ -616,6 +616,10 @@ html body .pj2 .pj-drop-on{outline:2px solid var(--cyan,#4cc9ff)!important;outli
 html body .pj2 .pj2-r.kid .pj2-sel{padding-left:calc(30px + (var(--dep,1) - 1) * 18px)!important}
 html body .pj2 .pj2-r.kid>.pj2-fold{margin-left:calc((var(--dep,1) - 1) * 18px + 4px)}
 html body .pj2 .pj2-r.kid:has(>button.pj2-fold) .pj2-sel{padding-left:6px!important}
+
+html body #view,html{overflow-anchor:none}
+
+html body #view#view#view>.scroll-keep{display:block!important;margin:0!important;padding:0!important;border:0!important;flex:none!important;pointer-events:none;background:none!important;box-shadow:none!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -11691,7 +11695,7 @@ function passSched(d){const P=d.passions||[],p=P.find(x=>x.id===selP)||sortPass(
   return `<div class="panel pdetail psched" data-schedp="${p.id}"><div class="ph psched-h"><span>${PTI.schedule||""}Weekly schedule${SP.length>1?"":` <em>·</em> <b>${esc(p.name)}</b>`}</span><button type="button" class="psq-open" data-swin aria-label="Open the schedule in a window"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><span class="sl-t">Open</span></button></div>${pills}${vtabs?`<div class="pvt-wrap">${vtabs}<div class="pvt-main">${schedView(d,p)}</div></div>`:schedView(d,p)}</div>`}
 /* the passion pills / tab strip above the schedule pick whose week is shown (strip removed: vtabs is off) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-schedpick]");if(!b)return;e.stopPropagation();selP=b.dataset.schedpick;themeOpen=false;render();
-  requestAnimationFrame(()=>{const a=document.querySelector('.psp-b[aria-selected="true"]');a&&a.scrollIntoView({inline:"nearest",block:"nearest"})})},true);
+  requestAnimationFrame(()=>{const a=document.querySelector('.psp-b[aria-selected="true"]');a&&a.parentElement&&(a.parentElement.scrollLeft=Math.max(0,a.offsetLeft-a.parentElement.clientWidth/2+a.offsetWidth/2))})},true);
 /* square-tile days were tried here and dropped: ${schedSquares(d,p)} */
 let schedWin=false,schedInWin=false;
 /* short time for the square days: "6–7p", "7–8:30p", or "1h" for an any-time slot */
@@ -11772,7 +11776,7 @@ function dayForm(i,ds,wide,wk){const fr=wk?wkOf(today()):ds>=today()?ds:(()=>{co
 let slMore=true;   /* every input is always shown */document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-slmore]");if(!b)return;slMore=!slMore;b.textContent=slMore?"Fewer options":"More options";slotFormSync(b.closest("form"))});
 const slErr=(m,sel)=>{toast(m);const e=$("#slErr");if(e){e.textContent=m;e.hidden=false}const i=sel&&$(sel);i&&i.focus()};
 /* after adding, open what was just added so it is plainly there */
-function slotShow(id,ds){selSlot={id,ds};editSlot=null;setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"nearest"})},80)}
+function slotShow(id,ds){selSlot={id,ds};editSlot=null;setTimeout(()=>{void 0},80)}
 function slotFormSync(f){if(!f||f.id!=="slotForm")return;const q=x=>f.querySelector(x),fq=(q("#slFq")||{}).value||"weekly",dur=(q("#slK")||{}).value==="dur",wkForm=f.classList.contains("wkform"),day=f.dataset.day||"";
   const moOpt=q('#slFq option[value="monthly"]');if(moOpt){moOpt.disabled=!dur;if(!dur&&q("#slFq").value==="monthly")q("#slFq").value="weekly"}const fq2=(q("#slFq")||{}).value||fq,perMonth=dur&&fq2==="monthly";
   const perWeek=dur&&fq2==="weekly";q("#slR").value=fq2==="monthly"?"weekly":fq2;q("#slB").value=!dur?"dow":fq2==="daily"?"everyday":perMonth?"month":perWeek?"week":"dow";if(wkForm){f.querySelectorAll(".mo").forEach(l=>{if(!slMore)l.hidden=true;else if(l.classList.contains("du"))l.hidden=l.classList.contains("dud")&&q("#slU").value!=="date"});return}
@@ -12573,11 +12577,11 @@ document.addEventListener("click",e=>{if(e.target.closest("select"))return;
   else if(b.dataset.rncancel!==undefined){renaming=null;render()}
   else if(b.dataset.delopen!==undefined){delOpen=!delOpen;render();if(delOpen){const i=$("#delIn");i&&(i.focus({preventScroll:true}),$("#delForm").scrollIntoView({behavior:"smooth",block:"center"}))}}
   else if(b.dataset.delgrp){const p=data.passions.find(x=>x.id===selP);if(!p)return;if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Remove all 7?";b.classList.add("armed");return}p.slots=(p.slots||[]).filter(x=>x.grp!==b.dataset.delgrp);render();save();toast("Daily time slot removed")}
-  else if(b.dataset.catedit){catEditing=b.dataset.catedit;render();const i=$("#catEditIn");if(i){i.focus();i.select()}}
+  else if(b.dataset.catedit){catEditing=b.dataset.catedit;render();const i=$("#catEditIn");if(i){i.focus({preventScroll:true});i.select()}}
   else if(b.dataset.catsave!==undefined){catSaveNow()}
   else if(b.dataset.catcancelx!==undefined){catRevert();catThemeOpen=false;render()}
   else if(b.dataset.cat&&catMgr&&b.dataset.cat!=="all"&&b.dataset.cat!=="none"){const id=b.dataset.cat;if(catGuard(()=>{if(passCat===id)return;const n=document.querySelector(`.cat-bar [data-cat="${id}"]`);n&&n.click()}))return;catDelArm=null;catEditing=null;if(catThemeOpen&&passCat===id){catRevert();catThemeOpen=false;render();return}catRevert();catDraft=catSnap(id);catDraftName=null;passCat=id;try{localStorage.setItem("aot-pcat",id)}catch(_){}const op=selP&&data.passions.find(x=>x.id===selP);if(op&&op.cat!==id){selP=null;themeOpen=false}catThemeOpen=true;render()}
-  else if(b.dataset.cat){if(e.target.closest("[data-catthemebtn]")){catThemeOpen=!catThemeOpen;catEditing=null;render();return}if(e.target.closest("[data-catedit]")){catEditing=b.dataset.cat;render();const i=$("#catEditIn");if(i){i.focus();i.select()}return}passCat=b.dataset.cat;try{localStorage.setItem("aot-pcat",passCat)}catch(_){}const op=selP&&data.passions.find(x=>x.id===selP);if(op&&passCat!=="all"&&(passCat==="none"?op.cat&&cats().some(c=>c.id===op.cat):op.cat!==passCat)){selP=null;themeOpen=false}catThemeOpen=false;render()}
+  else if(b.dataset.cat){if(e.target.closest("[data-catthemebtn]")){catThemeOpen=!catThemeOpen;catEditing=null;render();return}if(e.target.closest("[data-catedit]")){catEditing=b.dataset.cat;render();const i=$("#catEditIn");if(i){i.focus({preventScroll:true});i.select()}return}passCat=b.dataset.cat;try{localStorage.setItem("aot-pcat",passCat)}catch(_){}const op=selP&&data.passions.find(x=>x.id===selP);if(op&&passCat!=="all"&&(passCat==="none"?op.cat&&cats().some(c=>c.id===op.cat):op.cat!==passCat)){selP=null;themeOpen=false}catThemeOpen=false;render()}
   else if(b.dataset.slall){const [sc,key]=b.dataset.slall.split(":"),K=[key],nm=({glass:"Blur",trans:"Transparency",tone:"Color depth"})[key];if(b.dataset.armed!=="1"){b.dataset.armed="1";b._t=b.textContent;b.textContent="Sure?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected&&b.dataset.armed==="1"){b.dataset.armed="";b.textContent=b._t;b.classList.remove("armed")}},4000);return}
     const strip=o=>{if(!o||!o.look)return;K.forEach(k=>delete o.look[k]);if(!Object.keys(o.look).length)delete o.look};
     if(sc==="main"){data.passions.forEach(strip);(data.categories||[]).forEach(strip);toast(nm+" applied to everything")}
@@ -12615,10 +12619,10 @@ document.addEventListener("click",e=>{if(e.target.closest("select"))return;
   else if(b.dataset.addsub){addingSub=addingSub===b.dataset.addsub?null:b.dataset.addsub;render();if(addingSub){const i=$("#sbT");i&&i.focus()}}
   else if(b.dataset.tkf){tkFilter=b.dataset.tkf;render()}
   else if(b.dataset.prjgo){tkFilter=b.dataset.prjgo;pTab="tasks";render()}
-  else if(b.dataset.prjadd){tkFilter=b.dataset.prjadd;prjFocus=b.dataset.prjadd;pTab="tasks";tkNew=true;render();const f=$("#tkForm");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>{const i=$("#tkT");i&&i.focus({preventScroll:true})},350)}}
+  else if(b.dataset.prjadd){tkFilter=b.dataset.prjadd;prjFocus=b.dataset.prjadd;pTab="tasks";tkNew=true;render();const f=$("#tkForm");if(f){setTimeout(()=>{const i=$("#tkT");i&&i.focus({preventScroll:true})},350)}}
   else if(b.dataset.delprj){if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Delete?";b.classList.add("armed");return}const id=b.dataset.delprj,x=prjById(id);if(!x)return;const par=x.parent&&prjById(x.parent)?x.parent:null;
     data.passions.forEach(q=>(q.tasks||[]).forEach(t=>{if(t.proj===id)t.proj=par}));(data.projects||[]).forEach(k=>{if(k.parent===id)k.parent=par});data.projects=(data.projects||[]).filter(q=>q.id!==id);if(tkFilter===id)tkFilter=par||"all";render();save();toast(par?"Sub-project deleted · its tasks moved up to "+prjById(par).title:kidsOf(x).length?"Project deleted · sub-projects and tasks were kept":"Project deleted · its tasks were kept")}
-  else if(b.dataset.selslot){const [id,ds]=b.dataset.selslot.split(":");const same=selSlot&&selSlot.id===id&&selSlot.ds===ds;selSlot=same?null:{id,ds};editSlot=null;render();if(!same){const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"nearest"})}}
+  else if(b.dataset.selslot){const [id,ds]=b.dataset.selslot.split(":");const same=selSlot&&selSlot.id===id&&selSlot.ds===ds;selSlot=same?null:{id,ds};editSlot=null;render();if(!same){void 0}}
   else if(b.dataset.selslotx!==undefined){selSlot=null;render()}
   else if(b.dataset.manslots!==undefined){manSlots=!manSlots;if(!manSlots)editSlot=null;render()}
   else if(b.dataset.addday!==undefined){const i=b.dataset.addday==="wk"?"wk":+b.dataset.addday;addDay=addDay===i?null:i;editSlot=null;render();const f=$("#slotForm");if(f)f.scrollIntoView({behavior:"smooth",block:"nearest"})}
@@ -12680,8 +12684,8 @@ document.addEventListener("click",e=>{if(e.target.closest("select"))return;
 const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
-document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1158",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
+const APPV="1159",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13266,7 +13270,7 @@ function projView2(d,p){
 
 /* clicks for the new views (the old handlers still run timer, done, undo, delete, duplicate, rename, project forms) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tk2],[data-tk2close],[data-tkorg],[data-tkgrp],[data-tkwk],[data-pjsel],[data-pjfold],[data-pjrt],[data-pjtl]");if(!b)return;e.preventDefault();e.stopPropagation();const ds=b.dataset;
-  if(ds.tk2){const t=findTaskAny(ds.tk2);if(!t)return;if(tkMedia(t)){tkSel=tkSel===t.id&&!b.classList.contains("tk2-btn")?false:t.id;render();requestAnimationFrame(()=>{const w=document.querySelector(`[data-tkthr="${t.id}"]`);if(w&&innerWidth<900)w.scrollIntoView({behavior:"smooth",block:"start"})})}else{tkOpen.has(t.id)?tkOpen.delete(t.id):tkOpen.add(t.id);render()}return}
+  if(ds.tk2){const t=findTaskAny(ds.tk2);if(!t)return;if(tkMedia(t)){tkSel=tkSel===t.id&&!b.classList.contains("tk2-btn")?false:t.id;render();requestAnimationFrame(()=>{const w=document.querySelector(`[data-tkthr="${t.id}"]`);void w})}else{tkOpen.has(t.id)?tkOpen.delete(t.id):tkOpen.add(t.id);render()}return}
   if(ds.tk2close!==undefined){document.querySelectorAll(".tk2-thr video").forEach(v=>v.pause());tkSel=false;render();return}
   if(ds.tkorg){tkOrg=ds.tkorg;render();return}
   if(ds.tkgrp){tkGrpOpen.has(ds.tkgrp)?tkGrpOpen.delete(ds.tkgrp):tkGrpOpen.add(ds.tkgrp);render();return}
@@ -13573,4 +13577,17 @@ const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go
 <script>/* one-time repair: v1157's drag flattened "Isolations" folders (Head, Arms, Chest, Belly, Hips, Feet) into its parent - put them back inside Isolations */
 (function(){const K="aot-fix-iso1";const run=()=>{try{if(localStorage.getItem(K))return;const PR=(typeof data!=="undefined"&&data&&data.projects)||[];const iso=PR.find(x=>/^isolations$/i.test((x.title||"").trim())&&x.parent);if(!iso)return;const N=["head","arms","chest","belly","hips","feet"];let n=0;PR.forEach(x=>{if(x.parent===iso.parent&&x.id!==iso.id&&N.includes((x.title||"").trim().toLowerCase())){x.parent=iso.id;n++}});localStorage.setItem(K,"1");if(n){try{save()}catch(_){}try{render()}catch(_){}}}catch(_){}};
   const r0=window.render;if(typeof r0==="function"){window.render=function(){const o=r0.apply(this,arguments);setTimeout(run,0);return o};try{render=window.render}catch(_){}}setTimeout(run,1500)})();</script>
+<script>/* no automatic scrolling: any re-render on the same tab (drop a folder, switch Tasks/Projects, pick a project, tick a task...) keeps the page exactly where it was */
+(function(){const r0=window.render;if(typeof r0!=="function")return;let last=null;
+  window.render=function(){const v=document.getElementById("view"),se=document.scrollingElement||document.documentElement,cur=(typeof tab!=="undefined")?tab:null,same=cur!==null&&cur===last;
+    const vs=v?v.scrollTop:0,ws=se?se.scrollTop:0,inner=same?[...document.querySelectorAll("#view .tk2-list,#view .pj2-l,#view .pj2-rt,#view .pm-pl,#view .psm-pl,#view .tk2-side")].map(e=>[e.className,e.scrollTop]):[];
+    const o=r0.apply(this,arguments);last=(typeof tab!=="undefined")?tab:null;
+    if(same&&last===cur){const pad=()=>{const v2=document.getElementById("view");if(!v2)return;let k=v2.querySelector(":scope>.scroll-keep");if(!k){k=document.createElement("div");k.className="scroll-keep";k.setAttribute("aria-hidden","true");v2.appendChild(k)}const h0=parseFloat(k.style.height)||0,need=Math.max(0,vs+v2.clientHeight-(v2.scrollHeight-h0));k.style.height=need+"px"};pad();   /* content got shorter: hold the space so the page can't jump up */
+      const back=()=>{const v2=document.getElementById("view");if(v2&&Math.abs(v2.scrollTop-vs)>1)v2.scrollTop=vs;if(se&&Math.abs(se.scrollTop-ws)>1)se.scrollTop=ws;inner.forEach(([c,t])=>{const e=document.querySelector("#view ."+c.trim().split(/\s+/).join("."));if(e&&Math.abs(e.scrollTop-t)>1)e.scrollTop=t})};back();requestAnimationFrame(()=>{back();requestAnimationFrame(back)})}
+    if(!same){const k=document.querySelector("#view>.scroll-keep");if(k)k.remove()}
+    return o};
+  try{render=window.render}catch(_){}
+  /* the held space melts away as you scroll back up */
+  addEventListener("scroll",e=>{const v=document.getElementById("view");if(!v||e.target!==v)return;const k=v.querySelector(":scope>.scroll-keep");if(!k)return;const h0=parseFloat(k.style.height)||0;if(!h0)return;const need=Math.max(0,v.scrollTop+v.clientHeight-(v.scrollHeight-h0));if(need<h0)k.style.height=need+"px"},true);
+})();</script>
 </body></html>
