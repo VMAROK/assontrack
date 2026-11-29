@@ -360,10 +360,18 @@ html.tpl-light .btn:not(.ghost):not(.danger){background:linear-gradient(135deg,#
 html.tpl-light.tpl-light body aside#aside,html.tpl-light.tpl-light body .launch aside,html.tpl-light.tpl-light body header.topbar.topbar{background-image:linear-gradient(160deg,rgba(255,255,255,.42),rgba(240,234,255,.3))!important;background-color:transparent!important;-webkit-backdrop-filter:blur(18px) saturate(1.2)!important;backdrop-filter:blur(18px) saturate(1.2)!important;border-color:rgba(255,255,255,.6)!important}
 
 /* Light theme, Dashboard + Passions (not phone): the figure fills the panel down to the bottom of the row (end of This week); the look switch and caption sit under it */
-html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view#view#view#view#view#view .panel.holopanel::before{aspect-ratio:auto!important;height:100%!important;bottom:auto!important;background-size:auto 100%!important;background-position:center top!important}
+html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view#view#view#view#view#view .panel.holopanel::before{aspect-ratio:auto!important;height:calc(100% - 66px)!important;bottom:auto!important;background-size:auto 100%!important;background-position:center top!important}
 html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel{display:flex!important;flex-direction:column!important}
 html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel .holo3d{flex:1 1 auto!important;aspect-ratio:auto!important;min-height:0!important;height:auto!important}
 html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel>:is(.hstage,.hcap,.avfoot){flex:none}
+
+/* figure panel: no caption lines under the look switch, on every theme ("Alive unlocked…", "80% now · missed · see why") */
+html body #view .holopanel .hcap,html body #view .holopanel .avfoot{display:none!important}
+/* Light, Dashboard + Passions: the Disturbed / Ghost / Alive switch sits at the very bottom, under the figure */
+html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel>.hstage{margin-top:auto!important;padding:10px 0 12px!important;position:relative;z-index:2}
+/* every theme, Dashboard + Passions: the look switch sits at the bottom of the figure panel */
+html:not(.phone) body #view:not([data-tab="fuel"])#view#view#view .holopanel{display:flex!important;flex-direction:column!important}
+html:not(.phone) body #view:not([data-tab="fuel"])#view#view#view .holopanel>.hstage{margin-top:auto!important;padding-bottom:12px!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12411,7 +12419,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1129",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1130",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
