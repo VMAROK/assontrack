@@ -311,6 +311,13 @@ html.tpl-light:not(.phone) body #view#view#view#view .panel.wahead>.wa-grid>.wa-
 html.tpl-light .bdc-row>.bdc-n{--fa:rgba(230,237,253,.86);--fb:rgba(198,214,248,.66)}
 html.tpl-light .bdc-row>.bdc-p{--fa:rgba(241,233,253,.86);--fb:rgba(218,200,248,.64)}
 html.tpl-light .bdc-row>.bdc-b{--fa:rgba(252,245,226,.86);--fb:rgba(244,226,180,.62)}
+
+/* Budget is green everywhere (was gold, v1115) */
+.navbtn[data-tab="budget"]>svg{color:#3ddc84!important;stroke:#3ddc84!important}
+html.tpl-light .navbtn[data-tab="budget"]>svg{color:#1f8a4f!important;stroke:#1f8a4f!important}
+.bdc-b{--bc:#3ddc84;--bt:rgba(61,220,132,.16)}
+html.tpl-light .bdc-b{--bc:#2c9658;--bt:rgba(44,150,88,.15)}
+html.tpl-light .bdc-row>.bdc-b{--fa:rgba(232,248,238,.86);--fb:rgba(190,234,208,.62)}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -3677,7 +3684,7 @@ aside .navbtn.nav-drag{position:relative;z-index:5;background:rgba(var(--tA),.35
 aside.nav-dragging{touch-action:none}
 aside>.navbtn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}aside>.navbtn:is([data-tab="fuel"],[data-tab="pass"],[data-tab="budget"]){touch-action:none}
 /* Dashboard This week: coloured by tab, not by what's inside — Passions purple, Budget gold, events sky blue; done stays green, missed red */
-html body #view .wahead .wa-it.src-p{--wc:#b99cff}html body #view .wahead .wa-it.src-b{--wc:#ffc533}html body #view .wahead .wa-it.src-e{--wc:#4cc9ff}
+html body #view .wahead .wa-it.src-p{--wc:#b99cff}html body #view .wahead .wa-it.src-b{--wc:#3ddc84}html body #view .wahead .wa-it.src-e{--wc:#4cc9ff}
 html body #view .wahead .wa-it{border-left-color:var(--wc)!important;background:color-mix(in srgb,var(--wc) 16%,transparent)!important}
 html body #view .wahead .wa-it.st-done{--wc:#3ddc84}html body #view .wahead .wa-it.st-missed{--wc:#ff5d6c}
 html body #view .mcal .mc{cursor:pointer;-webkit-user-select:none;user-select:none}html body #view .mcal:not(.cal-dots) .mc .chips{touch-action:pan-y;-webkit-overflow-scrolling:touch}
@@ -6250,7 +6257,7 @@ html body .nh-r>b{font-variant-numeric:tabular-nums}
     <button class="navbtn" data-tab="train" style="--c:var(--lime)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training<span class="navcar" role="button" tabindex="0" data-navtog aria-label="Show or hide Body" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
     <div class="navgrp open" id="navGrp"><div class="navgrp-in">    <button class="navbtn navsub open" data-tab="body" style="--c:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Body</button></div></div>
     <button class="navbtn" data-tab="pass" style="--c:#b99cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Passions</button>
-    <button class="navbtn" data-tab="budget" style="--c:#ffc533"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Budget</button>
+    <button class="navbtn" data-tab="budget" style="--c:#3ddc84"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Budget</button>
     <button class="navbtn" data-tab="set" style="--c:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
     <div class="side-foot" id="sysfoot">Saved to <span id="uplink">this device</span></div>
   </aside>
@@ -6670,7 +6677,7 @@ function progressPanel(d){const wk=weekKey(today()),I={pass:passInfo(d),fit:fitI
 /* Overview cells follow the side-panel tab order (Nutrition / Passions / Budget as the user arranged them) */
 function obOrder(){const NM={fuel:["diet","Nutrition"],pass:["pass","Passions"],budget:["budget","Budget"]};let o=null;try{o=JSON.parse(localStorage.getItem("aot-navord")||"null")}catch(_){}
   if(!Array.isArray(o))o=[];const seq=o.filter(k=>NM[k]);["fuel","pass","budget"].forEach(k=>{if(!seq.includes(k))seq.push(k)});return seq.map(k=>NM[k])}
-const OBCOL={pass:"#b99cff",fit:"#2ee6c5",diet:"#4cc9ff",budget:"#ffc533"};/* same colours as the Breakdown panel (Nutrition blue, Passions violet, Budget gold) — was amber / teal / blue / green */
+const OBCOL={pass:"#b99cff",fit:"#2ee6c5",diet:"#4cc9ff",budget:"#3ddc84"};/* same colours as the Breakdown panel (Nutrition blue, Passions violet, Budget gold) — was amber / teal / blue / green */
 /* Overview score (the ring never passes 100%):
    Nutrition — under the calorie goal the ring fills as you eat (eaten ÷ goal); over it, the score drops by how far over you are: 1 − over ÷ goal (2× the goal or more = 0%), with the exact amount over in red underneath.
    Budget — spending within income scores 100%; past it, 1 − over ÷ income, with the dollars over in red. Passions unchanged for now. */
@@ -6804,7 +6811,7 @@ function dashDayOv(d,ds){const it=dayItems(d,ds),T=today(),b=B(),SE=calBud(ds),S
   const PX=(data.passX=data.passX||{}),ps=PL.map(l=>{const k=ds+"|"+l.t+"|"+l.s,on=!!PX[k];return `<button type="button" class="bdw-r dpx${on?" done":""}" data-dpx="${esc(k)}" aria-pressed="${on}" style="--cc:${l.c}" title="${on?"Tap to undo":"Tap to cross off"}"><i></i><span><b>${esc(l.t)}</b><small>${esc(l.s)}</small></span><em>${l.v}</em><span class="dpx-ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`}).join("")/* caption removed — the dashed ring says it */;
   const money=SE.length||SS.length?`<div class="dov-bud">${bDayPop(b,ds,SE,SS,T,true)}</div>`:"";
   return `<div class="bdw dov" data-ddbg><div class="bdw-p panel" role="dialog" aria-modal="true" aria-label="Day overview"><div class="bdw-h"><div><b>${new Date(ds+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</b>${ds===T?"<small>Today</small>":""}</div><button type="button" class="bdw-x" data-ddx aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    ${evs||ps||money?sec("Events","#4cc9ff",evs)+sec("Passions","#b99cff",ps)+(money?`<div class="bdw-s"><div class="bdw-sh" style="color:#ffc533">Budget</div>${money}</div>`:""):`<p class="note" style="margin:10px 2px 4px">Nothing on this day.</p>`}</div></div>`}
+    ${evs||ps||money?sec("Events","#4cc9ff",evs)+sec("Passions","#b99cff",ps)+(money?`<div class="bdw-s"><div class="bdw-sh" style="color:#3ddc84">Budget</div>${money}</div>`:""):`<p class="note" style="margin:10px 2px 4px">Nothing on this day.</p>`}</div></div>`}
 const fmtTime=t=>{const [h,m]=String(t).split(":").map(Number);return new Date(2000,0,1,h||0,m||0).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
 /* budget items (paydays, bills, subscriptions) that land on a day, worked out once per calendar view */
 let calBudK="",calBudM={};function calBud(ds){try{const b=B(),k=calMonth?ymd(calMonth):"";if(k!==calBudK||!calBudM.__t||Date.now()-calBudM.__t>2000){const x=calMonth||new Date(),f=new Date(x.getFullYear(),x.getMonth(),-7),t=new Date(x.getFullYear(),x.getMonth()+1,14);calBudM=bEvMap(b,ymd(f),ymd(t),today());calBudM.__t=Date.now();calBudK=k}return Array.isArray(calBudM[ds])?calBudM[ds]:[]}catch(_){return []}}
@@ -6845,7 +6852,7 @@ function dashStats(d,ds){
   let out=0,inc=0;try{const S=bStats();out=S.subs+S.bills+S.spent;inc=S.inc}catch(_){}
   const N={k:"Nutrition",c:"#4cc9ff",d:"#1b86b8",f:L?k/L:0,v:L?[n0(k),n0(L)]:[n0(k)],over:L&&k>L},
     P={k:"Passions",c:"#b99cff",d:"#7d5fd6",f:pf,v:PL.length?[pOk,PL.length]:done?fmtH(done)+" logged":"nothing planned",over:false},
-    Bu={k:"Budget",c:"#ffc533",d:"#b98a00",f:inc?out/inc:0,v:inc?[bMoney(out,0),bMoney(inc,0)]:"no income set",over:inc&&out>inc};
+    Bu={k:"Budget",c:"#3ddc84",d:"#1f9a55",f:inc?out/inc:0,v:inc?[bMoney(out,0),bMoney(inc,0)]:"no income set",over:inc&&out>inc};
   return [N,P,Bu]}
 /* the ? next to each name: how that bar is worked out */
 const DPH={Nutrition:"Resets daily.",Passions:"Indefinite measure of your progress.",Budget:"Indefinite overview of your overall finances."};   /* captions written by the user */
@@ -12358,7 +12365,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1123",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1124",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
