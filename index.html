@@ -689,6 +689,46 @@ html.tpl-light .pjm-i:hover{background:rgba(139,108,240,.1)}
 
 html body #view .tkw .tk2-gh .pjh-bar.seg>b>i[style*="width:0%"]{display:none!important}
 html body #view .tkw .tk2-gh .pjh-bar.seg>b>i{padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}
+
+/* ===== projects as to-do rows (v1164) ===== */
+html body #view#view#view#view .ptp .tkw .tk2-list .pjrow{display:flex!important;align-items:center;gap:6px;padding:8px 10px 14px calc(14px + var(--dep,0) * 20px)!important;min-height:44px!important;background:transparent}
+html body #view#view#view#view .ptp .tkw .tk2-list .pjrow::before{width:calc(12px + var(--dep,0) * 20px)!important}
+html body #view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin{padding-left:calc(var(--dep,1) * 20px)!important}
+html body #view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin::before{width:calc(26px + var(--dep,1) * 20px)!important}
+.tkw .pjrow .pj2-fold{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border:0;background:none;color:inherit;padding:0;cursor:pointer;opacity:.8}
+.tkw .pjrow .pj2-fold svg{width:14px;height:14px}
+.tkw .pjrow .pj2-sel{display:flex;align-items:center;gap:8px;min-width:0;flex:1;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:2px 0;cursor:pointer}
+.tkw .pjrow .pj2-sel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkw .pjrow .pj2-sel svg{width:16px;height:16px;flex:none;opacity:.75}
+.tkw .pjrow .pjh-add{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;cursor:pointer;opacity:.75}
+.tkw .pjrow .pjh-add svg{width:14px;height:14px}
+.tkw .pjrow .pjh-st{font-size:12px;font-weight:600;opacity:.7;white-space:nowrap}
+.tkw .pjrow.par .pj2-sel{font-weight:800;font-size:1.04em}
+.tkw .pjrow.par .pjh-st{font-weight:800;opacity:.9}
+.tkw .pjrow.sub .pj2-sel{font-weight:600}
+.tkw .pjrow .pjh-bar{position:absolute;left:calc(44px + var(--dep,0) * 20px);right:46px;bottom:6px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;pointer-events:none}
+.tkw .pjrow .pjh-bar>i{display:block;height:100%;background:color-mix(in srgb,#3ddc84 75%,#fff);border-radius:3px;min-width:0!important}
+.tkw .pjrow .pjh-bar.seg{height:6px;bottom:5px;display:flex;gap:3px;background:none!important;overflow:visible}
+.tkw .pjrow .pjh-bar.seg>b{display:block;height:100%;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;min-width:6px}
+.tkw .pjrow .pjh-bar.seg>b>i{display:block;height:100%;background:#3ddc84;border-radius:4px;min-width:0!important;padding:0!important;margin:0!important}
+.tkw .pjrow .pjh-bar i[style*="width:0%"]{display:none!important}
+html.tpl-light .tkw .pjrow .pjh-bar,html.tpl-light .tkw .pjrow .pjh-bar.seg>b{background:rgba(110,90,190,.13)}
+html.tpl-light .tkw .pjrow .pjh-bar.seg{background:none!important}
+html.tpl-light .tkw .pjrow .pjh-add{border-color:rgba(110,90,190,.25);background:rgba(255,255,255,.6)}
+.tkw .g-pjs>.tk2-gh>i,.tkw .pjnone>i{font-style:normal}
+html body #view#view#view#view .ptp .tkw .tk2-list .tk2-gh.pjnone{display:flex;align-items:center;gap:8px}
+.tkw .pjnone .pjh-add{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;cursor:pointer;opacity:.75;margin-left:auto}
+.tkw .pjnone .pjh-add svg{width:14px;height:14px}
+html.tpl-light .tkw .pjnone .pjh-add{border-color:rgba(110,90,190,.25);background:rgba(255,255,255,.6)}
+
+html body #view#view#view#view .tk2-list .tkw .pjrow>.pjh-bar,html body #view#view#view#view .tkw .tk2-list .pjrow>.pjh-bar{height:3px!important;padding:0!important;margin:0!important;border:0!important;min-height:0!important}
+html body #view#view#view#view .tkw .tk2-list .pjrow>.pjh-bar.seg{height:6px!important}
+html body #view#view .tkw .pjrow>.pjh-bar.seg>b{display:block!important;height:100%!important;padding:0!important;margin:0!important}
+html body #view#view .tkw .pjrow>.pjh-bar>i,html body #view#view .tkw .pjrow>.pjh-bar.seg>b>i{display:block;height:100%!important;padding:0!important;margin:0!important}
+html body #view#view .tkw .pjrow>.pjh-bar i[style*="width:0%"]{display:none!important}
+
+html body #view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin{padding-left:calc(16px + var(--dep,1) * 24px)!important}
+html body #view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin::before{width:calc(25px + var(--dep,1) * 24px)!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12755,7 +12795,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1163",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1164",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13623,9 +13663,9 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go,200);new MutationObserver(()=>requestAnimationFrame(run)).observe(v,{childList:true,subtree:true});addEventListener("resize",run);run()};go()})();</script>
 <script>/* Projects: drag a project onto a project (it becomes its sub-project) or a task onto a project (moves it there); drop on the "Projects" heading = top level / unassigned. Mouse: drag. Touch: press and hold, then drag. */
 (function(){let st=null,swallow=false;
-  const SRC=".pj2 .pj2-r [data-pjsel],.pj2 .pj2-tr[data-pjsel],.pj2 .tk2-row .tk2-main[data-tk2],.tkw .tk2-gh [data-pjsel],.tkw .tk2-row .tk2-main[data-tk2]";
-  const tgtAt=(x,y)=>{if(!st)return null;if(st.ghost)st.ghost.style.display="none";const e=document.elementFromPoint(x,y);if(st.ghost)st.ghost.style.display="";const r=e&&e.closest(".pj2-r,.pj2-tr,.pj2-lh,.tkw .tk2-gh.pjh,.tkw .tk2-gh.pjnone");return r&&r.closest(".pj2,.tkw")?r:null};
-  const tidOf=r=>{if(!r||r.classList.contains("pj2-lh")||r.classList.contains("pjnone"))return null;const b=r.matches("[data-pjsel]")?r:r.querySelector("[data-pjsel]");return b?b.dataset.pjsel:null};
+  const SRC=".pj2 .pj2-r [data-pjsel],.pj2 .pj2-tr[data-pjsel],.pj2 .tk2-row .tk2-main[data-tk2],.tkw .tk2-gh [data-pjsel],.tkw .pjrow [data-pjsel],.tkw .tk2-row .tk2-main[data-tk2]";
+  const tgtAt=(x,y)=>{if(!st)return null;if(st.ghost)st.ghost.style.display="none";const e=document.elementFromPoint(x,y);if(st.ghost)st.ghost.style.display="";const r=e&&e.closest(".pj2-r,.pj2-tr,.pj2-lh,.tkw .pjrow,.tkw .tk2-gh.pjh,.tkw .tk2-gh.pjnone,.tkw .g-pjs>.tk2-gh");return r&&r.closest(".pj2,.tkw")?r:null};
+  const tidOf=r=>{if(!r||r.classList.contains("pj2-lh")||r.classList.contains("pjnone")||(r.parentElement&&r.parentElement.classList.contains("g-pjs")&&r.classList.contains("tk2-gh")))return null;const b=r.matches("[data-pjsel]")?r:r.querySelector("[data-pjsel]");return b?b.dataset.pjsel:null};
   function ok(r){if(!r||!st)return false;const tid=tidOf(r);if(st.kind==="task")return true;const A=prjById(st.id);if(!A)return false;if(!tid)return !!A.parent;const B=prjById(tid);if(!B||A.parent===B.id)return false;return !treeIds(A).includes(B.id)}   /* not into itself or anything inside it */
   function begin(){const src=st.el.closest(".pj2-r,.pj2-tr,.tk2-row,.tk2-gh")||st.el,b=src.getBoundingClientRect(),g=src.cloneNode(true);g.className+=" pj-ghost";g.style.width=b.width+"px";g.style.left=b.left+"px";g.style.top=b.top+"px";document.body.appendChild(g);st.ghost=g;st.dx=st.x0-b.left;st.dy=st.y0-b.top;st.on=true;src.classList.add("pj-src");st.srcEl=src;document.documentElement.classList.add("pj-dragging");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
   function move(x,y){if(!st||!st.on)return;st.ghost.style.left=(x-st.dx)+"px";st.ghost.style.top=(y-st.dy)+"px";const r=tgtAt(x,y),v=ok(r)?r:null;if(st.over!==v){st.over&&st.over.classList.remove("pj-drop-on");v&&v.classList.add("pj-drop-on");st.over=v}}
@@ -13674,12 +13714,15 @@ function workView(d,p){
     /* parent: one thick bar made of its children's bars (+ a segment for its own direct tasks); sub: one thin bar */
     const bar=K.length?`<span class="pjh-bar seg">${[...K.map(k=>{const q=st(k);return `<b style="flex:${Math.max(1,q.n)}"><i style="width:${q.n?q.dn/q.n*100:0}%"></i></b>`}),...(()=>{const own=T.filter(t=>t.proj===x.id),od=own.filter(t=>t.doneAt).length;return own.length?[`<b style="flex:${own.length}"><i style="width:${od/own.length*100}%"></i></b>`]:[]})()].join("")}</span>`:`<span class="pjh-bar"><i style="width:${s.n?s.dn/s.n*100:0}%"></i></span>`;
     return `<small class="pjh-st">${s.dn}/${s.n} tasks · ${fm(s.ms/6e4)}</small>${bar}`};
-  const grp=(x,dp)=>{if(!showAll&&!hasAny(x))return "";const K=dp>12?[]:kidsOf(x),fold=pjFold.has(x.id),L=mine(x),on=tkSel===false&&pjSel===x.id;
-    return `<div class="tk2-grp g-prj${K.length?" par":" sub"}" style="--dep:${dp}"><div class="tk2-gh pjh">${K.length||L.length?`<button type="button" class="pj2-fold" data-pjfold="${x.id}" aria-expanded="${!fold}" aria-label="${fold?"Expand":"Collapse"}">${fold?I2.chev:I2.down}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${x.id}">${I2.fold}<span>${esc(x.title)}</span></button>${cnt(x)}<button type="button" class="pjh-add" data-pjmenu="${x.id}" aria-label="Add or edit ${esc(x.title)}" title="New task, sub-folder, rename, delete">${I2.plus}</button></div>${fold?"":L.map(t=>tk2Row(p,t)).join("")}</div>${fold?"":K.map(k=>grp(k,dp+1)).join("")}`};
+  /* projects use the to-do design: folder rows + task rows in one tree under a "Projects" header, with the strip and branches */
+  const fRow=(x,dp)=>{if(!showAll&&!hasAny(x))return "";const K=dp>12?[]:kidsOf(x),fold=pjFold.has(x.id),L=mine(x);
+    return `<div class="tk2-row pjrow${K.length?" par":" sub"}" style="--dep:${dp}">${K.length||L.length?`<button type="button" class="pj2-fold" data-pjfold="${x.id}" aria-expanded="${!fold}" aria-label="${fold?"Expand":"Collapse"}">${fold?I2.chev:I2.down}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${x.id}">${I2.fold}<span>${esc(x.title)}</span></button>${cnt(x)}<button type="button" class="pjh-add" data-pjmenu="${x.id}" aria-label="Add or edit ${esc(x.title)}" title="New task, sub-folder, rename, delete">${I2.plus}</button></div>${fold?"":L.map(t=>tk2Row(p,t).replace('class="tk2-row',`style="--dep:${dp+1}" class="tk2-row tkin`)).join("")+K.map(k=>fRow(k,dp+1)).join("")}`};
+  const pjOpen=!tkGrpOpen.has("pjclosed");
   const loose=T.filter(t=>(!t.proj||!ids.has(t.proj))&&match(t)).sort(srt);
   const done=showAll?T.filter(t=>t.doneAt).sort((a,b)=>b.doneAt-a.doneAt):[];const dOpen=tkGrpOpen.has("done");
-  const tree=topsOf(d,p).map(x=>grp(x,0)).join("")
-    +((loose.length||showAll)?`<div class="tk2-grp g-none"><div class="tk2-gh pjnone"><span class="pj2-fold"></span><span class="pjn-t">No project</span>${loose.length?`<i>${loose.length}</i>`:""}<button type="button" class="pjh-add" data-tknew="${p.id}" aria-label="New task without a project" title="New task">${I2.plus}</button></div>${loose.map(t=>tk2Row(p,t)).join("")}</div>`:"")
+  const prjRows=topsOf(d,p).map(x=>fRow(x,0)).join("");
+  const tree=(prjRows||showAll?`<div class="tk2-grp g-pjs"><button type="button" class="tk2-gh" data-tkgrp="pjclosed" aria-expanded="${pjOpen}">${pjOpen?I2.down:I2.chev}<span>Projects</span><i>${projOf(d,p).length}</i></button>${pjOpen?prjRows:""}</div>`:"")
+    +((loose.length||showAll)?`<div class="tk2-grp g-none"><div class="tk2-gh pjnone"><span class="pjn-t">No project</span>${loose.length?`<i>${loose.length}</i>`:""}<button type="button" class="pjh-add" data-tknew="${p.id}" aria-label="New task without a project" title="New task">${I2.plus}</button></div>${loose.map(t=>tk2Row(p,t)).join("")}</div>`:"")
     +(done.length?`<div class="tk2-grp g-done"><button type="button" class="tk2-gh" data-tkgrp="done" aria-expanded="${dOpen}">${dOpen?I2.down:I2.chev}<span>Completed</span><i>${done.length}</i></button>${dOpen?done.map(t=>tk2Row(p,t)).join(""):""}</div>`:"");
   if(tkSel&&!T.some(t=>t.id===tkSel&&tkMedia(t)))tkSel=null;
   let right="";
