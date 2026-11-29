@@ -229,6 +229,10 @@ html.tpl-light .bdc-row>.bdc-n{--fa:rgba(214,228,255,.94);--fb:rgba(170,197,252,
 html.tpl-light .bdc-row>.bdc-p{--fa:rgba(236,226,255,.94);--fb:rgba(203,180,250,.76)}
 html.tpl-light .bdc-row>.bdc-b{--fa:rgba(222,246,232,.94);--fb:rgba(176,228,198,.76)}
 html:not(.tpl-light) body #view#view#view#view .bdc-row>.panel.bdc{background-image:linear-gradient(160deg,color-mix(in srgb,var(--bc) 24%,transparent),color-mix(in srgb,var(--bc) 8%,transparent) 70%)!important}
+
+/* Breakdown title strip: the Bars/Cards switch sits at the top right, on the title's line, in every theme */
+html body #view#view#view#view .bdown>.bstrip{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:10px}
+html body #view#view#view#view .bdown>.bstrip>.bd-vsw{margin:0 0 0 auto!important;position:static!important;align-self:center!important;flex:none}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12272,7 +12276,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1112",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1113",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
