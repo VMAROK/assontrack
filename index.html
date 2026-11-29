@@ -41,6 +41,50 @@ html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit .ob-p{f
 html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit .ob-ov{font-size:10px!important;margin-top:5px!important}
 html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile.ob-art{display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;padding-top:22px!important}
 html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile.ob-art canvas{position:relative!important;inset:auto!important;width:62px!important;height:62px!important;max-width:100%}
+
+/* Light theme: This week as an agenda (frosted card, day strip, rows with an accent bar) */
+html.tpl-light body #view#view .panel.wahead.wa-ag{display:flex;flex-direction:column;gap:0;padding:20px 22px 18px!important;border-radius:22px!important;background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(240,238,250,.55))!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 18px 40px -18px rgba(90,80,150,.28),inset 0 1px 0 rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);overflow:hidden}
+html.tpl-light .wa-ag .ag-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+html.tpl-light .wa-ag .ag-h>b{font-size:24px;font-weight:700;letter-spacing:-.02em;color:#1d1d2b}
+html.tpl-light .wa-ag .ag-rng{font-size:13.5px;font-weight:500;color:#2b2b3a;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(120,115,170,.16);white-space:nowrap}
+html.tpl-light .wa-ag .ag-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:5px;border-radius:16px;background:rgba(255,255,255,.78)!important;border:1px solid rgba(120,115,170,.12)}
+html.tpl-light .wa-ag .ag-d{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 6px;border-radius:12px;color:#2b2b3a;transition:background .15s}
+html.tpl-light .wa-ag .ag-d:hover{background:rgba(150,140,235,.1)}
+html.tpl-light .wa-ag .ag-d span{font-size:13px;font-weight:500}
+html.tpl-light .wa-ag .ag-d b{font-size:14px;font-weight:600}
+html.tpl-light .wa-ag .ag-d.on{background:rgba(150,140,235,.26);box-shadow:inset 0 0 0 1px rgba(150,140,235,.2)}
+html.tpl-light .wa-ag .ag-d.now:not(.on) b{color:#6c5fe0}
+html.tpl-light .wa-ag .ag-dots{display:flex;gap:3px;height:5px;margin-top:3px}
+html.tpl-light .wa-ag .ag-dots em{width:4px;height:4px;border-radius:50%;background:rgba(108,95,224,.55)}
+html.tpl-light .wa-ag .ag-day{font-size:19px;font-weight:600;letter-spacing:-.01em;color:#1d1d2b;margin:16px 0 10px}
+html.tpl-light .wa-ag .ag-list{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:0 -4px;padding:0 4px 2px}
+html.tpl-light .wa-ag .ag-r{position:relative;display:flex;align-items:center;gap:12px;padding:9px 14px 9px 16px;border-radius:12px;background:rgba(255,255,255,.72)!important;border:1px solid rgba(120,115,170,.1);overflow:hidden;flex-shrink:0}
+html.tpl-light .wa-ag .ag-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--agc)}
+html.tpl-light .wa-ag .ag-r.tap{cursor:pointer}
+html.tpl-light .wa-ag .ag-r.tap:hover{background:rgba(255,255,255,.92)!important}
+html.tpl-light .wa-ag .ag-p{--agc:#9a83f0;--agt:rgba(154,131,240,.16)}
+html.tpl-light .wa-ag .ag-b{--agc:#7fa55f;--agt:rgba(127,165,95,.18)}
+html.tpl-light .wa-ag .ag-e{--agc:#6d8fd6;--agt:rgba(109,143,214,.16)}
+html.tpl-light .wa-ag .ag-t{--agc:#d9a441;--agt:rgba(217,164,65,.16)}
+html.tpl-light .wa-ag .ag-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--agt);color:var(--agc)}
+html.tpl-light .wa-ag .ag-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.tpl-light .wa-ag .ag-tx{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:14.5px;color:#2b2b3a;white-space:nowrap;overflow:hidden}
+html.tpl-light .wa-ag .ag-tx b{font-weight:600;color:#1d1d2b}
+html.tpl-light .wa-ag .ag-tx i{font-style:normal;color:#8a8aa0}
+html.tpl-light .wa-ag .ag-tx span{overflow:hidden;text-overflow:ellipsis}
+html.tpl-light .wa-ag .ag-r>small.ag-t{flex:none;font-size:13.5px;color:#2b2b3a;white-space:nowrap}
+html.tpl-light .wa-ag .ag-amt{flex:none;font-style:normal;font-size:13px;font-weight:600;color:#c2414f}
+html.tpl-light .wa-ag .ag-amt.pos{color:#3e8a4e}
+html.tpl-light .wa-ag .ag-st{flex:none;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:1.6px solid rgba(60,60,90,.45);display:grid;place-items:center}
+html.tpl-light .wa-ag .ag-st svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+html.tpl-light .wa-ag .ag-st.done{background:#5c8a4a;border-color:#5c8a4a}
+html.tpl-light .wa-ag .ag-st.miss{background:#d8505e;border-color:#d8505e}
+html.tpl-light .wa-ag .ag-none{padding:18px 4px;font-size:14px;color:#6b6b80}
+html.tpl-light.phone .wa-ag .ag-h>b{font-size:20px}
+html.tpl-light.phone body #view#view .panel.wahead.wa-ag{padding:16px 14px 14px!important}
+html.tpl-light.phone .wa-ag .ag-d span{font-size:11.5px}
+html.tpl-light.phone .wa-ag .ag-tx{font-size:13.5px}
+html.tpl-light.phone .wa-ag .ag-r{gap:9px;padding:8px 10px 8px 13px}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -6424,17 +6468,30 @@ function obScore(k,raw){try{const t=today();
   return {pct:raw==null?raw:Math.min(1,raw),over:""}}
 function orbitRing(pct,over){const r=46,C=2*Math.PI*r,f=pct==null?0:Math.max(0,Math.min(1,pct)),a=-Math.PI/2+f*2*Math.PI,dx=60+r*Math.cos(a),dy=60+r*Math.sin(a),txt=pct==null?"0%":Math.round(Math.max(0,pct)*100)+"%";
   return `<div class="ob-r"><svg viewBox="7 7 106 106" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1"/>${over&&f<1?`<circle cx="60" cy="60" r="${r}" fill="none" stroke="#ff4d5e" stroke-width="2.4" stroke-linecap="butt" stroke-dasharray="${((1-f)*C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(-90+f*360).toFixed(2)} 60 60)" style="filter:drop-shadow(0 0 3px #ff4d5e)"/>`:""}${f>0?`<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--oc)" stroke-width="2.4" stroke-linecap="butt" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 60 60)" style="filter:drop-shadow(0 0 3px var(--oc))"/>`:""}${pct!=null?`<circle cx="${dx.toFixed(2)}" cy="${dy.toFixed(2)}" r="4.2" fill="var(--oc)" style="filter:drop-shadow(0 0 4px var(--oc))"/>${""/* dot stays the tab colour even when over: it marks where the score ends; the red arc after it is the overage (a red dot vanished on the red arc) */}`:""}</svg><span class="ob-p">${txt}</span></div>`}
-function weekAhead(d){const mon=monday(0);const days=WKO.map(i=>{const dn=DAYS[i];const dt=new Date(mon);dt.setDate(dt.getDate()+wkD(i));const ds=ymd(dt),it=[];
+let waDay=null;/* Light theme agenda: the day picked in the day strip */
+/* Light theme: This week as an agenda: a day strip on top, the picked day's items listed under it */
+function waAgenda(AG,mon){const T=today(),inWk=AG.some(x=>x.ds===waDay);const sel=inWk?waDay:(AG.find(x=>x.ds===T)||AG[0]).ds,S=AG.find(x=>x.ds===sel);
+  const IC={p:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',b:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',e:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',t:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'};
+  const CAT=x=>x.src==="b"?["b","Budget"]:x.src==="e"?["e","Event"]:(x.k==="98"?["t","Task"]:["p","Passion"]);
+  const strip=AG.map(x=>{const n=x.it.length;return `<button type="button" class="ag-d${x.ds===sel?" on":""}${x.ds===T?" now":""}" data-waday="${x.ds}" aria-pressed="${x.ds===sel}"><span>${x.dn}</span><b>${x.dt.getDate()}</b><i class="ag-dots">${n?"<em></em>".repeat(Math.min(n,3)):""}</i></button>`}).join("");
+  const rows=S.it.length?S.it.map(x=>{const [k,lab]=CAT(x),st=x.st==="donelocked"?"done":x.st;const mark=st==="done"?'<span class="ag-st done" aria-label="Done"><svg viewBox="0 0 24 24"><path d="M7 12.5l3.2 3.2L17 9"/></svg></span>':st==="missed"?'<span class="ag-st miss" aria-label="Missed"><svg viewBox="0 0 24 24"><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></span>':'<span class="ag-st" aria-hidden="true"></span>';
+    return `<div class="ag-r ag-${k}${x.go?" tap":""}"${x.go?` data-waslot="${x.go}" role="button" tabindex="0"`:""}><span class="ag-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span><span class="ag-tx"><b>${lab}</b><i>·</i><span>${esc(x.n)}</span></span>${x.a?`<em class="ag-amt${x.inc?" pos":""}">${x.a}</em>`:""}<small class="ag-t">${x.t}</small>${mark}</div>`}).join(""):`<div class="ag-none">Nothing planned for this day.</div>`;
+  const D=new Date(sel+"T12:00");
+  return `<div class="panel wahead wa-ag"><div class="ag-h"><b>This week</b><span class="ag-rng">${fmtDate(ymd(mon))} – ${fmtDate(ymd(new Date(mon.getTime()+6*864e5)))}</span></div><div class="ag-strip">${strip}</div><div class="ag-day">${D.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</div><div class="ag-list">${rows}</div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-waday]");if(!b)return;waDay=b.dataset.waday;render()});
+function weekAhead(d){const mon=monday(0),AG=[];const days=WKO.map(i=>{const dn=DAYS[i];const dt=new Date(mon);dt.setDate(dt.getDate()+wkD(i));const ds=ymd(dt),it=[];
     d.passions.forEach(p=>{if(!modesOf(p).includes("schedule"))return;(p.slots||[]).forEach(sl=>{if(isWk(sl)||sl.day!==i)return;const st=slotState(d,p,sl,ds);if(st==="none")return;it.push({k:sl.start||"99",t:sl.dur?slFreq(sl)+" · "+fmtH(sl.dur):fmtTime(sl.start).replace(/\s+/," "),n:p.name,st,go:p.id+":"+sl.id+":"+ds,src:"p"})})});
     d.passions.forEach(p=>{if(!modesOf(p).includes("schedule"))return;(p.slots||[]).filter(isWk).forEach(sl=>{const wk=ymd(mon),st=slotState(d,p,sl,wk);if(st==="none")return;it.push({k:"96",t:slFreq(sl)+" · "+fmtH(sl.dur),n:p.name,st,go:p.id+":"+sl.id+":"+wk,src:"p",wkg:sl.per==="week"})})});
     tasksDue(d,ds).forEach(x=>it.push({k:"98",t:x.st==="starts"?"Starts":"Due",n:x.t.title,st:x.st==="mastered"?"done":x.st==="overdue"||x.st==="late"?"missed":"upcoming",src:"p"}));
     calBud(ds).forEach(i=>{const pd=bIsPaid(B(),i,ds);let a="";try{a=(i.kind==="inc"?"+":"−")+bMoneyI(i)}catch(_){}it.push({k:"95",t:i.kind==="inc"?(pd?"Paid in":"Payday"):(pd?"Paid":"Due"),n:bTitle(i),st:pd?"done":"bill",src:"b",a,inc:i.kind==="inc"})});   /* budget items in This week too (Nutrition stays out) */
     (d.events||[]).filter(e=>e.d===ds).forEach(e=>it.push({k:e.time||"97",t:e.time?fmtTime(e.time).replace(/\s+/," "):"",n:e.title,st:"event",src:"e"}));
     it.sort((a,b)=>a.k<b.k?-1:1);
+    AG.push({dn,dt,ds,it});
     /* the day's donut: that day's tasks (passion sessions on that day + tasks due) — done green, missed red, the rest grey; weekly goals are left out (they're for the whole week) */
     const TK=it.filter(x=>x.src==="p"&&x.k!=="96"),nT=TK.length,nD=TK.filter(x=>x.st==="done"||x.st==="donelocked").length,nM=TK.filter(x=>x.st==="missed").length;
     const don=!nT?"":(()=>{const C=2*Math.PI*15.5,fd=nD/nT,fm=nM/nT;return `<svg class="wa-don" viewBox="0 0 36 36" aria-hidden="true"><circle class="wd-t" cx="18" cy="18" r="15.5"/>${fd?`<circle class="wd-d${nD===nT?" all":""}" cx="18" cy="18" r="15.5" stroke-dasharray="${(fd*C).toFixed(2)} ${C.toFixed(2)}"/>`:""}${fm?`<circle class="wd-m" cx="18" cy="18" r="15.5" stroke-dasharray="${(fm*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-fd*C).toFixed(2)}"/>`:""}</svg>`})();
     return `<div class="wa-day${ds===today()?" now":""}${ds<today()?" past":""}${nT?" has-don":""}"${nT?` aria-label="${dn} ${dt.getDate()}: ${nD} of ${nT} tasks done${nM?", "+nM+" missed":""}"`:""}><div class="wa-h">${dn}<small>${don}<span class="wd-n">${dt.getDate()}</span></small></div>${it.length?it.map(x=>`<div class="wa-it st-${x.st==="donelocked"?"done":x.st} src-${x.src||"p"}${x.go?" tap":""}${x.wkg?" wa-wkg":""}" title="${esc(x.n)}"${x.go?` data-waslot="${x.go}" role="button" tabindex="0"`:""}><small>${x.t}</small><span>${x.st==="missed"?'<svg class="wa-x" viewBox="0 0 12 12" aria-label="Missed"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="#ff4d5e" stroke-width="2.4" stroke-linecap="round"/></svg>':x.st==="done"||x.st==="donelocked"?'<svg class="wa-x" viewBox="0 0 12 12" aria-label="Done"><path d="M2 6.5l2.6 2.6L10 3.5" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':""}${esc(x.n)}</span>${x.a?`<em class="wa-amt${x.inc?" pos":""}">${x.a}</em>`:""}</div>`).join(""):`<div class="wa-none">Free</div>`}</div>`});
+  if(typeof tplOf==="function"&&(tplOf()||{}).id==="light")return waAgenda(AG,mon);
   return `<div class="panel wahead bstrip-p"><div class="bstrip"><b>This week</b><i>${fmtDate(ymd(mon))} – ${fmtDate(ymd(new Date(mon.getTime()+6*864e5)))}</i></div>${""/* was: weekly-goal strip above the days ("Xh of 5h this week" chips) — removed; the days now take that space */}<div class="wa-grid">${days.join("")}${wkTracks(d,mon)}</div></div>`}
 /* weekly goals ("5h a week"): a track across the whole week under the day strip — fill = time logged so far, a notch = where you'd need to be by today to stay on pace, dots = the days you logged */
 function wkTracks(d,mon){try{const DS=WKO.map(i=>{const x=new Date(mon);x.setDate(x.getDate()+wkD(i));return ymd(x)}),T=today(),ti=DS.indexOf(T);let goal=0,got=0,n=0,nDone=0;const per=DS.map(()=>0);
@@ -12035,7 +12092,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1102",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1103",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
