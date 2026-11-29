@@ -548,6 +548,14 @@ html.phone.phone.phone.phone.phone.phone.phone.phone.phone.phone.tpl-light body 
 
 /* empty sub-tab groups (kitchen/body hidden in launch) were taking flex-gap slots, pushing Dashboard away from Nutrition */
 html.launch.launch aside>.navgrp,html.launch.launch aside .navgrp-in{display:contents!important}
+
+/* selected tab: never a bubble - only the icon lights up (all themes) */
+html:not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn,html:not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn:is(:hover,:focus,:focus-visible){background:none!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
+html:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"],html:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]:hover{background:none!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;clip-path:none!important;outline:0!important}
+html:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]::before,html:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]::after{background:none!important;box-shadow:none!important;opacity:0!important}
+html:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]>svg{filter:drop-shadow(0 0 6px var(--c,#7b5ce6)) drop-shadow(0 0 12px var(--c,#7b5ce6))!important;color:var(--c,#7b5ce6)!important}
+html.tpl-light:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"],html.tpl-light:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"] *{color:#1c1640!important;-webkit-text-fill-color:#1c1640!important;font-weight:700!important}
+html.tpl-light:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]>svg,html.tpl-light:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]>svg *{color:var(--c,#7b5ce6)!important;stroke:currentColor!important;-webkit-text-fill-color:initial!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12611,7 +12619,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1147",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1148",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
