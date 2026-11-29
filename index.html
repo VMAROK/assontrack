@@ -198,6 +198,30 @@ html.phone .bdc-row>.panel.bdc{padding:18px 16px!important}
 /* footer: desktop only — hidden on iPad, phones and other touch screens */
 html.phone .sitefoot,html.tablet .sitefoot{display:none!important}
 @media (hover:none) and (pointer:coarse){.sitefoot{display:none!important}}
+
+/* Breakdown cards: the same height as the classic panel; the charts grow into it */
+html:not(.phone) .bdc-row>.panel.bdc{height:100%;box-sizing:border-box}
+html:not(.phone) .bdc-bot{align-items:stretch}
+html:not(.phone) .bdc-bars,html:not(.phone) .bdc-line{height:auto!important;min-height:110px}
+html:not(.phone) .bdc-bot-b{align-items:center}
+html:not(.phone) .bdc-don{width:106px;height:106px}
+.bdc-bot-b{gap:12px!important}.bdc-cat li{gap:6px!important;font-size:12.5px!important}
+/* each card takes its tab's colour: Nutrition blue, Passions amber, Budget green */
+.bdc-n{--bc:#2f7bff;--bt:rgba(47,123,255,.16)}.bdc-p{--bc:#ffb648;--bt:rgba(255,182,72,.16)}.bdc-b{--bc:#3ddc84;--bt:rgba(61,220,132,.16)}
+html:not(.tpl-light) .bdc-row>.panel.bdc{background-image:linear-gradient(160deg,var(--bt),rgba(0,0,0,0) 65%)!important}
+html.tpl-light .bdc-n{--bc:#3f72d6;--bt:rgba(63,114,214,.16);--fa:rgba(226,235,255,.88);--fb:rgba(196,214,252,.66)}
+html.tpl-light .bdc-p{--bc:#d08a12;--bt:rgba(208,138,18,.16);--fa:rgba(255,246,230,.88);--fb:rgba(250,228,196,.64)}
+html.tpl-light .bdc-b{--bc:#2c9658;--bt:rgba(44,150,88,.15);--fa:rgba(234,248,240,.88);--fb:rgba(208,236,220,.64)}
+html.tpl-light body #view#view#view .bdc-row>.panel.bdc::before{background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 55%),linear-gradient(165deg,var(--fa),var(--fb))!important}
+
+/* one icon and one colour per tab, the same everywhere: Nutrition = fork & knife (blue), Passions = heart (purple), Budget = coin stack (green). The Budget "3" badge is gone (one icon only) */
+.navbtn[data-tab="budget"]::before{content:none!important;display:none!important}
+.navbtn[data-tab="fuel"]>svg{color:#2f7bff!important}.navbtn[data-tab="pass"]>svg{color:#b99cff!important}.navbtn[data-tab="budget"]>svg{color:#3ddc84!important}
+html.tpl-light .navbtn[data-tab="fuel"]>svg{color:#2f63d6!important;stroke:#2f63d6!important}html.tpl-light .navbtn[data-tab="pass"]>svg{color:#8a5fdc!important;stroke:#8a5fdc!important}html.tpl-light .navbtn[data-tab="budget"]>svg{color:#1f8a4f!important;stroke:#1f8a4f!important}
+.navbtn:is([data-tab="fuel"],[data-tab="pass"],[data-tab="budget"]).nav-done>svg{filter:none!important}
+.bdc-p{--bc:#b99cff;--bt:rgba(185,156,255,.16)}
+html.tpl-light .bdc-p{--bc:#8a5fdc;--bt:rgba(138,95,220,.15);--fa:rgba(244,238,255,.88);--fb:rgba(222,208,252,.64)}
+html.tpl-light .bdc-n{--bc:#2f63d6}html.tpl-light .bdc-b{--bc:#1f8a4f}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -6132,12 +6156,12 @@ html body .nh-r>b{font-variant-numeric:tabular-nums}
     <button type="button" class="navtog" data-navside aria-label="Hide or show the tabs" title="Hide / show tabs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="navbtn" data-tab="dash" style="--c:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>Dashboard</button>
     <button class="navbtn" data-tab="rem" style="--c:#ffd166"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 003.4 0"/></svg>Reminders</button>
-    <button class="navbtn" data-wasdone="1" data-tab="fuel" style="--c:var(--magenta)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Nutrition</button>
+    <button class="navbtn" data-wasdone="1" data-tab="fuel" style="--c:#2f7bff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 1.2-2.5 3.3-2.5 6v3H17V3zM17 12v9"/></svg>Nutrition</button>
     <div class="navgrp open"><div class="navgrp-in">    <button class="navbtn navsub open" data-tab="kitchen" style="--c:#ffb468"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v2a7 7 0 01-7 7h-2a7 7 0 01-7-7v-2z"/><path d="M9 7c0-1.5 1-1.5 1-3M13 7c0-1.5 1-1.5 1-3"/><path d="M2 11h20"/></svg>Kitchen</button></div></div>
     <button class="navbtn" data-tab="train" style="--c:var(--lime)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training<span class="navcar" role="button" tabindex="0" data-navtog aria-label="Show or hide Body" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
     <div class="navgrp open" id="navGrp"><div class="navgrp-in">    <button class="navbtn navsub open" data-tab="body" style="--c:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Body</button></div></div>
-    <button class="navbtn" data-tab="pass" style="--c:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Passions</button>
-    <button class="navbtn" data-tab="budget" style="--c:#3ddc84"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/><path d="M6 6V5a2 2 0 012-2h9"/></svg>Budget</button>
+    <button class="navbtn" data-tab="pass" style="--c:#b99cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Passions</button>
+    <button class="navbtn" data-tab="budget" style="--c:#3ddc84"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Budget</button>
     <button class="navbtn" data-tab="set" style="--c:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
     <div class="side-foot" id="sysfoot">Saved to <span id="uplink">this device</span></div>
   </aside>
@@ -6834,8 +6858,10 @@ function bdCards(d){const T=today(),mon=monday(0),W=WKO.map(i=>{const x=new Date
   const bDon=`<div class="bdc-don"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="var(--bc)" stroke-opacity=".12" stroke-width="14"/>${segs}</svg><div><b>${bMoney(out,0)}</b><span>spent</span></div></div>`;
   const bList=`<ul class="bdc-cat">${top.length?top.map((x,i)=>`<li><i style="opacity:${SH[i]}"></i><span>${esc(x.n)}</span><em>${out?Math.round(x.v/out*100):0}%</em><b>${bMoney(x.v,0)}</b></li>`).join(""):`<li class="none">No expenses yet</li>`}</ul>`;
   const cB=`<div class="panel bdc bdc-b">${head("b","Budget","This month",true)}<div class="bdc-big"><strong${inc&&out>inc?' class="ov"':""}>${inc?pc(fB):"–"}</strong><span>${inc?`${bMoney(out,0)} of ${bMoney(inc,0)}`:"No income set"}</span></div>${bar(fB)}<div class="bdc-bot bdc-bot-b">${bDon}${bList}</div></div>`;
-  return `<div class="bdc-row" data-akg="bd">${cN}${cP}${cB}</div>`}
-function breakdownPanel(d){if(bdView()==="cards")return bdCards(d);const DS=dashStats(d,today()),t=today(),tm=d.meals.filter(m=>m.d===t),sum=k=>tm.reduce((a,m)=>a+(+m[k]||0),0);
+  return `<div class="bdc-row" data-akg="bd">${cN}${cP}${cB}</div>`+(setTimeout(bdSync,0),"")}
+/* the two Breakdown views keep one height: the classic panel's height is remembered and the cards take it */
+function bdSync(){const c=document.querySelector("#view .bdown"),r=document.querySelector("#view .bdc-row"),ph=document.documentElement.classList.contains("phone");if(c&&!ph){const h=c.offsetHeight;if(h>200)try{localStorage.setItem("aot-bdh",String(h))}catch(_){}}if(r){let h=402;try{h=+localStorage.getItem("aot-bdh")||402}catch(_){}r.style.height=ph?"":h+"px"}}
+function breakdownPanel(d){if(bdView()==="cards")return bdCards(d);setTimeout(bdSync,0);const DS=dashStats(d,today()),t=today(),tm=d.meals.filter(m=>m.d===t),sum=k=>tm.reduce((a,m)=>a+(+m[k]||0),0);
   const MK=[["Carbs","carbs","#f27fb2"],["Protein","protein","#a688f2"],["Fiber","fiber","#b8875f"],["Fat","fat","#f2c14e"]],mv=MK.map(([n,k,c])=>({n,k,c,v:sum(k),g:mgGoal(k)}));
   /* Passions in order: Priority, then Moderate, then Bonus (then none); within a level, by the order of the category tabs on Passions, then the passion's own order. Colours stay with each passion. (was: d.passions in stored order) */
   const CI=id=>{let k=-1;try{k=cats().findIndex(c=>c.id===id)}catch(_){}return k<0?999:k};
@@ -12239,7 +12265,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1110",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1111",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
