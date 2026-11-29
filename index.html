@@ -4233,7 +4233,7 @@ html body #view#view .tk2-thr .tk2-media :is(button):not(.att-x){color:rgba(255,
 html.tpl-light body #view#view .tk2-thr .tk2-media,html.tpl-light body #view#view .tk2-thr .tk2-media *{--ltp:none}
 /* the open task (second column) is its own dark "theater" surface: deep charcoal card, the media band darker still, with a soft ambient glow
    of the theme colour behind the player (like YouTube's ambient mode) */
-html body #view#view .tk2.two .tk2-side{border-left:0!important;padding:22px 43px 22px 24px!important;margin:-13px -43px -8px 0!important;align-self:stretch;border-radius:0;background:linear-gradient(180deg,#131418 0%,#0f1013 100%);box-shadow:-1px 0 0 rgba(255,255,255,.06)}   /* the whole second column, edge to edge down to the bottom of the list */
+html body #view#view .tk2.two .tk2-side{border-left:0!important;padding:22px 43px 22px 24px!important;margin:-13px -43px -8px 0!important;position:relative;align-self:stretch;border-radius:0;background:linear-gradient(180deg,#131418 0%,#0f1013 100%);box-shadow:-1px 0 0 rgba(255,255,255,.06)}   /* the whole second column, edge to edge down to the bottom of the list */
 html.phone body #view#view .tk2.two .tk2-side{margin:0 -35px!important;border-radius:0;padding:16px 35px 14px!important}
 html body #view#view .tk2-thr .tk2-media{position:relative;isolation:isolate;background:#08090b;margin:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 html body #view#view .tk2-thr .tk2-media::before{content:"";position:absolute;left:6%;right:6%;top:4%;height:62%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--tL),.22),rgba(var(--tL),0));filter:blur(28px);pointer-events:none}
@@ -4249,6 +4249,9 @@ html body #view#view .ptp .tk2-body{border-top:1px solid rgba(255,255,255,.08)}
 html body #view .panel.ptp{position:relative}
 html body #view .panel.ptp>.ptp-strip{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(var(--tD),.5);border-bottom:1px solid rgba(255,255,255,.08)}
 html body #view .panel.ptp>:not(.ptp-strip){position:relative;z-index:1}
+html body #view .panel.ptp>.pd-danger{z-index:2;background:none!important}
+html body #view .panel.ptp:has(.tk2.two)>.pd-danger{border-top-color:transparent!important}
+html body #view#view .tk2.two .tk2-side::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--ptpb,0px);background:#0f1013;box-shadow:-1px 0 0 rgba(255,255,255,.06);pointer-events:none}   /* carries the dark column on to the bottom of the panel */
 html.tpl-light body #view .panel.ptp>.ptp-strip{background:rgba(120,115,190,.08);border-bottom-color:rgba(120,115,170,.14)}
 html body #view#view .psum .psm-pl{max-height:186px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}   /* fixed height: more projects scroll inside */
 html body #view#view .psum>.psm-plan{margin:14px -18px -18px;padding:16px 18px 18px;background:rgba(var(--tD),.5);border-top:1px solid rgba(255,255,255,.08)}   /* strip from "Where you planned your time" to the bottom of the panel */
@@ -11831,7 +11834,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1061",APPT="2026-11-29T03:00:00Z";   /* APPT: when this update was made */
+const APPV="1062",APPT="2026-11-29T03:10:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -12689,6 +12692,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 <script>/* Passions "Tasks / Projects" panel: dark strip from the top down to the "This week · …" row */
 (function(){function strip(){document.querySelectorAll("#view .panel.ptp").forEach(e=>{const w=e.querySelector(".tk2-week,.tk2-org");let b=e.querySelector(":scope>.ptp-strip");if(!w){if(b)b.remove();return}
   if(!b){b=document.createElement("i");b.className="ptp-strip";b.setAttribute("aria-hidden","true");e.prepend(b)}
+  {const tk=e.querySelector(".tk2"),side=e.querySelector(".tk2-side");if(tk&&side){e.style.removeProperty("--ptpb");const gap=e.getBoundingClientRect().bottom-side.getBoundingClientRect().bottom-1;e.style.setProperty("--ptpb",Math.max(0,gap)+"px")}}   /* the dark task column runs to the very bottom of the panel */
   const R=e.getBoundingClientRect(),rows=[...e.querySelectorAll(".tk2-week,.tk2-org")].map(x=>x.getBoundingClientRect().bottom),h=Math.max(...rows)-R.top+10;b.style.height=Math.max(0,h)+"px"})}
   const r0=window.render;if(typeof r0==="function"){window.render=function(){const o=r0.apply(this,arguments);try{strip();requestAnimationFrame(strip)}catch(_){}return o};try{render=window.render}catch(_){}}
   addEventListener("resize",()=>requestAnimationFrame(strip));setTimeout(strip,300)})();</script>
