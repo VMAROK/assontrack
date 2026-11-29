@@ -389,6 +389,28 @@ html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched{padding-top:0
 html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched>.week{margin-top:0!important}
 html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched>.wkqs:empty{display:none!important}
 html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched{margin-top:-17px!important}
+
+/* New project form: stacked (name, due date, Create) so nothing is squashed in the narrow Projects column */
+html body .prjform.prjform{grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:10px!important}
+html body .prjform.prjform>label{display:flex!important;flex-direction:column!important;gap:6px;min-width:0}
+html body .prjform.prjform input{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html body .prjform.prjform>.btn{width:100%!important;justify-self:stretch!important;margin:0!important}
+/* New task window: every field fits inside the window; checkbox and its label sit together on one line */
+html body #tkForm .f2{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important}
+html body #tkForm .f2>label{min-width:0!important;display:flex!important;flex-direction:column!important;gap:6px}
+html body #tkForm input:not([type=checkbox]),html body #tkForm select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+html body #tkForm{overflow-x:hidden}
+html body #tkForm .tk2-fchk{display:flex!important;flex-direction:column!important;gap:10px!important}
+html body #tkForm .tk2-fchk>label{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:auto!important;text-align:left!important}
+html body #tkForm .tk2-fchk>label>input{flex:none!important;width:20px!important;height:20px!important;margin:0!important}
+html body #tkForm .tk2-fchk>label>span{flex:0 1 auto!important;width:auto!important;text-align:left!important}
+html body #tkForm .tk2-fchk small{display:inline!important;margin-left:4px}
+html.phone body #tkForm .f2{grid-template-columns:minmax(0,1fr)!important}
+
+/* progress panel: "Where you planned your time" block always sits at the bottom of the panel, its strip reaching the bottom edge */
+html body #view#view#view .panel.psum{display:flex!important;flex-direction:column!important}
+html body #view#view#view .panel.psum>.psm-plan{margin-top:auto!important;margin-bottom:-16px!important;padding-bottom:20px!important}
+html.phone body #view#view#view .panel.psum>.psm-plan{margin-bottom:-11px!important;padding-bottom:14px!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12436,7 +12458,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1132",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1134",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
