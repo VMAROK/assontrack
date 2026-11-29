@@ -560,6 +560,13 @@ html.tpl-light:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.n
 /* tasks panel: no "This week" summary row, no "Organize by" label - just the filter chips */
 html body #view .tk2-week{display:none!important}
 html body #view .tk2-org>span:first-child{display:none!important}
+
+/* task strip: one continuous dark column per group (header bottom -> next group), no gaps between/under rows */
+html body #view#view#view .tk2-list .tk2-row::after{display:none!important}
+html body #view#view#view .tk2-list .tk2-grp{position:relative}
+html body #view#view#view .tk2-list .tk2-grp:has(.tk2-row)::after{content:"";position:absolute;top:38px;bottom:-16px;left:-53px;width:60px;background:color-mix(in srgb,var(--card,#121a2c) 80%,#000);pointer-events:none;z-index:0}
+html body #view#view#view .tk2-list .tk2-grp:has(.tk2-row):last-child::after{bottom:0}
+html.tpl-light body #view#view#view .tk2-list .tk2-grp:has(.tk2-row)::after{background:#e6e1f8}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12623,7 +12630,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1149",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1150",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
