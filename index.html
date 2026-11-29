@@ -4246,6 +4246,26 @@ html body #view#view .ptp .tk2-top{border-bottom:0;padding-bottom:8px}
 html body #view#view .ptp .tk2-new-l{align-self:flex-start;height:32px;padding:0 14px;font-size:13px;margin:0 0 6px}
 html body #view#view .ptp .tk2-list{display:flex;flex-direction:column;padding-top:14px}
 html body #view#view .ptp .tk2-body{border-top:1px solid rgba(255,255,255,.08)}
+/* open task, comfort pass: calmer header, softer controls on the dark, one tidy action bar, roomier notes */
+html body #view#view .tk2-side .tk2-thr{gap:16px}
+html body #view#view .tk2-side .tk2-thr-t small{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(var(--tL),.75)!important;margin-bottom:6px}
+html body #view#view .tk2-side .tk2-thr-t h3{font-size:26px;line-height:1.15}
+html body #view#view .tk2-side .tk2-ic{width:34px;height:34px;border-radius:10px;color:rgba(255,255,255,.62);transition:background .15s,color .15s}
+html body #view#view .tk2-side .tk2-ic:hover{background:rgba(255,255,255,.07);color:#fff}
+html body #view#view .tk2-side .tk2-ic.del:hover{color:#ff7a86;background:rgba(255,90,110,.1)}
+html body #view#view .tk2-side .att-t.missing{border:1px dashed rgba(255,255,255,.18)!important;background:#121317!important;border-radius:10px;overflow:hidden}
+html body #view#view .tk2-side .att-t.missing img{opacity:0}
+html body #view#view .tk2-side .att-strip .att-t.on{outline:2px solid rgba(var(--tL),.85)!important;outline-offset:-2px!important;border-radius:10px}
+html body #view#view .tk2-side .att-strip .att-t.on.missing{outline:1px dashed rgba(255,255,255,.22)!important}
+html body #view#view .tk2-side .att-tools{gap:8px;margin-top:10px}
+html body #view#view .tk2-side .att-ic{width:40px;height:34px;border-radius:10px;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08)!important;color:rgba(255,255,255,.75)}
+html body #view#view .tk2-side .att-ic:hover{background:rgba(255,255,255,.1)!important;color:#fff}
+html body #view#view .tk2-side .tk2-thr>.tk2-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px!important;border:0!important;border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+html body #view#view .tk2-side .tk2-clk b{font-variant-numeric:tabular-nums;font-size:17px;letter-spacing:.02em}
+html body #view#view .tk2-side .tk2-acts .tk2-btn,html body #view#view .tk2-side .tk2-acts .tk2-chip{height:36px;border-radius:10px}
+html body #view#view .tk2-side .tk2-note span{font-size:11.5px;letter-spacing:.08em;color:rgba(255,255,255,.45)}
+html body #view#view .tk2-side .tk2-note textarea{min-height:96px;border-radius:12px!important;padding:12px 14px!important;line-height:1.5;font-size:14.5px}
+html body #view#view .tk2-side .tk2-note textarea:focus{outline:none;border-color:rgba(var(--tL),.55)!important;box-shadow:0 0 0 3px rgba(var(--tL),.14)}
 html body #view .panel.ptp{position:relative}
 html body #view .panel.ptp>.ptp-strip{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(var(--tD),.5);border-bottom:1px solid rgba(255,255,255,.08)}
 html body #view .panel.ptp>:not(.ptp-strip){position:relative;z-index:1}
@@ -11834,7 +11854,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1062",APPT="2026-11-29T03:10:00Z";   /* APPT: when this update was made */
+const APPV="1063",APPT="2026-11-29T03:20:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
