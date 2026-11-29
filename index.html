@@ -411,6 +411,38 @@ html.phone body #tkForm .f2{grid-template-columns:minmax(0,1fr)!important}
 html body #view#view#view .panel.psum{display:flex!important;flex-direction:column!important}
 html body #view#view#view .panel.psum>.psm-plan{margin-top:auto!important;margin-bottom:-16px!important;padding-bottom:20px!important}
 html.phone body #view#view#view .panel.psum>.psm-plan{margin-bottom:-11px!important;padding-bottom:14px!important}
+
+/* Passions: calendar panel (next to the passion list) */
+html body #view .panel.pcal{display:flex!important;flex-direction:column!important}
+.pcal .pc-top{display:flex;align-items:center;gap:16px}
+.pc-pl{position:relative;width:78px;height:78px;flex:none}
+.pc-pl svg{width:100%;height:100%}
+.pc-pl>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.pc-pl b{font-size:14px}.pc-pl small{font-size:10.5px;color:var(--muted)}
+.pc-hr{flex:1;min-width:0}
+.pc-hr-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.pc-hr-h b{font-size:17px}.pc-hr-h span{font-weight:700;font-size:15px;white-space:nowrap}.pc-hr-h i{font-style:normal;font-weight:400;color:var(--muted);font-size:13px}
+.pc-bar{height:12px;border-radius:999px;background:rgba(var(--lr),.1);overflow:hidden}
+.pc-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7fd8ff,var(--cyan))}
+.pc-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 8px}
+.pc-nav b{font-size:16px;min-width:150px;text-align:center}
+.pc-nav button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;background:rgba(var(--lr),.07);border:1px solid rgba(var(--lr),.12)}
+.pc-grid{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(46px,1fr);gap:4px;min-height:0}
+.pc-w{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;align-self:end;padding-bottom:2px}
+.pc-c{position:relative;border-radius:10px;background:rgba(var(--lr),.035);border:1px solid rgba(var(--lr),.06);min-height:46px;display:flex;align-items:center;justify-content:center}
+.pc-c.pc-x{background:none;border:0}
+.pc-c>em{position:absolute;top:4px;left:7px;font-style:normal;font-size:11px;font-weight:600;color:var(--muted)}
+.pc-c.now{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.pc-c.now>em{color:var(--cyan)}
+.pc-c.fut{opacity:.7}
+.pc-dn{position:relative;width:min(38px,80%);aspect-ratio:1;margin-top:8px}
+.pc-dn svg{width:100%;height:100%;display:block}
+.pc-dn>b{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:700}
+/* Passions tasks panel: the progress (ring, counts, projects) on top */
+.ptp-prog{margin:0 0 14px;padding:14px 0 4px}
+.ptp-prog .psm-sec{margin-top:10px}
+html.phone .pc-dn{width:24px;margin-top:14px}html.phone .pc-c>em{top:2px;left:5px;font-size:10px}html.phone .pc-dn>b{font-size:8px}
+html body #view .pcal>.pc-top{margin-bottom:0!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -11690,19 +11722,30 @@ function passSummary(d){const P=d.passions||[];if(!P.length)return "";const p=P.
   const split=(k,tot)=>`<div class="psm-split">${byC.filter(x=>x[k]).map(x=>`<i style="width:${x[k]/tot*100}%;background:${x.c}"></i>`).join("")}</div>`;
   const key=(k,tot)=>`<div class="psm-key">${byC.filter(x=>x[k]).map(x=>`<span><b style="color:${x.c}">●</b> ${esc(x.n)} ${Math.round(x[k]/tot*100)}% <em>${hm(x[k])}${k==="g"?` · ${inC(x).filter(q=>planM(q)).map(q=>esc(q.name)).join(", ")}`:""}${k==="m"?` · ${P.filter(q=>(C.find(c=>c.name===x.n)?q.cat===C.find(c=>c.name===x.n).id:(!q.cat||!C.some(c=>c.id===q.cat)))&&minsWk(q)).map(q=>esc(q.name)).join(", ")}`:""}</em></span>`).join("")}</div>`;
   const R=50,CIRC=2*Math.PI*R;
-  return `<div class="panel psum"><div class="psm-band"><div class="ph"><span>${esc(p.name)} · progress</span><i>This week</i></div>
-    <div class="psm-top"><div class="psm-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="11"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--cyan)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(pc*CIRC).toFixed(1)} ${CIRC.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b>${hm(wm)}</b><small>${gm?"of "+p.goal+"h goal":"no weekly goal"}</small></div></div>
-      <div class="psm-n"><div><b>${nProg}</b><small>In progress</small></div><div><b style="color:#3ddc84">${nDone}</b><small>Done this week</small></div><div><b style="color:${late?"var(--red)":"#ffb547"}">${soon.length}</b><small>${late?"Due / overdue":"Due in 3 days"}</small></div></div></div></div>
-    ${leaves.length?`<div class="psm-sec"><div class="psm-l">Projects</div><div class="psm-pl">${leaves.map(prow).join("")}</div></div>`:`<div class="psm-sec"><div class="psm-l">Projects</div><p class="psm-empty">No projects yet. Add one in the Projects tab below.</p></div>`}
-    ${C.length?`<div class="psm-sec psm-plan"><div class="psm-l">Where you planned your time · this week's schedule</div>${allG?split("g",allG)+key("g",allG):`<p class="psm-empty">Nothing planned this week yet. Add time slots to your weekly schedule, or a weekly hours goal.</p>`}
-      <div class="psm-l" style="margin-top:4px">Where it actually went · this week</div>${allM?split("m",allM)+key("m",allM):`<p class="psm-empty">No time logged this week yet.</p>`}</div>`:""}
+  /* progress content (ring, counts, projects) now lives at the top of the passion's tasks panel — see passProg */
+  window.__passProg=`<div class="ptp-prog"><div class="psm-top"><div class="psm-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(var(--lr),.1)" stroke-width="11"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--cyan)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(pc*CIRC).toFixed(1)} ${CIRC.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b>${hm(wm)}</b><small>${gm?"of "+p.goal+"h goal":"no weekly goal"}</small></div></div>
+      <div class="psm-n"><div><b>${nProg}</b><small>In progress</small></div><div><b style="color:#3ddc84">${nDone}</b><small>Done this week</small></div><div><b style="color:${late?"var(--red)":"#ffb547"}">${soon.length}</b><small>${late?"Due / overdue":"Due in 3 days"}</small></div></div></div>
+    ${leaves.length?`<div class="psm-sec"><div class="psm-l">Projects</div><div class="psm-pl">${leaves.map(prow).join("")}</div></div>`:""}</div>`;
+  /* the panel: a month calendar for this passion — each day a donut of planned sessions done; on top, where this week's planned time goes (donut) and this week's hours (bar) */
+  const T0=today(),base=new Date(T0+"T12:00");base.setDate(1);base.setMonth(base.getMonth()+pcalOff);const Y=base.getFullYear(),Mo=base.getMonth(),nD=new Date(Y,Mo+1,0).getDate(),lead=new Date(Y,Mo,1).getDay();
+  const dayCnt=ds=>{let pl=0,dn=0,miss=0;if(modesOf(p).includes("schedule"))(p.slots||[]).forEach(sl=>{if(isWk(sl))return;if(sl.once?sl.once!==ds:dow(ds)!==sl.day)return;const st=slotState(d,p,sl,ds);if(st==="none")return;pl++;if(st==="done"||st==="donelocked")dn++;else if(st==="missed")miss++});return {pl,dn,miss}};
+  const dn=(c,ds)=>{if(!c.pl)return "";const r=15,C2=2*Math.PI*r,f=c.dn/c.pl,col=c.dn===c.pl?"#3ddc84":(c.miss&&ds<T0?"var(--red)":"var(--cyan)");return `<span class="pc-dn"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}" fill="none" stroke="rgba(var(--lr),.12)" stroke-width="5"/>${c.dn?`<circle cx="20" cy="20" r="${r}" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="${(f*C2).toFixed(2)} ${C2.toFixed(2)}" transform="rotate(-90 20 20)"/>`:(ds<T0&&c.miss?`<circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--red)" stroke-opacity=".55" stroke-width="5"/>`:"")}</svg><b>${c.dn===c.pl?'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#3ddc84" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>':c.dn+"/"+c.pl}</b></span>`};
+  let cells="";for(let k=0;k<lead;k++)cells+=`<i class="pc-c pc-x"></i>`;for(let n=1;n<=nD;n++){const ds=ymd(new Date(Y,Mo,n,12));cells+=`<div class="pc-c${ds===T0?" now":""}${ds>T0?" fut":""}"><em>${n}</em>${dn(dayCnt(ds),ds)}</div>`}
+  const gTot=allG,C3=2*Math.PI*30;let acc=0;const pd=gTot?byC.filter(x=>x.g).map(x=>{const f=x.g/gTot,sg=`<circle cx="40" cy="40" r="30" fill="none" stroke="${x.c}" stroke-width="12" stroke-dasharray="${(f*C3).toFixed(2)} ${C3.toFixed(2)}" stroke-dashoffset="${(-acc*C3).toFixed(2)}" transform="rotate(-90 40 40)"><title>${esc(x.n)} ${Math.round(f*100)}%</title></circle>`;acc+=f;return sg}).join(""):"";
+  const MN=base.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  return `<div class="panel psum pcal"><div class="psm-band pc-top"><div class="pc-pl"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="rgba(var(--lr),.12)" stroke-width="12"/>${pd}</svg><div><b>${gTot?hm(gTot):"0h"}</b><small>planned</small></div></div>
+    <div class="pc-hr"><div class="pc-hr-h"><b>${esc(p.name)}</b><span>${hm(wm)}${gm?` <i>of ${p.goal}h this week</i>`:` <i>this week</i>`}</span></div><div class="pc-bar"><i style="width:${(gm?pc:(wm?1:0))*100}%"></i></div></div></div>
+    <div class="pc-nav"><button type="button" data-pcal="-1" aria-label="Previous month">‹</button><b>${MN}</b><button type="button" data-pcal="1" aria-label="Next month">›</button></div>
+    <div class="pc-grid">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(x=>`<span class="pc-w">${x}</span>`).join("")}${cells}</div>
   </div>`}
+let pcalOff=0;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pcal]");if(!b)return;pcalOff+=+b.dataset.pcal;render()});
 function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.find(x=>x.id===selP);
   /* the passion's name on top of the panel (shown on phones) */
   const nm=p=>`<div class="ptp-name"><b>${esc(p.name)}</b>${p.lvl?`<span class="plvl" data-lvl="${esc(p.lvl)}">${esc(p.lvl)}</span>`:""}</div>`;
-  if(cur)return passDetail(d).replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp">'+nm(cur));
+  const PG=()=>window.__passProg||"";
+  if(cur)return passDetail(d).replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp">'+nm(cur)+PG());
   const f=sortPass(P)[0],keep=selP;selP=f.id;let h="";try{h=passDetail(d)}finally{selP=keep}
-  return h.replace('class="panel pdetail" style="margin-top:18px">',`class="panel pdetail ptp" data-schedp="${f.id}">`+nm(f))}
+  return h.replace('class="panel pdetail" style="margin-top:18px">',`class="panel pdetail ptp" data-schedp="${f.id}">`+nm(f)+PG())}
 function vPass(){
   const d=D(),S=scoreAll(d),st=streak(d),wk=weekKey(today()),P=d.passions;
   const pn=id=>(P.find(p=>p.id===id)||{name:"Removed"}).name;
@@ -12458,7 +12501,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1134",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1135",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
