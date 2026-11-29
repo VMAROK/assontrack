@@ -4233,7 +4233,7 @@ html body #view#view .tk2-thr .tk2-media :is(button):not(.att-x){color:rgba(255,
 html.tpl-light body #view#view .tk2-thr .tk2-media,html.tpl-light body #view#view .tk2-thr .tk2-media *{--ltp:none}
 /* the open task (second column) is its own dark "theater" surface: deep charcoal card, the media band darker still, with a soft ambient glow
    of the theme colour behind the player (like YouTube's ambient mode) */
-html body #view#view .tk2.two .tk2-side{border-left:0!important;padding:22px 43px 22px 24px!important;margin:-12px -43px -8px 0!important;align-self:stretch;border-radius:0;background:linear-gradient(180deg,#131418 0%,#0f1013 100%);box-shadow:-1px 0 0 rgba(255,255,255,.06)}   /* the whole second column, edge to edge down to the bottom of the list */
+html body #view#view .tk2.two .tk2-side{border-left:0!important;padding:22px 43px 22px 24px!important;margin:-13px -43px -8px 0!important;align-self:stretch;border-radius:0;background:linear-gradient(180deg,#131418 0%,#0f1013 100%);box-shadow:-1px 0 0 rgba(255,255,255,.06)}   /* the whole second column, edge to edge down to the bottom of the list */
 html.phone body #view#view .tk2.two .tk2-side{margin:0 -35px!important;border-radius:0;padding:16px 35px 14px!important}
 html body #view#view .tk2-thr .tk2-media{position:relative;isolation:isolate;background:#08090b;margin:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 html body #view#view .tk2-thr .tk2-media::before{content:"";position:absolute;left:6%;right:6%;top:4%;height:62%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--tL),.22),rgba(var(--tL),0));filter:blur(28px);pointer-events:none}
@@ -4241,6 +4241,11 @@ html.phone body #view#view .tk2-thr .tk2-media{margin:0 -11px;border-radius:0}
 html body #view#view .tk2-side .tk2-thr>.tk2-acts{border-top-color:rgba(255,255,255,.07)}
 html body #view#view .tk2-side .tk2-note textarea{background:#0b0c0f!important;border-color:rgba(255,255,255,.08)!important}
 html body #view#view .tk2-side .tk2-thr-t small{color:rgba(255,255,255,.5)}
+/* New task lives at the top of the list (next to the To do groups); the top row is just This week + Organize by, so the dark task column meets the strip */
+html body #view#view .ptp .tk2-top{border-bottom:0;padding-bottom:8px}
+html body #view#view .ptp .tk2-new-l{align-self:flex-start;height:32px;padding:0 14px;font-size:13px;margin:0 0 6px}
+html body #view#view .ptp .tk2-list{display:flex;flex-direction:column;padding-top:14px}
+html body #view#view .ptp .tk2-body{border-top:1px solid rgba(255,255,255,.08)}
 html body #view .panel.ptp{position:relative}
 html body #view .panel.ptp>.ptp-strip{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(var(--tD),.5);border-bottom:1px solid rgba(255,255,255,.08)}
 html body #view .panel.ptp>:not(.ptp-strip){position:relative;z-index:1}
@@ -11826,7 +11831,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1058",APPT="2026-11-29T02:35:00Z";   /* APPT: when this update was made */
+const APPV="1059",APPT="2026-11-29T02:45:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -12373,8 +12378,8 @@ function taskView2(d,p){
   const groups=TKG.filter(([k])=>show.includes(k)&&(by[k]||[]).length).map(([k,l])=>{const L=by[k],fold=k==="done"&&tkOrg==="status"&&!tkGrpOpen.has("done")||k!=="done"&&tkGrpOpen.has("x"+k);
     return `<div class="tk2-grp g-${k}"><button type="button" class="tk2-gh" data-tkgrp="${k==="done"?"done":"x"+k}" aria-expanded="${!fold}">${fold?I2.chev:I2.down}<span>${l}</span><i>${L.length}</i></button>${fold?"":L.map(t=>tk2Row(p,t)).join("")}</div>`}).join("");
   return `<div class="tk2${two?" two":""}">
-    <div class="tk2-top">${tk2Week(p)}<div class="tk2-org"><span>Organize by</span>${[["status","Status"],["today","Today"],["upcoming","Upcoming"],["completed","Completed"]].map(([k,l])=>`<button type="button" data-tkorg="${k}" aria-pressed="${tkOrg===k}">${l}</button>`).join("")}</div><button type="button" class="tk2-new" data-tknew="${p.id}">${I2.plus}New task</button></div>
-    <div class="tk2-body"><div class="tk2-list">${groups||`<div class="tk2-empty">${T.length?"Nothing here":"No tasks yet. Tap New task to add one."}</div>`}</div>
+    <div class="tk2-top">${tk2Week(p)}<div class="tk2-org"><span>Organize by</span>${[["status","Status"],["today","Today"],["upcoming","Upcoming"],["completed","Completed"]].map(([k,l])=>`<button type="button" data-tkorg="${k}" aria-pressed="${tkOrg===k}">${l}</button>`).join("")}</div></div>
+    <div class="tk2-body"><div class="tk2-list"><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}">${I2.plus}New task</button>${groups||`<div class="tk2-empty">${T.length?"Nothing here":"No tasks yet. Tap New task to add one."}</div>`}</div>
     ${two?`<div class="tk2-side">${tk2Theater(p,cur)}</div>`:""}</div></div>`}
 
 /* ---------- Projects ---------- */
