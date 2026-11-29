@@ -646,6 +646,10 @@ html body #view .tkw .tk2-list>.tk2-new{display:none!important}
 html body #view .tkw .tk2-row .tk2-tx small{display:none!important}
 html body #view#view .pdetail .ptabs:not(:has([data-ptab]+[data-ptab])){display:none!important}
 html body #view#view#view#view .ptp .tkw .tk2-list .tk2-grp:first-of-type .tk2-gh{padding-right:38px!important}
+
+.ptp-pj{margin:14px 0 6px}
+.ptp-pj .pj2.solo{display:block!important}
+.ptp-pj .pj2-rt{border:0!important;padding:0!important;margin:0!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -11952,10 +11956,11 @@ let pcalOff=0;document.addEventListener("click",e=>{const b=e.target.closest&&e.
 function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.find(x=>x.id===selP);
   /* the passion's name on top of the panel (shown on phones) */
   const nm=p=>`<div class="ptp-name"><b>${esc(p.name)}</b>${p.lvl?`<span class="plvl" data-lvl="${esc(p.lvl)}">${esc(p.lvl)}</span>`:""}</div>`;
-  const PG=()=>window.__passProg||"";
-  if(cur)return passDetail(d).replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp">'+nm(cur)+PG());
-  const f=sortPass(P)[0],keep=selP;selP=f.id;let h="";try{h=passDetail(d)}finally{selP=keep}
-  return h.replace('class="panel pdetail" style="margin-top:18px">',`class="panel pdetail ptp" data-schedp="${f.id}">`+nm(f)+PG())}
+  const PJ=p=>{try{if(!p||!window.projView2||!projOf(d,p).length)return "";const h=projView2(d,p),i=h.indexOf('<div class="pj2-rt">');return i<0?"":`<div class="ptp-pj"><div class="pj2 solo">${h.slice(i,h.length-6)}</div></div>`}catch(_){return ""}};   /* old Projects tab content (folder progress, sub-projects, next tasks) under the donut */
+  const PG=p=>(window.__passProg||"")+PJ(p);
+  if(cur)return passDetail(d).replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp">'+nm(cur)+PG(cur));
+  const f=sortPass(P)[0],keep=selP;selP=f.id;let h="",pg="";try{h=passDetail(d);pg=PG(f)}finally{selP=keep}
+  return h.replace('class="panel pdetail" style="margin-top:18px">',`class="panel pdetail ptp" data-schedp="${f.id}">`+nm(f)+pg)}
 function vPass(){
   const d=D(),S=scoreAll(d),st=streak(d),wk=weekKey(today()),P=d.passions;
   const pn=id=>(P.find(p=>p.id===id)||{name:"Removed"}).name;
@@ -12711,7 +12716,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1160",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1161",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
