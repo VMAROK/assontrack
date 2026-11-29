@@ -4225,6 +4225,10 @@ html body #view .bpx-s.off{display:inline-flex;align-items:center;gap:6px;height
 .bpx-r .bpx-t{min-width:0;display:grid;gap:2px}.bpx-r .bpx-t b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bpx-r .bpx-t small{font-size:13.5px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bpx-r.inc .bpx-t b{color:#3ddc84}.bpx-r .bpx-a{font-family:var(--mono);font-size:15px;font-weight:600;white-space:nowrap}.bpx-r .bpx-a.pos{color:#3ddc84}
 .bpx-r.off{opacity:.5}.bpx-r svg{color:rgba(255,255,255,.5)}
+/* Passions: a dark strip behind the top of the progress panel — title, ring and counts — down to Projects */
+html body #view#view .psum>.psm-band{margin:-16px -18px 14px;padding:16px 18px 18px;background:rgb(12,13,15);border-bottom:1px solid rgba(var(--lr),.14)}
+html.phone body #view#view .psum>.psm-band{margin:-11px -11px 12px;padding:11px 11px 14px}
+html.tpl-light body #view#view .psum>.psm-band{background:rgba(120,115,190,.08);border-bottom-color:rgba(120,115,170,.14)}
 html.phone body #view#view#view .bpx .bpx-r.inc .bpx-t b{color:inherit}   /* income names plain like expenses; the amount carries the faint group colour */
 /* preview banner */
 #pvBar{display:none}
@@ -11032,9 +11036,9 @@ function passSummary(d){const P=d.passions||[];if(!P.length)return "";const p=P.
   const split=(k,tot)=>`<div class="psm-split">${byC.filter(x=>x[k]).map(x=>`<i style="width:${x[k]/tot*100}%;background:${x.c}"></i>`).join("")}</div>`;
   const key=(k,tot)=>`<div class="psm-key">${byC.filter(x=>x[k]).map(x=>`<span><b style="color:${x.c}">●</b> ${esc(x.n)} ${Math.round(x[k]/tot*100)}% <em>${hm(x[k])}${k==="g"?` · ${inC(x).filter(q=>planM(q)).map(q=>esc(q.name)).join(", ")}`:""}${k==="m"?` · ${P.filter(q=>(C.find(c=>c.name===x.n)?q.cat===C.find(c=>c.name===x.n).id:(!q.cat||!C.some(c=>c.id===q.cat)))&&minsWk(q)).map(q=>esc(q.name)).join(", ")}`:""}</em></span>`).join("")}</div>`;
   const R=50,CIRC=2*Math.PI*R;
-  return `<div class="panel psum"><div class="ph"><span>${esc(p.name)} · progress</span><i>This week</i></div>
+  return `<div class="panel psum"><div class="psm-band"><div class="ph"><span>${esc(p.name)} · progress</span><i>This week</i></div>
     <div class="psm-top"><div class="psm-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="11"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--cyan)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(pc*CIRC).toFixed(1)} ${CIRC.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b>${hm(wm)}</b><small>${gm?"of "+p.goal+"h goal":"no weekly goal"}</small></div></div>
-      <div class="psm-n"><div><b>${nProg}</b><small>In progress</small></div><div><b style="color:#3ddc84">${nDone}</b><small>Done this week</small></div><div><b style="color:${late?"var(--red)":"#ffb547"}">${soon.length}</b><small>${late?"Due / overdue":"Due in 3 days"}</small></div></div></div>
+      <div class="psm-n"><div><b>${nProg}</b><small>In progress</small></div><div><b style="color:#3ddc84">${nDone}</b><small>Done this week</small></div><div><b style="color:${late?"var(--red)":"#ffb547"}">${soon.length}</b><small>${late?"Due / overdue":"Due in 3 days"}</small></div></div></div></div>
     ${leaves.length?`<div class="psm-sec"><div class="psm-l">Projects</div>${leaves.map(prow).join("")}</div>`:`<div class="psm-sec"><div class="psm-l">Projects</div><p class="psm-empty">No projects yet. Add one in the Projects tab below.</p></div>`}
     ${C.length?`<div class="psm-sec"><div class="psm-l">Where you planned your time · this week's schedule</div>${allG?split("g",allG)+key("g",allG):`<p class="psm-empty">Nothing planned this week yet. Add time slots to your weekly schedule, or a weekly hours goal.</p>`}
       <div class="psm-l" style="margin-top:4px">Where it actually went · this week</div>${allM?split("m",allM)+key("m",allM):`<p class="psm-empty">No time logged this week yet.</p>`}</div>`:""}
@@ -11800,7 +11804,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1052",APPT="2026-11-29T01:30:00Z";   /* APPT: when this update was made */
+const APPV="1053",APPT="2026-11-29T01:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
