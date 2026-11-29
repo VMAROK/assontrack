@@ -508,6 +508,43 @@ html body #view#view#view .tk2-list .tk2-row{border-left-color:rgba(255,255,255,
 html.tpl-light body #view#view#view .tk2-list .tk2-row{border-left-color:rgba(60,50,120,.3)!important}
 html body #view#view#view .tk2-list .tk2-row::before{top:50%!important;width:24px!important;height:1.5px!important;margin-top:-.75px!important;background:rgba(255,255,255,.34)!important;z-index:1}
 html.tpl-light body #view#view#view .tk2-list .tk2-row::before{background:rgba(60,50,120,.3)!important}
+
+/* ===== Light = lavender mockups: content & theme only (no panel order/size changes) ===== */
+html.tpl-light.tpl-light{--cyan:#7b5ce6;--accent:#8b6cf0;--blue:#7b5ce6;--thtml.tpl-light.tpl-light.tpl-light body :139,108,240;--lvg:linear-gradient(135deg,#a58bff,#7454e0);accent-color:#7b5ce6}
+html.tpl-light.tpl-light.tpl-light body *{accent-color:#7b5ce6}
+/* top bar + side nav: lavender glass */
+html.tpl-light.tpl-light.tpl-light body header.topbar.topbar,html.tpl-light.tpl-light.tpl-light body aside{background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(233,226,255,.38))!important;-webkit-backdrop-filter:blur(22px) saturate(1.3)!important;backdrop-filter:blur(22px) saturate(1.3)!important;border-color:rgba(255,255,255,.75)!important;box-shadow:0 8px 30px rgba(110,80,200,.08)!important}
+/* today / selected: purple gradient chips instead of gold */
+html.tpl-light.tpl-light.tpl-light body #view .nw-d.td.td,html.tpl-light.tpl-light.tpl-light body #view .bc-d.td.td,html.tpl-light.tpl-light.tpl-light body #view .wa-day.now.now{background:linear-gradient(180deg,rgba(165,139,255,.32),rgba(116,84,224,.1))!important;box-shadow:inset 0 0 0 2px #8b6cf0,0 6px 18px rgba(116,84,224,.25)!important}
+html.tpl-light.tpl-light.tpl-light body #view .nw-d.td.td .nw-t{background:rgba(139,108,240,.18)!important;color:#4b2fb0!important}
+html.tpl-light.tpl-light.tpl-light body #view .nw-d.td.td .nw-t em,html.tpl-light.tpl-light.tpl-light body #view .bc-d.td.td .bc-n,html.tpl-light.tpl-light.tpl-light body #view .wa-day.now .wa-h b,html.tpl-light.tpl-light.tpl-light body #view .wa-day.now .wa-h i{background:var(--lvg)!important;color:#fff!important;border-radius:999px}
+html.tpl-light.tpl-light.tpl-light body #view .wa-day.now .wa-h{color:#6a48d8!important}
+html.tpl-light.tpl-light.tpl-light body #view .wa-day.now .wa-h small{background:var(--lvg)!important;color:#fff!important;box-shadow:0 3px 10px rgba(116,84,224,.35)}
+html.tpl-light.tpl-light.tpl-light body #view .wa-day.now .wa-h small *{color:#fff!important}
+html.tpl-light.tpl-light.tpl-light body #view .wday.now{background:rgba(139,108,240,.08)!important;box-shadow:inset 0 2px 0 #8b6cf0!important;border-color:#8b6cf0!important}
+html.tpl-light.tpl-light.tpl-light body #view .wday.now .wdh{color:#6a48d8!important}
+html.tpl-light.tpl-light.tpl-light body #view .pc-c.now{border-color:#8b6cf0!important;box-shadow:inset 0 0 0 1.5px #8b6cf0,0 4px 14px rgba(116,84,224,.2)!important}
+html.tpl-light.tpl-light.tpl-light body #view .pc-c.now>em{color:#6a48d8!important}
+/* inner day cells & cards: white frosted rounded pills */
+html.tpl-light.tpl-light.tpl-light body #view .week{background:transparent!important}
+html.tpl-light.tpl-light.tpl-light body #view .wday,html.tpl-light.tpl-light.tpl-light body #view .wdh{background:rgba(255,255,255,.42)!important}
+html.tpl-light.tpl-light.tpl-light body #view .pc-c:not(.pc-x){background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(110,80,200,.06)}
+/* date navigators: round white arrow buttons */
+html.tpl-light.tpl-light.tpl-light body #view .bc-nav,html.tpl-light.tpl-light.tpl-light body #view [data-pcal]{border-radius:999px!important;background:rgba(255,255,255,.85)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 3px 10px rgba(110,80,200,.14)!important;color:#5a3fcf!important}
+/* progress bars & rings: purple */
+html.tpl-light.tpl-light.tpl-light body #view .ntop-bar>i,html.tpl-light.tpl-light.tpl-light body #view .prog>i,html.tpl-light.tpl-light.tpl-light body #view .prog-bar>i,html.tpl-light.tpl-light.tpl-light body #view .pc-bar>i{background:var(--lvg)!important}
+html.tpl-light body #view#view#view#view#view .ntop .ntop-k{color:#1c1640!important}
+html.tpl-light.tpl-light.tpl-light body #view svg.cs-ring circle:last-of-type{stroke:#8b6cf0}
+/* primary buttons: purple gradient */
+html.tpl-light.tpl-light.tpl-light body #view .btn.pri,html.tpl-light.tpl-light.tpl-light body #view .btn.primary,html.tpl-light.tpl-light.tpl-light body #view .btn.solid,html.tpl-light.tpl-light.tpl-light body  .sheet .btn.pri{background:var(--lvg)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(116,84,224,.3)!important}
+/* titles navy, subtitles muted purple-grey */
+html.tpl-light.tpl-light.tpl-light body #view .dhead h1,html.tpl-light.tpl-light.tpl-light body #view .ph h2,html.tpl-light.tpl-light.tpl-light body #view .ph h3{color:#1c1640}
+html.tpl-light.tpl-light.tpl-light body #view .dhead p{color:#6b6488}
+
+html.phone.tpl-light.tpl-light.tpl-light body aside,html.phone.tpl-light.tpl-light.tpl-light body nav.bnav,html.phone.tpl-light.tpl-light.tpl-light body .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(238,232,255,.55))!important;-webkit-backdrop-filter:blur(24px) saturate(1.4)!important;backdrop-filter:blur(24px) saturate(1.4)!important;border-top:1px solid rgba(255,255,255,.9)!important;box-shadow:0 -8px 28px rgba(110,80,200,.1)!important}
+html.phone.phone.phone.phone.phone.phone.phone.phone.phone.phone.tpl-light body aside .navbtn.navbtn.navbtn.navbtn[aria-selected="true"]{clip-path:inset(5px 8px round 16px);background:rgba(139,108,240,.16)!important;background-image:none!important;border-radius:18px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)!important;color:#5a3fcf!important}
+html.phone.phone.phone.phone.phone.phone.phone.phone.phone.phone.tpl-light body aside .navbtn[aria-selected="true"] *{color:#5a3fcf!important;-webkit-text-fill-color:#5a3fcf!important}
+html.phone.phone.phone.phone.phone.phone.phone.phone.phone.phone.tpl-light body aside .navbtn[aria-selected="true"]>svg,html.phone.phone.phone.phone.phone.phone.phone.phone.phone.phone.tpl-light body aside .navbtn[aria-selected="true"]>svg *{stroke:#6a48d8!important;filter:none!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12571,7 +12608,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1145",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1146",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13365,8 +13402,8 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   /* surfaces */
   function mapBg(c){const p=parse(c);if(!p||p.a<.01)return null;const H=hsl(p);
     if(p.a<.6){ /* overlays: white wash on dark = grey wash on light; black wash stays but softer */
-      if(H.l>.6&&H.s<.25)return str(20,28,40,Math.min(.08,p.a*.9));
-      if(H.l<.2&&H.s<.4)return str(20,28,40,Math.min(.035,p.a*.2));
+      if(H.l>.6&&H.s<.25)return str(124,100,220,Math.min(.07,p.a*.7));   /* lavender look: white wash on dark = faint lavender tint */
+      if(H.l<.2&&H.s<.4)return str(255,255,255,Math.min(.55,.3+p.a*.4));   /* black wash (inner cards, day cells, headers) = white frosted card */
       if(H.s>=.25&&H.l<.45)return str(...rgbOf(H.h,Math.min(1,H.s+.1),Math.min(.92,1-H.l*.35)),Math.min(1,p.a+.2)); /* dark tinted glass → pale tint */
       return null}
     if(H.l<.32&&H.s<.45){const L=Math.min(.975,1-H.l*.6);return str(...rgbOf(248,.32,L),Math.min(p.a,.72))}  /* near-black / charcoal / navy → soft lavender-white, a little see-through so the glass shows */
@@ -13393,7 +13430,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     els.forEach(restore);
     if(!ON()){PSC.clear();return}
     /* read everything first, then write once: interleaving would make the browser restyle the page after every single change */
-    const SKS="#aotSplash,.holo-wrap,.lk-sw,.tpl-pv,.wp-th,.spl-c,[data-wall],.cal-add,.navbtn[aria-selected=\"true\"]>svg",W=[],bgL=new Map();
+    const SKS="#aotSplash,.holo-wrap,.lk-sw,.tpl-pv,.wp-th,.spl-c,[data-wall],.cal-add,.navbtn[aria-selected=\"true\"],.ntop-k",W=[],bgL=new Map();
     const skipTag=/^(CANVAS|IMG|VIDEO|SCRIPT|STYLE|IFRAME|defs|filter|linearGradient|radialGradient|stop|feGaussianBlur|feOffset|feMerge|feMergeNode|feFlood|feComposite|clipPath|mask)$/;
     const baseL=lum(parse(getComputedStyle(document.body).backgroundColor)||{r:238,g:241,b:245});
     const R=els.map(el=>{if(skipTag.test(el.tagName))return null;const skip=!!el.closest(SKS);const cs=getComputedStyle(el);
