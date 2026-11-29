@@ -4266,6 +4266,12 @@ html body #view#view .tk2-side .tk2-acts .tk2-btn,html body #view#view .tk2-side
 html body #view#view .tk2-side .tk2-note span{font-size:11.5px;letter-spacing:.08em;color:rgba(255,255,255,.45)}
 html body #view#view .tk2-side .tk2-note textarea{min-height:96px;border-radius:12px!important;padding:12px 14px!important;line-height:1.5;font-size:14.5px}
 html body #view#view .tk2-side .tk2-note textarea:focus{outline:none;border-color:rgba(var(--tL),.55)!important;box-shadow:0 0 0 3px rgba(var(--tL),.14)}
+/* the top strip is painted by the rows themselves (name, tabs, This week) — no measured overlay — so it ends exactly where the dark column starts */
+html body #view .panel.ptp>.ptp-strip{display:none!important}
+html body #view#view .panel.ptp{overflow:hidden}
+html body #view#view .panel.ptp>.ptp-name,html body #view#view .panel.ptp>.pd-hero,html body #view#view .panel.ptp .tk2-top{background:rgba(var(--tD),.5);box-shadow:0 0 0 100vmax rgba(var(--tD),.5);clip-path:inset(0 -100vmax)}
+html body #view#view .panel.ptp .tk2-top{margin-top:-4px;padding-top:8px}
+html.tpl-light body #view#view .panel.ptp>.ptp-name,html.tpl-light body #view#view .panel.ptp>.pd-hero,html.tpl-light body #view#view .panel.ptp .tk2-top{background:rgba(120,115,190,.08);box-shadow:0 0 0 100vmax rgba(120,115,190,.08)}
 html body #view .panel.ptp{position:relative}
 html body #view .panel.ptp>.ptp-strip{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(var(--tD),.5);border-bottom:0}
 html body #view .panel.ptp>:not(.ptp-strip){position:relative;z-index:1}
@@ -11854,7 +11860,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1065",APPT="2026-11-29T03:35:00Z";   /* APPT: when this update was made */
+const APPV="1066",APPT="2026-11-29T03:50:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
