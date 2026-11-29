@@ -1864,6 +1864,10 @@ html .panel.psched{padding-top:20px!important}.psched-h{margin-bottom:8px}.psche
 .psq-s i.none{background:none;border:0;color:var(--muted);font-weight:400}.psq-s i.more{background:none;border:0;color:var(--muted)}
 @media (max-width:640px){.psq{gap:4px}.psq-d{padding:5px 4px;border-radius:9px}.psq-h{flex-direction:column;align-items:center}.psq-h b{font-size:9.5px}.psq-s i{font-size:0;padding:0;height:4px;border-left-width:0}.psq-s i.none,.psq-s i.more{display:none}}
 .swin{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px;animation:swinIn .18s ease-out}
+.sdwin{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px;animation:swinIn .18s ease-out}
+.sdwin-p{width:min(640px,100%);max-height:calc(100vh - 48px);overflow:auto;margin:0!important;padding:0!important}
+.sdwin-p>.sd,.sdwin-p>.slotform{margin:0!important}
+html.phone .sdwin{padding:10px}
 .swin-p{width:min(1100px,100%);max-height:calc(100vh - 48px);overflow:auto;margin:0!important;padding-top:20px!important}
 .swin-x{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:inherit;font-size:20px;line-height:1;cursor:pointer}
 @keyframes swinIn{from{opacity:0}to{opacity:1}}
@@ -4357,6 +4361,47 @@ html body .swin-p .week{margin-left:-18px!important;margin-right:-18px!important
 html:not(.phone) body #view#view#view#view .panel.nwp>.bc>.nw-clip{margin-left:-18px!important;margin-right:-16px!important;padding-left:0!important;padding-right:0!important}
 html:not(.phone) body #view#view#view#view .panel.nwp>.bc>.nw-clip>.nw-row{border-radius:0!important}
 html:not(.phone) body #view#view#view#view .panel.nwp>.bc>.nw-clip>.nw-row>.nw-d{min-height:146px!important}
+@media (min-width:1100px){html:not(.phone) body #view#view#view#view[data-tab="fuel"]>:not(.nmp):not(.usp):not(.foot){margin-left:max(0px,(100% - 980px) / 2)!important;margin-right:max(0px,(100% - 980px) / 2)!important}}
+@media (min-width:1100px){html:not(.phone) body #view#view#view#view[data-tab="fuel"]>.nmp.panel.panel{margin-left:max(0px,(100% - 980px) / 2)!important}}
+@media (min-width:1100px){html:not(.phone) body #view#view#view#view[data-tab="fuel"]>.usp.panel.panel{margin-right:max(0px,(100% - 980px) / 2)!important}}
+html body #view#view#view#view .panel.bmi-fuel>.ph:first-child{margin:-16px -18px 14px!important;padding:0 18px!important;height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.18)!important;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+html.phone body #view#view#view#view .panel.bmi-fuel>.ph:first-child{margin:-11px -11px 12px!important;padding:0 11px!important}
+html.tpl-light body #view#view#view#view .panel.bmi-fuel>.ph:first-child{background:rgba(120,115,190,.08)!important}
+/* weekly schedule (on the panel): title, dates, totals, layout and Open share one row; the week fills the rest of the panel */
+.seg2 .sl-i{display:none}
+html body #view#view#view .panel.cs-combo{display:flex!important;flex-direction:column}
+html body #view#view#view .panel.cs-combo>.psched{flex:1 1 auto;display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-rows:auto auto 1fr;column-gap:12px;align-items:center;align-content:stretch}
+html body #view#view#view .panel.cs-combo>.psched>.psched-h,html body #view#view#view .panel.cs-combo>.psched>.wknav{display:contents!important}
+html body #view#view#view .panel.cs-combo>.psched>*{grid-column:1/-1}
+html body #view#view#view .panel.cs-combo>.psched>.psched-h>span{grid-column:1;grid-row:1;white-space:nowrap}
+html body #view#view#view .panel.cs-combo>.psched>.wknav>b{display:none}
+html body #view#view#view .panel.cs-combo>.psched>.wknav>small{grid-column:2;grid-row:1;white-space:nowrap}
+html body #view#view#view .panel.cs-combo>.psched>.wknav>.wsum{grid-column:3;grid-row:1;justify-self:end;white-space:nowrap;margin:0;font-size:13px}
+html body #view#view#view .panel.cs-combo>.psched>.wknav>.seg2{grid-column:4;grid-row:1;display:inline-flex!important}
+html body #view#view#view .panel.cs-combo>.psched>.psched-h>.psq-open{grid-column:5;grid-row:1}
+html body #view#view#view .panel.cs-combo>.psched>.wkqs{grid-row:2;margin-top:12px}
+html body #view#view#view .panel.cs-combo>.psched>.week{grid-row:3;align-self:stretch;margin-top:14px!important}
+html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows){grid-auto-rows:1fr}
+html body #view#view#view .panel.cs-combo>.psched>.week.rows{align-self:start}
+html body #view#view#view .panel.cs-combo>.psched>.howlog{margin-top:12px;grid-row:4}
+html body #view#view#view .panel.cs-combo>.psched>:not(.psched-h):not(.wknav):not(.wkqs):not(.week):not(.howlog){grid-row:auto}
+html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows){align-items:stretch!important}
+html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows)>.wday{align-self:stretch!important;height:auto!important}
+html.phone body #view#view#view .panel.cs-combo>.psched>.howlog{grid-row:5}
+html body #view#view#view .panel.cs-combo .seg2 .sl-i{display:block}
+html body #view#view#view .panel.cs-combo .seg2 .sl-t,html body #view#view#view .panel.cs-combo .psq-open .sl-t{display:none}
+html body #view#view#view .panel.cs-combo .seg2 button{padding:5px 9px;display:grid;place-items:center}
+html body #view#view#view .panel.cs-combo .psq-open{width:32px;height:32px;padding:0;justify-content:center;border-radius:8px}
+html:not(.phone) body #view#view#view .psched .week.week:not(.rows)>.wday{min-height:0!important}
+html.phone body #view#view#view .panel.cs-combo>.psched{grid-template-columns:auto minmax(0,1fr) auto auto;row-gap:6px}
+html.phone body #view#view#view .panel.cs-combo>.psched>.wknav>small{grid-column:1;grid-row:2}
+html.phone body #view#view#view .panel.cs-combo>.psched>.wknav>.wsum{grid-column:2/-1;grid-row:2}
+html.phone body #view#view#view .panel.cs-combo>.psched>.wknav>.seg2{grid-column:3}
+html.phone body #view#view#view .panel.cs-combo>.psched>.psched-h>.psq-open{grid-column:4}
+html.phone body #view#view#view .panel.cs-combo>.psched{grid-template-rows:auto auto auto 1fr}
+html.phone body #view#view#view .panel.cs-combo>.psched>.wkqs{grid-row:3}
+html.phone body #view#view#view .panel.cs-combo>.psched>.week{grid-row:4}
+@media (max-width:1099px){html:not(.phone) body #view#view#view#view .dcal-row>.cal-tab{grid-column:1/-1!important;justify-self:stretch!important;width:auto!important;max-width:none!important;margin:17px 0 0!important}}
 html body #view#view#view .pleft .ptabs-in{background:rgba(0,0,0,.18)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.tpl-light body #view#view#view .pleft .ptabs-in{background:rgba(120,115,190,.08)!important}
 html body #view#view#view .psum>.psm-band+.psm-sec:not(.psm-plan){margin-top:calc(-1 * var(--psg,18px))}
@@ -10965,7 +11010,7 @@ function passSched(d){const P=d.passions||[],p=P.find(x=>x.id===selP)||sortPass(
   /* was the full schedule inline: ${schedView(d,p)} — now seven square days; tap one to open the full week in a window */
   const SP=sortPass(P),pills="";/* was: a row of passion pills over the schedule — now a tab strip down its left side (vtabs) */
   const vtabs=false&&SP.length>1?`<div class="pvt" role="tablist" aria-orientation="vertical" aria-label="Whose week to show">${SP.map(x=>`<button type="button" role="tab" class="pvt-b" data-schedpick="${x.id}" aria-selected="${x.id===p.id}" data-lvl="${esc(x.lvl||"")}"><i aria-hidden="true"></i><span>${esc(x.name)}</span></button>`).join("")}</div>`:"";
-  return `<div class="panel pdetail psched" data-schedp="${p.id}"><div class="ph psched-h"><span>${PTI.schedule||""}Weekly schedule${SP.length>1?"":` <em>·</em> <b>${esc(p.name)}</b>`}</span><button type="button" class="psq-open" data-swin aria-label="Open the schedule in a window"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>Open</button></div>${pills}${vtabs?`<div class="pvt-wrap">${vtabs}<div class="pvt-main">${schedView(d,p)}</div></div>`:schedView(d,p)}</div>`}
+  return `<div class="panel pdetail psched" data-schedp="${p.id}"><div class="ph psched-h"><span>${PTI.schedule||""}Weekly schedule${SP.length>1?"":` <em>·</em> <b>${esc(p.name)}</b>`}</span><button type="button" class="psq-open" data-swin aria-label="Open the schedule in a window"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><span class="sl-t">Open</span></button></div>${pills}${vtabs?`<div class="pvt-wrap">${vtabs}<div class="pvt-main">${schedView(d,p)}</div></div>`:schedView(d,p)}</div>`}
 /* the passion pills / tab strip above the schedule pick whose week is shown (strip removed: vtabs is off) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-schedpick]");if(!b)return;e.stopPropagation();selP=b.dataset.schedpick;themeOpen=false;render();
   requestAnimationFrame(()=>{const a=document.querySelector('.psp-b[aria-selected="true"]');a&&a.scrollIntoView({inline:"nearest",block:"nearest"})})},true);
@@ -10984,6 +11029,10 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
   if(t.closest("[data-swin]")){schedWin=true;render();return}
   if(t.closest("[data-swinx]")||(t.matches&&t.matches("[data-swinbg]"))){schedWin=false;render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&schedWin){schedWin=false;render()}});
+/* a tapped slot opens in its own window over the page, not under the schedule */
+(()=>{const lift=()=>{const v=document.getElementById("view");if(!v)return;const w=v.querySelector(".sdwin");if(w){document.querySelectorAll("body>.sdwin").forEach(x=>x.remove());document.body.appendChild(w);return}if((!selSlot&&editSlot==null)||schedWin||!v.querySelector(".psched"))document.querySelectorAll("body>.sdwin").forEach(x=>x.remove())};const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go,200);new MutationObserver(()=>{if(v.querySelector(".sdwin")||document.querySelector("body>.sdwin"))lift()}).observe(v,{childList:true,subtree:true})};setTimeout(go,0)})();
+document.addEventListener("click",e=>{const t=e.target;if(t&&t.matches&&t.matches("[data-sdbg]")){selSlot=null;editSlot=null;render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!schedWin&&(selSlot||editSlot)&&document.querySelector(".sdwin")){selSlot=null;editSlot=null;render()}});
 /* using the schedule when no passion is picked picks the one it shows, so its buttons and forms work */
 ["click","submit","input","change"].forEach(ev=>document.addEventListener(ev,e=>{const w=e.target.closest&&e.target.closest("[data-schedp]");if(w&&selP!==w.dataset.schedp&&!data.passions.some(x=>x.id===selP))selP=w.dataset.schedp},true));
 let editSlot=null,addingSlot=false,manSlots=false,addDay=null,selSlot=null;
@@ -11083,11 +11132,10 @@ function schedView(d,p){
       return `<button class="wkq st-${st}${on?" sel":""}" data-selslot="${sl.id}:${wk0}" aria-expanded="${!!on}" aria-label="${fmtH(sl.dur)} this ${pw(sl)}, ${fmtH(lg)} logged. Tap for details"><b>${slFreq(sl)} · ${fmtH(sl.dur)}</b><span class="wkq-bar"><i style="width:${Math.min(100,lg/sl.dur*100).toFixed(1)}%"></i></span><small>${lg>=sl.dur?"✓ Done":fmtH(lg)+" logged · "+fmtH(sl.dur-lg)+" to go"}</small></button>`}).join("");return q?`<div class="wkqs">${q}</div>`:""})();   /* progress only: every input lives inside the days */
   const label=wkOff===0?"This week":wkOff===-1?"Last week":wkOff===1?"Next week":`${fmtDate(ymd(mon))} – ${fmtDate(ymd(end))}`;
   return `<div class="wknav"><b>This week</b><small>${fmtDate(ymd(mon))} – ${fmtDate(ymd(end))}</small>
-     <span class="seg2" role="group" aria-label="Layout"><button data-slay="rows" aria-pressed="${lay==="rows"}">Rows</button><button data-slay="cols" aria-pressed="${lay==="cols"}">Columns</button></span>
+     <span class="seg2" role="group" aria-label="Layout"><button data-slay="rows" aria-pressed="${lay==="rows"}" title="Rows" aria-label="Rows"><svg class="sl-i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sl-t">Rows</span></button><button data-slay="cols" aria-pressed="${lay==="cols"}" title="Columns" aria-label="Columns"><svg class="sl-i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/></svg><span class="sl-t">Columns</span></button></span>
      <span class="wsum">${slots.length?`${doneN} done${missN?` · <b class="miss">${missN} missed</b>`:""} · ${fmtH(doneM)} of ${fmtH(planned)}`:"No time slots yet"}</span></div>
    ${wkRow}<div class="week${lay==="rows"?" rows":""}">${cols.join("")}</div>${addDay!=null&&addDay!=="wk"&&narrow?(()=>{const dt=new Date(mon);dt.setDate(dt.getDate()+addDay);return dayForm(addDay,ymd(dt),true)})():""}${slots.length||addDay!=null?"":`<p class="note" style="text-align:center;margin:10px 0 0">No time slots yet. Tap + under a day to add one.</p>`}
-   ${slotDetail(d,p)}
-   ${(()=>{const sl=(p.slots||[]).find(x=>x.id===editSlot);if(!sl)return "";if(isWk(sl))return `<form class="slotform editform" id="slotEditForm"><div class="ef-title">Edit ${pw(sl)}ly goal</div><label>Hours per ${pw(sl)} (h:mm)<input id="seH" inputmode="numeric" maxlength="5" autocomplete="off" value="${String(Math.floor(sl.dur/60)).padStart(2,"0")+":"+String(sl.dur%60).padStart(2,"0")}"></label><label>Ends<input id="seU" type="date" value="${sl.until||""}" min="${today()}"></label><div class="ef-btns"><button class="btn">Save</button><button type="button" class="mv" data-editslot="${sl.id}">Cancel</button></div><p class="note" style="grid-column:1/-1;margin:0">The new amount applies to this ${pw(sl)} and every ${pw(sl)} after. Leave Ends empty to keep it going.</p></form>`;const fr=sl.once||((sl.from&&sl.from>today())?sl.from:today());
+   ${(()=>{const _h=slotDetail(d,p)+(()=>{const sl=(p.slots||[]).find(x=>x.id===editSlot);if(!sl)return "";if(isWk(sl))return `<form class="slotform editform" id="slotEditForm"><div class="ef-title">Edit ${pw(sl)}ly goal</div><label>Hours per ${pw(sl)} (h:mm)<input id="seH" inputmode="numeric" maxlength="5" autocomplete="off" value="${String(Math.floor(sl.dur/60)).padStart(2,"0")+":"+String(sl.dur%60).padStart(2,"0")}"></label><label>Ends<input id="seU" type="date" value="${sl.until||""}" min="${today()}"></label><div class="ef-btns"><button class="btn">Save</button><button type="button" class="mv" data-editslot="${sl.id}">Cancel</button></div><p class="note" style="grid-column:1/-1;margin:0">The new amount applies to this ${pw(sl)} and every ${pw(sl)} after. Leave Ends empty to keep it going.</p></form>`;const fr=sl.once||((sl.from&&sl.from>today())?sl.from:today());
      return `<form class="slotform editform" id="slotEditForm"><div class="ef-title">Edit time slot</div>
      <label>Repeats<select id="seR"><option value="weekly" ${sl.once?"":"selected"}>Every week</option><option value="once" ${sl.once?"selected":""}>Just once</option></select></label>
      <label>Day<select id="seD">${DAYS.map((x,i)=>`<option value="${i}" ${i===sl.day?"selected":""}>${x}</option>`).join("")}</select></label>
@@ -11096,7 +11144,7 @@ function schedView(d,p){
      <label class="kt" ${sl.dur?"hidden":""}>From<input id="seS" type="time" value="${sl.start||"18:00"}"></label><label class="kt" ${sl.dur?"hidden":""}>To<input id="seE" type="time" value="${sl.end||"19:00"}"></label>
      <label class="kd" ${sl.dur?"":"hidden"}>How long (h:mm)<input id="seH" inputmode="numeric" placeholder="01:00" maxlength="5" autocomplete="off" value="${sl.dur?String(Math.floor(sl.dur/60)).padStart(2,"0")+":"+String(sl.dur%60).padStart(2,"0"):""}"></label>
      <div class="ef-btns"><button class="btn">Save</button><button type="button" class="mv" data-editslot="${sl.id}">Cancel</button></div>
-     <p class="note" style="grid-column:1/-1;margin:0">Changes apply from the starting date on. Past sessions stay as they were.</p></form>`})()}
+     <p class="note" style="grid-column:1/-1;margin:0">Changes apply from the starting date on. Past sessions stay as they were.</p></form>`})();return schedInWin||!_h.trim()?_h:`<div class="sdwin" data-sdbg><div class="panel pdetail sdwin-p" role="dialog" aria-modal="true" aria-label="Time slot">${_h}</div></div>`})()}
    ${slots.length?`<div class="slotbar"><button class="addslot ghost${manSlots?" on":""}" data-manslots>${manSlots?"Done editing":"Edit or remove slots"}</button></div>`:""}
    ${manSlots&&slots.length?`<div class="slotlist">${(()=>{const seen=new Set();return slots.filter(sl=>{if(!sl.grp)return true;if(seen.has(sl.grp))return false;seen.add(sl.grp);return true}).map(sl=>sl.grp&&slots.filter(q=>q.grp===sl.grp).length>1?`<div class="sli"><b>Every day</b><span>${slAmt(sl)}</span><small>All 7 days${(sl.from&&sl.from>today()?" · from "+fmtDate(sl.from):"")+(sl.until?" · until "+fmtDate(sl.until):"")}</small><span></span><button class="mv danger slot-x" data-delgrp="${sl.grp}">Remove</button></div>`:`<div class="sli${editSlot===sl.id?" on":""}"><b>${sl.once?fmtDate(sl.once):isMo(sl)?"Month":isWk(sl)?"Week":DAYS[sl.day]}</b><span>${slAmt(sl)}</span><small>${sl.once?"One time":isMo(sl)?"Every month":"Every week"}${(sl.from&&sl.from>today()?" · from "+fmtDate(sl.from):"")+(sl.until?" · until "+fmtDate(sl.until):"")}</small><button class="mv" data-editslot="${sl.id}">${editSlot===sl.id?"Cancel":"Edit"}</button><button class="mv danger slot-x" data-delslot="${sl.id}">Remove</button></div>`).join("")})()}</div>`:""}
    <details class="howlog"><summary>How logging works</summary><p>Log a slot from 10 minutes before it starts until 1 hour after it ends. If it isn't logged by then, it counts as missed. Logged slots add their time to your total hours and the time log.</p></details>`;
@@ -11938,7 +11986,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1094",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1095",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
