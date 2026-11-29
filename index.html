@@ -570,7 +570,7 @@ html.tpl-light body #view#view#view .tk2-list .tk2-grp:has(.tk2-row)::after{back
 
 /* task strip v2: ONE solid column down the whole list (top to bottom), behind the group headers - no gaps anywhere */
 html body #view#view#view .tk2-list .tk2-grp:has(.tk2-row)::after{display:none!important}
-html body #view#view#view .tk2-list::before{content:"";position:absolute;top:0;bottom:calc(-1 * var(--ptpb,0px));left:-2px;width:57px;background:color-mix(in srgb,var(--card,#121a2c) 80%,#000);pointer-events:none;z-index:1}
+html body #view#view#view .tk2-list::before{content:"";position:absolute;top:0;bottom:calc(-1 * var(--ptpb,0px));left:-2px;width:calc(var(--tkpl,42px) + 13px);background:color-mix(in srgb,var(--card,#121a2c) 80%,#000);pointer-events:none;z-index:1}
 html.tpl-light body #view#view#view .tk2-list::before{background:#e6e1f8}
 html body #view#view#view .tk2-list .tk2-gh{position:relative;z-index:2}
 html body #view#view#view .tk2-list .tk2-row{z-index:2}
@@ -589,6 +589,16 @@ html body #view#view#view .tk2-list::before{bottom:-2000px!important}
 /* header bars: no gaps around them - groups stack flush, first header meets the filter row */
 html body #view#view#view .ptp .tk2-list .tk2-grp{margin-top:0!important;margin-bottom:0!important;padding-top:0!important;opacity:1!important}
 html body #view#view#view .ptp .tk2-list .tk2-grp.g-done>.tk2-row{opacity:.7}
+
+html.phone body #view .ptp .tk2-list{--tkpl:15px}
+
+/* tree trunk runs the full height of the strip edge (edge to edge, header to header) */
+html body #view#view#view .tk2-list::before{box-shadow:inset -1.5px 0 0 rgba(255,255,255,.34)}
+html.tpl-light body #view#view#view .tk2-list::before{box-shadow:inset -1.5px 0 0 rgba(60,50,120,.3)}
+
+html body #view#view#view .ptp .tk2-list .tk2-grp>.tk2-row{border-left-color:transparent!important}
+
+html body #view#view#view#view .ptp .tk2-list .tk2-grp>.tk2-row::before{left:-2px!important;width:26px!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12652,7 +12662,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1154",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1155",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
