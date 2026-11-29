@@ -109,6 +109,95 @@ html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.bstrip>i{bac
 /* Light theme: every panel on every tab is ice-blue frosted glass (same frost as the This week grid, without the wallpaper). Was (v1108): Dashboard only, each panel its own tint (lilac / mint / blue / pink) */
 html.tpl-light body #view#view#view .panel:not(.panel .panel):not(.holopanel):not(.wahead){isolation:isolate;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 18px 40px -20px rgba(70,90,170,.3),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(170,185,240,.14)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
 html.tpl-light body #view#view#view .panel:not(.panel .panel):not(.holopanel):not(.wahead)::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:inherit!important;box-shadow:none!important;transform:none!important;pointer-events:none;z-index:-1!important;background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.7),rgba(255,255,255,0) 55%),linear-gradient(165deg,rgba(236,241,255,.84),rgba(214,224,255,.62))!important;opacity:1!important;filter:none!important;-webkit-mask:none!important;mask:none!important;animation:none!important}
+
+/* Breakdown view switch (in the Breakdown strip, and in the Nutrition card when showing cards) */
+.bd-vsw{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:rgba(var(--lr),.06);border:1px solid rgba(var(--lr),.1);margin-left:auto}
+.bd-vsw button{all:unset;cursor:pointer;width:28px;height:24px;display:grid;place-items:center;border-radius:7px;color:var(--muted)}
+.bd-vsw button[aria-pressed="true"]{background:var(--blue,#4f8cff);color:#fff}
+.bd-vsw svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bdown>.bstrip{display:flex;align-items:center}
+/* Breakdown · cards view */
+.bdc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gin,18px)}
+html.phone .bdc-row{grid-template-columns:minmax(0,1fr)}
+.bdc-row>.panel.bdc{margin:0!important;padding:20px 22px 20px!important;display:flex;flex-direction:column;min-width:0}
+.bdc-n{--bc:#4cc9ff;--bt:rgba(76,201,255,.16)}.bdc-p{--bc:#b99cff;--bt:rgba(185,156,255,.16)}.bdc-b{--bc:#3ddc84;--bt:rgba(61,220,132,.16)}
+html.tpl-light .bdc-n{--bc:#6e8fd4;--bt:rgba(110,143,212,.18)}html.tpl-light .bdc-p{--bc:#a37fe4;--bt:rgba(163,127,228,.18)}html.tpl-light .bdc-b{--bc:#5f8a49;--bt:rgba(95,138,73,.18)}
+.bdc-h{display:flex;align-items:center;gap:12px;min-width:0}
+.bdc-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bt);color:var(--bc);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.bdc-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bdc-h>b{flex:1;min-width:0;font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdc-pill{flex:none;font-size:13px;font-weight:500;padding:6px 13px;border-radius:999px;background:rgba(var(--lr),.07);border:1px solid rgba(var(--lr),.08);white-space:nowrap}
+.bdc-h .bd-vsw{margin-left:0;flex:none}
+.bdc-b .bdc-h>b{flex:0 1 auto}.bdc-b .bdc-pill{margin-left:auto}
+.bdc-big{display:flex;align-items:baseline;gap:14px;margin:18px 0 14px;min-width:0}
+.bdc-big strong{font-size:40px;font-weight:700;letter-spacing:-.035em;line-height:1}
+.bdc-big strong.ov{color:#ff4d5e}
+.bdc-big span{font-size:14.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdc-bar{height:16px;border-radius:999px;background:var(--bt);overflow:hidden}
+.bdc-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 80%,#fff),var(--bc))}
+.bdc-bot{display:grid;grid-template-columns:minmax(0,1.1fr) 1px minmax(0,1fr);gap:16px;margin-top:22px;align-items:stretch;flex:1}
+.bdc-div{background:rgba(var(--lr),.12);align-self:stretch}
+.bdc-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;height:118px}
+.bdc-bars span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.bdc-bars i{display:block;width:100%;max-width:24px;border-radius:7px 7px 4px 4px;background:color-mix(in srgb,var(--bc) 40%,transparent)}
+.bdc-bars span.now i{background:var(--bc)}
+.bdc-bars span.fut i{opacity:.35}
+.bdc-bars em,.bdc-xl em{font-style:normal;font-size:11px;opacity:.75;line-height:1}
+.bdc-bars span.now em,.bdc-xl em.now{font-weight:700;opacity:1}
+.bdc-line{position:relative;height:118px;padding-bottom:18px;box-sizing:border-box}
+.bdc-line svg{display:block;width:100%;height:100%;overflow:visible}
+.bdc-line>b{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--bc);box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.bdc-xl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between}
+.bdc-st{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}
+.bdc-st li{display:flex;align-items:center;gap:10px;font-size:14.5px;white-space:nowrap;min-width:0}
+.bdc-st li span{overflow:hidden;text-overflow:ellipsis}
+.bdc-st svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.bdc-bot-b{grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.bdc-don{position:relative;width:128px;height:128px;flex:none}
+.bdc-don svg{width:100%;height:100%}
+.bdc-don>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.bdc-don b{font-size:17px;font-weight:700}
+.bdc-don span{font-size:13px;opacity:.85}
+.bdc-cat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;min-width:0}
+.bdc-cat li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;align-items:center;gap:10px;font-size:14.5px}
+.bdc-cat li i{width:12px;height:12px;border-radius:50%;background:var(--bc)}
+.bdc-cat li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdc-cat li em{font-style:normal;opacity:.85}
+.bdc-cat li b{font-weight:600;text-align:right}
+.bdc-cat li.none{display:block;opacity:.7}
+html.tpl-light .bdc-h>b,html.tpl-light .bdc-big strong{color:#16161f}
+html.tpl-light .bdc-big span,html.tpl-light .bdc-st li,html.tpl-light .bdc-cat li,html.tpl-light .bdc-pill{color:#26263a}
+html.tpl-light .bdc-pill{background:rgba(255,255,255,.65);border-color:rgba(120,120,170,.14)}
+
+/* Breakdown cards: fit three across the 980px column (≈317px each) */
+.bdc-row>.panel.bdc{padding:18px 18px 18px!important}
+.bdc-h{gap:9px}
+.bdc-ic{width:38px;height:38px;border-radius:11px}.bdc-ic svg{width:21px;height:21px}
+.bdc-h>b{font-size:19px}
+.bdc-pill{font-size:12px;padding:5px 10px}
+.bdc-h .bd-vsw button{width:24px;height:22px}
+.bdc-h .bd-vsw svg{width:13px;height:13px}
+.bdc-big{gap:10px;margin:16px 0 12px}
+.bdc-big strong{font-size:36px}
+.bdc-big span{font-size:13.5px}
+.bdc-bar{height:14px}
+.bdc-bot{grid-template-columns:minmax(0,1fr) 1px auto;gap:12px;margin-top:20px}
+.bdc-bars,.bdc-line{height:110px}
+.bdc-bars{gap:4px}
+.bdc-bars em,.bdc-xl em{font-size:10.5px}
+.bdc-st{gap:14px}
+.bdc-st li{font-size:13px;gap:8px}
+.bdc-st svg{width:17px;height:17px}
+.bdc-bot-b{grid-template-columns:auto minmax(0,1fr);gap:14px}
+.bdc-don{width:104px;height:104px}
+.bdc-don b{font-size:15px}.bdc-don span{font-size:12px}
+.bdc-cat{gap:14px}
+.bdc-cat li{grid-template-columns:10px minmax(0,1fr) auto auto;gap:7px;font-size:13px}
+.bdc-cat li i{width:10px;height:10px}
+html.phone .bdc-row>.panel.bdc{padding:18px 16px!important}
+/* footer: desktop only — hidden on iPad, phones and other touch screens */
+html.phone .sitefoot,html.tablet .sitefoot{display:none!important}
+@media (hover:none) and (pointer:coarse){.sitefoot{display:none!important}}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -6712,13 +6801,47 @@ function bdMeter(n,v,goal,txt,c,k){const f=goal?Math.min(1,v/goal):0;return `<di
 /* the section's own progress bar (same as the top panel's): colour fills to the limit, the heavier shade comes in on the right when over; numbers under the bar */
 function bdMain(x,h){const cl=v=>Math.max(0,Math.min(1,v)),ov=x.over?Math.min(100,(x.f-1)*100):0,num=Array.isArray(x.v)?`<span${x.over?` style="color:#ff4d5e"`:""}>${x.v[0]}</span>${x.v.length>1?` / ${x.v[1]}`:""}`:esc(x.v);/* over the limit (Nutrition, Budget, Passions): the first number red, the limit stays the column colour (was: Nutrition limit white; others heavy shade) *//* Nutrition over: eaten number red, the limit white (was: numerator in the heavy shade) */
   return `<div class="bdn-main" style="--c:${x.c}"><div class="dp-t${ov?" ov":""}">${ov?`<i data-akw="bd:M${x.k}" style="width:${(100-ov).toFixed(1)}%;--c:${x.c}"></i><i data-akw="bd:O${x.k}" style="width:${ov.toFixed(1)}%;--c:${x.d}"></i>`:`<i data-akw="bd:M${x.k}" style="width:${(cl(x.f)*100).toFixed(1)}%"></i>`}</div></div>`.replace('<div class="dp-t',`<div class="bdn-hd"><h4>${DPQ(h)}${h}</h4><b>${num}</b></div><div class="dp-t`)}   /* numbers top-right, across from the name (was under the bar) */
-function breakdownPanel(d){const DS=dashStats(d,today()),t=today(),tm=d.meals.filter(m=>m.d===t),sum=k=>tm.reduce((a,m)=>a+(+m[k]||0),0);
+/* Breakdown has two views: "classic" (one panel, bars) and "cards" (three cards: Nutrition, Passions, Budget — each with a score, a bar, a small chart and three stats) */
+const bdView=()=>{try{return localStorage.getItem("aot-bdview")==="cards"?"cards":"classic"}catch(_){return "classic"}};
+const BDVSW=()=>`<span class="bd-vsw" role="group" aria-label="Breakdown view"><button type="button" data-bdv="classic" aria-pressed="${bdView()==="classic"}" title="Bars" aria-label="Bars view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/></svg></button><button type="button" data-bdv="cards" aria-pressed="${bdView()==="cards"}" title="Cards" aria-label="Cards view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="5" height="14" rx="1.5"/><rect x="9.5" y="5" width="5" height="14" rx="1.5"/><rect x="15.5" y="5" width="5" height="14" rx="1.5"/></svg></button></span>`;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-bdv]");if(!b)return;try{localStorage.setItem("aot-bdview",b.dataset.bdv)}catch(_){}render()});
+function bdCards(d){const T=today(),mon=monday(0),W=WKO.map(i=>{const x=new Date(mon);x.setDate(x.getDate()+wkD(i));return ymd(x)}),DN=WKO.map(i=>DAYS[i].slice(0,2)),past=W.filter(ds=>ds<=T);
+  const pc=f=>Math.round(Math.max(0,Math.min(1,f||0))*100)+"%",bar=f=>`<div class="bdc-bar"><i style="width:${(Math.max(0,Math.min(1,f||0))*100).toFixed(1)}%"></i></div>`;
+  const IC={n:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 1.2-2.5 3.3-2.5 6v3H17V3zM17 12v9"/>',p:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',b:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'};
+  const head=(k,t,pill,sw)=>`<div class="bdc-h"><span class="bdc-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span><b>${t}</b><span class="bdc-pill">${pill}</span>${sw?BDVSW():""}</div>`;
+  const st=(ic,t)=>`<li><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${t}</span></li>`;
+  /* Nutrition — this week: days whose calories landed in range (90% of the limit up to the limit) */
+  const kc=ds=>d.meals.filter(m=>m.d===ds).reduce((a,m)=>a+(+m.kcal||0),0),pr=ds=>d.meals.filter(m=>m.d===ds).reduce((a,m)=>a+(+m.protein||0),0);
+  const onT=past.filter(ds=>{const L=+kLim(ds)||0,k=kc(ds);return L&&k>=L*.9&&k<=L}).length,logged=past.filter(ds=>kc(ds)>0);
+  const avgK=logged.length?Math.round(logged.reduce((a,ds)=>a+kc(ds),0)/logged.length):0,avgP=logged.length?Math.round(logged.reduce((a,ds)=>a+pr(ds),0)/logged.length):0;
+  const tm=d.meals.filter(m=>m.d===T),sum=k=>tm.reduce((a,m)=>a+(+m[k]||0),0);let gT=0,gM=0;["carbs","protein","fiber","fat"].forEach(k=>{const g=+mgGoal(k)||0;if(g){gT++;if(sum(k)>=g*.9)gM++}});{const g=+nWGoal()||0;if(g){gT++;if(nWater(T)>=g)gM++}}
+  const kMax=Math.max(1,...W.map(kc),...W.map(ds=>+kLim(ds)||0));
+  const nBars=`<div class="bdc-bars">${W.map((ds,i)=>`<span class="${ds===T?"now":""}${ds>T?" fut":""}"><i style="height:${Math.max(6,kc(ds)/kMax*100).toFixed(1)}%"></i><em>${DN[i]}</em></span>`).join("")}</div>`;
+  const fN=past.length?onT/past.length:0;
+  const cN=`<div class="panel bdc bdc-n">${head("n","Nutrition","This week")}<div class="bdc-big"><strong>${pc(fN)}</strong><span>${onT} of ${past.length} day${past.length===1?"":"s"} on target</span></div>${bar(fN)}<div class="bdc-bot">${nBars}<i class="bdc-div"></i><ul class="bdc-st">${st('<path d="M12 3c2.5 3 5 5.6 5 9a5 5 0 0 1-10 0c0-1.6.6-3 1.6-4.2.3 1.4 1 2.2 1.9 2.5C10 7.6 10.8 5.2 12 3z"/>',`${n0(avgK)} kcal avg`)}${st('<path d="M4 11h16a8 8 0 0 1-16 0zM7 11c0-2 1.5-3.5 3-4M12 11c0-2.5 1.5-4.5 3.5-5M16 11c0-1.5 1-2.6 2-3"/>',`${n0(avgP)} g protein`)}${st('<path d="M20 4C10 4 5 9 5 15c0 2 .6 3.6 1.5 5M20 4c0 9-5 14-11 14M20 4L8 16"/>',`${gM}/${gT} food goals`)}</ul></div></div>`;
+  /* Passions — this week: planned sessions done, time logged per day, total, open projects, streak */
+  let pl=0,dn=0;try{d.passions.forEach(p=>{if(!modesOf(p).includes("schedule"))return;(p.slots||[]).forEach(sl=>{if(isWk(sl))return;W.forEach((ds,i)=>{if(sl.day!==WKO[i])return;const s2=slotState(d,p,sl,ds);if(s2==="none")return;pl++;if(s2==="done"||s2==="donelocked")dn++})})})}catch(_){}
+  const mins=W.map(ds=>d.sessions.filter(s=>s.d===ds&&!s.planned).reduce((a,s)=>a+(+s.mins||0),0)),tot=mins.reduce((a,v)=>a+v,0),mMax=Math.max(30,...mins);
+  const pts=mins.map((v,i)=>[6+i*(188/6),70-(v/mMax)*58]),path=pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
+  const sm=(()=>{let s2=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],cx=(a[0]+b[0])/2;s2+=` C${cx.toFixed(1)} ${a[1].toFixed(1)} ${cx.toFixed(1)} ${b[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`}return s2})();
+  const pLine=`<div class="bdc-line"><svg viewBox="0 0 200 76" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bdcPg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bc)" stop-opacity=".38"/><stop offset="1" stop-color="var(--bc)" stop-opacity=".04"/></linearGradient></defs><path d="${sm} L194 76 L6 76Z" fill="url(#bdcPg)"/><path d="${sm}" fill="none" stroke="var(--bc)" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>${pts.map(q=>`<b style="left:${(q[0]/2).toFixed(1)}%;top:calc((100% - 18px) * ${(q[1]/76).toFixed(3)})"></b>`).join("")}<div class="bdc-xl">${DN.map((n,i)=>`<em class="${W[i]===T?"now":""}">${n}</em>`).join("")}</div></div>`;
+  const fP=pl?dn/pl:0,proj=(d.projects||[]).filter(x=>x.status!=="done").length;let stk=0;try{stk=streak(d)}catch(_){}
+  const cP=`<div class="panel bdc bdc-p">${head("p","Passions","This week")}<div class="bdc-big"><strong>${pc(fP)}</strong><span>${dn} of ${pl} planned session${pl===1?"":"s"}</span></div>${bar(fP)}<div class="bdc-bot">${pLine}<i class="bdc-div"></i><ul class="bdc-st">${st('<path d="M8 5l11 7-11 7z"/>',`${tot?fmtH(tot):"0h"} total`)}${st('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',`${proj} project${proj===1?"":"s"}`)}${st('<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',`${stk} day streak`)}</ul></div></div>`;
+  /* Budget — this month: spent of income, the biggest three expense groups */
+  let G=[],inc=0;try{const S=bStats(),b=B(),on=i=>!i.paused&&!i.muted;inc=+S.inc||0;G=bCatsShown(S,"e").map(c=>({n:c.n,v:b.items.filter(i=>i.kind!=="inc"&&on(i)&&bItCat(i)===c.n).reduce((a,i)=>a+bMo(i),0)+(+((S.spCat||{})[c.n])||0)})).filter(x=>x.v>0).sort((a,z)=>z.v-a.v)}catch(_){}
+  const out=G.reduce((a,x)=>a+x.v,0),top=G.slice(0,3),rest=out-top.reduce((a,x)=>a+x.v,0),fB=inc?out/inc:0,SH=[1,.62,.34];
+  const C=2*Math.PI*38;let acc=0;const segs=[...top.map((x,i)=>({v:x.v,o:SH[i]})),...(rest>0?[{v:rest,o:.16}]:[])].map(x=>{const f=out?x.v/out:0,sgm=`<circle cx="50" cy="50" r="38" fill="none" stroke="var(--bc)" stroke-opacity="${x.o}" stroke-width="14" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc*C).toFixed(2)}" transform="rotate(-90 50 50)"/>`;acc+=f;return sgm}).join("");
+  const bDon=`<div class="bdc-don"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="var(--bc)" stroke-opacity=".12" stroke-width="14"/>${segs}</svg><div><b>${bMoney(out,0)}</b><span>spent</span></div></div>`;
+  const bList=`<ul class="bdc-cat">${top.length?top.map((x,i)=>`<li><i style="opacity:${SH[i]}"></i><span>${esc(x.n)}</span><em>${out?Math.round(x.v/out*100):0}%</em><b>${bMoney(x.v,0)}</b></li>`).join(""):`<li class="none">No expenses yet</li>`}</ul>`;
+  const cB=`<div class="panel bdc bdc-b">${head("b","Budget","This month",true)}<div class="bdc-big"><strong${inc&&out>inc?' class="ov"':""}>${inc?pc(fB):"–"}</strong><span>${inc?`${bMoney(out,0)} of ${bMoney(inc,0)}`:"No income set"}</span></div>${bar(fB)}<div class="bdc-bot bdc-bot-b">${bDon}${bList}</div></div>`;
+  return `<div class="bdc-row" data-akg="bd">${cN}${cP}${cB}</div>`}
+function breakdownPanel(d){if(bdView()==="cards")return bdCards(d);const DS=dashStats(d,today()),t=today(),tm=d.meals.filter(m=>m.d===t),sum=k=>tm.reduce((a,m)=>a+(+m[k]||0),0);
   const MK=[["Carbs","carbs","#f27fb2"],["Protein","protein","#a688f2"],["Fiber","fiber","#b8875f"],["Fat","fat","#f2c14e"]],mv=MK.map(([n,k,c])=>({n,k,c,v:sum(k),g:mgGoal(k)}));
   /* Passions in order: Priority, then Moderate, then Bonus (then none); within a level, by the order of the category tabs on Passions, then the passion's own order. Colours stay with each passion. (was: d.passions in stored order) */
   const CI=id=>{let k=-1;try{k=cats().findIndex(c=>c.id===id)}catch(_){}return k<0?999:k};
   const P=d.passions.map((p,i)=>[p,i]).sort((a,b)=>((LVR[a[0].lvl]??3)-(LVR[b[0].lvl]??3))||(CI(a[0].cat)-CI(b[0].cat))||((a[0].order??a[1])-(b[0].order??b[1]))).map(([p,i])=>({n:p.name,k:p.id,lvl:p.lvl||"",c:(()=>{try{const k=cats().find(c=>c.id===p.cat);if(k)return catColor(k)}catch(_){}return "#9db0d0"})(),/* colour = its category colour on the Passions tab (was: BDPAL[i%BDPAL.length]) */v:d.sessions.filter(x=>x.pid===p.id&&!x.planned).reduce((a,x)=>a+(+x.mins||0),0),g:(+p.goal||0)*60}));
   let out=0,inc=0;try{const S=bStats();out=S.subs+S.bills+S.spent;inc=S.inc}catch(_){}
-  return `<div class="panel bdown bstrip-p" style="margin-top:18px" data-akg="bd"><div class="bstrip"><b>Breakdown</b></div><div class="tgrid">
+  return `<div class="panel bdown bstrip-p" style="margin-top:18px" data-akg="bd"><div class="bstrip"><b>Breakdown</b>${BDVSW()}</div><div class="tgrid">
     <section class="bdn-sec">${bdMain(DS[0],"Nutrition")}${bdMulti(mv)}${mv.map(x=>x.g&&x.v>x.g?bdOver(x.n,x.v,x.g,`${n0(x.v)} / ${n0(x.g)} g`,x.c,x.k):bdMeter(x.n,x.v,x.g,`${n0(x.v)}${x.g?" / "+n0(x.g):""} g`,x.c,x.k)).join("")}${bdMeter("Water",nWater(t),nWGoal(),`${n0(nWater(t))} / ${n0(nWGoal())} cups`,"#4cc9ff","water")}${bdKcal(sum("kcal"),kLim(t))}</section>
     <section class="bdn-sec">${bdMain(DS[1],"Passions")}${P.length?bdMulti(P)+`<div class="bdn-scroll">${P.map(x=>bdMeter(x.n,x.v,x.g,x.g?`${fmtH(x.v)} / ${fmtH(x.g)}`:fmtH(x.v),x.c,x.k).replace("</span><b>",x.lvl?`<em class="bd-lv" data-lvl="${esc(x.lvl)}">${esc(x.lvl)}</em></span><b>`:"</span><b>")).join("")}</div>`:`<p class="note" style="margin:0">No passions yet</p>`}</section>
     <section class="bdn-sec bdn-bud">${bdMain(Array.isArray(DS[2].v)?Object.assign({},DS[2],{v:[DS[2].v[0]]}):DS[2],"Budget")/* header: just the money spent (was: spent / income) */}${bdBudget()}</section>
@@ -12116,7 +12239,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1109",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1110",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
