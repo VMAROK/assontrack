@@ -580,6 +580,11 @@ html:not(.tpl-light) body #view#view#view .ptp .tk2-list .tk2-gh{background:colo
 
 html body #view#view#view .ptp .tk2-list .tk2-new{z-index:3!important}
 html.tpl-light body #view#view#view .ptp .tk2-list .tk2-gh{background:#f7f4ff!important}
+
+/* tasks panel: list column, dark strip and detail column all run to the very bottom of the panel (panel clips) - no bottom gap */
+html body #view#view#view .ptp .tk2.two .tk2-list::after{height:2000px!important}
+html body #view#view#view .tk2.two .tk2-side::after{height:2000px!important}
+html body #view#view#view .tk2-list::before{bottom:-2000px!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12643,7 +12648,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1152",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1153",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13477,7 +13482,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     const effL=el=>{for(let e=el;e&&e.nodeType===1;e=e.parentElement){if(bgL.has(e)){const v=bgL.get(e);if(v!=null)return v}}return baseL};
     R.forEach(o=>{if(!o)return;const el=o.el;let nb=null,ng=null;
       if(!o.skip&&!o.svg){nb=mapBg(o.bg);if(nb)W.push([el,"background-color",nb]);ng=mapGrad(o.bi);if(ng)W.push([el,"background-image",ng]);
-        if(o.sh&&o.sh!=="none"&&/rgb|color\(/.test(o.sh)){let ch=false;const v=o.sh.split(/,(?![^(]*\))/).map(part=>{const ins=/inset/.test(part);return part.replace(/(rgba?\([^)]*\)|color\(srgb[^)]*\))/,m=>{const p=parse(m);if(!p)return m;const H=hsl(p);
+        if(o.sh&&o.sh!=="none"&&/rgb|color\(/.test(o.sh)){let ch=false;const v=o.sh.split(/,(?![^(]*\))/).map(part=>{const ins=/inset/.test(part),big=(part.match(/(\d+(?:\.\d+)?)px/g)||[]).some(v=>parseFloat(v)>=200);return part.replace(/(rgba?\([^)]*\)|color\(srgb[^)]*\))/,m=>{const p=parse(m);if(!p)return m;const H=hsl(p);if(big){const n=mapBg(m);if(n){ch=true;return n}}   /* a 100vmax spread is a background fill, not a shadow: map it like a background so no gaps show */
             if(H.s<.35&&H.l<.3){ch=true;return ins?str(20,28,40,Math.min(.05,p.a*.25)):str(20,28,40,Math.min(.12,p.a*.3))}
             if(H.s<.25&&H.l>.6){ch=true;return str(20,28,40,Math.min(.1,p.a*.8))}return m})});if(ch)W.push([el,"box-shadow",v.join(",")])}
         o.ps.forEach(([ps,b,gi])=>{const b2=mapBg(b);if(b2)W.push([el,"--lt-"+ps+"-bg",b2]);const g2=mapGrad(gi);if(g2)W.push([el,"--lt-"+ps+"-gi",g2])})}
