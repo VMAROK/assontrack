@@ -253,6 +253,37 @@ html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag){padding:15px 
 html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.bstrip{margin:0 0 10px!important}
 html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.bstrip>b{font-size:21px!important;line-height:1.2!important}
 html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.bstrip>i{padding:5px 13px!important;font-size:12.5px!important}
+
+/* Dashboard calendar: one full-width panel; the ＋ at the top right of its header opens Add an event */
+html:not(.phone) body #view#view#view[data-tab="dash"]>.dcal-row.dcal-solo{display:block!important;grid-template-columns:none!important}
+html:not(.phone) body #view#view#view[data-tab="dash"]>.dcal-row.dcal-solo>.panel{width:auto!important;max-width:none!important;margin:0!important}
+html body #view#view#view .dcal-solo .calhead>.cal-add{all:unset;box-sizing:border-box;flex:none;order:9;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;margin-left:8px;cursor:pointer;color:#fff;background:var(--blue,#2f7bff);box-shadow:0 4px 12px -4px rgba(47,123,255,.6)}
+html body #view#view#view .dcal-solo .calhead>.cal-add:hover{filter:brightness(1.08)}
+html body #view#view#view .dcal-solo .calhead>.cal-add:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* Budget card: every expense group listed; scrolls inside the card when there are more than fit */
+html:not(.phone) .bdc-bot-b{min-height:0;overflow:hidden}
+.bdc-cat{max-height:100%;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;padding-right:4px;align-self:stretch;justify-content:safe center}
+html:not(.phone) .bdc-cat{gap:12px!important}
+html.phone .bdc-cat{max-height:220px}
+
+/* Budget card: eye in the bottom-right corner hides the amounts (like the Budget tab's eye) */
+.bdc-b{position:relative}
+.bdc-eye{position:absolute;right:12px;bottom:12px;z-index:2;all:unset;box-sizing:border-box;position:absolute;right:12px;bottom:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);background:rgba(var(--lr),.06);border:1px solid rgba(var(--lr),.14)}
+.bdc-eye:hover{color:var(--bc)}
+html body #view .bdc-b>.bdc-eye{border-radius:50%!important;width:30px!important;height:30px!important;padding:0!important}
+html.tpl-light .bdc-eye{background:rgba(255,255,255,.7);border-color:rgba(120,120,170,.18);color:#55556b}
+.bdc-hid :is(.bdc-big strong,.bdc-big span,.bdc-don b,.bdc-cat em,.bdc-cat b){filter:blur(7px);user-select:none}
+.bdc-hid .bdc-bar i{opacity:.25}
+.bdc-b .bdc-cat{padding-bottom:30px}
+
+/* Nutrition card bars: calorie-limit line, red above it */
+.bdc-bars span{gap:6px}
+.bdc-tr{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;text-decoration:none;min-height:0}
+.bdc-tr>i{position:relative;overflow:hidden}
+.bdc-tr>i>b{position:absolute;left:0;right:0;top:0;background:#ff4d5e;border-radius:7px 7px 0 0}
+html.tpl-light .bdc-tr>i>b{background:#e0505e}
+.bdc-lim{position:absolute;left:-3px;right:-3px;height:0;border-top:2px dashed color-mix(in srgb,var(--bc) 75%,#888);z-index:1;pointer-events:none;text-decoration:none}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -6729,7 +6760,7 @@ function vDash(){
     c=c.replace('</div>\n    <div class="mcal','<button type="button" class="cal-add" data-evadd aria-label="Add an event" title="Add an event">＋</button></div>\n    <div class="mcal');return `<div class="dcal-inrow">${c}</div>`})();
   const top=dashTop(d);
   const topP=PHd?top.replace(/<div class="bstrip"><b>This week<\/b><i>[^<]*<\/i><\/div>/,'')/* no title strip: the month and year say it */:top;/* phone: the panel is the month now */
-  return banner()+/* Today strip removed: todayStrip(d)+ */(PHd?topP.replace('<div class="wa-grid">',calIn+'<div class="wa-grid">'):top)+breakdownPanel(d)+(PHd?"":`<div class="dcal-row">${bigCal(d)}</div>`);
+  return banner()+/* Today strip removed: todayStrip(d)+ */(PHd?topP.replace('<div class="wa-grid">',calIn+'<div class="wa-grid">'):top)+breakdownPanel(d)+(PHd?"":`<div class="dcal-row dcal-solo">${(()=>{/* Add an event is a window opened by the ＋ in the calendar header on every screen size (was: its own panel beside the calendar) */const h=bigCal(d),i=h.indexOf('</div><div class="panel cal-tab cal-evp">');let c=i>0?h.slice(0,i+6):h;return c.replace('</div>\n    <div class="mcal','<button type="button" class="cal-add" data-evadd aria-label="Add an event" title="Add an event"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>\n    <div class="mcal')})()}</div>`);
 }
 let cvV=null;const calView=()=>{if(cvV==null){try{cvV=localStorage.getItem("aot-cview")||"dots"}catch(_){cvV="dots"}}return cvV};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cview]");if(!b)return;e.preventDefault();e.stopPropagation();cvV=b.dataset.cview;try{localStorage.setItem("aot-cview",cvV)}catch(_){}const v=$("#view"),st=v?v.scrollTop:0;render();if(v)v.scrollTop=st},true);
@@ -6859,6 +6890,7 @@ function bdMain(x,h){const cl=v=>Math.max(0,Math.min(1,v)),ov=x.over?Math.min(10
 /* Breakdown has two views: "classic" (one panel, bars) and "cards" (three cards: Nutrition, Passions, Budget — each with a score, a bar, a small chart and three stats) */
 const bdView=()=>{try{return localStorage.getItem("aot-bdview")==="cards"?"cards":"classic"}catch(_){return "classic"}};
 const BDVSW=()=>`<span class="bd-vsw" role="group" aria-label="Breakdown view"><button type="button" data-bdv="classic" aria-pressed="${bdView()==="classic"}" title="Bars" aria-label="Bars view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/></svg></button><button type="button" data-bdv="cards" aria-pressed="${bdView()==="cards"}" title="Cards" aria-label="Cards view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="5" height="14" rx="1.5"/><rect x="9.5" y="5" width="5" height="14" rx="1.5"/><rect x="15.5" y="5" width="5" height="14" rx="1.5"/></svg></button></span>`;
+document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("[data-bdbhide]");if(!h)return;try{localStorage.setItem("aot-bdbhide",localStorage.getItem("aot-bdbhide")==="1"?"0":"1")}catch(_){}render()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-bdv]");if(!b)return;try{localStorage.setItem("aot-bdview",b.dataset.bdv)}catch(_){}render()});
 function bdCards(d){const T=today(),mon=monday(0),W=WKO.map(i=>{const x=new Date(mon);x.setDate(x.getDate()+wkD(i));return ymd(x)}),DN=WKO.map(i=>DAYS[i].slice(0,2)),past=W.filter(ds=>ds<=T);
   const pc=f=>Math.round(Math.max(0,Math.min(1,f||0))*100)+"%",bar=f=>`<div class="bdc-bar"><i style="width:${(Math.max(0,Math.min(1,f||0))*100).toFixed(1)}%"></i></div>`;
@@ -6871,7 +6903,8 @@ function bdCards(d){const T=today(),mon=monday(0),W=WKO.map(i=>{const x=new Date
   const avgK=logged.length?Math.round(logged.reduce((a,ds)=>a+kc(ds),0)/logged.length):0,avgP=logged.length?Math.round(logged.reduce((a,ds)=>a+pr(ds),0)/logged.length):0;
   const tm=d.meals.filter(m=>m.d===T),sum=k=>tm.reduce((a,m)=>a+(+m[k]||0),0);let gT=0,gM=0;["carbs","protein","fiber","fat"].forEach(k=>{const g=+mgGoal(k)||0;if(g){gT++;if(sum(k)>=g*.9)gM++}});{const g=+nWGoal()||0;if(g){gT++;if(nWater(T)>=g)gM++}}
   const kMax=Math.max(1,...W.map(kc),...W.map(ds=>+kLim(ds)||0));
-  const nBars=`<div class="bdc-bars">${W.map((ds,i)=>`<span class="${ds===T?"now":""}${ds>T?" fut":""}"><i style="height:${Math.max(6,kc(ds)/kMax*100).toFixed(1)}%"></i><em>${DN[i]}</em></span>`).join("")}</div>`;
+  const kTop=kMax*1.08;/* headroom so the limit line never sits on the top edge */
+  const nBars=`<div class="bdc-bars">${W.map((ds,i)=>{const k=kc(ds),L=+kLim(ds)||0,h=Math.max(k?6:4,k/kTop*100),ov=L&&k>L?(k-L)/k*100:0;return `<span class="${ds===T?"now":""}${ds>T?" fut":""}"><u class="bdc-tr">${L?`<s class="bdc-lim" style="bottom:${(L/kTop*100).toFixed(1)}%" title="Limit ${n0(L)} cal"></s>`:""}<i style="height:${h.toFixed(1)}%"${ov?` class="ov" title="${n0(k-L)} cal over"`:""}>${ov?`<b style="height:${ov.toFixed(1)}%"></b>`:""}</i></u><em>${DN[i]}</em></span>`}).join("")}</div>`;/* dashed line = that day's calorie limit; the part of a bar above it is red */
   const fN=past.length?onT/past.length:0;
   const cN=`<div class="panel bdc bdc-n">${head("n","Nutrition","This week")}<div class="bdc-big"><strong>${pc(fN)}</strong><span>${onT} of ${past.length} day${past.length===1?"":"s"} on target</span></div>${bar(fN)}<div class="bdc-bot">${nBars}<i class="bdc-div"></i><ul class="bdc-st">${st('<path d="M12 3c2.5 3 5 5.6 5 9a5 5 0 0 1-10 0c0-1.6.6-3 1.6-4.2.3 1.4 1 2.2 1.9 2.5C10 7.6 10.8 5.2 12 3z"/>',`${n0(avgK)} kcal avg`)}${st('<path d="M4 11h16a8 8 0 0 1-16 0zM7 11c0-2 1.5-3.5 3-4M12 11c0-2.5 1.5-4.5 3.5-5M16 11c0-1.5 1-2.6 2-3"/>',`${n0(avgP)} g protein`)}${st('<path d="M20 4C10 4 5 9 5 15c0 2 .6 3.6 1.5 5M20 4c0 9-5 14-11 14M20 4L8 16"/>',`${gM}/${gT} food goals`)}</ul></div></div>`;
   /* Passions — this week: planned sessions done, time logged per day, total, open projects, streak */
@@ -6884,11 +6917,12 @@ function bdCards(d){const T=today(),mon=monday(0),W=WKO.map(i=>{const x=new Date
   const cP=`<div class="panel bdc bdc-p">${head("p","Passions","This week")}<div class="bdc-big"><strong>${pc(fP)}</strong><span>${dn} of ${pl} planned session${pl===1?"":"s"}</span></div>${bar(fP)}<div class="bdc-bot">${pLine}<i class="bdc-div"></i><ul class="bdc-st">${st('<path d="M8 5l11 7-11 7z"/>',`${tot?fmtH(tot):"0h"} total`)}${st('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',`${proj} project${proj===1?"":"s"}`)}${st('<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',`${stk} day streak`)}</ul></div></div>`;
   /* Budget — this month: spent of income, the biggest three expense groups */
   let G=[],inc=0;try{const S=bStats(),b=B(),on=i=>!i.paused&&!i.muted;inc=+S.inc||0;G=bCatsShown(S,"e").map(c=>({n:c.n,v:b.items.filter(i=>i.kind!=="inc"&&on(i)&&bItCat(i)===c.n).reduce((a,i)=>a+bMo(i),0)+(+((S.spCat||{})[c.n])||0)})).filter(x=>x.v>0).sort((a,z)=>z.v-a.v)}catch(_){}
-  const out=G.reduce((a,x)=>a+x.v,0),top=G.slice(0,3),rest=out-top.reduce((a,x)=>a+x.v,0),fB=inc?out/inc:0,SH=[1,.62,.34];
+  const out=G.reduce((a,x)=>a+x.v,0),top=G,rest=0,fB=inc?out/inc:0,SH=G.map((_,i)=>G.length<2?1:+(1-i*(.78/(G.length-1))).toFixed(2));/* every expense group (was: top 3) — one gold shade each, darkest = biggest */
   const C=2*Math.PI*38;let acc=0;const segs=[...top.map((x,i)=>({v:x.v,o:SH[i]})),...(rest>0?[{v:rest,o:.16}]:[])].map(x=>{const f=out?x.v/out:0,sgm=`<circle cx="50" cy="50" r="38" fill="none" stroke="var(--bc)" stroke-opacity="${x.o}" stroke-width="14" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc*C).toFixed(2)}" transform="rotate(-90 50 50)"/>`;acc+=f;return sgm}).join("");
   const bDon=`<div class="bdc-don"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="var(--bc)" stroke-opacity=".12" stroke-width="14"/>${segs}</svg><div><b>${bMoney(out,0)}</b><span>spent</span></div></div>`;
   const bList=`<ul class="bdc-cat">${top.length?top.map((x,i)=>`<li><i style="opacity:${SH[i]}"></i><span>${esc(x.n)}</span><em>${out?Math.round(x.v/out*100):0}%</em><b>${bMoney(x.v,0)}</b></li>`).join(""):`<li class="none">No expenses yet</li>`}</ul>`;
-  const cB=`<div class="panel bdc bdc-b">${head("b","Budget","This month",true)}<div class="bdc-big"><strong${inc&&out>inc?' class="ov"':""}>${inc?pc(fB):"–"}</strong><span>${inc?`${bMoney(out,0)} of ${bMoney(inc,0)}`:"No income set"}</span></div>${bar(fB)}<div class="bdc-bot bdc-bot-b">${bDon}${bList}</div></div>`;
+  const bHid=(()=>{try{return localStorage.getItem("aot-bdbhide")==="1"}catch(_){return false}})(),EYE2=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${bHid?'<path d="M3 3l18 18"/>':""}</svg>`;
+  const cB=`<div class="panel bdc bdc-b${bHid?" bdc-hid":""}"><button type="button" class="bdc-eye" data-bdbhide aria-pressed="${bHid}" title="${bHid?"Show":"Hide"} amounts" aria-label="${bHid?"Show":"Hide"} budget amounts">${EYE2}</button>${head("b","Budget","This month",true)}<div class="bdc-big"><strong${inc&&out>inc?' class="ov"':""}>${inc?pc(fB):"–"}</strong><span>${inc?`${bMoney(out,0)} of ${bMoney(inc,0)}`:"No income set"}</span></div>${bar(fB)}<div class="bdc-bot bdc-bot-b">${bDon}${bList}</div></div>`;
   return `<div class="bdc-row" data-akg="bd">${cN}${cP}${cB}</div>`+(setTimeout(bdSync,0),"")}
 /* the two Breakdown views keep one height: the classic panel's height is remembered and the cards take it */
 function bdSync(){const c=document.querySelector("#view .bdown"),r=document.querySelector("#view .bdc-row"),ph=document.documentElement.classList.contains("phone");if(c&&!ph){const h=c.offsetHeight;if(h>200)try{localStorage.setItem("aot-bdh",String(h))}catch(_){}}if(r){let h=402;try{h=+localStorage.getItem("aot-bdh")||402}catch(_){}r.style.height=ph?"":h+"px"}}
@@ -12296,7 +12330,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1116",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1118",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
