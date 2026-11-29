@@ -376,6 +376,19 @@ html:not(.phone) body #view:not([data-tab="fuel"])#view#view#view .holopanel>.hs
 /* Passions weekly schedule: no "How logging works" and no done/minutes summary — the week fills that space (all themes, in the panel and the pop-out) */
 html body #view .psched>.howlog,html body .swin-p .howlog{display:none!important}
 html body #view .psched .wsum,html body .swin-p .wsum{display:none!important}
+
+/* Passions weekly schedule: no title or dates — only the Rows/Columns switch and Open, tucked into the top-right corner of the panel; the week runs to the panel's bottom edge */
+html body #view#view#view .panel.cs-combo>.psched>.psched-h>span,html body #view#view#view .panel.cs-combo>.psched>.wknav>small{display:none!important}
+html:not(.phone) body #view#view#view .panel.cs-combo{position:relative;padding-bottom:0!important;overflow:hidden}
+html:not(.phone) body #view#view#view .panel.cs-combo>.psched>.wknav>.seg2{position:absolute!important;top:14px;right:60px;z-index:3}
+html:not(.phone) body #view#view#view .panel.cs-combo>.psched>.psched-h>.psq-open{position:absolute!important;top:14px;right:18px;z-index:3}
+html:not(.phone) body #view#view#view .panel.cs-combo>.psched{grid-template-rows:0 auto minmax(0,1fr)!important}
+html:not(.phone) body #view#view#view .panel.cs-combo>.psched>.week{border-bottom:0!important;margin-bottom:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+html.phone body #view#view#view .panel.cs-combo>.psched>.wknav>.seg2{grid-column:1/4!important;justify-self:start}
+html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched{padding-top:0!important;margin-top:0!important;row-gap:0!important}
+html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched>.week{margin-top:0!important}
+html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched>.wkqs:empty{display:none!important}
+html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched{margin-top:-17px!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12423,7 +12436,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{const el=$("#slotDetail");el&&el.scrollIntoView({behavior:"smooth",block:"center"})},350)});
-const APPV="1131",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1132",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
