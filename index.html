@@ -7159,6 +7159,10 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow .pie{width:44px!important;height:44px!important;flex:none}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow .pie svg{width:100%!important;height:100%!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow .pie-m circle.pg-r,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow .pie-m circle.pg-g,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow .pie-e circle{stroke-width:7px!important}
+/* v1250: timer row — one row, full width (edge to edge under the media), timer left, Mark done right; Plan this week removed */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr .tk2-acts{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:12px!important;margin:-16px -43px 0 -24px!important;padding:14px 24px!important;border-radius:0!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;background:rgba(255,255,255,.03)!important;width:auto!important;max-width:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr .tk2-acts>*{flex:none;margin:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr .tk2-acts>.tk2-sp{flex:1 1 auto!important}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -13331,7 +13335,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1249",APPT="2026-11-30T18:18:00Z";   /* APPT: when this update was made */
+const APPV="1250",APPT="2026-11-30T18:22:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13931,7 +13935,7 @@ function tk2Theater(p,t){const parts=prjParts(t),MV=((data.prefs||{}).mview===2)
     <div class="tk2-thr-h"><div class="tk2-thr-t"><small>${esc([p.name,...parts].join("  /  "))}</small>${tk2Title(p,t,"h3")}</div><div class="tk2-thr-hb"><span class="mv-sw" role="group" aria-label="Media layout"><button type="button" data-mview="1" aria-pressed="${MV===1}" title="View 1: playlist">1</button><button type="button" data-mview="2" aria-pressed="${MV===2}" title="View 2: classic">2</button></span>${MT.tools}${tk2Menu(t)}<button type="button" class="tk2-ic" data-tk2close aria-label="Close theater" title="Close">${I2.x}</button></div></div>
     <div class="tk2-media">${MT.body}</div>
     ${!t.doneAt&&(t.att||[]).length>=2?`<button type="button" class="tk2-cmp" data-cmpopen="${t.id}">${I2.cmp}<span>Compare side by side</span></button>`:""}
-    <div class="tk2-acts">${tk2Timer(p,t)}<span class="tk2-sp"></span>${tk2Plan(t)}${tk2Done(t)}</div>
+    <div class="tk2-acts">${tk2Timer(p,t)}<span class="tk2-sp"></span>${tk2Done(t)}</div>
     ${t.doneAt?"":`<label class="tk2-note"><span>Notes</span><textarea data-tknote="${t.id}" rows="2" placeholder="What to work on, what felt off, counts, cues">${esc(t.note||"")}</textarea></label>`}</div>`}
 
 /* one row, used by both tabs */
