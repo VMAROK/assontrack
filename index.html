@@ -869,6 +869,12 @@ html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2
 html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic .tk2-tx b,html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic .tk2-main,html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic .tk2-att{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 
 html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic.b-done .tk2-tx b{text-decoration:line-through!important;text-decoration-color:rgba(255,255,255,.7)!important;opacity:.75}
+
+/* v1183: rows (and their picture backgrounds) run to the right edge; left band stays; picture fades into the band */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-pjs,html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none>.g-none-b{margin-right:-38px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-pjs>.tk2-row,html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none>.g-none-b>.tk2-row{padding-right:48px!important;margin-right:0!important;border-radius:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .bgpic::after{-webkit-mask-image:linear-gradient(90deg,transparent 8%,#000 20%);mask-image:linear-gradient(90deg,transparent 8%,#000 20%);transform:scale(1.3)!important;inset:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pjh-bar{right:72px!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12935,7 +12941,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1182",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1183",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
