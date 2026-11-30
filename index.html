@@ -861,6 +861,14 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .pt
 html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none{height:auto!important;overflow:visible!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none>.g-none-b{height:160px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none>.g-none-b{height:140px}
+
+/* task rows with the folder picture as background */
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic{isolation:isolate;overflow:hidden}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;left:0!important;width:auto!important;height:auto!important;background:var(--pjbg) center/cover no-repeat!important;filter:blur(10px) brightness(.42) saturate(1.2);transform:scale(1.25);z-index:-1!important;pointer-events:none;border:0!important;opacity:1!important}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic>*{position:relative;z-index:1}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic .tk2-tx b,html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic .tk2-main,html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic .tk2-att{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+
+html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic.b-done .tk2-tx b{text-decoration:line-through!important;text-decoration-color:rgba(255,255,255,.7)!important;opacity:.75}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12927,7 +12935,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1180",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1181",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13750,7 +13758,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     els.forEach(restore);
     if(!ON()){PSC.clear();return}
     /* read everything first, then write once: interleaving would make the browser restyle the page after every single change */
-    const SKS="#aotSplash,.holo-wrap,.lk-sw,.tpl-pv,.wp-th,.spl-c,[data-wall],.cal-add,.navbtn[aria-selected=\"true\"],.ntop-k,.pjrow.bgpic,.pjrow.bgpic *",W=[],bgL=new Map();
+    const SKS="#aotSplash,.holo-wrap,.lk-sw,.tpl-pv,.wp-th,.spl-c,[data-wall],.cal-add,.navbtn[aria-selected=\"true\"],.ntop-k,.bgpic,.bgpic *",W=[],bgL=new Map();
     const skipTag=/^(CANVAS|IMG|VIDEO|SCRIPT|STYLE|IFRAME|defs|filter|linearGradient|radialGradient|stop|feGaussianBlur|feOffset|feMerge|feMergeNode|feFlood|feComposite|clipPath|mask)$/;
     const baseL=lum(parse(getComputedStyle(document.body).backgroundColor)||{r:238,g:241,b:245});
     const R=els.map(el=>{if(skipTag.test(el.tagName))return null;const skip=!!el.closest(SKS);const cs=getComputedStyle(el);
@@ -13770,7 +13778,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     R.forEach(o=>{if(!o||o.el.closest("#aotSplash,.tpl-pv,[data-wall]"))return;const el=o.el,bl=effL(el);
       const hasTxt=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())||/^(INPUT|TEXTAREA|SELECT|BUTTON|svg)$/.test(el.tagName);
       o.ps.forEach(([ps,,,pc])=>{if(pc){const f=mapFg(pc,bl);if(f)W.push([el,"--lt-"+ps+"-c",f])}});   /* words written by ::before / ::after (sheet titles…) */
-      if(hasTxt&&!(o.skip&&o.el.closest(".pjrow.bgpic"))){const f=mapFg(o.c,bl);if(f)W.push([el,"color",f]);if(o.tf&&o.tf!==o.c){const g=mapFg(o.tf,bl);if(g)W.push([el,"-webkit-text-fill-color",g])}}
+      if(hasTxt&&!(o.skip&&o.el.closest(".bgpic"))){const f=mapFg(o.c,bl);if(f)W.push([el,"color",f]);if(o.tf&&o.tf!==o.c){const g=mapFg(o.tf,bl);if(g)W.push([el,"-webkit-text-fill-color",g])}}
       o.bw.forEach((c,k)=>{if(!c)return;const f=mapFg(c,bl,true);if(f)W.push([el,"border-"+["top","right","bottom","left"][k]+"-color",f])});
       if(o.svg&&!o.skip&&el.tagName!=="svg"&&el.tagName!=="g"){/* skipped areas (the calendar ＋ etc.) keep their icon colours */const st=o.st;if(st&&st!=="none"&&!/url\(/.test(st)){const p=parse(st);if(p){const H=hsl(p);if(H.s<.28&&H.l>.5)W.push([el,"stroke",str(20,28,40,Math.min(.12,p.a))]);else if(H.l<.15&&H.s<.3&&p.a>.3)W.push([el,"stroke",str(20,28,40,.12)])}}
         const fl=o.fl;if(fl&&fl!=="none"&&!/url\(/.test(fl)){const p=parse(fl);if(p){const H=hsl(p);if(H.s<.28&&H.l>.6&&p.a<.5)W.push([el,"fill",str(20,28,40,Math.min(.1,p.a))]);else if(el.tagName==="text"&&H.l>.6&&H.s<.3)W.push([el,"fill","#1b2230"])}}}});
@@ -13848,7 +13856,7 @@ function workView(d,p){
     return bar};
   /* projects use the to-do design: folder rows + task rows in one tree under a "Projects" header, with the strip and branches */
   const fRow=(x,dp,pp="")=>{if(!showAll&&!hasAny(x))return "";const K=dp>12?[]:kidsOf(x),fold=pjFold.has(x.id),L=mine(x);
-    return `<div class="tk2-row pjrow${K.length?" par":" sub"}${x.img&&x.imgBg?" bgpic":""}" data-pp="${pp}" data-pjid="${x.id}" style="--dep:${dp}${x.img&&x.imgBg?`;--pjbg:url('${x.img}')`:""}">${K.length||L.length?`<button type="button" class="pj2-fold" data-pjfold="${x.id}" aria-expanded="${!fold}" aria-label="${fold?"Expand":"Collapse"}">${fold?I2.chev:I2.down}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${x.id}">${x.img?`<img class="pjr-img" src="${x.img}" alt="">`:I2.fold}<span>${esc(x.title)}</span></button>${cnt(x)}<button type="button" class="pjr-del" data-pjdel="${x.id}" tabindex="-1">Delete</button></div>${fold?"":L.map(t=>tk2Row(p,t).replace('class="tk2-row',`data-pp="${pp} ${x.id}" style="--dep:${dp+1}" class="tk2-row tkin`)).join("")+K.map(k=>fRow(k,dp+1,pp+" "+x.id)).join("")}`};
+    return `<div class="tk2-row pjrow${K.length?" par":" sub"}${x.img&&x.imgBg?" bgpic":""}" data-pp="${pp}" data-pjid="${x.id}" style="--dep:${dp}${x.img&&x.imgBg?`;--pjbg:url('${x.img}')`:""}">${K.length||L.length?`<button type="button" class="pj2-fold" data-pjfold="${x.id}" aria-expanded="${!fold}" aria-label="${fold?"Expand":"Collapse"}">${fold?I2.chev:I2.down}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${x.id}">${x.img?`<img class="pjr-img" src="${x.img}" alt="">`:I2.fold}<span>${esc(x.title)}</span></button>${cnt(x)}<button type="button" class="pjr-del" data-pjdel="${x.id}" tabindex="-1">Delete</button></div>${fold?"":L.map(t=>tk2Row(p,t).replace('class="tk2-row',`data-pp="${pp} ${x.id}" style="--dep:${dp+1}${t.img&&t.imgBg?`;--pjbg:url('${t.img}')`:""}" class="tk2-row tkin${t.img&&t.imgBg?" bgpic":""}`)).join("")+K.map(k=>fRow(k,dp+1,pp+" "+x.id)).join("")}`};
   const pjOpen=!tkGrpOpen.has("pjclosed");
   const loose=T.filter(t=>(!t.proj||!ids.has(t.proj))&&match(t)).sort(srt);
   const done=[],dOpen=false;
@@ -13916,7 +13924,8 @@ window.addEventListener("click",e=>{if(window.__pjSwipeOpen){return}const b=e.ta
     const r=(el&&el.isConnected?el:document.querySelector(`.tkw [data-pjsel="${id}"]`)||document.body).getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+40))+"px";m.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+"px";
     m.onclick=e=>{const b=e.target.closest(".pjm-i");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.k;close();
       if(k==="pic")pick(x);else if(k==="nopic"){delete x.img;delete x.imgBg;try{save()}catch(_){}render()}else if(k==="bg"){x.imgBg=!x.imgBg;try{save()}catch(_){}render()}
-      else if(k==="kids"){const ids=treeIds(x).filter(q=>q!==x.id);ids.forEach(q=>{const y=prjById(q);if(!y)return;y.img=x.img;if(x.imgBg)y.imgBg=true;else delete y.imgBg});try{save()}catch(_){}render()}   /* each child can still get its own picture afterwards */
+      else if(k==="kids"){const ids=treeIds(x).filter(q=>q!==x.id);ids.forEach(q=>{const y=prjById(q);if(!y)return;y.img=x.img;if(x.imgBg)y.imgBg=true;else delete y.imgBg});
+        const all=treeIds(x);(D().passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>{if(all.includes(t.proj)){t.img=x.img;t.imgBg=true}}));   /* tasks inside get the picture background too */try{save()}catch(_){}render()}   /* each child can still get its own picture afterwards */
       else if(k==="ren"){const btn=document.querySelector(`.tkw [data-pjsel="${id}"]`);btn&&btn.click()}
       else if(k==="del"){if(!confirm("Delete \""+x.title+"\"? Its tasks and sub-folders move up one level."))return;const d=document.createElement("button");d.dataset.delprj=id;d.dataset.armed="1";d.style.display="none";(document.getElementById("view")||document.body).appendChild(d);d.click();d.remove()}}};
   addEventListener("pointerdown",e=>{if(m&&!(e.target.closest&&e.target.closest(".pjm")))close()},true);addEventListener("scroll",close,true);
