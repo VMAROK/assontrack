@@ -6862,13 +6862,13 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ple
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plrow .m small{font-size:11.5px}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .addrow{margin-top:12px!important}
 /* v1195: My passions donut — bigger ring, thinner stroke, small quiet labels; the legend lines up in neat columns */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{align-items:center!important;gap:16px!important;padding:6px 0 14px!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl{width:96px!important;height:96px!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl circle{stroke-width:8px}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl b{font-size:17px!important;font-weight:700;letter-spacing:-.2px}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl small{font-size:9px!important;text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{align-items:center!important;gap:12px!important;padding:6px 0 14px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl{width:92px!important;height:92px!important;min-width:92px!important;flex:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl circle{stroke-width:6px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl b{font-size:18px!important;font-weight:700;letter-spacing:-.3px;line-height:1}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl small{font-size:8px!important;text-transform:uppercase;letter-spacing:.06em;margin-top:4px;line-height:1}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl{flex:1;min-width:0;display:grid!important;gap:7px!important;margin:0!important;padding:0!important;list-style:none}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li{display:grid!important;grid-template-columns:8px minmax(0,1fr) auto auto;align-items:center;gap:8px;font-size:12.5px!important;line-height:1.2;margin:0!important;padding:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li{display:grid!important;grid-template-columns:8px minmax(0,1fr) auto auto;align-items:center;gap:6px;font-size:12.5px!important;line-height:1.2;margin:0!important;padding:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li i{width:8px!important;height:8px!important;border-radius:2px!important;margin:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li span{color:var(--fg,#e8ecf6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li em{font-style:normal;font-size:11px;color:var(--muted);text-align:right}
@@ -13029,7 +13029,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1196",APPT="2026-11-30T02:32:00Z";   /* APPT: when this update was made */
+const APPV="1197",APPT="2026-11-30T02:34:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
