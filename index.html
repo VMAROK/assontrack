@@ -6949,6 +6949,18 @@ body>.tknew-win.lifted .tknew-box .f2{display:grid;grid-template-columns:1fr 1fr
 body>.tknew-win.lifted .tknew-box input[type=checkbox]{accent-color:var(--accent,#8b6cf0);width:18px;height:18px}
 body>.tknew-win.lifted .tknew-box .btn,body>.tknew-win.lifted .tknew-box button[type=submit],body>.tknew-win.lifted .tknew-box form>button:not([type=button]){height:46px;border:0!important;border-radius:11px!important;background:var(--accent,#8b6cf0)!important;color:#fff!important;font:700 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--accent,#8b6cf0) 35%,transparent)!important;margin-top:4px}
 body>.tknew-win.lifted .tknew-box .btn:hover{filter:brightness(1.08)}
+/* v1219: iPad/iPhone date + time fields — no spill past the box, same height as the others, and a hint when empty */
+body>.tknew-win.lifted .tknew-box label:has(>input[type=checkbox]){flex-direction:row!important;align-items:flex-start;gap:10px}
+body>.tknew-win.lifted .tknew-box label:has(>input[type=checkbox])>input{flex:none;margin:1px 0 0}
+body>.tknew-win.lifted .tknew-box .f2>*{min-width:0}
+body>.tknew-win.lifted .tknew-box input[type=date],body>.tknew-win.lifted .tknew-box input[type=time]{-webkit-appearance:none!important;appearance:none!important;display:block;min-width:0!important;max-width:100%!important;width:100%!important;text-align:left;line-height:44px}
+body>.tknew-win.lifted .tknew-box input[type=date]::-webkit-date-and-time-value,body>.tknew-win.lifted .tknew-box input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+body>.tknew-win.lifted .tknew-box label.dt-empty{position:relative}
+body>.tknew-win.lifted .tknew-box label.dt-empty::after{content:attr(data-hint);position:absolute;left:15px;bottom:0;height:44px;line-height:44px;font-size:15px;font-weight:500;letter-spacing:0;font-family:inherit;color:rgba(232,236,246,.32);pointer-events:none}
+body>.tknew-win.lifted .tknew-box label.dt-empty input:not(:focus)::-webkit-datetime-edit{color:transparent}
+body>.tknew-win.lifted .tknew-box label.dt-empty:focus-within::after{display:none}
+body>.tknew-win.lifted .tknew-box label.dt-empty::after{z-index:1}
+html.tpl-light body>.tknew-win.lifted .tknew-box label.dt-empty::after{color:rgba(29,24,64,.35)}
 html.tpl-light body>.tknew-win.lifted{background:rgba(40,30,90,.35)!important}
 html.tpl-light body>.tknew-win.lifted .tknew-box{background:#fff;border-color:rgba(60,50,120,.14)}
 html.tpl-light body>.tknew-win.lifted .tknew-box .tknew-h b{color:#1d1840}html.tpl-light body>.tknew-win.lifted .tknew-box .tknew-x{color:rgba(29,24,64,.6)}
@@ -13118,7 +13130,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1218",APPT="2026-11-30T04:51:00Z";   /* APPT: when this update was made */
+const APPV="1219",APPT="2026-11-30T05:07:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13287,7 +13299,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener(
 })();
 
 /* v1218: New task / New project windows: lifted to the page so the dark backdrop covers the whole screen; tap outside or Esc closes */
-(function(){const lift=()=>{const v=document.getElementById("view");if(!v)return;const inV=[...v.querySelectorAll(".tknew-win")],open=(typeof tkNew!=="undefined"&&tkNew)||(typeof addingPrj!=="undefined"&&addingPrj);if(inV.length||!open)document.querySelectorAll("body>.tknew-win.lifted").forEach(o=>o.remove());inV.forEach(w=>{w.classList.add("lifted");const ph=document.createElement("i");ph.hidden=true;w.replaceWith(ph);document.body.appendChild(w);const f=w.querySelector("input:not([type=checkbox]):not([type=date])");f&&setTimeout(()=>f.focus({preventScroll:true}),30)})};
+(function(){const lift=()=>{const v=document.getElementById("view");if(!v)return;const inV=[...v.querySelectorAll(".tknew-win")],open=(typeof tkNew!=="undefined"&&tkNew)||(typeof addingPrj!=="undefined"&&addingPrj);if(inV.length||!open)document.querySelectorAll("body>.tknew-win.lifted").forEach(o=>o.remove());inV.forEach(w=>{w.classList.add("lifted");const ph=document.createElement("i");ph.hidden=true;w.replaceWith(ph);document.body.appendChild(w);const f=w.querySelector("input:not([type=checkbox]):not([type=date])");f&&setTimeout(()=>f.focus({preventScroll:true}),30);w.querySelectorAll("input[type=date],input[type=time]").forEach(i=>{const l=i.closest("label");if(!l)return;l.dataset.hint=i.type==="date"?"Choose a date":"Choose a time";const u=()=>l.classList.toggle("dt-empty",!i.value);u();i.addEventListener("input",u);i.addEventListener("change",u)})})};
   const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go,200);new MutationObserver(lift).observe(v,{childList:true,subtree:true});lift()};go();
   document.addEventListener("click",e=>{if(e.target&&e.target.matches&&e.target.matches("[data-prjbg]")){addingPrj=false;render()}},true);
   addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(typeof tkNew!=="undefined"&&tkNew){tkNew=false;render()}else if(typeof addingPrj!=="undefined"&&addingPrj){addingPrj=false;render()}})})();
