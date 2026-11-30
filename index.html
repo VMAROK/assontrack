@@ -762,6 +762,19 @@ html body #view#view#view#view#view#view .ptp .tkw .tk2-list::before{box-shadow:
 html body #view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row:not(.pjrow):not(.tkin){padding-left:8px!important}
 html body #view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin{padding-left:calc(8px + var(--dep,1) * 16px)!important}
 html body #view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow{padding-left:calc(6px + var(--dep,0) * 16px)!important}
+
+/* task marker: small rounded square instead of the big circle (v1167) */
+html body #view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic{width:14px!important;height:14px!important;min-width:14px!important;flex:none!important;display:inline-grid!important;place-items:center;margin-right:4px}
+html body #view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic>svg{display:none!important}
+html body #view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic::before{content:"";width:12px;height:12px;border-radius:4px;box-sizing:border-box;border:1.75px solid rgba(255,255,255,.45);transition:transform .15s}
+html body #view#view#view#view .tkw .tk2-row.b-today .tk2-ic::before{border-color:var(--cyan,#4cc9ff)}
+html body #view#view#view#view .tkw .tk2-row.b-up .tk2-ic::before{border-style:dashed}
+html body #view#view#view#view .tkw .tk2-row.b-prog .tk2-ic::before{border-color:#ffb547;background:linear-gradient(135deg,#ffb547 50%,transparent 50%)}
+html body #view#view#view#view .tkw .tk2-row.b-overdue .tk2-ic::before{border-color:#ff5d6c;background:rgba(255,93,108,.18)}
+html body #view#view#view#view .tkw .tk2-row.b-done .tk2-ic::before{border-color:#3ddc84;background:#3ddc84 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3l2.2 2.1 4.6-4.8' fill='none' stroke='%23062b16' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+html body #view#view#view#view .tkw .tk2-row:hover .tk2-ic::before{transform:scale(1.12)}
+html.tpl-light body #view#view#view#view .tkw .tk2-row:not(.b-rem):not(.b-today):not(.b-prog):not(.b-overdue):not(.b-done) .tk2-ic::before{border-color:rgba(60,50,120,.45)}
+html.tpl-light body #view#view#view#view .tkw .tk2-row.b-today .tk2-ic::before{border-color:#7b5ce6}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12828,7 +12841,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1166",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1167",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
