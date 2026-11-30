@@ -1,0 +1,5 @@
+/* home-screen app on iPhone/iPad: iOS reports a window that is short by the status bar (it leaves a band at the bottom).
+   If the gap between the screen and the window is that small, it is that bug (Safari's own bars leave a much bigger gap) — use the full screen height */
+window.aotFullH=()=>{const sw=screen.width,sh=screen.height,land=innerWidth>innerHeight,full=land?Math.min(sw,sh):Math.max(sw,sh),ih=innerHeight,ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches;
+  if(!ios)return ih;const gap=full-ih;return (sa||(gap>0&&gap<=48))&&gap>0?full:ih};
+(()=>{const set=()=>{document.documentElement.style.setProperty("--apph",window.aotFullH()+"px")};set();addEventListener("resize",set);addEventListener("orientationchange",()=>setTimeout(set,300))})();

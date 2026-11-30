@@ -1,0 +1,7 @@
+/* Passions "Tasks / Projects" panel: dark strip from the top down to the "This week · …" row */
+(function(){function strip(){document.querySelectorAll("#view .panel.ptp").forEach(e=>{const w=e.querySelector(".tk2-week,.tk2-org");let b=e.querySelector(":scope>.ptp-strip");if(!w){if(b)b.remove();return}
+  if(!b){b=document.createElement("i");b.className="ptp-strip";b.setAttribute("aria-hidden","true");e.prepend(b)}
+  {const tk=e.querySelector(".tk2"),side=e.querySelector(".tk2-side");if(tk&&side){e.style.removeProperty("--ptpb");const gap=e.getBoundingClientRect().bottom-side.getBoundingClientRect().bottom-1;e.style.setProperty("--ptpb",Math.max(0,gap)+"px")}}   /* the dark task column runs to the very bottom of the panel */
+  const R=e.getBoundingClientRect(),rows=[...e.querySelectorAll(".tk2-week,.tk2-org")].map(x=>x.getBoundingClientRect().bottom),bd=e.querySelector(".tk2-body"),h=Math.floor((bd?bd.getBoundingClientRect().top:Math.max(...rows)+10)-R.top);   /* the strip ends exactly where the task area (and the dark column) begins */b.style.height=Math.max(0,h)+"px"})}
+  const r0=window.render;if(typeof r0==="function"){window.render=function(){const o=r0.apply(this,arguments);try{strip();requestAnimationFrame(strip)}catch(_){}return o};try{render=window.render}catch(_){}}
+  addEventListener("resize",()=>requestAnimationFrame(strip));setTimeout(strip,300)})();

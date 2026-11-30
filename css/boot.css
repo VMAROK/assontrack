@@ -1,0 +1,913 @@
+html{background:#0a0f1e}/* dark from the first frame, so nothing white shows under the opening screen (later styles set the real background) */
+/* Phone Dashboard calendar: no Dots/Details switch and nothing inside the days but the date and its donut (was: event dots / detail list in each day) */
+html.phone body #view#view#view#view#view[data-tab="dash"] .cal-vsw{display:none!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .mcal .mc>:not(.mn){display:none!important}
+/* Phone Dashboard: the weekly goals bar sits straight in the calendar panel — no rounded inner box around it (was the old week strip's box) */
+html.phone body #view#view#view#view#view[data-tab="dash"] .wahead .wa-grid{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;margin:0!important;padding:0!important;outline:0!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .wahead .wa-grid::before,html.phone body #view#view#view#view#view[data-tab="dash"] .wahead .wa-grid::after{display:none!important}
+/* ===== Phone Dashboard: figure (left column) + Overview (right column) side by side; Overview = 2×2 rings with the knot art in the 4th spot; This week full width under both ===== */
+html.phone body #view#view#view#view#view[data-tab="dash"] .dashtop{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:8px!important;row-gap:12px!important;align-items:stretch!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dashtop>.dstack{display:contents!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dashtop>.holopanel{grid-column:1!important;grid-row:1!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dashtop>.dstack>.dtiles{grid-column:2!important;grid-row:1!important;margin:0!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dashtop>.dstack>:not(.dtiles){grid-column:1/-1!important;grid-row:2!important}
+/* figure column: title, figure, look switch, caption — stacked and centred */
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;padding:12px 8px!important;height:auto!important;align-self:stretch!important;align-content:normal!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel>.ph{order:1;width:100%;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel>.ph>span{font-size:15px!important;white-space:nowrap}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel{position:relative!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel>.ph{padding-right:30px!important;padding-left:30px!important;position:static!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel>.ph .avgear{position:absolute!important;top:6px!important;right:4px!important;transform:scale(.72);transform-origin:top right;margin:0!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel>.holo{order:2;width:110px!important;height:140px!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel>.holo canvas{width:110px!important;height:140px!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel>.hstage{order:3;transform:none!important;justify-content:center!important;max-width:100%}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel>.hstage>*{font-size:11px!important;padding:5px 7px!important;min-width:0!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel>.hcap{order:4;text-align:center!important;font-size:12px!important;line-height:1.35}
+html.phone body #view#view#view#view#view[data-tab="dash"] .holopanel>.avfoot{order:5;width:100%}
+/* Overview column: 2 rows × 2 columns, knot art 4th */
+/* Overview title strip on top (spans both columns) + dividers between the 4 cells: one vertical line down the middle, one horizontal line between the rows */
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dt-strip{display:flex!important;grid-column:1/-1!important;margin:0!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit{grid-template-rows:auto 1fr 1fr!important;grid-auto-rows:auto!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile{border:0!important;border-radius:0!important;margin:0!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile:nth-child(2),html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile:nth-child(4){border-right:1px solid rgba(255,255,255,.12)!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile:nth-child(2),html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile:nth-child(3){border-bottom:1px solid rgba(255,255,255,.12)!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:stretch!important;gap:0!important;padding:0!important;height:auto!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile{padding:6px 0!important;justify-content:center!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit .ob-l{font-size:9.5px!important;margin:0 0 6px!important;letter-spacing:.16em!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit .ob-r{width:62px!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit .ob-p{font-size:13px!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit .ob-ov{font-size:10px!important;margin-top:5px!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile.ob-art{display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;padding-top:22px!important}
+html.phone body #view#view#view#view#view[data-tab="dash"] .dtiles.orbit>.dtile.ob-art canvas{position:relative!important;inset:auto!important;width:62px!important;height:62px!important;max-width:100%}
+
+/* Light theme: This week as an agenda (frosted card, day strip, rows with an accent bar) */
+html.tpl-light body #view#view .panel.wahead.wa-ag{display:flex;flex-direction:column;gap:0;padding:20px 22px 18px!important;border-radius:22px!important;background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(240,238,250,.55))!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 18px 40px -18px rgba(90,80,150,.28),inset 0 1px 0 rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);overflow:hidden}
+html.tpl-light .wa-ag .ag-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+html.tpl-light .wa-ag .ag-h>b{font-size:24px;font-weight:700;letter-spacing:-.02em;color:#1d1d2b}
+html.tpl-light .wa-ag .ag-rng{font-size:13.5px;font-weight:500;color:#2b2b3a;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(120,115,170,.16);white-space:nowrap}
+html.tpl-light .wa-ag .ag-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:5px;border-radius:16px;background:rgba(255,255,255,.78)!important;border:1px solid rgba(120,115,170,.12)}
+html.tpl-light .wa-ag .ag-d{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 6px;border-radius:12px;color:#2b2b3a;transition:background .15s}
+html.tpl-light .wa-ag .ag-d:hover{background:rgba(150,140,235,.1)}
+html.tpl-light .wa-ag .ag-d span{font-size:13px;font-weight:500}
+html.tpl-light .wa-ag .ag-d b{font-size:14px;font-weight:600}
+html.tpl-light .wa-ag .ag-d.on{background:rgba(150,140,235,.26);box-shadow:inset 0 0 0 1px rgba(150,140,235,.2)}
+html.tpl-light .wa-ag .ag-d.now:not(.on) b{color:#6c5fe0}
+html.tpl-light .wa-ag .ag-dots{display:flex;gap:3px;height:5px;margin-top:3px}
+html.tpl-light .wa-ag .ag-dots em{width:4px;height:4px;border-radius:50%;background:rgba(108,95,224,.55)}
+html.tpl-light .wa-ag .ag-day{font-size:19px;font-weight:600;letter-spacing:-.01em;color:#1d1d2b;margin:16px 0 10px}
+html.tpl-light .wa-ag .ag-list{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:0 -4px;padding:0 4px 2px}
+html.tpl-light .wa-ag .ag-r{position:relative;display:flex;align-items:center;gap:12px;padding:9px 14px 9px 16px;border-radius:12px;background:rgba(255,255,255,.72)!important;border:1px solid rgba(120,115,170,.1);overflow:hidden;flex-shrink:0}
+html.tpl-light .wa-ag .ag-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--agc)}
+html.tpl-light .wa-ag .ag-r.tap{cursor:pointer}
+html.tpl-light .wa-ag .ag-r.tap:hover{background:rgba(255,255,255,.92)!important}
+html.tpl-light .wa-ag .ag-p{--agc:#9a83f0;--agt:rgba(154,131,240,.16)}
+html.tpl-light .wa-ag .ag-b{--agc:#7fa55f;--agt:rgba(127,165,95,.18)}
+html.tpl-light .wa-ag .ag-e{--agc:#6d8fd6;--agt:rgba(109,143,214,.16)}
+html.tpl-light .wa-ag .ag-t{--agc:#d9a441;--agt:rgba(217,164,65,.16)}
+html.tpl-light .wa-ag .ag-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--agt);color:var(--agc)}
+html.tpl-light .wa-ag .ag-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.tpl-light .wa-ag .ag-tx{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:14.5px;color:#2b2b3a;white-space:nowrap;overflow:hidden}
+html.tpl-light .wa-ag .ag-tx b{font-weight:600;color:#1d1d2b}
+html.tpl-light .wa-ag .ag-tx i{font-style:normal;color:#8a8aa0}
+html.tpl-light .wa-ag .ag-tx span{overflow:hidden;text-overflow:ellipsis}
+html.tpl-light .wa-ag .ag-r>small.ag-t{flex:none;font-size:13.5px;color:#2b2b3a;white-space:nowrap}
+html.tpl-light .wa-ag .ag-amt{flex:none;font-style:normal;font-size:13px;font-weight:600;color:#c2414f}
+html.tpl-light .wa-ag .ag-amt.pos{color:#3e8a4e}
+html.tpl-light .wa-ag .ag-st{flex:none;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:1.6px solid rgba(60,60,90,.45);display:grid;place-items:center}
+html.tpl-light .wa-ag .ag-st svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+html.tpl-light .wa-ag .ag-st.done{background:#5c8a4a;border-color:#5c8a4a}
+html.tpl-light .wa-ag .ag-st.miss{background:#d8505e;border-color:#d8505e}
+html.tpl-light .wa-ag .ag-none{padding:18px 4px;font-size:14px;color:#6b6b80}
+html.tpl-light.phone .wa-ag .ag-h>b{font-size:20px}
+html.tpl-light.phone body #view#view .panel.wahead.wa-ag{padding:16px 14px 14px!important}
+html.tpl-light.phone .wa-ag .ag-d span{font-size:11.5px}
+html.tpl-light.phone .wa-ag .ag-tx{font-size:13.5px}
+html.tpl-light.phone .wa-ag .ag-r{gap:9px;padding:8px 10px 8px 13px}
+
+/* Light theme: This week keeps its week grid; only the panel looks like the frosted agenda card */
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag){padding:20px 22px 20px!important;border-radius:22px!important;background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(240,238,250,.56))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:0 18px 40px -18px rgba(90,80,150,.28),inset 0 1px 0 rgba(255,255,255,.92)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);overflow:hidden}
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag)>.bstrip{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px;margin:0 0 14px!important;padding:0!important;height:auto!important;min-height:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;border:0!important}
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag)>.bstrip>b{font-size:24px!important;font-weight:700!important;letter-spacing:-.02em!important;color:#1d1d2b!important;text-transform:none!important}
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag)>.bstrip>i{font-style:normal!important;font-size:13.5px!important;font-weight:500!important;color:#2b2b3a!important;padding:7px 16px!important;border-radius:999px!important;background:rgba(255,255,255,.7)!important;border:1px solid rgba(120,115,170,.16)!important;white-space:nowrap;margin:0!important}
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag)>.wa-grid{margin:0!important;border-radius:16px!important;background:rgba(255,255,255,.78)!important;border:1px solid rgba(120,115,170,.12)!important;overflow:hidden}
+html.tpl-light.phone body #view#view#view .panel.wahead:not(.wa-ag){padding:16px 14px!important}
+html.tpl-light.phone body #view#view#view .panel.wahead:not(.wa-ag)>.bstrip>b{font-size:20px!important}
+
+/* Light theme: soft leaf drawing behind the This week panel (bottom right, like the mockup) */
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag){position:relative;isolation:isolate}
+html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)::after{content:""!important;display:block!important;position:absolute!important;inset:auto -14px -22px auto!important;width:min(42%,240px)!important;height:auto!important;aspect-ratio:220/240;border:0!important;box-shadow:none!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20220%20240%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%220%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23c9c9d6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23eeeef4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20transform%3D%22translate%28120%20150%29%20rotate%28-28%29%20scale%281.45%29%22%20opacity%3D%220.95%22%3E%3Cpath%20d%3D%22M0%200%20C-14%20-20%20-52%20-48%20-50%20-80%20C-38%20-98%20-14%20-92%20-2%20-84%20C2%20-94%206%20-92%208%20-84%20C22%20-96%2046%20-98%2054%20-78%20C56%20-48%2014%20-20%200%200Z%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%239a9aae%22%20stroke-width%3D%22.8%22/%3E%3Cg%20stroke%3D%22%23a3a3b6%22%20stroke-width%3D%22.5%22%20fill%3D%22none%22%20opacity%3D%22.7%22%3E%3Cpath%20d%3D%22M0%200%20L-46.0%20-71.3%22/%3E%3Cpath%20d%3D%22M0%200%20L-38.8%20-73.6%22/%3E%3Cpath%20d%3D%22M0%200%20L-31.6%20-75.9%22/%3E%3Cpath%20d%3D%22M0%200%20L-24.4%20-78.2%22/%3E%3Cpath%20d%3D%22M0%200%20L-17.2%20-80.5%22/%3E%3Cpath%20d%3D%22M0%200%20L-10.0%20-82.8%22/%3E%3Cpath%20d%3D%22M0%200%20L-2.8%20-85.1%22/%3E%3Cpath%20d%3D%22M0%200%20L4.4%20-84.6%22/%3E%3Cpath%20d%3D%22M0%200%20L11.6%20-82.3%22/%3E%3Cpath%20d%3D%22M0%200%20L18.8%20-80.0%22/%3E%3Cpath%20d%3D%22M0%200%20L26.0%20-77.7%22/%3E%3Cpath%20d%3D%22M0%200%20L33.2%20-75.4%22/%3E%3Cpath%20d%3D%22M0%200%20L40.4%20-73.1%22/%3E%3Cpath%20d%3D%22M0%200%20L47.6%20-70.8%22/%3E%3C/g%3E%3Cpath%20d%3D%22M0%200%20C4%2026%2010%2048%2022%2070%22%20stroke%3D%22%239a9aae%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28150%20205%29%20rotate%28-62%29%20scale%281.05%29%22%20opacity%3D%220.8%22%3E%3Cpath%20d%3D%22M0%200%20C-14%20-20%20-52%20-48%20-50%20-80%20C-38%20-98%20-14%20-92%20-2%20-84%20C2%20-94%206%20-92%208%20-84%20C22%20-96%2046%20-98%2054%20-78%20C56%20-48%2014%20-20%200%200Z%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%239a9aae%22%20stroke-width%3D%22.8%22/%3E%3Cg%20stroke%3D%22%23a3a3b6%22%20stroke-width%3D%22.5%22%20fill%3D%22none%22%20opacity%3D%22.7%22%3E%3Cpath%20d%3D%22M0%200%20L-46.0%20-71.3%22/%3E%3Cpath%20d%3D%22M0%200%20L-38.8%20-73.6%22/%3E%3Cpath%20d%3D%22M0%200%20L-31.6%20-75.9%22/%3E%3Cpath%20d%3D%22M0%200%20L-24.4%20-78.2%22/%3E%3Cpath%20d%3D%22M0%200%20L-17.2%20-80.5%22/%3E%3Cpath%20d%3D%22M0%200%20L-10.0%20-82.8%22/%3E%3Cpath%20d%3D%22M0%200%20L-2.8%20-85.1%22/%3E%3Cpath%20d%3D%22M0%200%20L4.4%20-84.6%22/%3E%3Cpath%20d%3D%22M0%200%20L11.6%20-82.3%22/%3E%3Cpath%20d%3D%22M0%200%20L18.8%20-80.0%22/%3E%3Cpath%20d%3D%22M0%200%20L26.0%20-77.7%22/%3E%3Cpath%20d%3D%22M0%200%20L33.2%20-75.4%22/%3E%3Cpath%20d%3D%22M0%200%20L40.4%20-73.1%22/%3E%3Cpath%20d%3D%22M0%200%20L47.6%20-70.8%22/%3E%3C/g%3E%3Cpath%20d%3D%22M0%200%20C4%2026%2010%2048%2022%2070%22%20stroke%3D%22%239a9aae%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3C/svg%3E") no-repeat right bottom/contain;opacity:.6!important;pointer-events:none;z-index:-1!important;filter:blur(.2px)}
+html.tpl-light body #view#view#view .panel.wahead:not(.wa-ag)>.wa-grid{background:rgba(255,255,255,.6)!important}
+
+/* Light theme: the user's ginkgo wallpaper is the This week panel background (leaves on the right); replaces the drawn leaves */
+html.tpl-light body #view#view#view#view#view .panel.wahead:not(.wa-ag)::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;background:linear-gradient(160deg,rgba(228,236,255,.55),rgba(214,224,255,.22) 55%,rgba(220,226,255,.12)),url("../light-leaf.jpg") right center/cover no-repeat!important;opacity:1!important;filter:none!important;z-index:-1!important;border-radius:inherit;pointer-events:none}
+html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.wa-grid{background-image:linear-gradient(165deg,rgba(236,241,255,.72),rgba(214,224,255,.5))!important;-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);border:1px solid rgba(255,255,255,.8)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(170,185,240,.18),0 10px 26px -14px rgba(80,100,190,.35)!important}
+html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.wa-grid>.wa-day{border-color:rgba(150,165,225,.22)!important}
+html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.bstrip>i{background-image:linear-gradient(165deg,rgba(240,244,255,.85),rgba(222,230,255,.6))!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 #fff,0 4px 12px -6px rgba(80,100,190,.3)}
+
+/* Light theme: every panel on every tab is ice-blue frosted glass (same frost as the This week grid, without the wallpaper). Was (v1108): Dashboard only, each panel its own tint (lilac / mint / blue / pink) */
+html.tpl-light body #view#view#view .panel:not(.panel .panel):not(.holopanel):not(.wahead){isolation:isolate;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 18px 40px -20px rgba(70,90,170,.3),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(170,185,240,.14)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+html.tpl-light body #view#view#view .panel:not(.panel .panel):not(.holopanel):not(.wahead)::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:inherit!important;box-shadow:none!important;transform:none!important;pointer-events:none;z-index:-1!important;background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.7),rgba(255,255,255,0) 55%),linear-gradient(165deg,rgba(236,241,255,.84),rgba(214,224,255,.62))!important;opacity:1!important;filter:none!important;-webkit-mask:none!important;mask:none!important;animation:none!important}
+
+/* Breakdown view switch (in the Breakdown strip, and in the Nutrition card when showing cards) */
+.bd-vsw{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:rgba(var(--lr),.06);border:1px solid rgba(var(--lr),.1);margin-left:auto}
+.bd-vsw button{all:unset;cursor:pointer;width:28px;height:24px;display:grid;place-items:center;border-radius:7px;color:var(--muted)}
+.bd-vsw button[aria-pressed="true"]{background:var(--blue,#4f8cff);color:#fff}
+.bd-vsw svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bdown>.bstrip{display:flex;align-items:center}
+/* Breakdown · cards view */
+.bdc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gin,18px)}
+html.phone .bdc-row{grid-template-columns:minmax(0,1fr)}
+.bdc-row>.panel.bdc{margin:0!important;padding:20px 22px 20px!important;display:flex;flex-direction:column;min-width:0}
+.bdc-n{--bc:#4cc9ff;--bt:rgba(76,201,255,.16)}.bdc-p{--bc:#b99cff;--bt:rgba(185,156,255,.16)}.bdc-b{--bc:#3ddc84;--bt:rgba(61,220,132,.16)}
+html.tpl-light .bdc-n{--bc:#6e8fd4;--bt:rgba(110,143,212,.18)}html.tpl-light .bdc-p{--bc:#a37fe4;--bt:rgba(163,127,228,.18)}html.tpl-light .bdc-b{--bc:#5f8a49;--bt:rgba(95,138,73,.18)}
+.bdc-h{display:flex;align-items:center;gap:12px;min-width:0}
+.bdc-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bt);color:var(--bc);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.bdc-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bdc-h>b{flex:1;min-width:0;font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdc-pill{flex:none;font-size:13px;font-weight:500;padding:6px 13px;border-radius:999px;background:rgba(var(--lr),.07);border:1px solid rgba(var(--lr),.08);white-space:nowrap}
+.bdc-h .bd-vsw{margin-left:0;flex:none}
+.bdc-b .bdc-h>b{flex:0 1 auto}.bdc-b .bdc-pill{margin-left:auto}
+.bdc-big{display:flex;align-items:baseline;gap:14px;margin:18px 0 14px;min-width:0}
+.bdc-big strong{font-size:40px;font-weight:700;letter-spacing:-.035em;line-height:1}
+.bdc-big strong.ov{color:#ff4d5e}
+.bdc-big span{font-size:14.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdc-bar{height:16px;border-radius:999px;background:var(--bt);overflow:hidden}
+.bdc-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 80%,#fff),var(--bc))}
+.bdc-bot{display:grid;grid-template-columns:minmax(0,1.1fr) 1px minmax(0,1fr);gap:16px;margin-top:22px;align-items:stretch;flex:1}
+.bdc-div{background:rgba(var(--lr),.12);align-self:stretch}
+.bdc-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;height:118px}
+.bdc-bars span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.bdc-bars i{display:block;width:100%;max-width:24px;border-radius:7px 7px 4px 4px;background:color-mix(in srgb,var(--bc) 40%,transparent)}
+.bdc-bars span.now i{background:var(--bc)}
+.bdc-bars span.fut i{opacity:.35}
+.bdc-bars em,.bdc-xl em{font-style:normal;font-size:11px;opacity:.75;line-height:1}
+.bdc-bars span.now em,.bdc-xl em.now{font-weight:700;opacity:1}
+.bdc-line{position:relative;height:118px;padding-bottom:18px;box-sizing:border-box}
+.bdc-line svg{display:block;width:100%;height:100%;overflow:visible}
+.bdc-line>b{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--bc);box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.bdc-xl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between}
+.bdc-st{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}
+.bdc-st li{display:flex;align-items:center;gap:10px;font-size:14.5px;white-space:nowrap;min-width:0}
+.bdc-st li span{overflow:hidden;text-overflow:ellipsis}
+.bdc-st svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.bdc-bot-b{grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.bdc-don{position:relative;width:128px;height:128px;flex:none}
+.bdc-don svg{width:100%;height:100%}
+.bdc-don>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.bdc-don b{font-size:17px;font-weight:700}
+.bdc-don span{font-size:13px;opacity:.85}
+.bdc-cat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;min-width:0}
+.bdc-cat li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;align-items:center;gap:10px;font-size:14.5px}
+.bdc-cat li i{width:12px;height:12px;border-radius:50%;background:var(--bc)}
+.bdc-cat li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdc-cat li em{font-style:normal;opacity:.85}
+.bdc-cat li b{font-weight:600;text-align:right}
+.bdc-cat li.none{display:block;opacity:.7}
+html.tpl-light .bdc-h>b,html.tpl-light .bdc-big strong{color:#16161f}
+html.tpl-light .bdc-big span,html.tpl-light .bdc-st li,html.tpl-light .bdc-cat li,html.tpl-light .bdc-pill{color:#26263a}
+html.tpl-light .bdc-pill{background:rgba(255,255,255,.65);border-color:rgba(120,120,170,.14)}
+
+/* Breakdown cards: fit three across the 980px column (≈317px each) */
+.bdc-row>.panel.bdc{padding:18px 18px 18px!important}
+.bdc-h{gap:9px}
+.bdc-ic{width:38px;height:38px;border-radius:11px}.bdc-ic svg{width:21px;height:21px}
+.bdc-h>b{font-size:19px}
+.bdc-pill{font-size:12px;padding:5px 10px}
+.bdc-h .bd-vsw button{width:24px;height:22px}
+.bdc-h .bd-vsw svg{width:13px;height:13px}
+.bdc-big{gap:10px;margin:16px 0 12px}
+.bdc-big strong{font-size:36px}
+.bdc-big span{font-size:13.5px}
+.bdc-bar{height:14px}
+.bdc-bot{grid-template-columns:minmax(0,1fr) 1px auto;gap:12px;margin-top:20px}
+.bdc-bars,.bdc-line{height:110px}
+.bdc-bars{gap:4px}
+.bdc-bars em,.bdc-xl em{font-size:10.5px}
+.bdc-st{gap:14px}
+.bdc-st li{font-size:13px;gap:8px}
+.bdc-st svg{width:17px;height:17px}
+.bdc-bot-b{grid-template-columns:auto minmax(0,1fr);gap:14px}
+.bdc-don{width:104px;height:104px}
+.bdc-don b{font-size:15px}.bdc-don span{font-size:12px}
+.bdc-cat{gap:14px}
+.bdc-cat li{grid-template-columns:10px minmax(0,1fr) auto auto;gap:7px;font-size:13px}
+.bdc-cat li i{width:10px;height:10px}
+html.phone .bdc-row>.panel.bdc{padding:18px 16px!important}
+/* footer: desktop only — hidden on iPad, phones and other touch screens */
+html.phone .sitefoot,html.tablet .sitefoot{display:none!important}
+@media (hover:none) and (pointer:coarse){.sitefoot{display:none!important}}
+
+/* Breakdown cards: the same height as the classic panel; the charts grow into it */
+html:not(.phone) .bdc-row>.panel.bdc{height:100%;box-sizing:border-box}
+html:not(.phone) .bdc-bot{align-items:stretch}
+html:not(.phone) .bdc-bars,html:not(.phone) .bdc-line{height:auto!important;min-height:110px}
+html:not(.phone) .bdc-bot-b{align-items:center}
+html:not(.phone) .bdc-don{width:106px;height:106px}
+.bdc-bot-b{gap:12px!important}.bdc-cat li{gap:6px!important;font-size:12.5px!important}
+/* each card takes its tab's colour: Nutrition blue, Passions amber, Budget green */
+.bdc-n{--bc:#2f7bff;--bt:rgba(47,123,255,.16)}.bdc-p{--bc:#ffb648;--bt:rgba(255,182,72,.16)}.bdc-b{--bc:#3ddc84;--bt:rgba(61,220,132,.16)}
+html:not(.tpl-light) .bdc-row>.panel.bdc{background-image:linear-gradient(160deg,var(--bt),rgba(0,0,0,0) 65%)!important}
+html.tpl-light .bdc-n{--bc:#3f72d6;--bt:rgba(63,114,214,.16);--fa:rgba(226,235,255,.88);--fb:rgba(196,214,252,.66)}
+html.tpl-light .bdc-p{--bc:#d08a12;--bt:rgba(208,138,18,.16);--fa:rgba(255,246,230,.88);--fb:rgba(250,228,196,.64)}
+html.tpl-light .bdc-b{--bc:#2c9658;--bt:rgba(44,150,88,.15);--fa:rgba(234,248,240,.88);--fb:rgba(208,236,220,.64)}
+html.tpl-light body #view#view#view .bdc-row>.panel.bdc::before{background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 55%),linear-gradient(165deg,var(--fa),var(--fb))!important}
+
+/* one icon and one colour per tab, the same everywhere: Nutrition = fork & knife (blue), Passions = heart (purple), Budget = coin stack (green). The Budget "3" badge is gone (one icon only) */
+.navbtn[data-tab="budget"]::before{content:none!important;display:none!important}
+.navbtn[data-tab="fuel"]>svg{color:#2f7bff!important}.navbtn[data-tab="pass"]>svg{color:#b99cff!important}.navbtn[data-tab="budget"]>svg{color:#3ddc84!important}
+html.tpl-light .navbtn[data-tab="fuel"]>svg{color:#2f63d6!important;stroke:#2f63d6!important}html.tpl-light .navbtn[data-tab="pass"]>svg{color:#8a5fdc!important;stroke:#8a5fdc!important}html.tpl-light .navbtn[data-tab="budget"]>svg{color:#1f8a4f!important;stroke:#1f8a4f!important}
+.navbtn:is([data-tab="fuel"],[data-tab="pass"],[data-tab="budget"]).nav-done>svg{filter:none!important}
+.bdc-p{--bc:#b99cff;--bt:rgba(185,156,255,.16)}
+html.tpl-light .bdc-p{--bc:#8a5fdc;--bt:rgba(138,95,220,.15);--fa:rgba(244,238,255,.88);--fb:rgba(222,208,252,.64)}
+html.tpl-light .bdc-n{--bc:#2f63d6}html.tpl-light .bdc-b{--bc:#1f8a4f}
+
+/* Breakdown cards: visible frosted tint in each tab's colour (beats the general ice-frost rule) */
+html.tpl-light body #view#view#view#view#view .bdc-row>.panel.bdc.bdc.bdc::before{background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.6),rgba(255,255,255,0) 55%),linear-gradient(165deg,var(--fa),var(--fb))!important}
+html.tpl-light .bdc-row>.bdc-n{--fa:rgba(214,228,255,.94);--fb:rgba(170,197,252,.78)}
+html.tpl-light .bdc-row>.bdc-p{--fa:rgba(236,226,255,.94);--fb:rgba(203,180,250,.76)}
+html.tpl-light .bdc-row>.bdc-b{--fa:rgba(222,246,232,.94);--fb:rgba(176,228,198,.76)}
+html:not(.tpl-light) body #view#view#view#view .bdc-row>.panel.bdc{background-image:linear-gradient(160deg,color-mix(in srgb,var(--bc) 24%,transparent),color-mix(in srgb,var(--bc) 8%,transparent) 70%)!important}
+
+/* Breakdown title strip: the Bars/Cards switch sits at the top right, on the title's line, in every theme */
+html body #view#view#view#view .bdown>.bstrip{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:10px}
+html body #view#view#view#view .bdown>.bstrip>.bd-vsw{margin:0 0 0 auto!important;position:static!important;align-self:center!important;flex:none}
+
+/* Breakdown cards: lighter, more see-through tints, like the mockup (frost first, colour as a whisper) */
+html.tpl-light .bdc-row>.bdc-n{--fa:rgba(244,246,253,.74);--fb:rgba(226,233,250,.52)}
+html.tpl-light .bdc-row>.bdc-p{--fa:rgba(248,243,253,.74);--fb:rgba(236,226,250,.5)}
+html.tpl-light .bdc-row>.bdc-b{--fa:rgba(245,248,241,.74);--fb:rgba(229,239,224,.5)}
+html.tpl-light .bdc-n{--bc:#5a7cc6;--bt:rgba(90,124,198,.14)}html.tpl-light .bdc-p{--bc:#9d79df;--bt:rgba(157,121,223,.14)}html.tpl-light .bdc-b{--bc:#5c8043;--bt:rgba(92,128,67,.14)}
+html:not(.tpl-light) body #view#view#view#view .bdc-row>.panel.bdc{background-image:linear-gradient(160deg,color-mix(in srgb,var(--bc) 13%,transparent),color-mix(in srgb,var(--bc) 4%,transparent) 70%)!important}
+
+/* Budget is gold everywhere (tab icon, cards) — green stays only for "good" (income, done, left over) */
+.navbtn[data-tab="budget"]>svg{color:#ffc533!important;stroke:#ffc533!important}
+html.tpl-light .navbtn[data-tab="budget"]>svg{color:#b8860b!important;stroke:#b8860b!important}
+.bdc-b{--bc:#ffc533;--bt:rgba(255,197,51,.16)}
+html.tpl-light .bdc-b{--bc:#c0910f;--bt:rgba(192,145,15,.14)}
+html.tpl-light .bdc-row>.bdc-b{--fa:rgba(252,248,238,.74);--fb:rgba(246,236,210,.5)}
+
+/* Light theme: This week keeps its original height (309px) — tighter padding and title than v1104 */
+html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag){padding:15px 18px 16px!important}
+html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.bstrip{margin:0 0 10px!important}
+html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.bstrip>b{font-size:21px!important;line-height:1.2!important}
+html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.bstrip>i{padding:5px 13px!important;font-size:12.5px!important}
+
+/* Dashboard calendar: one full-width panel; the ＋ at the top right of its header opens Add an event */
+html:not(.phone) body #view#view#view[data-tab="dash"]>.dcal-row.dcal-solo{display:block!important;grid-template-columns:none!important}
+html:not(.phone) body #view#view#view[data-tab="dash"]>.dcal-row.dcal-solo>.panel{width:auto!important;max-width:none!important;margin:0!important}
+html body #view#view#view .dcal-solo .calhead>.cal-add{all:unset;box-sizing:border-box;flex:none;order:9;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;margin-left:8px;cursor:pointer;color:#fff;background:var(--blue,#2f7bff);box-shadow:0 4px 12px -4px rgba(47,123,255,.6)}
+html body #view#view#view .dcal-solo .calhead>.cal-add:hover{filter:brightness(1.08)}
+html body #view#view#view .dcal-solo .calhead>.cal-add:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* Budget card: every expense group listed; scrolls inside the card when there are more than fit */
+html:not(.phone) .bdc-bot-b{min-height:0;overflow:hidden}
+.bdc-cat{max-height:100%;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;padding-right:4px;align-self:stretch;justify-content:safe center}
+html:not(.phone) .bdc-cat{gap:12px!important}
+html.phone .bdc-cat{max-height:220px}
+
+/* Budget card: eye in the bottom-right corner hides the amounts (like the Budget tab's eye) */
+.bdc-b{position:relative}
+.bdc-eye{position:absolute;right:12px;bottom:12px;z-index:2;all:unset;box-sizing:border-box;position:absolute;right:12px;bottom:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);background:rgba(var(--lr),.06);border:1px solid rgba(var(--lr),.14)}
+.bdc-eye:hover{color:var(--bc)}
+html body #view#view#view#view#view#view#view#view .bdc-b>.bdc-eye.bdc-eye{border-radius:50%!important;width:30px!important;height:30px!important;padding:0!important}
+html.tpl-light .bdc-eye{background:rgba(255,255,255,.7);border-color:rgba(120,120,170,.18);color:#55556b}
+.bdc-hid :is(.bdc-big strong,.bdc-big span,.bdc-don b,.bdc-cat em,.bdc-cat b){filter:blur(7px);user-select:none}
+.bdc-hid .bdc-bar i{opacity:.25}
+.bdc-b .bdc-cat{padding-bottom:30px}
+
+/* Nutrition card bars: calorie-limit line, red above it */
+.bdc-bars span{gap:6px}
+.bdc-tr{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;text-decoration:none;min-height:0}
+.bdc-tr>i{position:relative;overflow:hidden}
+.bdc-tr>i>b{position:absolute;left:0;right:0;top:0;background:#ff4d5e;border-radius:7px 7px 0 0}
+html.tpl-light .bdc-tr>i>b{background:#e0505e}
+.bdc-lim{position:absolute;left:-3px;right:-3px;height:0;border-top:2px dashed color-mix(in srgb,var(--bc) 75%,#888);z-index:1;pointer-events:none;text-decoration:none}
+
+/* calendar ＋: white plus on blue in every theme */
+html body #view#view#view .dcal-solo .calhead>.cal-add svg,html body #view#view#view .dcal-solo .calhead>.cal-add svg *{stroke:#fff!important;color:#fff!important}
+/* every tab: panels cast a soft shadow on the wallpaper (two layers: a wide soft one + a close contact one) */
+html body #view#view#view#view .panel:not(.panel .panel):not(.holopanel){box-shadow:0 22px 48px -18px rgba(0,0,0,.55),0 6px 14px -6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05)!important}
+html.tpl-light body #view#view#view#view .panel:not(.panel .panel):not(.holopanel){box-shadow:0 24px 50px -20px rgba(60,70,140,.32),0 6px 16px -8px rgba(60,70,140,.22),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(170,185,240,.14)!important}
+html body #view#view#view#view .holopanel{filter:drop-shadow(0 18px 26px rgba(0,0,0,.35))}
+html.tpl-light body #view#view#view#view .holopanel{filter:drop-shadow(0 18px 26px rgba(60,70,140,.22))}
+
+/* Budget card hidden: numbers become password dots (was: blur); bar and donut stay */
+.bdc-hid :is(.bdc-big strong,.bdc-big span,.bdc-don b,.bdc-cat em,.bdc-cat b){filter:none!important}
+.bdc-hid .bdc-bar i{opacity:1!important}
+.bdc-dots{letter-spacing:.12em;font-weight:700}
+.bdc-big strong .bdc-dots{letter-spacing:.06em}
+
+html body #view#view#view#view#view#view#view#view .dcal-solo .calhead>.cal-add.cal-add svg path{stroke:#fff!important}
+html body #view .bdc-big strong .bdc-dots{font-size:30px;line-height:1;letter-spacing:.04em}
+
+/* Dashboard This week: fixed height on every theme; a busy week scrolls inside the grid (day names stay pinned) instead of stretching the panel */
+html:not(.phone) body #view#view#view#view .panel.wahead>.wa-grid{height:238px!important;max-height:238px!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;align-content:start;align-items:stretch}
+html:not(.phone) body #view#view#view#view .panel.wahead>.wa-grid>.wa-day{min-height:100%;box-sizing:border-box}
+html:not(.phone) body #view#view#view#view .panel.wahead>.wa-grid>.wa-day>.wa-h{position:sticky;top:0;z-index:2;background:var(--card,#121a2c)}
+html.tpl-light:not(.phone) body #view#view#view#view .panel.wahead>.wa-grid>.wa-day>.wa-h{background:rgb(232,237,253)}
+/* Light theme: Breakdown cards a bit heavier in their tab colours */
+html.tpl-light .bdc-row>.bdc-n{--fa:rgba(230,237,253,.86);--fb:rgba(198,214,248,.66)}
+html.tpl-light .bdc-row>.bdc-p{--fa:rgba(241,233,253,.86);--fb:rgba(218,200,248,.64)}
+html.tpl-light .bdc-row>.bdc-b{--fa:rgba(252,245,226,.86);--fb:rgba(244,226,180,.62)}
+
+/* Budget is green everywhere (was gold, v1115) */
+.navbtn[data-tab="budget"]>svg{color:#3ddc84!important;stroke:#3ddc84!important}
+html.tpl-light .navbtn[data-tab="budget"]>svg{color:#1f8a4f!important;stroke:#1f8a4f!important}
+.bdc-b{--bc:#3ddc84;--bt:rgba(61,220,132,.16)}
+html.tpl-light .bdc-b{--bc:#2c9658;--bt:rgba(44,150,88,.15)}
+html.tpl-light .bdc-row>.bdc-b{--fa:rgba(232,248,238,.86);--fb:rgba(190,234,208,.62)}
+
+/* Light theme, Nutrition: "Your body" keeps the body hologram (not the dressed figure picture), in a frosted panel */
+html.tpl-light body #view#view#view[data-tab="fuel"] .panel.holopanel{isolation:isolate;border:1px solid rgba(255,255,255,.85)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);overflow:hidden}
+html.tpl-light body #view#view#view[data-tab="fuel"] .panel.holopanel::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;border-radius:inherit!important;pointer-events:none;z-index:-1!important;background:radial-gradient(70% 55% at 50% 45%,rgba(120,150,230,.28),rgba(120,150,230,0) 70%),linear-gradient(165deg,rgba(236,241,255,.84),rgba(206,218,252,.66))!important;-webkit-mask:none!important;mask:none!important;filter:none!important}
+/* Light theme: panel edges shine — bright rim on top and left, a soft glow around (like the mockup) */
+html.tpl-light body #view#view#view#view#view .panel:not(.panel .panel):not(.holopanel),html.tpl-light body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel{border:1px solid rgba(255,255,255,.95)!important;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,1),inset -1px -1px 0 rgba(255,255,255,.55),inset 0 0 22px rgba(255,255,255,.45),0 0 0 1px rgba(200,208,245,.35),0 0 26px -4px rgba(190,200,255,.55),0 24px 50px -20px rgba(60,70,140,.32),0 6px 16px -8px rgba(60,70,140,.22)!important}
+
+/* Light theme, Dashboard + Passions: the figure is taller and bigger — the picture fills a taller frame (scaled up, centred) */
+html.tpl-light.tpl-light body #view:not([data-tab="fuel"])#view#view#view#view#view#view#view#view#view .panel.holopanel::before{aspect-ratio:586/730!important;background-size:auto 100%!important;background-position:center top!important}
+html.tpl-light.tpl-light body #view:not([data-tab="fuel"])#view#view#view#view .holopanel .holo3d{aspect-ratio:586/730!important}
+html.tpl-light.tpl-light body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel>.ph{padding-top:5%!important}
+
+/* ===== Light theme = lavender (per the user's mockups): lavender page, ginkgo leaves at the top right, lavender-frosted panels, purple accents ===== */
+html.tpl-light{--lv:#8b6cf0;--lv2:#7454e0;--lvt:rgba(139,108,240,.14);--lvink:#1c1640}
+html.tpl-light.tpl-light body #tplbg#tplbg,html.tpl-light.tpl-light body,html.tpl-light.tpl-light{background:radial-gradient(60% 50% at 0% 100%,rgba(220,205,250,.5),transparent 70%),linear-gradient(180deg,#efeafd 0%,#e8e2fb 55%,#eae5fc 100%),#ebe6fc!important;background-attachment:fixed!important}
+/* ginkgo leaves fade into the page at the top right (masked, so no hard edge) */
+html.tpl-light.tpl-light body #tplbg#tplbg::after{content:"";position:absolute;top:0;right:0;width:min(62vw,980px);height:min(50vh,440px);pointer-events:none;background:url("../light-leaf.jpg") right top/cover no-repeat;-webkit-mask-image:radial-gradient(120% 115% at 100% 0%,#000 38%,transparent 72%);mask-image:radial-gradient(120% 115% at 100% 0%,#000 38%,transparent 72%);mix-blend-mode:multiply;opacity:.95}
+html.tpl-light.phone body #tplbg#tplbg::after{width:100vw;height:240px}
+html.tpl-light.tpl-light .launch,html.tpl-light.tpl-light .shell,html.tpl-light.tpl-light main{background-color:transparent!important}
+/* panels: lavender frost (replaces the ice-blue frost) */
+html.tpl-light body #view#view#view .panel:not(.panel .panel):not(.holopanel):not(.wahead):not(.bdc)::before{background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.72),rgba(255,255,255,0) 55%),linear-gradient(165deg,rgba(250,248,255,.8),rgba(236,230,255,.6))!important}
+html.tpl-light body #view#view#view#view#view .panel:not(.panel .panel):not(.holopanel),html.tpl-light body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel{box-shadow:inset 1.5px 1.5px 0 #fff,inset -1px -1px 0 rgba(255,255,255,.55),inset 0 0 22px rgba(255,255,255,.45),0 0 0 1px rgba(214,204,250,.4),0 0 26px -4px rgba(200,185,255,.55),0 24px 50px -20px rgba(95,70,180,.28),0 6px 16px -8px rgba(95,70,180,.2)!important}
+html.tpl-light body #view#view#view#view .panel.wahead:not(.wa-ag)>.wa-grid{background-image:linear-gradient(165deg,rgba(250,247,255,.78),rgba(232,224,255,.55))!important}
+html.tpl-light body #view#view#view[data-tab="fuel"] .panel.holopanel::before{background:radial-gradient(70% 55% at 50% 45%,rgba(150,120,240,.22),rgba(150,120,240,0) 70%),linear-gradient(165deg,rgba(250,248,255,.82),rgba(232,224,255,.64))!important}
+/* text */
+html.tpl-light{--fg:#1c1640}
+html.tpl-light .dhead h1,html.tpl-light .dhead h2,html.tpl-light #view h1{color:var(--lvink)!important}
+/* side nav: active tab is a purple pill with a white icon */
+html.tpl-light .navbtn{color:#2a2450!important}
+html.tpl-light.tpl-light body .navbtn.navbtn[aria-selected="true"]{background-image:linear-gradient(135deg,#a48bf7,#7b5ce6)!important;color:#fff!important;box-shadow:0 8px 20px -8px rgba(123,92,230,.7),inset 0 1px 0 rgba(255,255,255,.35)!important}
+html.tpl-light.tpl-light body .navbtn.navbtn[aria-selected="true"]>svg,html.tpl-light.tpl-light body .navbtn.navbtn[aria-selected="true"]>svg *{color:#fff!important;stroke:#fff!important}
+html.tpl-light aside,html.tpl-light .side{background:rgba(250,248,255,.45)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:rgba(255,255,255,.7)!important}
+/* purple controls */
+html.tpl-light .bd-vsw button[aria-pressed="true"]{background:var(--lv)!important;color:#fff!important}
+html.tpl-light body #view#view#view .dcal-solo .calhead>.cal-add{background:linear-gradient(135deg,#a48bf7,#7b5ce6)!important;box-shadow:0 6px 14px -6px rgba(123,92,230,.7)!important}
+html.tpl-light .seg2 button[aria-pressed="true"],html.tpl-light .seg button[aria-pressed="true"],html.tpl-light [role="tab"][aria-selected="true"]:not(.navbtn){background:var(--lv)!important;color:#fff!important;border-color:transparent!important}
+html.tpl-light .btn:not(.ghost):not(.danger){background:linear-gradient(135deg,#a48bf7,#7b5ce6)!important;color:#fff!important;border-color:transparent!important}
+
+/* Light (lavender): top bar and side nav are see-through lavender glass so the page and leaves show through */
+html.tpl-light.tpl-light body aside#aside,html.tpl-light.tpl-light body .launch aside,html.tpl-light.tpl-light body header.topbar.topbar{background-image:linear-gradient(160deg,rgba(255,255,255,.42),rgba(240,234,255,.3))!important;background-color:transparent!important;-webkit-backdrop-filter:blur(18px) saturate(1.2)!important;backdrop-filter:blur(18px) saturate(1.2)!important;border-color:rgba(255,255,255,.6)!important}
+
+/* Light theme, Dashboard + Passions (not phone): the figure fills the panel down to the bottom of the row (end of This week); the look switch and caption sit under it */
+html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view#view#view#view#view#view .panel.holopanel::before{aspect-ratio:auto!important;height:calc(100% - 66px)!important;bottom:auto!important;background-size:auto 100%!important;background-position:center top!important}
+html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel{display:flex!important;flex-direction:column!important}
+html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel .holo3d{flex:1 1 auto!important;aspect-ratio:auto!important;min-height:0!important;height:auto!important}
+html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel>:is(.hstage,.hcap,.avfoot){flex:none}
+
+/* figure panel: no caption lines under the look switch, on every theme ("Alive unlocked…", "80% now · missed · see why") */
+html body #view .holopanel .hcap,html body #view .holopanel .avfoot{display:none!important}
+/* Light, Dashboard + Passions: the Disturbed / Ghost / Alive switch sits at the very bottom, under the figure */
+html.tpl-light.tpl-light:not(.phone) body #view:not([data-tab="fuel"])#view#view#view#view#view .holopanel>.hstage{margin-top:auto!important;padding:10px 0 12px!important;position:relative;z-index:2}
+/* every theme, Dashboard + Passions: the look switch sits at the bottom of the figure panel */
+html:not(.phone) body #view:not([data-tab="fuel"])#view#view#view .holopanel{display:flex!important;flex-direction:column!important}
+html:not(.phone) body #view:not([data-tab="fuel"])#view#view#view .holopanel>.hstage{margin-top:auto!important;padding-bottom:12px!important}
+
+/* Passions weekly schedule: no "How logging works" and no done/minutes summary — the week fills that space (all themes, in the panel and the pop-out) */
+html body #view .psched>.howlog,html body .swin-p .howlog{display:none!important}
+html body #view .psched .wsum,html body .swin-p .wsum{display:none!important}
+
+/* Passions weekly schedule: no title or dates — only the Rows/Columns switch and Open, tucked into the top-right corner of the panel; the week runs to the panel's bottom edge */
+html body #view#view#view .panel.cs-combo>.psched>.psched-h>span,html body #view#view#view .panel.cs-combo>.psched>.wknav>small{display:none!important}
+html:not(.phone) body #view#view#view .panel.cs-combo{position:relative;padding-bottom:0!important;overflow:hidden}
+html:not(.phone) body #view#view#view .panel.cs-combo>.psched>.wknav>.seg2{position:absolute!important;top:14px;right:60px;z-index:3}
+html:not(.phone) body #view#view#view .panel.cs-combo>.psched>.psched-h>.psq-open{position:absolute!important;top:14px;right:18px;z-index:3}
+html:not(.phone) body #view#view#view .panel.cs-combo>.psched{grid-template-rows:0 auto minmax(0,1fr)!important}
+html:not(.phone) body #view#view#view .panel.cs-combo>.psched>.week{border-bottom:0!important;margin-bottom:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+html.phone body #view#view#view .panel.cs-combo>.psched>.wknav>.seg2{grid-column:1/4!important;justify-self:start}
+html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched{padding-top:0!important;margin-top:0!important;row-gap:0!important}
+html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched>.week{margin-top:0!important}
+html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched>.wkqs:empty{display:none!important}
+html:not(.phone) body #view#view#view#view .panel.cs-combo>.psched{margin-top:-17px!important}
+
+/* New project form: stacked (name, due date, Create) so nothing is squashed in the narrow Projects column */
+html body .prjform.prjform{grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:10px!important}
+html body .prjform.prjform>label{display:flex!important;flex-direction:column!important;gap:6px;min-width:0}
+html body .prjform.prjform input{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html body .prjform.prjform>.btn{width:100%!important;justify-self:stretch!important;margin:0!important}
+/* New task window: every field fits inside the window; checkbox and its label sit together on one line */
+html body #tkForm .f2{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important}
+html body #tkForm .f2>label{min-width:0!important;display:flex!important;flex-direction:column!important;gap:6px}
+html body #tkForm input:not([type=checkbox]),html body #tkForm select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+html body #tkForm{overflow-x:hidden}
+html body #tkForm .tk2-fchk{display:flex!important;flex-direction:column!important;gap:10px!important}
+html body #tkForm .tk2-fchk>label{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:auto!important;text-align:left!important}
+html body #tkForm .tk2-fchk>label>input{flex:none!important;width:20px!important;height:20px!important;margin:0!important}
+html body #tkForm .tk2-fchk>label>span{flex:0 1 auto!important;width:auto!important;text-align:left!important}
+html body #tkForm .tk2-fchk small{display:inline!important;margin-left:4px}
+html.phone body #tkForm .f2{grid-template-columns:minmax(0,1fr)!important}
+
+/* progress panel: "Where you planned your time" block always sits at the bottom of the panel, its strip reaching the bottom edge */
+html body #view#view#view .panel.psum{display:flex!important;flex-direction:column!important}
+html body #view#view#view .panel.psum>.psm-plan{margin-top:auto!important;margin-bottom:-16px!important;padding-bottom:20px!important}
+html.phone body #view#view#view .panel.psum>.psm-plan{margin-bottom:-11px!important;padding-bottom:14px!important}
+
+/* Passions: calendar panel (next to the passion list) */
+html body #view .panel.pcal{display:flex!important;flex-direction:column!important}
+.pcal .pc-top{display:flex;align-items:center;gap:16px}
+.pc-pl{position:relative;width:78px;height:78px;flex:none}
+.pc-pl svg{width:100%;height:100%}
+.pc-pl>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.pc-pl b{font-size:14px}.pc-pl small{font-size:10.5px;color:var(--muted)}
+.pc-hr{flex:1;min-width:0}
+.pc-hr-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.pc-hr-h b{font-size:17px}.pc-hr-h span{font-weight:700;font-size:15px;white-space:nowrap}.pc-hr-h i{font-style:normal;font-weight:400;color:var(--muted);font-size:13px}
+.pc-bar{height:12px;border-radius:999px;background:rgba(var(--lr),.1);overflow:hidden}
+.pc-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7fd8ff,var(--cyan))}
+.pc-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 8px}
+.pc-nav b{font-size:16px;min-width:150px;text-align:center}
+.pc-nav button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;background:rgba(var(--lr),.07);border:1px solid rgba(var(--lr),.12)}
+.pc-grid{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(46px,1fr);gap:4px;min-height:0}
+.pc-w{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;align-self:end;padding-bottom:2px}
+.pc-c{position:relative;border-radius:10px;background:rgba(var(--lr),.035);border:1px solid rgba(var(--lr),.06);min-height:46px;display:flex;align-items:center;justify-content:center}
+.pc-c.pc-x{background:none;border:0}
+.pc-c>em{position:absolute;top:4px;left:7px;font-style:normal;font-size:11px;font-weight:600;color:var(--muted)}
+.pc-c.now{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.pc-c.now>em{color:var(--cyan)}
+.pc-c.fut{opacity:.7}
+.pc-dn{position:relative;width:min(38px,80%);aspect-ratio:1;margin-top:8px}
+.pc-dn svg{width:100%;height:100%;display:block}
+.pc-dn>b{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:700}
+/* Passions tasks panel: the progress (ring, counts, projects) on top */
+.ptp-prog{margin:0 0 14px;padding:14px 0 4px}
+.ptp-prog .psm-sec{margin-top:10px}
+html.phone .pc-dn{width:24px;margin-top:14px}html.phone .pc-c>em{top:2px;left:5px;font-size:10px}html.phone .pc-dn>b{font-size:8px}
+html body #view .pcal>.pc-top{margin-bottom:0!important}
+
+/* Passions list panel: this week's planned-time donut at the top (no colour key) */
+.pm-plan{display:flex;align-items:center;gap:14px;padding:12px 0 10px;border-bottom:1px solid rgba(var(--lr),.1);margin-bottom:6px}
+.pm-plan .pc-pl{width:84px;height:84px}
+.pm-plan-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pm-plan-t b{font-size:16px}.pm-plan-t small{color:var(--muted);font-size:13px}
+.pcal .pc-top{min-height:0}
+
+/* Passions calendar: square day cells; the calendar sets the row height and the passion list beside it scrolls within that height */
+html body #view .pcal .pc-grid{flex:none!important;grid-template-rows:auto!important;grid-auto-rows:auto!important}
+html body #view .pcal .pc-c:not(.pc-x){aspect-ratio:1/1;min-height:0!important}
+html body #view .pcal .pc-c.pc-x{aspect-ratio:1/1}
+html:not(.phone) body #view#view#view .pgrid>.pleft{contain:size;min-height:0;display:flex;flex-direction:column}
+html:not(.phone) body #view#view#view .pgrid>.pleft>.panel.pmine{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+html:not(.phone) body #view#view#view .pgrid>.pleft>.panel.pmine>.plist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html:not(.phone) body #view#view#view .pgrid>.pg-next>.panel.pcal{height:auto!important}
+
+.pm-plan{align-items:center}
+.pm-pl{list-style:none;margin:0;padding:0 4px 0 0;flex:1;min-width:0;max-height:84px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:6px}
+.pm-pl li{display:grid;grid-template-columns:9px minmax(0,1fr) auto auto;align-items:center;gap:7px;font-size:13px}
+.pm-pl li i{width:9px;height:9px;border-radius:50%}
+.pm-pl li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-pl li em{font-style:normal;color:var(--muted)}
+.pm-pl li b{font-weight:600;min-width:42px;text-align:right}
+.pm-pl li.none{display:block;color:var(--muted)}
+
+/* tasks panel: the dark "Dancing" title strip fades smoothly into the progress area under it */
+html body #view#view#view .panel.ptp>.ptp-prog{margin:0 -18px!important;padding:14px 18px 18px!important;background:linear-gradient(rgba(0,0,0,.135),rgba(0,0,0,.09) 16px,rgba(0,0,0,.09) calc(100% - 16px),rgba(0,0,0,0))!important}
+/* same blend as the Projects strip: the title strip keeps its shade and only its bottom edge blends into the progress area */
+html body #view#view#view#view .panel.ptp>.ptp-name{background:linear-gradient(rgba(0,0,0,.18) calc(100% - 22px),rgba(0,0,0,.135))!important;box-shadow:none!important;clip-path:none!important;margin-left:-18px!important;margin-right:-18px!important;padding-left:17px!important;padding-right:17px!important}
+html.phone body #view#view#view#view .panel.ptp>.ptp-name{margin-left:-11px!important;margin-right:-11px!important;padding-left:10px!important;padding-right:10px!important}
+html.phone body #view#view#view .panel.ptp>.ptp-prog{margin:0 -11px!important;padding:12px 11px 14px!important}
+html.tpl-light body #view#view#view .panel.ptp>.ptp-prog{background:linear-gradient(rgba(120,115,190,.06),rgba(120,115,190,.04) 16px,rgba(120,115,190,.04) calc(100% - 16px),rgba(120,115,190,0))!important}
+html.tpl-light body #view#view#view#view .panel.ptp>.ptp-name{background:linear-gradient(rgba(120,115,190,.08) calc(100% - 22px),rgba(120,115,190,.06))!important}
+
+
+/* task list: compact rows (shorter, smaller text and circle, tighter group headers) */
+html body #view#view#view .tk2-list .tk2-row{min-height:30px!important;height:auto!important}
+html body #view#view#view .tk2-list .tk2-row>*{padding-top:5px!important;padding-bottom:5px!important;min-height:0!important}
+html body #view#view#view .tk2-list .tk2-row .tk2-tx{font-size:14px!important;line-height:1.25!important}
+html body #view#view#view .tk2-list .tk2-row :is(.tk2-ck,.tk2-c,.tk2-chk){width:16px!important;height:16px!important;min-width:16px!important}
+html body #view#view#view .tk2-list .tk2-row small,html body #view#view#view .tk2-list .tk2-row .tk2-meta{font-size:12px!important}
+html body #view#view#view .tk2-list .tk2-gh{padding-top:7px!important;padding-bottom:7px!important;min-height:0!important}
+html body #view#view#view .tk2-list .tk2-grp,html body #view#view#view .tk2-list .tk2-tree{padding-top:4px!important;padding-bottom:6px!important}
+
+/* tasks panel: ONE gradient from the "Dancing" title down to the Tasks / Projects tabs (title strip, progress area and tab row are slices of it) */
+html body #view#view#view#view#view .panel.ptp>:is(.ptp-name,.ptp-prog,.pd-hero){background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.03)) 0 var(--gy,0px)/100% var(--gh,300px) no-repeat!important;box-shadow:none!important;clip-path:none!important}
+html.tpl-light body #view#view#view#view#view .panel.ptp>:is(.ptp-name,.ptp-prog,.pd-hero){background:linear-gradient(rgba(120,115,190,.12),rgba(120,115,190,.01)) 0 var(--gy,0px)/100% var(--gh,300px) no-repeat!important}
+html body #view#view#view#view#view .panel.ptp>.pd-hero{margin-left:-18px!important;margin-right:-18px!important;padding-left:18px!important;padding-right:18px!important}
+html.phone body #view#view#view#view#view .panel.ptp>.pd-hero{margin-left:-11px!important;margin-right:-11px!important;padding-left:11px!important;padding-right:11px!important}
+
+/* task list: a dark vertical strip down the left side, behind the tree line */
+
+
+
+
+/* task list: dark strip on the left beside the task rows only (not under the To do / Upcoming strips), up to the tree line */
+html body #view#view#view .tk2-list .tk2-row{position:relative}
+html body #view#view#view .tk2-list .tk2-row::after{content:"";position:absolute;top:-1px;bottom:-1px;left:-61px;width:60px;background:color-mix(in srgb,var(--card,#121a2c) 80%,#000);pointer-events:none}
+html.tpl-light body #view#view#view .tk2-list .tk2-row::after{background:#e6e1f8}
+/* tree: brighter line and a branch that reaches each item's circle */
+html body #view#view#view .tk2-list .tk2-row{border-left-color:rgba(255,255,255,.34)!important}
+html.tpl-light body #view#view#view .tk2-list .tk2-row{border-left-color:rgba(60,50,120,.3)!important}
+html body #view#view#view .tk2-list .tk2-row::before{top:50%!important;width:24px!important;height:1.5px!important;margin-top:-.75px!important;background:rgba(255,255,255,.34)!important;z-index:1}
+html.tpl-light body #view#view#view .tk2-list .tk2-row::before{background:rgba(60,50,120,.3)!important}
+
+/* ===== Light = lavender mockups: content & theme only (no panel order/size changes) ===== */
+html.tpl-light.tpl-light{--cyan:#7b5ce6;--accent:#8b6cf0;--blue:#7b5ce6;--thtml.tpl-light.tpl-light.tpl-light body :139,108,240;--lvg:linear-gradient(135deg,#a58bff,#7454e0);accent-color:#7b5ce6}
+html.tpl-light.tpl-light.tpl-light body *{accent-color:#7b5ce6}
+/* top bar + side nav: lavender glass */
+html.tpl-light.tpl-light.tpl-light body header.topbar.topbar,html.tpl-light.tpl-light.tpl-light body aside{background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(233,226,255,.38))!important;-webkit-backdrop-filter:blur(22px) saturate(1.3)!important;backdrop-filter:blur(22px) saturate(1.3)!important;border-color:rgba(255,255,255,.75)!important;box-shadow:0 8px 30px rgba(110,80,200,.08)!important}
+/* today / selected: purple gradient chips instead of gold */
+html.tpl-light.tpl-light.tpl-light body #view .nw-d.td.td,html.tpl-light.tpl-light.tpl-light body #view .bc-d.td.td,html.tpl-light.tpl-light.tpl-light body #view .wa-day.now.now{background:linear-gradient(180deg,rgba(165,139,255,.32),rgba(116,84,224,.1))!important;box-shadow:inset 0 0 0 2px #8b6cf0,0 6px 18px rgba(116,84,224,.25)!important}
+html.tpl-light.tpl-light.tpl-light body #view .nw-d.td.td .nw-t{background:rgba(139,108,240,.18)!important;color:#4b2fb0!important}
+html.tpl-light.tpl-light.tpl-light body #view .nw-d.td.td .nw-t em,html.tpl-light.tpl-light.tpl-light body #view .bc-d.td.td .bc-n,html.tpl-light.tpl-light.tpl-light body #view .wa-day.now .wa-h b,html.tpl-light.tpl-light.tpl-light body #view .wa-day.now .wa-h i{background:var(--lvg)!important;color:#fff!important;border-radius:999px}
+html.tpl-light.tpl-light.tpl-light body #view .wa-day.now .wa-h{color:#6a48d8!important}
+html.tpl-light.tpl-light.tpl-light body #view .wa-day.now .wa-h small{background:var(--lvg)!important;color:#fff!important;box-shadow:0 3px 10px rgba(116,84,224,.35)}
+html.tpl-light.tpl-light.tpl-light body #view .wa-day.now .wa-h small *{color:#fff!important}
+html.tpl-light.tpl-light.tpl-light body #view .wday.now{background:rgba(139,108,240,.08)!important;box-shadow:inset 0 2px 0 #8b6cf0!important;border-color:#8b6cf0!important}
+html.tpl-light.tpl-light.tpl-light body #view .wday.now .wdh{color:#6a48d8!important}
+html.tpl-light.tpl-light.tpl-light body #view .pc-c.now{border-color:#8b6cf0!important;box-shadow:inset 0 0 0 1.5px #8b6cf0,0 4px 14px rgba(116,84,224,.2)!important}
+html.tpl-light.tpl-light.tpl-light body #view .pc-c.now>em{color:#6a48d8!important}
+/* inner day cells & cards: white frosted rounded pills */
+html.tpl-light.tpl-light.tpl-light body #view .week{background:transparent!important}
+html.tpl-light.tpl-light.tpl-light body #view .wday,html.tpl-light.tpl-light.tpl-light body #view .wdh{background:rgba(255,255,255,.42)!important}
+html.tpl-light.tpl-light.tpl-light body #view .pc-c:not(.pc-x){background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(110,80,200,.06)}
+/* date navigators: round white arrow buttons */
+html.tpl-light.tpl-light.tpl-light body #view .bc-nav,html.tpl-light.tpl-light.tpl-light body #view [data-pcal]{border-radius:999px!important;background:rgba(255,255,255,.85)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 3px 10px rgba(110,80,200,.14)!important;color:#5a3fcf!important}
+/* progress bars & rings: purple */
+html.tpl-light.tpl-light.tpl-light body #view .ntop-bar>i,html.tpl-light.tpl-light.tpl-light body #view .prog>i,html.tpl-light.tpl-light.tpl-light body #view .prog-bar>i,html.tpl-light.tpl-light.tpl-light body #view .pc-bar>i{background:var(--lvg)!important}
+html.tpl-light body #view#view#view#view#view .ntop .ntop-k{color:#1c1640!important}
+html.tpl-light.tpl-light.tpl-light body #view svg.cs-ring circle:last-of-type{stroke:#8b6cf0}
+/* primary buttons: purple gradient */
+html.tpl-light.tpl-light.tpl-light body #view .btn.pri,html.tpl-light.tpl-light.tpl-light body #view .btn.primary,html.tpl-light.tpl-light.tpl-light body #view .btn.solid,html.tpl-light.tpl-light.tpl-light body  .sheet .btn.pri{background:var(--lvg)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(116,84,224,.3)!important}
+/* titles navy, subtitles muted purple-grey */
+html.tpl-light.tpl-light.tpl-light body #view .dhead h1,html.tpl-light.tpl-light.tpl-light body #view .ph h2,html.tpl-light.tpl-light.tpl-light body #view .ph h3{color:#1c1640}
+html.tpl-light.tpl-light.tpl-light body #view .dhead p{color:#6b6488}
+
+html.phone.tpl-light.tpl-light.tpl-light body aside,html.phone.tpl-light.tpl-light.tpl-light body nav.bnav,html.phone.tpl-light.tpl-light.tpl-light body .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(238,232,255,.55))!important;-webkit-backdrop-filter:blur(24px) saturate(1.4)!important;backdrop-filter:blur(24px) saturate(1.4)!important;border-top:1px solid rgba(255,255,255,.9)!important;box-shadow:0 -8px 28px rgba(110,80,200,.1)!important}
+html.phone.phone.phone.phone.phone.phone.phone.phone.phone.phone.tpl-light body aside .navbtn.navbtn.navbtn.navbtn[aria-selected="true"]{clip-path:inset(5px 8px round 16px);background:rgba(139,108,240,.16)!important;background-image:none!important;border-radius:18px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)!important;color:#5a3fcf!important}
+html.phone.phone.phone.phone.phone.phone.phone.phone.phone.phone.tpl-light body aside .navbtn[aria-selected="true"] *{color:#5a3fcf!important;-webkit-text-fill-color:#5a3fcf!important}
+html.phone.phone.phone.phone.phone.phone.phone.phone.phone.phone.tpl-light body aside .navbtn[aria-selected="true"]>svg,html.phone.phone.phone.phone.phone.phone.phone.phone.phone.phone.tpl-light body aside .navbtn[aria-selected="true"]>svg *{stroke:#6a48d8!important;filter:none!important}
+
+/* empty sub-tab groups (kitchen/body hidden in launch) were taking flex-gap slots, pushing Dashboard away from Nutrition */
+html.launch.launch aside>.navgrp,html.launch.launch aside .navgrp-in{display:contents!important}
+
+/* selected tab: never a bubble - only the icon lights up (all themes) */
+html:not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn,html:not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn:is(:hover,:focus,:focus-visible){background:none!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
+html:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"],html:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]:hover{background:none!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;clip-path:none!important;outline:0!important}
+html:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]::before,html:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]::after{background:none!important;box-shadow:none!important;opacity:0!important}
+html:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]>svg{filter:drop-shadow(0 0 6px var(--c,#7b5ce6)) drop-shadow(0 0 12px var(--c,#7b5ce6))!important;color:var(--c,#7b5ce6)!important}
+html.tpl-light:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"],html.tpl-light:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"] *{color:#1c1640!important;-webkit-text-fill-color:#1c1640!important;font-weight:700!important}
+html.tpl-light:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]>svg,html.tpl-light:not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]>svg *{color:var(--c,#7b5ce6)!important;stroke:currentColor!important;-webkit-text-fill-color:initial!important}
+
+/* tasks panel: no "This week" summary row, no "Organize by" label - just the filter chips */
+html body #view .tk2-week{display:none!important}
+html body #view .tk2-org>span:first-child{display:none!important}
+
+/* task strip: one continuous dark column per group (header bottom -> next group), no gaps between/under rows */
+html body #view#view#view .tk2-list .tk2-row::after{display:none!important}
+html body #view#view#view .tk2-list .tk2-grp{position:relative}
+html body #view#view#view .tk2-list .tk2-grp:has(.tk2-row)::after{content:"";position:absolute;top:38px;bottom:-16px;left:-53px;width:60px;background:color-mix(in srgb,var(--card,#121a2c) 80%,#000);pointer-events:none;z-index:0}
+html body #view#view#view .tk2-list .tk2-grp:has(.tk2-row):last-child::after{bottom:0}
+html.tpl-light body #view#view#view .tk2-list .tk2-grp:has(.tk2-row)::after{background:#e6e1f8}
+
+/* task strip v2: ONE solid column down the whole list (top to bottom), behind the group headers - no gaps anywhere */
+html body #view#view#view .tk2-list .tk2-grp:has(.tk2-row)::after{display:none!important}
+html body #view#view#view .tk2-list::before{content:"";position:absolute;top:0;bottom:calc(-1 * var(--ptpb,0px));left:-2px;width:calc(var(--tkpl,42px) + 13px);background:color-mix(in srgb,var(--card,#121a2c) 80%,#000);pointer-events:none;z-index:1}
+html.tpl-light body #view#view#view .tk2-list::before{background:#e6e1f8}
+html body #view#view#view .tk2-list .tk2-gh{position:relative;z-index:2}
+html body #view#view#view .tk2-list .tk2-row{z-index:2}
+html body #view#view#view .tk2-list .tk2-grp{background:transparent}
+
+html:not(.tpl-light) body #view#view#view .ptp .tk2-list .tk2-gh{background:color-mix(in srgb,var(--card,#121a2c) 84%,#000)!important}
+
+html body #view#view#view .ptp .tk2-list .tk2-new{z-index:3!important}
+html.tpl-light body #view#view#view .ptp .tk2-list .tk2-gh{background:#f7f4ff!important}
+
+/* tasks panel: list column, dark strip and detail column all run to the very bottom of the panel (panel clips) - no bottom gap */
+html body #view#view#view .ptp .tk2.two .tk2-list::after{height:2000px!important}
+html body #view#view#view .tk2.two .tk2-side::after{height:2000px!important}
+html body #view#view#view .tk2-list::before{bottom:-2000px!important}
+
+/* header bars: no gaps around them - groups stack flush, first header meets the filter row */
+html body #view#view#view .ptp .tk2-list .tk2-grp{margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;opacity:1!important}
+html body #view#view#view .ptp .tk2-list .tk2-grp.g-done>.tk2-row{opacity:.7}
+
+html.phone body #view .ptp .tk2-list{--tkpl:15px}
+
+/* tree trunk runs the full height of the strip edge (edge to edge, header to header) */
+html body #view#view#view .tk2-list::before{box-shadow:inset -1.5px 0 0 rgba(255,255,255,.34)}
+html.tpl-light body #view#view#view .tk2-list::before{box-shadow:inset -1.5px 0 0 rgba(60,50,120,.3)}
+
+html body #view#view#view .ptp .tk2-list .tk2-grp>.tk2-row{border-left-color:transparent!important}
+
+html body #view#view#view#view .ptp .tk2-list .tk2-grp>.tk2-row::before{left:-2px!important;width:26px!important}
+
+/* first task touches its header bar - no gap */
+html body #view#view#view#view .ptp .tk2-list .tk2-grp>.tk2-gh+.tk2-row,html body #view#view#view#view .ptp .tk2-list .tk2-grp>.tk2-row:first-of-type{margin-top:0!important}
+html body #view#view#view#view .ptp .tk2-list .tk2-gh{margin-bottom:0!important}
+
+/* projects drag & drop */
+.pj-ghost{position:fixed!important;z-index:99999!important;pointer-events:none!important;opacity:.92;transform:scale(1.03) rotate(-1deg);box-shadow:0 14px 34px rgba(0,0,0,.35)!important;border-radius:10px;background:var(--card,#1b2338)!important;margin:0!important}
+.pj-ghost::after,.pj-ghost::before{display:none!important}
+html.pj-dragging,html.pj-dragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
+.pj-src{opacity:.35}
+html body .pj2 .pj-drop-on{outline:2px solid var(--cyan,#4cc9ff)!important;outline-offset:-2px;border-radius:8px;background:color-mix(in srgb,var(--cyan,#4cc9ff) 16%,transparent)!important}
+.pj2 .pj2-r,.pj2 .pj2-tr,.pj2 .tk2-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* projects tree: any depth */
+html body .pj2 .pj2-r.kid .pj2-sel{padding-left:calc(30px + (var(--dep,1) - 1) * 18px)!important}
+html body .pj2 .pj2-r.kid>.pj2-fold{margin-left:calc((var(--dep,1) - 1) * 18px + 4px)}
+html body .pj2 .pj2-r.kid:has(>button.pj2-fold) .pj2-sel{padding-left:6px!important}
+
+html body #view,html{overflow-anchor:none}
+
+html body #view#view#view>.scroll-keep{display:block!important;margin:0!important;padding:0!important;border:0!important;flex:none!important;pointer-events:none;background:none!important;box-shadow:none!important}
+
+/* ===== combined Tasks + Projects (workView) ===== */
+.pdetail .ptabs:not(:has([data-ptab]+[data-ptab])){display:none!important}
+html body #view#view#view#view .ptp .tkw .tk2-list .tk2-gh.pjh,html body #view#view#view#view .ptp .tkw .tk2-list .tk2-gh.pjnone{display:flex;align-items:center;gap:6px;padding-left:calc(30px + var(--dep,0) * 16px)!important;cursor:default}
+.tkw .tk2-gh .pj2-fold{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border:0;background:none;color:inherit;padding:0;cursor:pointer;opacity:.8}
+.tkw .tk2-gh .pj2-fold svg{width:14px;height:14px}
+.tkw .tk2-gh .pj2-sel{display:flex;align-items:center;gap:8px;min-width:0;flex:1;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;padding:2px 0;cursor:pointer}
+.tkw .tk2-gh .pj2-sel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkw .tk2-gh .pj2-sel svg{width:16px;height:16px;flex:none;opacity:.75}
+.tkw .tk2-gh>i{font-style:normal;font-size:12px;font-weight:700;opacity:.7}
+.tkw .tk2-gh .pjh-add{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;cursor:pointer;opacity:.75}
+.tkw .tk2-gh .pjh-add svg{width:14px;height:14px}
+.tkw .tk2-grp.on>.tk2-gh .pj2-sel{color:var(--cyan,#4cc9ff)}
+.tkw .pjnone .pjn-t{flex:1;font-weight:700;opacity:.75}
+.tkw .tk2-org .tkw-np{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.tkw .tk2-org .tkw-np svg{width:15px;height:15px}
+.tkw .tkw-pf{margin:8px 0 12px}
+.tkw .pj2.solo{display:block!important;padding:4px 0}
+.tkw .pj2.solo .pj2-rt{border:0!important;padding:0!important;margin:0!important}
+html body .tkw .pj-drop-on{outline:2px solid var(--cyan,#4cc9ff)!important;outline-offset:-2px;background:color-mix(in srgb,var(--cyan,#4cc9ff) 16%,transparent)!important}
+html.tpl-light .tkw .tk2-gh .pjh-add{border-color:rgba(110,90,190,.25);background:rgba(255,255,255,.6)}
+
+html body #view .tkw .tk2-list>.tk2-new{display:none!important}
+html body #view .tkw .tk2-row .tk2-tx small{display:none!important}
+html body #view#view .pdetail .ptabs:not(:has([data-ptab]+[data-ptab])){display:none!important}
+html body #view#view#view#view .ptp .tkw .tk2-list .tk2-grp:first-of-type .tk2-gh{padding-right:38px!important}
+
+.ptp-pj{margin:14px 0 6px}
+.ptp-pj .pj2.solo{display:block!important}
+.ptp-pj .pj2-rt{border:0!important;padding:0!important;margin:0!important}
+
+/* folder progress (moved from the top list): stats + bar on each folder in the tree */
+.tkw .tk2-gh .pjh-st{font-size:12px;font-weight:600;opacity:.7;white-space:nowrap}
+.tkw .tk2-gh .pjh-bar{position:absolute;left:calc(58px + var(--dep,0) * 16px);right:38px;bottom:5px;height:4px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;pointer-events:none}
+.tkw .tk2-gh .pjh-bar i{display:block;height:100%;background:#3ddc84;border-radius:3px}
+html.tpl-light .tkw .tk2-gh .pjh-bar{background:rgba(110,90,190,.12)}
+html body #view#view#view#view .ptp .tkw .tk2-list .tk2-gh.pjh{padding-bottom:16px!important}
+
+html body .tkw .tk2-gh .pjh-bar>i{min-width:0!important;padding:0!important;margin:0!important}
+html body .tkw .tk2-gh .pjh-bar>i[style*="width:0%"]{display:none!important}
+
+/* parent vs sub folders */
+html body #view#view#view#view .ptp .tkw .tk2-grp.par>.tk2-gh.pjh{background:color-mix(in srgb,var(--cyan,#4cc9ff) 7%,color-mix(in srgb,var(--card,#121a2c) 84%,#000))!important;padding-bottom:20px!important}
+html.tpl-light body #view#view#view#view .ptp .tkw .tk2-grp.par>.tk2-gh.pjh{background:#efeaff!important}
+.tkw .tk2-grp.par>.tk2-gh .pj2-sel{font-size:1.08em;font-weight:800}
+.tkw .tk2-grp.par>.tk2-gh .pjh-st{font-weight:800;opacity:.9}
+.tkw .tk2-grp.sub>.tk2-gh .pj2-sel{font-weight:600}
+.tkw .tk2-grp.sub>.tk2-gh .pjh-st{font-size:11px;opacity:.6}
+.tkw .tk2-gh .pjh-bar.seg{height:8px;bottom:6px;display:flex;gap:3px;background:none!important;border-radius:0}
+.tkw .tk2-gh .pjh-bar.seg>b{display:block;height:100%;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;min-width:6px}
+.tkw .tk2-gh .pjh-bar.seg>b>i{display:block;height:100%;background:#3ddc84;border-radius:4px;min-width:0!important}
+html.tpl-light .tkw .tk2-gh .pjh-bar.seg>b{background:rgba(110,90,190,.14)}
+.tkw .tk2-grp.sub>.tk2-gh .pjh-bar{height:3px;bottom:7px}
+.tkw .tk2-grp.sub>.tk2-gh .pjh-bar>i{background:color-mix(in srgb,#3ddc84 75%,#fff)}
+/* guide line from the parent down through its children */
+html body #view#view#view#view#view .ptp .tkw .tk2-grp.g-prj:not([style*="--dep:0"])>.tk2-gh{background-image:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18))!important;background-size:1.5px 100%!important;background-repeat:no-repeat!important;background-position:calc(30px + (var(--dep,1) - 1) * 16px + 10px) 0!important}
+html.tpl-light body #view#view#view#view#view .ptp .tkw .tk2-grp.g-prj:not([style*="--dep:0"])>.tk2-gh{background-image:linear-gradient(rgba(110,90,190,.3),rgba(110,90,190,.3))!important}
+html body #view .tkw .tk2-gh .pjh-bar>i[style*="width:0%"]{display:none!important}
+/* folder + menu */
+.pjm{position:fixed;z-index:99999;min-width:180px;padding:6px;border-radius:12px;background:var(--card,#1b2338);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.4);display:flex;flex-direction:column}
+.pjm-i{all:unset;box-sizing:border-box;padding:10px 12px;border-radius:8px;font:600 14px/1.2 inherit;color:var(--fg,#e8ecf5);cursor:pointer}
+.pjm-i:hover{background:rgba(255,255,255,.07)}
+.pjm-i.del{color:#ff6b7a}
+html.tpl-light .pjm{background:rgba(255,255,255,.96);border-color:rgba(110,90,190,.18);box-shadow:0 14px 34px rgba(80,60,160,.18)}
+html.tpl-light .pjm-i{color:#1c1640}
+html.tpl-light .pjm-i:hover{background:rgba(139,108,240,.1)}
+
+html body #view .tkw .tk2-gh .pjh-bar.seg>b>i[style*="width:0%"]{display:none!important}
+html body #view .tkw .tk2-gh .pjh-bar.seg>b>i{padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}
+
+/* ===== projects as to-do rows (v1164) ===== */
+html body #view#view#view#view .ptp .tkw .tk2-list .pjrow{display:flex!important;align-items:center;gap:6px;padding:8px 10px 14px calc(14px + var(--dep,0) * 20px)!important;min-height:44px!important;background:transparent}
+html body #view#view#view#view .ptp .tkw .tk2-list .pjrow::before{width:calc(12px + var(--dep,0) * 20px)!important}
+html body #view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin{padding-left:calc(var(--dep,1) * 20px)!important}
+html body #view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin::before{width:calc(26px + var(--dep,1) * 20px)!important}
+.tkw .pjrow .pj2-fold{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border:0;background:none;color:inherit;padding:0;cursor:pointer;opacity:.8}
+.tkw .pjrow .pj2-fold svg{width:14px;height:14px}
+.tkw .pjrow .pj2-sel{display:flex;align-items:center;gap:8px;min-width:0;flex:1;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:2px 0;cursor:pointer}
+.tkw .pjrow .pj2-sel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkw .pjrow .pj2-sel svg{width:16px;height:16px;flex:none;opacity:.75}
+.tkw .pjrow .pjh-add{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;cursor:pointer;opacity:.75}
+.tkw .pjrow .pjh-add svg{width:14px;height:14px}
+.tkw .pjrow .pjh-st{font-size:12px;font-weight:600;opacity:.7;white-space:nowrap}
+.tkw .pjrow.par .pj2-sel{font-weight:800;font-size:1.04em}
+.tkw .pjrow.par .pjh-st{font-weight:800;opacity:.9}
+.tkw .pjrow.sub .pj2-sel{font-weight:600}
+.tkw .pjrow .pjh-bar{position:absolute;left:calc(44px + var(--dep,0) * 20px);right:46px;bottom:6px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;pointer-events:none}
+.tkw .pjrow .pjh-bar>i{display:block;height:100%;background:color-mix(in srgb,#3ddc84 75%,#fff);border-radius:3px;min-width:0!important}
+.tkw .pjrow .pjh-bar.seg{height:6px;bottom:5px;display:flex;gap:3px;background:none!important;overflow:visible}
+.tkw .pjrow .pjh-bar.seg>b{display:block;height:100%;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;min-width:6px}
+.tkw .pjrow .pjh-bar.seg>b>i{display:block;height:100%;background:#3ddc84;border-radius:4px;min-width:0!important;padding:0!important;margin:0!important}
+.tkw .pjrow .pjh-bar i[style*="width:0%"]{display:none!important}
+html.tpl-light .tkw .pjrow .pjh-bar,html.tpl-light .tkw .pjrow .pjh-bar.seg>b{background:rgba(110,90,190,.13)}
+html.tpl-light .tkw .pjrow .pjh-bar.seg{background:none!important}
+html.tpl-light .tkw .pjrow .pjh-add{border-color:rgba(110,90,190,.25);background:rgba(255,255,255,.6)}
+.tkw .g-pjs>.tk2-gh>i,.tkw .pjnone>i{font-style:normal}
+html body #view#view#view#view .ptp .tkw .tk2-list .tk2-gh.pjnone{display:flex;align-items:center;gap:8px}
+.tkw .pjnone .pjh-add{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;cursor:pointer;opacity:.75;margin-left:auto}
+.tkw .pjnone .pjh-add svg{width:14px;height:14px}
+html.tpl-light .tkw .pjnone .pjh-add{border-color:rgba(110,90,190,.25);background:rgba(255,255,255,.6)}
+
+html body #view#view#view#view .tk2-list .tkw .pjrow>.pjh-bar,html body #view#view#view#view .tkw .tk2-list .pjrow>.pjh-bar{height:3px!important;padding:0!important;margin:0!important;border:0!important;min-height:0!important}
+html body #view#view#view#view .tkw .tk2-list .pjrow>.pjh-bar.seg{height:6px!important}
+html body #view#view .tkw .pjrow>.pjh-bar.seg>b{display:block!important;height:100%!important;padding:0!important;margin:0!important}
+html body #view#view .tkw .pjrow>.pjh-bar>i,html body #view#view .tkw .pjrow>.pjh-bar.seg>b>i{display:block;height:100%!important;padding:0!important;margin:0!important}
+html body #view#view .tkw .pjrow>.pjh-bar i[style*="width:0%"]{display:none!important}
+
+html body #view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin{padding-left:calc(16px + var(--dep,1) * 24px)!important}
+html body #view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin::before{width:calc(25px + var(--dep,1) * 24px)!important}
+
+/* compact tree (v1165): folder rows as tight as task rows */
+html body #view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow{min-height:30px!important;padding-top:3px!important;padding-bottom:9px!important;gap:4px!important}
+html body #view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>*{padding-top:0!important;padding-bottom:0!important}
+html body #view#view#view#view .tkw .tk2-list .pjrow>.pjh-bar{bottom:4px!important}
+html body #view#view#view#view .tkw .tk2-list .pjrow>.pjh-bar.seg{height:4px!important;bottom:3px!important}
+.tkw .pjrow .pj2-sel{padding:0!important;gap:6px!important;font-size:.95em}
+.tkw .pjrow.par .pj2-sel{font-size:1em!important}
+.tkw .pjrow .pj2-sel svg{width:14px!important;height:14px!important}
+.tkw .pjrow .pj2-fold{width:18px!important;height:18px!important}
+.tkw .pjrow .pjh-add,.tkw .pjnone .pjh-add{width:22px!important;height:22px!important;border-radius:6px!important}
+.tkw .pjrow .pjh-add svg,.tkw .pjnone .pjh-add svg{width:12px!important;height:12px!important}
+.tkw .pjrow .pjh-st{font-size:11px!important}
+html body #view#view#view#view#view .ptp .tkw .tk2-list .tk2-gh{padding-top:7px!important;padding-bottom:7px!important}
+
+/* even more compact: the bar sits inline next to the stats - folder rows are task-row height */
+html body #view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow{padding-bottom:3px!important;min-height:28px!important}
+html body #view#view#view#view#view .tkw .tk2-list .pjrow>.pjh-bar{position:static!important;order:2;flex:none!important;width:64px!important;left:auto!important;right:auto!important;bottom:auto!important;align-self:center}
+html body #view#view#view#view#view .tkw .tk2-list .pjrow>.pjh-bar.seg{width:84px!important}
+.tkw .pjrow>.pjh-st{order:3}
+.tkw .pjrow>.pjh-add{order:4}
+
+html body #view#view#view#view .tkw .tk2-list .pjrow .pj2-sel,html body #view#view#view#view .tkw .tk2-list .pjrow .pj2-fold,html body #view#view#view#view .tkw .tk2-list .pjrow .pjh-add{min-height:0!important}
+html body #view#view#view#view .tkw .tk2-list .pjrow .pj2-sel{height:24px!important}
+html body #view#view#view#view#view .tkw .tk2-list .pjrow>.pjh-bar{width:48px!important}
+html body #view#view#view#view#view .tkw .tk2-list .pjrow>.pjh-bar.seg{width:64px!important}
+
+/* no tree lines - rows sit right against the strip (v1166) */
+html body #view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row::before{display:none!important}
+html body #view#view#view#view#view#view .ptp .tkw .tk2-list::before{box-shadow:none!important}
+html body #view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row:not(.pjrow):not(.tkin){padding-left:8px!important}
+html body #view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin{padding-left:calc(8px + var(--dep,1) * 16px)!important}
+html body #view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow{padding-left:calc(6px + var(--dep,0) * 16px)!important}
+
+/* task marker: small rounded square instead of the big circle (v1167) */
+html body #view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic{width:14px!important;height:14px!important;min-width:14px!important;flex:none!important;display:inline-grid!important;place-items:center;margin-right:4px}
+html body #view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic>svg{display:none!important}
+html body #view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic::before{content:"";width:12px;height:12px;border-radius:4px;box-sizing:border-box;border:1.75px solid rgba(255,255,255,.45);transition:transform .15s}
+html body #view#view#view#view .tkw .tk2-row.b-today .tk2-ic::before{border-color:var(--cyan,#4cc9ff)}
+html body #view#view#view#view .tkw .tk2-row.b-up .tk2-ic::before{border-style:dashed}
+html body #view#view#view#view .tkw .tk2-row.b-prog .tk2-ic::before{border-color:#ffb547;background:linear-gradient(135deg,#ffb547 50%,transparent 50%)}
+html body #view#view#view#view .tkw .tk2-row.b-overdue .tk2-ic::before{border-color:#ff5d6c;background:rgba(255,93,108,.18)}
+html body #view#view#view#view .tkw .tk2-row.b-done .tk2-ic::before{border-color:#3ddc84;background:#3ddc84 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3l2.2 2.1 4.6-4.8' fill='none' stroke='%23062b16' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+html body #view#view#view#view .tkw .tk2-row:hover .tk2-ic::before{transform:scale(1.12)}
+html.tpl-light body #view#view#view#view .tkw .tk2-row:not(.b-rem):not(.b-today):not(.b-prog):not(.b-overdue):not(.b-done) .tk2-ic::before{border-color:rgba(60,50,120,.45)}
+html.tpl-light body #view#view#view#view .tkw .tk2-row.b-today .tk2-ic::before{border-color:#7b5ce6}
+
+/* square smaller + right next to the name (v1168) */
+html body #view#view#view#view#view .tkw .tk2-row .tk2-main{gap:6px!important;column-gap:6px!important}
+html body #view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic{width:10px!important;height:10px!important;min-width:10px!important;margin:0!important;padding:0!important}
+html body #view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic::before{width:10px!important;height:10px!important;border-radius:3px!important;border-width:1.5px!important}
+html body #view#view#view#view#view .tkw .tk2-row .tk2-tx{margin-left:0!important;padding-left:0!important}
+
+/* v1169: same text size for tasks and folders; bars back UNDER the folder name (still compact) */
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row .tk2-tx b{font-size:14.5px!important;font-weight:600!important}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow .pj2-sel{font-size:14.5px!important;font-weight:600!important}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.par .pj2-sel{font-size:14.5px!important;font-weight:800!important}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow{padding-bottom:9px!important;position:relative!important}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pjh-bar{position:absolute!important;order:0;left:calc(48px + var(--dep,0) * 16px)!important;right:96px!important;width:auto!important;bottom:4px!important}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pjh-bar.seg{width:auto!important;bottom:3px!important}
+
+/* v1170: no checkbox next to tasks (mark done in the task panel) */
+html body #view#view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic{display:none!important}
+
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin{padding-left:calc(28px + var(--dep,1) * 16px)!important}
+
+/* v1172: folder rows = arrow + name + bar only; tap the name to rename */
+.tkw .pjrow .pjr-in{flex:1;min-width:0;height:24px;font:inherit;font-size:14.5px;font-weight:700;color:inherit;background:rgba(255,255,255,.06);border:1px solid var(--cyan,#4cc9ff);border-radius:6px;padding:0 8px;outline:0}
+html.tpl-light .tkw .pjrow .pjr-in{background:#fff;border-color:#8b6cf0;color:#1c1640}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pjh-bar{right:16px!important}
+.tkw .tk2-org .tkw-nt{margin-left:0}
+.tkw .tk2-org .tkw-nt svg{width:14px;height:14px}
+.tkw .tk2-org{gap:8px}
+
+/* swipe-to-delete on folder rows */
+html body .tkw .pjrow{touch-action:pan-y;overflow:hidden}
+.tkw .pjrow .pjr-del{position:absolute;top:0;bottom:0;right:0;width:84px;border:0;border-radius:0;background:#ff4d5e;color:#fff;font:700 13px/1 inherit;cursor:pointer;transform:translateX(100%);transition:transform .18s ease;z-index:3;min-height:0!important;padding:0!important}
+.tkw .pjrow.swiped .pjr-del{transform:translateX(0)}
+.tkw .pjrow.swiping .pjr-del{transition:none;transform:translateX(calc(100% + var(--swx,0px) * 84 / 96 * 1))}
+.tkw .pjrow.swiped>*:not(.pjr-del),.tkw .pjrow.swiping>*:not(.pjr-del){transition:transform .18s ease}
+.tkw .pjrow.swiped>*:not(.pjr-del){transform:translateX(-84px)}
+.tkw .pjrow.swiping>*:not(.pjr-del){transition:none;transform:translateX(var(--swx,0px))}
+
+.tkw .pjrow .pjr-img{width:18px;height:18px;border-radius:5px;object-fit:cover;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+html.tpl-light .tkw .pjrow .pjr-img{box-shadow:0 0 0 1px rgba(60,50,120,.15)}
+
+html body .tkw .pjrow,html body .tkw .pjrow *,html body .tkw .tk2-row,html body .tkw .tk2-row *{-webkit-touch-callout:none!important;-webkit-user-drag:none!important;-webkit-user-select:none!important;user-select:none!important}
+html body .tkw .pjrow .pjr-in{-webkit-user-select:text!important;user-select:text!important}
+
+/* v1175: open/close arrow moved to the right end (small, subtle); icon/picture bigger and centred */
+html body #view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow{align-items:center!important}
+html body #view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pj2-fold{order:9;margin-left:auto;width:20px!important;height:20px!important;opacity:.35}
+html body #view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>span.pj2-fold{visibility:hidden}
+html body #view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pj2-fold svg{width:12px!important;height:12px!important}
+html body #view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow .pj2-sel{align-items:center!important;height:26px!important}
+html body #view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow .pj2-sel svg{width:20px!important;height:20px!important;display:block}
+html body #view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow .pjr-img{width:24px!important;height:24px!important;border-radius:6px!important;display:block;object-fit:cover;object-position:center;margin:0!important}
+html body #view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pjh-bar{left:calc(36px + var(--dep,0) * 18px)!important;right:34px!important}
+html body #view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow{padding-left:calc(8px + var(--dep,0) * 18px)!important}
+html body #view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin{padding-left:calc(8px + var(--dep,1) * 18px)!important}
+
+/* v1176: one exact grid - every item at the same depth starts its NAME on the same line; icon box 22px for folder icon and picture; bar starts exactly under the name */
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow .pj2-sel{gap:6px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow .pj2-sel>svg{width:22px!important;height:20px!important;flex:none}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow .pj2-sel>img.pjr-img{width:22px!important;height:22px!important;flex:none}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pjh-bar{left:calc(36px + var(--dep,0) * 18px)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin{padding-left:calc(26.1px + var(--dep,1) * 18px)!important}
+
+/* folder picture as the whole row's background: same picture, blurred + stretched */
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.bgpic{isolation:isolate}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.bgpic::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;left:0!important;width:auto!important;height:auto!important;background:var(--pjbg) center/cover no-repeat!important;filter:blur(10px) brightness(.5) saturate(1.2);transform:scale(1.25);z-index:-1!important;pointer-events:none;border:0!important;opacity:1!important}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.bgpic>*:not(.pjr-del){position:relative;z-index:1}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.bgpic>.pjh-bar{position:absolute!important}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.bgpic .pj2-sel,html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.bgpic .pj2-fold{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.bgpic>.pj2-fold{opacity:.7}
+html.tpl-light body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.bgpic::after{filter:blur(10px) brightness(.62) saturate(1.15)}
+
+/* folder picture/icon sits lower: centred on the whole row (name + bar), clear of the bar */
+html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow .pj2-sel>svg,html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow .pj2-sel>img.pjr-img{transform:translateY(3px)}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.bgpic .pj2-sel>span{color:#fff!important}
+
+.tkw .tk2-row.pj-anim{transition:height .2s ease,opacity .18s ease,padding .2s ease!important}
+/* Projects and General tasks: fixed height, scroll inside */
+html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-pjs{height:360px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none{height:190px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none>.tk2-gh{position:sticky;top:0;z-index:4}
+html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-pjs{height:320px}
+html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none{height:170px}
+
+html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none{height:auto!important;overflow:visible!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none>.g-none-b{height:160px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none>.g-none-b{height:140px}
+
+/* task rows with the folder picture as background */
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic{isolation:isolate;overflow:hidden}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;left:0!important;width:auto!important;height:auto!important;background:var(--pjbg) center/cover no-repeat!important;filter:blur(10px) brightness(.42) saturate(1.2);transform:scale(1.25);z-index:-1!important;pointer-events:none;border:0!important;opacity:1!important}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic>*{position:relative;z-index:1}
+html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic .tk2-tx b,html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic .tk2-main,html body #view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic .tk2-att{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+
+html body #view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row.tkin.bgpic.b-done .tk2-tx b{text-decoration:line-through!important;text-decoration-color:rgba(255,255,255,.7)!important;opacity:.75}
+
+/* v1183: rows (and their picture backgrounds) run to the right edge; left band stays; picture fades into the band */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-pjs,html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none>.g-none-b{margin-right:-38px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-pjs>.tk2-row,html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list >.g-none>.g-none-b>.tk2-row{padding-right:48px!important;margin-right:0!important;border-radius:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .bgpic::after{-webkit-mask-image:none;mask-image:none;transform:scale(1.3)!important;inset:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pjh-bar{right:72px!important}
+
+/* dark shadow on the left end of picture rows (instead of the light fade) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .bgpic::before{content:""!important;display:block!important;position:absolute!important;top:0!important;bottom:0!important;left:0!important;width:38%!important;height:auto!important;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,0))!important;z-index:0!important;pointer-events:none;border:0!important;box-shadow:none!important;opacity:1!important}
+
+/* passion rows: picture + optional blurred background with dark left shadow */
+.plrow .pl-img{width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:8px;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic{position:relative;isolation:isolate;overflow:hidden}
+html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic::after{content:"";position:absolute;inset:0;background:var(--pjbg) center/cover no-repeat;filter:blur(10px) brightness(.5) saturate(1.2);transform:scale(1.3);z-index:-2;pointer-events:none}
+html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic::before{content:""!important;position:absolute!important;top:0!important;bottom:0!important;left:0!important;width:45%!important;height:auto!important;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,0))!important;z-index:-1!important;pointer-events:none;border:0!important;box-shadow:none!important;opacity:1!important;display:block!important}
+html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic,html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic .m,html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic .m *,html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic .hrs b{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic .m small{color:rgba(255,255,255,.8)!important}
+.plrow,.plrow *{-webkit-touch-callout:none}
+
+/* v1186: picture-background passion rows keep their full height (no squash) and keep the category stripe */
+html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic{overflow:visible!important;clip-path:inset(0 round 9px)}   /* clip the picture without overflow:hidden (that let the grid squash the row) */
+html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic.has-cc::before{box-shadow:inset 6px 0 0 var(--catc)!important}
+html body #view#view#view#view#view#view#view#view#view#view .plrow.bgpic.on::before{background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,0))!important}
+html body #view#view#view#view#view#view#view#view#view#view .pleft .plrow.bgpic::after{display:block!important}
+html body #view#view#view#view#view#view#view#view#view#view .pleft .plrow.bgpic::before{display:block!important}
+
+/* v1187: passion picture sits inline with the name - row height unchanged */
+html body #view#view#view#view .plrow .pl-img{width:1em!important;height:1em!important;margin:0 6px 0 0!important;vertical-align:-0.15em!important;display:inline-block!important;border-radius:4px!important}
+html body #view#view#view#view .plrow .m>div:first-child{white-space:nowrap}
+
+
+
+/* selected passion: faint gold highlight (visible on picture rows too) */
+html body #view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on,html body #view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on.has-cc,html body #view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on.bgpic{outline:1.5px solid rgba(255,196,64,.55)!important;outline-offset:-1.5px;background-color:rgba(255,196,64,.08)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on.has-cc{box-shadow:inset 6px 0 0 var(--catc),inset 0 0 0 100vmax rgba(255,196,64,.06)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on.bgpic::before{box-shadow:inset 0 0 0 100vmax rgba(255,196,64,.12)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on.bgpic.has-cc::before{box-shadow:inset 6px 0 0 var(--catc),inset 0 0 0 100vmax rgba(255,196,64,.12)!important}
+html.tpl-light body #view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on{outline-color:rgba(214,158,20,.6)!important;background-color:rgba(255,196,64,.12)!important}
+
+
+/* v1190: Passions list (left panel) scrolls up/down only - never sideways */
+html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft,html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .plist,html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .pl-cats,html body #view#view#view#view#view#view#view#view#view#view#view#view .psum{overflow-x:clip!important;overscroll-behavior-x:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .plist{overflow-y:auto!important;touch-action:pan-y}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow{max-width:100%;min-width:0}

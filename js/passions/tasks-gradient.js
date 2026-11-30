@@ -1,0 +1,3 @@
+/* tasks panel gradient: each top slice gets its offset inside one shared gradient */
+(()=>{const run=()=>{document.querySelectorAll(".panel.ptp").forEach(pn=>{const ks=[...pn.children].filter(k=>k.matches(".ptp-name,.ptp-prog,.pd-hero"));if(!ks.length)return;const t0=ks[0].offsetTop,last=ks[ks.length-1],H=last.offsetTop+last.offsetHeight-t0;ks.forEach(k=>{k.style.setProperty("--gy",(t0-k.offsetTop)+"px");k.style.setProperty("--gh",H+"px")})})};
+const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go,200);new MutationObserver(()=>requestAnimationFrame(run)).observe(v,{childList:true,subtree:true});addEventListener("resize",run);run()};go()})();

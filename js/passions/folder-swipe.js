@@ -1,0 +1,12 @@
+/* swipe a folder left -> Delete button (the universal way); tap Delete to remove, tap anywhere else to close */
+(function(){let sw=null,openRow=null;const close=()=>{if(openRow){openRow.classList.remove("swiped");openRow=null}window.__pjSwipeOpen=false};
+  addEventListener("pointerdown",e=>{const r=e.target.closest&&e.target.closest(".tkw .pjrow");if(openRow&&(!r||r!==openRow)&&!(e.target.closest&&e.target.closest(".pjr-del"))){close()}
+    if(!r||e.pointerType==="mouse"||e.target.closest(".pjr-in,.pjr-del"))return;sw={r,x:e.clientX,y:e.clientY,dx:0,lock:null}},true);
+  addEventListener("pointermove",e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(!sw.lock){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3)sw.lock="x";else if(Math.abs(dy)>10){sw=null;return}}if(sw&&sw.lock==="x"){sw.dx=dx;sw.r.style.setProperty("--swx",Math.max(-96,Math.min(0,dx+(sw.r.classList.contains("swiped")?-84:0)))+"px");sw.r.classList.add("swiping")}},true);
+  const up=()=>{if(!sw)return;const r=sw.r,dx=sw.dx,was=r.classList.contains("swiped");r.classList.remove("swiping");r.style.removeProperty("--swx");if(sw.lock==="x"){window.__pjSwipeOpen=true;setTimeout(()=>{window.__pjSwipeOpen=!!openRow},350);if((!was&&dx<-40)||(was&&dx<20)){close();r.classList.add("swiped");openRow=r;window.__pjSwipeOpen=true}else close()}sw=null};
+  addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true);
+  addEventListener("click",e=>{const d=e.target.closest&&e.target.closest("[data-pjdel]");if(!d){if(openRow&&!e.target.closest(".pjrow.swiped")){close()}else if(openRow&&e.target.closest(".pjrow.swiped")){e.preventDefault();e.stopPropagation();close()}return}
+    e.preventDefault();e.stopPropagation();const id=d.dataset.pjdel,x=prjById(id);close();if(!x)return;if(!confirm("Delete \""+x.title+"\"? Its tasks and sub-folders move up one level."))return;const b=document.createElement("button");b.dataset.delprj=id;b.dataset.armed="1";b.style.display="none";(document.getElementById("view")||document.body).appendChild(b);b.click();b.remove()},true);
+  /* mouse / trackpad users: right-click a folder for the same Delete */
+  addEventListener("contextmenu",e=>{const r=e.target.closest&&e.target.closest(".tkw .pjrow");if(!r)return;e.preventDefault();close();const b=r.querySelector("[data-pjsel]");b&&window.pjHoldMenu&&pjHoldMenu(b.dataset.pjsel,r)},true);
+})();
