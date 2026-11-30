@@ -1,3 +1,6 @@
+/* AUTO-BUILT from src/ by build.py — edit the files in src/, then run: python3 build.py */
+
+/* ===== src/core/state.js ===== */
 
 /* ---------- state + storage (same data shape as before, so saved logs carry over) ---------- */
 const EMPTY=()=>({goals:{kcal:2000,protein:130,weight:null,unit:"lb",len:"in"},meals:[],weights:[],meas:[],workouts:[],passions:[],sessions:[],events:[],projects:[],profile:{figure:"woman"}});
@@ -77,6 +80,8 @@ function applyPrefs(){try{const P=data.prefs||{},L=localStorage;
   if(P.splash){if(L.getItem("aot-splash")!==P.splash)L.setItem("aot-splash",P.splash)}else{const v=L.getItem("aot-splash");if(v)data.prefs=Object.assign({},data.prefs,{splash:v})}
   if(P.sound){if(L.getItem("aot-sound")!==P.sound)L.setItem("aot-sound",P.sound)}else{const v=L.getItem("aot-sound");if(v)data.prefs=Object.assign({},data.prefs,{sound:v})}}catch(e){}}
 applyPrefs();
+
+/* ===== src/core/sync.js ===== */
 /* ---------- account sync (Supabase) ---------- */
 const CFG=window.AOT_CONFIG||{};
 const sb=(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase&&supabase.createClient)?supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"aot-auth"}}):null;
@@ -173,6 +178,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
   else if(t.id==="exportBtn"){bkExport();return}
   else if(t.id==="exportBtnOld"){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download="assontrack-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Backup downloaded")}
 });
+
+/* ===== src/core/backup.js ===== */
 /* ---------- full backup file (.aotbackup): everything on this device in one file ----------
    layout: "AOTBACKUP1\n" + header length + "\n" + header JSON + the raw bytes of each file, one after another */
 const BK_DBS=[["aot-media","f"],["aot-audio","f"],["aot-models","m"]];
@@ -224,6 +231,8 @@ if(sb){
   setInterval(async()=>{try{if(document.visibilityState!=="visible"||!sb||!sbUser||pulling||writing||pending)return;const {data:r,error}=await sb.from("trackers").select("rev:data->_rev").eq("user_id",sbUser.id).maybeSingle();if(error||!r)return;const rv=+r.rev||0;if(rv!==((syncBase&&syncBase._rev)||0))pull()}catch(_){}},4000);
 }
 
+
+/* ===== src/core/demo.js ===== */
 /* ---------- demo data (shown only until you log something) ---------- */
 function makeDemo(){
   const d=EMPTY();d.goals.weight=150;
@@ -240,6 +249,8 @@ function makeDemo(){
   return d;
 }
 const DEMO=makeDemo();
+
+/* ===== src/core/preview.js ===== */
 /* ---------- preview: no account? look around with a full set of sample data, exactly like a member would see it. Nothing is saved ---------- */
 function makePreview(){const d=makeDemo(),now=Date.now(),ago=n=>dayStr(n),T=today(),dw=x=>(new Date(x+"T12:00").getDay()+6)%7,   /* slot days count from Monday = 0, like dayIdx */from=ago(35),cr=+new Date(from+"T08:00");
   d.profile=Object.assign({},d.profile,{name:"Alex"});
@@ -266,6 +277,8 @@ document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("[
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-pvx]");if(!t)return;e.preventDefault();exitPreview();if(typeof showAuth==="function")showAuth("up")},true);
 const D=()=>demoOn()?DEMO:data;
 
+
+/* ===== src/core/scoring.js ===== */
 /* ---------- scoring ---------- */
 const PTS_PER_HOUR=10,WEEK_BONUS=50,PTS_PER_LEVEL=500;
 function weekKey(d){const x=new Date(d+"T12:00");x.setDate(x.getDate()-x.getDay());return ymd(x)}   /* weeks start Sunday (was Monday) */
@@ -283,6 +296,8 @@ function streak(d){const days=new Set(d.sessions.map(s=>s.d));let n=0,x=new Date
 const byDate=a=>[...a].sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:(p.at||0)-(q.at||0));
 const PAL=["var(--cyan)","var(--magenta)","var(--violet)","var(--amber)","var(--lime)"];
 
+
+/* ===== src/ui/charts.js ===== */
 /* ---------- charts ---------- */
 const AX=`font-family="Inter,sans-serif" font-size="10.5" fill="#7b89bb"`;
 function lineChart(points,color="#4cc9ff"){
@@ -346,6 +361,8 @@ const ICON={
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const del=(k,id)=>demoOn()?"":`<button class="x" data-del="${k}:${id}" aria-label="Delete">×</button>`;
 
+
+/* ===== src/app/views.js ===== */
 /* ---------- views ---------- */
 function banner(){
   return (demoOn()?`<div class="banner"><b>Demo data</b><span>This is sample data so you can see how it looks. Log anything and it switches to your own numbers.</span><button class="pill" data-demo-off>Start fresh</button></div>`:"")
@@ -812,6 +829,8 @@ function flPlace(){const sh=document.querySelector(".fl-sheet"),H=document.docum
   sh.style.cssText=`inset:auto;top:${-R.top/k}px;left:${-R.left/k}px;width:${innerWidth/k}px;height:${innerHeight/k}px`}
 (function(){const r0=window.render;if(typeof r0==="function"){window.render=function(){const o=r0.apply(this,arguments);try{flPlace()}catch(_){}return o};try{render=window.render}catch(_){}}
   addEventListener("resize",()=>{try{flPlace()}catch(_){}});const v=document.getElementById("view");if(v)new MutationObserver(()=>{try{flPlace()}catch(_){}}).observe(v,{childList:true})})();
+
+/* ===== src/nutrition/day.js ===== */
 /* ---------- nutrition: day picker, meals as sections, quick re-log, water, donut, calculator ---------- */
 const NMC={Breakfast:"#ffd166",Lunch:"#3ddc84",Dinner:"#7c8cff",Snack:"#ff6fb5"};
 let nwOff=0,nDay=null,nWk=0,nDon="meal",nEdit=null,nDrag=null,nHeld=null,nCmT=null,nHoldT=null;
@@ -824,6 +843,8 @@ const nMacK=m=>({p:(+m.protein||0)*4,c:(+m.carbs||0)*4,f:(+m.fat||0)*9});
 function nUsual(){const seen={},out=[];[...D().meals].sort((a,b)=>a.d<b.d?1:-1).forEach(m=>{const k=(m.name||"").toLowerCase();if(!k||k==="daily total")return;if(!seen[k]){seen[k]={m,n:0};out.push(seen[k])}seen[k].n++});return out.sort((a,b)=>b.n-a.n).slice(0,10).map(x=>x.m)}
 function nLogCopy(m,type,ds){const c={id:uid(),d:ds||nD(),img:m.img||"",name:m.name,type:type||m.type||mealNow(),kcal:+m.kcal||0,protein:+m.protein||0,carbs:+m.carbs||0,fat:+m.fat||0,fiber:+m.fiber||0};if(m.fid)c.fid=m.fid;data.meals.push(c);return c}
 /* week strip + donut */
+
+/* ===== src/nutrition/usuals.js ===== */
 /* ---------- usuals: go-to foods and drinks, saved exactly as ordered, in groups ---------- */
 const UPAL=["#ffd166","#3ddc84","#7c8cff","#ff6fb5","#4cc9ff","#b48cff","#ff8a4c","#2ee6c5"];
 let usPick=null,usEdit=null,usAt=0,usAdd=null;
@@ -1292,6 +1313,8 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
   const nv=id=>{const el=$(id),m=el&&String(el.value).replace(/,/g,"").match(/\d+(\.\d+)?/);return m?Math.round(+m[0]):null},k=nv("#tgK"),pr=nv("#tgP");if(k==null||k<500||k>10000){toast("Enter a calorie target between 500 and 10,000");return}if(pr!=null&&pr>600){toast("That protein target doesn't look right");return}
   kLimSet(nD(),k);if(pr!=null)data.goals.protein=pr;tgEdit=false;render();save();toast("Targets saved")},true);
 
+
+/* ===== src/nutrition/foods.js ===== */
 /* ---------- nutrition: my foods, recipes, food database, barcode ---------- */
 const BASEFOODS=`Chicken breast, cooked|165|31|0|3.6|120|1 breast
 Chicken thigh, cooked|209|26|0|10.9|100|1 thigh
@@ -2136,6 +2159,8 @@ function vBody(){
      <div class="rows wlog"><form class="r wnew" id="wForm" style="--c:var(--violet)"><span class="dot"></span><div class="m"><label class="wd" title="Change the date"><span id="wDateTxt">${fmtDate(today())}</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input id="wDate" type="date" value="${today()}" max="${today()}" required aria-label="Date"></label></div><div class="v"><input id="wVal" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Weight in ${g.unit}"> ${g.unit}</div><button class="x wok" aria-label="Save weight" title="Save"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>${W.length?[...W].reverse().slice(0,30).map(p=>`<div class="r${wFlash===p.id&&Date.now()-wSavedAt<2500?" wflash":""}" style="--c:var(--violet)"><span class="dot"></span><div class="m"><div>${fmtDate(p.d)}${p.at&&W.filter(x=>x.d===p.d).length>1?`<small style="display:inline;margin-left:8px;color:var(--muted)">${new Date(p.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</small>`:""}</div></div><div class="v">${p.v} ${g.unit}</div>${del("weights",p.id)}</div>`).join(""):`<div class="empty">No weigh-ins yet</div>`}</div></div>
    </div></div>${weightTrend(d)}`;
 }
+
+/* ===== src/training/log.js ===== */
 /* ---------- training: a weekly goal, a quick log that remembers your last numbers, and progress over time ---------- */
 let trEdit=false,trFlash=null,trFlashAt=0;
 const trKey=n=>String(n||"").trim().toLowerCase();
@@ -2229,6 +2254,8 @@ function trProgress(d,T){const u=d.goals.unit,W=T.weeks,mx=Math.max(1,...W.map(x
     ${W.some(x=>x.v||x.n)?`<svg class="wtr-svg" viewBox="0 0 600 176" role="img" aria-label="Weight lifted per week, last 8 weeks">${grid}${bars}</svg><p class="note" style="margin:6px 0 0">Bars are the total weight you lifted each week. Green means you hit your ${G}-day goal that week.</p>`:`<div class="empty">Your graph starts with your first workout</div>`}
     ${B.length?`<div class="ph" style="margin-top:16px"><span>Personal bests</span><i>heaviest load</i></div><div class="rows tr-best">${B.map(b=>`<div class="r" style="--c:#3ddc84"><span class="dot"></span><div class="m"><div>${esc(b.name)}</div><small>${fmtDate(b.d)} · ${exS(b)}</small></div><div class="v">${b.kg} ${u}<small>next: ${trNext(d,b)} ${u}</small></div></div>`).join("")}</div>`:""}</div>`}
 
+
+/* ===== src/training/muscle-map.js ===== */
 /* ---------- muscle map: front and back body, each muscle coloured ---------- */
 /* the standard gym muscle groups (as used by StrengthLog, MuscleWiki and most training apps) */
 const MUS=[["chest","Chest"],["frontdelts","Front delts"],["sidedelts","Side delts"],["reardelts","Rear delts"],["biceps","Biceps"],["triceps","Triceps"],["forearms","Forearms"],["abs","Abs"],["obliques","Obliques"],["traps","Traps"],["upperback","Upper back"],["lats","Lats"],["lowerback","Lower back"],["glutes","Glutes"],["abductors","Abductors"],["adductors","Adductors"],["quads","Quads"],["hamstrings","Hamstrings"],["calves","Calves"]];
@@ -2665,6 +2692,8 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     d.plans=d.plans||[];const pl={id:tPlan.id||uid(),name:nm,ex,mus:tPlan.mus,cats:(tPlan.cats||[]).slice(),subs:{}};if((tPlan.days||[]).length)pl.days=tPlan.days.slice().sort();pl.cats.forEach(c=>{const v=(tPlan.subs||{})[c];if(v)pl.subs[c]=v});tpCatAdd=false;tpSubAdd="";tpCatDel="";tpAsk="";const i=d.plans.findIndex(x=>x.id===pl.id);if(i>=0)d.plans[i]=pl;else d.plans.push(pl);if(keep){tPlan.id=pl.id;tPlan.name=nm;toast("Changes applied");render();save();return}tPlan=null;tpSel=-1;tpMultiOn=false;tpMulti=null;tpDelAsk=false;toast(nm+" saved");render();save();return}
   if(t.dataset.plog){const pl=(d.plans||[]).find(x=>x.id===t.dataset.plog);if(!pl)return;let first=null;pl.ex.forEach(e=>{const last=trLast(d,e.name),n={id:uid(),d:today(),name:e.name,sets:e.sets,reps:e.reps,kg:last?last.kg:null,plan:pl.id};if(e.unit==="s")n.unit="s";first=first||n.id;d.workouts.push(n)});trFlash=first;trFlashAt=Date.now();toast(pl.name+" logged · "+pl.ex.length+" exercise"+(pl.ex.length===1?"":"s"));render();save()}});
 
+
+/* ===== src/training/gym-machines.js ===== */
 /* ---------- gym machines: scan a code on the machine, know what it is, add it to a workout ---------- */
 const MVG={"chest-press":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 8H66\"/><path class=\"f\" d=\"M73 84V64\"/><rect class=\"p\" x=\"60\" y=\"58\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"84\" y=\"24\" width=\"7\" height=\"34\" rx=\"2.5\"/><path class=\"h\" d=\"M66 8L56 38M50 40H62\"/><path class=\"a\" d=\"M46 46H30\" marker-end=\"url(#mvA)\"/>","incline-press":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 8H70\"/><path class=\"f\" d=\"M73 84V64\"/><rect class=\"p\" x=\"60\" y=\"58\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"84\" y=\"24\" width=\"7\" height=\"34\" rx=\"2.5\" transform=\"rotate(-14 87.5 41.0)\"/><path class=\"h\" d=\"M70 8L58 26M52 28H64\"/><path class=\"a\" d=\"M50 30L38 16\" marker-end=\"url(#mvA)\"/>","shoulder-press":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 6H74\"/><path class=\"f\" d=\"M73 84V64\"/><rect class=\"p\" x=\"60\" y=\"58\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"84\" y=\"24\" width=\"7\" height=\"34\" rx=\"2.5\"/><path class=\"h\" d=\"M74 6V20M66 24V18H82V24\"/><path class=\"a\" d=\"M58 30V12\" marker-end=\"url(#mvA)\"/>","pec-fly":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 8H78\"/><path class=\"f\" d=\"M73 84V64\"/><rect class=\"p\" x=\"60\" y=\"58\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"84\" y=\"24\" width=\"7\" height=\"34\" rx=\"2.5\"/><path class=\"h\" d=\"M78 8Q62 10 60 22\"/><rect class=\"hp\" x=\"56\" y=\"22\" width=\"6\" height=\"26\" rx=\"2.5\"/><path class=\"a\" d=\"M54 54Q42 54 42 40\" marker-end=\"url(#mvA)\"/>","rear-delt":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 8H50\"/><path class=\"f\" d=\"M73 84V64\"/><rect class=\"p\" x=\"60\" y=\"58\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"54\" y=\"26\" width=\"7\" height=\"32\" rx=\"2.5\"/><path class=\"h\" d=\"M50 8Q40 14 40 28M36 30H44\"/><path class=\"a\" d=\"M40 36Q46 48 64 50\" marker-end=\"url(#mvA)\"/>","lateral-raise":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 8H84V22\"/><path class=\"f\" d=\"M73 84V64\"/><rect class=\"p\" x=\"60\" y=\"58\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"84\" y=\"24\" width=\"7\" height=\"34\" rx=\"2.5\"/><rect class=\"hp\" x=\"66\" y=\"26\" width=\"20\" height=\"6\" rx=\"2.5\" transform=\"rotate(22 76.0 29.0)\"/><path class=\"a\" d=\"M62 46Q56 32 66 20\" marker-end=\"url(#mvA)\"/>","lat-pulldown":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 4H72V18\"/><path class=\"h\" d=\"M50 22Q50 18 54 18H90Q94 18 94 22\"/><path class=\"f\" d=\"M72 84V66\"/><rect class=\"p\" x=\"60\" y=\"60\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"56\" y=\"42\" width=\"24\" height=\"5\" rx=\"2.5\"/><path class=\"f\" d=\"M68 84V47\"/><path class=\"a\" d=\"M100 22V44\" marker-end=\"url(#mvA)\"/>","seated-row":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 46H40\"/><rect class=\"p\" x=\"62\" y=\"62\" width=\"26\" height=\"6\" rx=\"2.5\"/><path class=\"f\" d=\"M75 84V68\"/><rect class=\"p\" x=\"48\" y=\"30\" width=\"7\" height=\"28\" rx=\"2.5\"/><path class=\"f\" d=\"M51 58V84\"/><path class=\"h\" d=\"M38 40V52M34 46H40\"/><path class=\"a\" d=\"M34 26H58\" marker-end=\"url(#mvA)\"/>","assisted-pullup":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M26 84V6H96V84\"/><path class=\"h\" d=\"M30 16H48M74 16H92\"/><path class=\"f\" d=\"M40 70H82\"/><rect class=\"hp\" x=\"48\" y=\"52\" width=\"26\" height=\"6\" rx=\"2.5\"/><path class=\"f\" d=\"M61 58V70\"/><path class=\"a\" d=\"M61 46V26\" marker-end=\"url(#mvA)\"/>","pullover":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 8H50\"/><path class=\"f\" d=\"M73 84V64\"/><rect class=\"p\" x=\"60\" y=\"58\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"84\" y=\"24\" width=\"7\" height=\"34\" rx=\"2.5\"/><path class=\"h\" d=\"M84 26L72 6\"/><rect class=\"hp\" x=\"66\" y=\"4\" width=\"14\" height=\"6\" rx=\"2.5\" transform=\"rotate(-58 73.0 7.0)\"/><path class=\"a\" d=\"M62 10Q52 26 62 42\" marker-end=\"url(#mvA)\"/>","bicep-curl":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M30 84V40\"/><rect class=\"p\" x=\"30\" y=\"34\" width=\"34\" height=\"7\" rx=\"2.5\" transform=\"rotate(30 47.0 37.5)\"/><path class=\"f\" d=\"M75 84V68\"/><rect class=\"p\" x=\"62\" y=\"62\" width=\"26\" height=\"6\" rx=\"2.5\"/><path class=\"h\" d=\"M42 22H56\"/><path class=\"a\" d=\"M44 46Q34 34 44 20\" marker-end=\"url(#mvA)\"/><path class=\"f\" d=\"M100 84V20H86\"/>","tricep-ext":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M30 84V40\"/><rect class=\"p\" x=\"30\" y=\"34\" width=\"34\" height=\"7\" rx=\"2.5\" transform=\"rotate(30 47.0 37.5)\"/><path class=\"f\" d=\"M75 84V68\"/><rect class=\"p\" x=\"62\" y=\"62\" width=\"26\" height=\"6\" rx=\"2.5\"/><path class=\"h\" d=\"M40 26V44M36 44H44\"/><path class=\"a\" d=\"M52 16Q32 18 32 46\" marker-end=\"url(#mvA)\"/><path class=\"f\" d=\"M100 84V20H86\"/>","ab-crunch":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 8H82\"/><path class=\"f\" d=\"M73 84V64\"/><rect class=\"p\" x=\"60\" y=\"58\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"84\" y=\"24\" width=\"7\" height=\"34\" rx=\"2.5\"/><path class=\"h\" d=\"M82 8V18Q70 22 66 34\"/><rect class=\"hp\" x=\"62\" y=\"26\" width=\"8\" height=\"14\" rx=\"2.5\" transform=\"rotate(30 66.0 33.0)\"/><path class=\"a\" d=\"M58 26Q48 38 56 52\" marker-end=\"url(#mvA)\"/>","torso-rotation":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M60 84V62\"/><ellipse class=\"p\" cx=\"60\" cy=\"58\" rx=\"16\" ry=\"4\"/><rect class=\"p\" x=\"48\" y=\"22\" width=\"24\" height=\"8\" rx=\"2.5\"/><path class=\"f\" d=\"M60 30V54\"/><path class=\"h\" d=\"M40 26H80\"/><path class=\"a\" d=\"M38 40A24 8 0 0 0 82 40\" marker-end=\"url(#mvA)\"/>","back-ext":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M26 84L56 54L92 84\"/><rect class=\"p\" x=\"40\" y=\"44\" width=\"30\" height=\"8\" rx=\"2.5\" transform=\"rotate(40 55.0 48.0)\"/><circle class=\"p\" cx=\"88\" cy=\"72\" r=\"4\"/><circle class=\"p\" cx=\"96\" cy=\"72\" r=\"4\"/><path class=\"a\" d=\"M40 30Q52 16 70 22\" marker-end=\"url(#mvA)\"/>","leg-press":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M100 84V8H86V84\"/><path class=\"f\" d=\"M30 66V84M30 46H86\"/><rect class=\"hp\" x=\"24\" y=\"26\" width=\"7\" height=\"40\" rx=\"2.5\"/><path class=\"f\" d=\"M74 84V64\"/><rect class=\"p\" x=\"60\" y=\"58\" width=\"24\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"80\" y=\"26\" width=\"7\" height=\"32\" rx=\"2.5\" transform=\"rotate(24 83.5 42.0)\"/><path class=\"a\" d=\"M22 46H8\" marker-end=\"url(#mvA)\"/>","leg-press-angled":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M36 84L104 16M44 84L110 20\"/><rect class=\"p\" x=\"64\" y=\"36\" width=\"28\" height=\"12\" rx=\"2.5\" transform=\"rotate(-45 78.0 42.0)\"/><rect class=\"hp\" x=\"52\" y=\"52\" width=\"26\" height=\"5\" rx=\"2.5\" transform=\"rotate(45 65.0 54.5)\"/><circle class=\"k\" cx=\"84\" cy=\"38\" r=\"4\"/><rect class=\"p\" x=\"8\" y=\"62\" width=\"30\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"8\" y=\"32\" width=\"7\" height=\"30\" rx=\"2.5\" transform=\"rotate(-24 11.5 47.0)\"/><path class=\"f\" d=\"M23 84V68\"/><path class=\"a\" d=\"M84 72L102 54\" marker-end=\"url(#mvA)\"/>","hack-squat":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M44 82L84 10\"/><rect class=\"hp\" x=\"14\" y=\"76\" width=\"42\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"52\" y=\"32\" width=\"8\" height=\"32\" rx=\"2.5\" transform=\"rotate(29 56.0 48.0)\"/><rect class=\"hp\" x=\"62\" y=\"22\" width=\"14\" height=\"5\" rx=\"2.5\" transform=\"rotate(29 69.0 24.5)\"/><path class=\"f\" d=\"M84 10V84\"/><path class=\"a\" d=\"M94 44L104 26\" marker-end=\"url(#mvA)\"/>","leg-ext":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 46H60\"/><path class=\"f\" d=\"M73 84V58\"/><rect class=\"p\" x=\"60\" y=\"52\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"84\" y=\"18\" width=\"7\" height=\"34\" rx=\"2.5\"/><path class=\"h\" d=\"M62 58L52 74\"/><circle class=\"h\" cx=\"50\" cy=\"76\" r=\"5\"/><path class=\"a\" d=\"M44 82Q34 74 40 58\" marker-end=\"url(#mvA)\"/>","leg-curl-seated":"<path class=\"f\" d=\"M6 84V8H22V84\"/><rect class=\"k\" x=\"8\" y=\"60\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"64\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"68\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"72\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"76\" width=\"12\" height=\"3\"/><rect class=\"k\" x=\"8\" y=\"80\" width=\"12\" height=\"3\"/><path class=\"f\" d=\"M14 10V58\"/><path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M22 30H52\"/><path class=\"f\" d=\"M73 84V64\"/><rect class=\"p\" x=\"60\" y=\"58\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"84\" y=\"24\" width=\"7\" height=\"34\" rx=\"2.5\"/><rect class=\"hp\" x=\"44\" y=\"44\" width=\"24\" height=\"5\" rx=\"2.5\"/><circle class=\"h\" cx=\"42\" cy=\"62\" r=\"5\"/><path class=\"f\" d=\"M52 30V44\"/><path class=\"a\" d=\"M36 68Q42 80 56 80\" marker-end=\"url(#mvA)\"/>","leg-curl-lying":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M30 84V58M80 84V60\"/><rect class=\"p\" x=\"18\" y=\"50\" width=\"40\" height=\"7\" rx=\"2.5\" transform=\"rotate(-8 38.0 53.5)\"/><rect class=\"p\" x=\"56\" y=\"48\" width=\"28\" height=\"7\" rx=\"2.5\" transform=\"rotate(8 70.0 51.5)\"/><circle class=\"h\" cx=\"94\" cy=\"52\" r=\"5\"/><path class=\"h\" d=\"M84 60L94 52\"/><path class=\"h\" d=\"M14 46V56\"/><path class=\"a\" d=\"M100 44Q100 24 84 20\" marker-end=\"url(#mvA)\"/>","hip-abduction":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M60 84V62\"/><rect class=\"p\" x=\"46\" y=\"54\" width=\"28\" height=\"8\" rx=\"2.5\"/><rect class=\"p\" x=\"50\" y=\"20\" width=\"20\" height=\"34\" rx=\"2.5\"/><rect class=\"hp\" x=\"39\" y=\"58\" width=\"6\" height=\"18\" rx=\"2.5\"/><rect class=\"hp\" x=\"75\" y=\"58\" width=\"6\" height=\"18\" rx=\"2.5\"/><path class=\"a\" d=\"M36 66H20\" marker-end=\"url(#mvA)\"/><path class=\"a\" d=\"M84 66H100\" marker-end=\"url(#mvA)\"/>","hip-adduction":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M60 84V62\"/><rect class=\"p\" x=\"46\" y=\"54\" width=\"28\" height=\"8\" rx=\"2.5\"/><rect class=\"p\" x=\"50\" y=\"20\" width=\"20\" height=\"34\" rx=\"2.5\"/><rect class=\"hp\" x=\"24\" y=\"58\" width=\"6\" height=\"18\" rx=\"2.5\"/><rect class=\"hp\" x=\"90\" y=\"58\" width=\"6\" height=\"18\" rx=\"2.5\"/><path class=\"a\" d=\"M18 66H34\" marker-end=\"url(#mvA)\"/><path class=\"a\" d=\"M102 66H86\" marker-end=\"url(#mvA)\"/>","glute-kick":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M30 84V18\"/><rect class=\"p\" x=\"30\" y=\"18\" width=\"8\" height=\"26\" rx=\"2.5\"/><rect class=\"p\" x=\"38\" y=\"40\" width=\"24\" height=\"5\" rx=\"2.5\"/><path class=\"h\" d=\"M60 34V44\"/><rect class=\"p\" x=\"36\" y=\"78\" width=\"30\" height=\"6\" rx=\"2.5\"/><path class=\"h\" d=\"M64 62L92 72\"/><rect class=\"hp\" x=\"88\" y=\"66\" width=\"8\" height=\"12\" rx=\"2.5\" transform=\"rotate(20 92.0 72.0)\"/><path class=\"a\" d=\"M100 74Q108 58 104 42\" marker-end=\"url(#mvA)\"/>","hip-thrust":"<path class=\"f\" d=\"M4 84H116\"/><rect class=\"p\" x=\"14\" y=\"50\" width=\"36\" height=\"7\" rx=\"2.5\" transform=\"rotate(-10 32.0 53.5)\"/><path class=\"f\" d=\"M24 84V58M44 84V56\"/><path class=\"h\" d=\"M50 80L70 50\"/><rect class=\"hp\" x=\"62\" y=\"44\" width=\"24\" height=\"7\" rx=\"2.5\"/><rect class=\"p\" x=\"84\" y=\"78\" width=\"30\" height=\"6\" rx=\"2.5\"/><path class=\"a\" d=\"M74 38V20\" marker-end=\"url(#mvA)\"/>","calf-standing":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M84 84V10\"/><rect class=\"hp\" x=\"48\" y=\"20\" width=\"36\" height=\"6\" rx=\"2.5\"/><path class=\"f\" d=\"M84 23H70\"/><rect class=\"p\" x=\"46\" y=\"72\" width=\"26\" height=\"8\" rx=\"2.5\"/><path class=\"a\" d=\"M40 44V26\" marker-end=\"url(#mvA)\"/>","calf-seated":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M30 84V36H60\"/><rect class=\"hp\" x=\"34\" y=\"50\" width=\"30\" height=\"6\" rx=\"2.5\"/><path class=\"f\" d=\"M60 36V50\"/><path class=\"f\" d=\"M79 84V68\"/><rect class=\"p\" x=\"66\" y=\"62\" width=\"26\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"32\" y=\"74\" width=\"22\" height=\"6\" rx=\"2.5\"/><path class=\"a\" d=\"M26 52V36\" marker-end=\"url(#mvA)\"/>","shrug":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M30 84V10M90 84V10\"/><path class=\"h\" d=\"M30 50H40M80 50H90\"/><rect class=\"p\" x=\"46\" y=\"76\" width=\"28\" height=\"6\" rx=\"2.5\"/><path class=\"a\" d=\"M24 54V38\" marker-end=\"url(#mvA)\"/><path class=\"a\" d=\"M96 54V38\" marker-end=\"url(#mvA)\"/>","smith":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M24 84V6M96 84V6M18 6H102\"/><path class=\"h\" d=\"M10 40H110\"/><rect class=\"hp\" x=\"14\" y=\"34\" width=\"6\" height=\"12\" rx=\"2.5\"/><rect class=\"hp\" x=\"100\" y=\"34\" width=\"6\" height=\"12\" rx=\"2.5\"/><path class=\"a\" d=\"M60 52V64\" marker-end=\"url(#mvA)\"/><path class=\"a\" d=\"M60 34V22\" marker-end=\"url(#mvA)\"/>","cable":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M14 84V6H106V84M14 6V84\"/><circle class=\"f\" cx=\"18\" cy=\"22\" r=\"3\"/><circle class=\"f\" cx=\"102\" cy=\"22\" r=\"3\"/><path class=\"f\" d=\"M18 22L46 46M102 22L74 46\"/><path class=\"h\" d=\"M44 42V52M76 42V52\"/><path class=\"a\" d=\"M36 60H52\" marker-end=\"url(#mvA)\"/><path class=\"a\" d=\"M84 60H68\" marker-end=\"url(#mvA)\"/>","treadmill":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M14 78L96 74\"/><rect class=\"hp\" x=\"12\" y=\"74\" width=\"88\" height=\"8\" rx=\"2.5\" transform=\"rotate(-2 56.0 78.0)\"/><path class=\"f\" d=\"M92 74L96 30\"/><rect class=\"p\" x=\"84\" y=\"20\" width=\"22\" height=\"12\" rx=\"2.5\"/><path class=\"f\" d=\"M96 34H74\"/><path class=\"a\" d=\"M70 66H34\" marker-end=\"url(#mvA)\"/>","bike":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M30 84H96M40 84L56 46L82 46L70 84M56 46V36M82 46L86 26\"/><rect class=\"p\" x=\"48\" y=\"32\" width=\"18\" height=\"5\" rx=\"2.5\"/><path class=\"h\" d=\"M82 24H92\"/><circle class=\"h\" cx=\"44\" cy=\"64\" r=\"13\"/><path class=\"a\" d=\"M30 64Q30 48 44 48\" marker-end=\"url(#mvA)\"/>","recumbent-bike":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M14 84H108M84 84V62M30 84V56H52\"/><rect class=\"p\" x=\"70\" y=\"58\" width=\"28\" height=\"7\" rx=\"2.5\"/><rect class=\"p\" x=\"92\" y=\"24\" width=\"8\" height=\"34\" rx=\"2.5\" transform=\"rotate(12 96.0 41.0)\"/><circle class=\"h\" cx=\"28\" cy=\"48\" r=\"10\"/><path class=\"h\" d=\"M52 56V44\"/><path class=\"a\" d=\"M14 40Q16 28 30 30\" marker-end=\"url(#mvA)\"/>","elliptical":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M14 82H104M20 82V40\"/><circle class=\"h\" cx=\"96\" cy=\"66\" r=\"12\"/><path class=\"h\" d=\"M24 20L44 72M34 20L52 70\"/><rect class=\"p\" x=\"40\" y=\"70\" width=\"24\" height=\"5\" rx=\"2.5\"/><rect class=\"hp\" x=\"62\" y=\"66\" width=\"22\" height=\"5\" rx=\"2.5\"/><rect class=\"p\" x=\"14\" y=\"30\" width=\"14\" height=\"8\" rx=\"2.5\"/><path class=\"a\" d=\"M60 52Q76 44 88 54\" marker-end=\"url(#mvA)\"/>","arc-trainer":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M14 82V36M14 82Q60 56 108 82\"/><rect class=\"p\" x=\"8\" y=\"26\" width=\"16\" height=\"10\" rx=\"2.5\"/><path class=\"h\" d=\"M26 22L40 64M34 18L50 60\"/><rect class=\"hp\" x=\"44\" y=\"64\" width=\"22\" height=\"5\" rx=\"2.5\"/><rect class=\"hp\" x=\"70\" y=\"62\" width=\"22\" height=\"5\" rx=\"2.5\"/><path class=\"a\" d=\"M40 56Q60 44 84 54\" marker-end=\"url(#mvA)\"/>","rower":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M18 80H110\"/><circle class=\"h\" cx=\"22\" cy=\"64\" r=\"14\"/><rect class=\"hp\" x=\"32\" y=\"68\" width=\"10\" height=\"12\" rx=\"2.5\"/><rect class=\"p\" x=\"70\" y=\"72\" width=\"18\" height=\"5\" rx=\"2.5\"/><path class=\"h\" d=\"M42 52H50\"/><path class=\"f\" d=\"M34 60L46 52\"/><path class=\"a\" d=\"M54 46H90\" marker-end=\"url(#mvA)\"/>","stair":"<path class=\"f\" d=\"M4 84H116\"/><path class=\"f\" d=\"M20 84V22H40M100 84V22H80\"/><path class=\"f\" d=\"M30 84H96\"/><rect class=\"p\" x=\"30\" y=\"74\" width=\"30\" height=\"6\" rx=\"2.5\"/><rect class=\"hp\" x=\"42\" y=\"62\" width=\"30\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"54\" y=\"50\" width=\"30\" height=\"6\" rx=\"2.5\"/><rect class=\"p\" x=\"66\" y=\"38\" width=\"30\" height=\"6\" rx=\"2.5\"/><path class=\"a\" d=\"M34 50V34\" marker-end=\"url(#mvA)\"/>"};
 const mvSvg=(id,c)=>MVG[id]?`<svg class="mv${c?" "+c:""}" viewBox="0 0 120 90" aria-hidden="true"><defs><marker id="mvA" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc978"/></marker></defs>${MVG[id]}</svg>`:"";
@@ -2736,6 +2765,8 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.gnew!==undefined&&tPlan){gymSheet=null;gymShow();const e0=tPlan.ex.find(x=>!String(x.name||"").trim());if(e0)e0.name=m[1];else tPlan.ex.push({name:m[1],sets:3,reps:10});Object.entries(m[2]).forEach(([k,v])=>tPlan.mus[k]=Math.max(tPlan.mus[k]||0,v));render();return}
   if(t.dataset.gnew!==undefined){gymSheet=null;gymShow();if(tab!=="train")go("train");tPlan={name:"",ex:[{name:m[1],sets:3,reps:10}],mus:Object.assign({},m[2])};render();setTimeout(()=>{const i=$("#tpName");i&&(i.focus({preventScroll:true}),$(".tpp").scrollIntoView({behavior:"smooth",block:"start"}))},80)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&gymSheet){gymSheet=null;gymShow()}if(e.target&&e.target.id==="wkCatNew"){if(e.key==="Enter"){e.preventDefault();wkCatAdd1()}else if(e.key==="Escape"){wkNewCat=false;render()}}if(e.target&&e.target.id==="tpSubNew"){if(e.key==="Enter"){e.preventDefault();tpSubAdd1()}else if(e.key==="Escape"){tpSubAdd="";tpCatPaint()}}if(e.target&&e.target.id==="tpCatNew"){if(e.key==="Enter"){e.preventDefault();tpCatAdd1()}else if(e.key==="Escape"){tpCatAdd=false;tpCatPaint()}}});
+
+/* ===== src/reminders/reminders.js ===== */
 /* ---------- reminders: your own quick reminders, plus everything the other tabs are waiting on ---------- */
 const RREP=[["","Doesn't repeat"],["d","Every day"],["w","Every week"],["m","Every month"],["y","Every year"]];
 const RSRC={pass:["Passions","#ffd166"],train:["Training","#ff7a85"],budget:["Budget","#3ddc84"],body:["Body","#4cc9ff"],fuel:["Nutrition","#2ee6c5"],dash:["Calendar","#8fd8ff"]};
@@ -2797,6 +2828,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&rEditId){rEditId=nu
 function rTick(){let hit=false;RM().forEach(r=>{if(r.done||!r.d||!r.tm||r.ntf===r.d+r.tm)return;const at=rAt(r);if(at<=Date.now()&&Date.now()-at<36e5){r.ntf=r.d+r.tm;hit=true;toast("⏰ "+r.t);try{if(typeof Notification!=="undefined"&&Notification.permission==="granted"){const o={body:r.t,tag:r.id,icon:"icon-192.png"};navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(g=>g?g.showNotification("Reminder",o):new Notification("Reminder",o)).catch(()=>{}):new Notification("Reminder",o)}}catch(_){}}});if(hit){try{localStorage.setItem("aot",JSON.stringify(data))}catch(_){}if(tab==="rem"&&!typing())render();else rBadge()}}
 setInterval(rTick,30000);setTimeout(rTick,3000);
 
+
+/* ===== src/budget/money.js ===== */
 /* ---------- money: currencies, live exchange rates and cash-register style amount fields ---------- */
 const BCUR=["USD","EUR","GBP","INR","JPY","CAD","AUD","MXN","CNY","KRW","BRL","PHP","NGN","ZAR","CHF","SEK","AED","SGD"];
 const FX0={USD:1,EUR:.92,GBP:.79,INR:84,JPY:152,CAD:1.38,AUD:1.53,MXN:18.5,CNY:7.2,KRW:1380,BRL:5.6,PHP:58,NGN:1600,ZAR:18,CHF:.88,SEK:10.7,AED:3.67,SGD:1.34};
@@ -2821,6 +2854,8 @@ document.addEventListener("input",e=>{const t=e.target;if(!t.classList||!t.class
 document.addEventListener("focusin",e=>{const t=e.target;if(t.classList&&t.classList.contains("mny-in"))setTimeout(()=>{try{const n=t.value.length;t.setSelectionRange(n,n)}catch(_){}},0)});
 document.addEventListener("change",e=>{const s=e.target;if(!s.classList||!s.classList.contains("mny-cur"))return;const t=mnyEl(s.dataset.mfor);if(!t)return;const from=t.dataset.cur,to=s.value,v=(+t.dataset.cents||0)/Math.pow(10,curDig(from));t.dataset.cur=to;t.placeholder=fmtC(0,to);mnySet(t,fxc(v,from,to)*Math.pow(10,curDig(to)));e.stopPropagation()},true);
 
+
+/* ===== src/budget/budget.js ===== */
 /* ---------- budget: income, subscriptions, bills, spending. One calendar month at a time ---------- */
 const BDEF=[["Housing","#7c8cff"],["Utilities","#4cc9ff"],["Food","#3ddc84"],["Transport","#ffb648"],["Subscriptions","#ff6fb5"],["Entertainment","#b48cff"],["Health","#ff7a85"],["Shopping","#ffd166"],["Other","#9db0d0"]];
 const BPAL=["#7c8cff","#4cc9ff","#3ddc84","#ffb648","#ff6fb5","#b48cff","#ff7a85","#ffd166","#5ee3d0","#9db0d0","#ff8a4c","#a3e635"];
@@ -3223,6 +3258,8 @@ document.addEventListener("submit",e=>{const f=e.target;if(!f.matches||!f.matche
     b.secs=ids.map(id=>S.find(x=>x.id===id)).filter(Boolean);render();save()};
   document.addEventListener("pointerup",up,true);document.addEventListener("pointercancel",up,true)})();
 
+
+/* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
    and its ingredient prices can go into Budget as a Food expense ---------- */
 let kEd=null,kQ="",kOn=[],kBusy=false,kTok=0,kT=0,kL=[];
@@ -3503,6 +3540,8 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.tredit!==undefined){trEdit=true;render();return}if(t.dataset.trcancel!==undefined){trEdit=false;render();return}
   if(t.dataset.trsave!==undefined){const v=+($("#trG")||{}).value;if(v>=1&&v<=7){data.goals.trainDays=v;toast("Goal: "+v+" day"+(v===1?"":"s")+" a week")}trEdit=false;render();save();return}
   if(t.dataset.wrep){const w=data.workouts.find(x=>x.id===t.dataset.wrep);if(!w)return;const n={id:uid(),d:today(),name:w.name,sets:w.sets,reps:w.reps,kg:w.kg};data.workouts.push(n);trFlash=n.id;trFlashAt=Date.now();toast(w.name+" logged again");render();save()}});
+
+/* ===== src/hologram/hologram.js ===== */
 /* ---------- hologram: blue body with a black fedora, black trench coat and black boots ---------- */
 const mirP=path=>path.replace(/([MLCQ])([^MLCQZ]*)/g,(m,c,args)=>c+args.trim().split(/[\s,]+/).map((v,i)=>i%2===0?String(200-parseFloat(v)):v).join(" ")+" ");
 const AV_ITEMS={hat:[["none","None"],["fedora","Fedora"]],top:[["none","None"],["trench","Trench coat"]],shoes:[["none","Barefoot"],["boots","Boots"]]};
@@ -3548,6 +3587,8 @@ function avEditor(){if(figFit())return `<div class="aved">${sexRow(avatarOf())}<
     ${realStage()!=="real"?`<p class="avnote">Clothing colors and looks unlock at 65%, when your figure is Alive.</p>`:a[avCat]!=="none"?`<div class="avcols" role="radiogroup" aria-label="Color">${AV_COLORS.map(([h,n])=>`<button class="avsw" role="radio" style="--sw:${h}" data-avcol="${avCat}:${h}" aria-checked="${(a.colors[avCat]||AV_DEFCOL[avCat]).toLowerCase()===h}" aria-label="${n}" title="${n}"></button>`).join("")}</div>`:""}
     ${realStage()!=="real"?"":`<div class="avglass"><span>Clothes</span><span class="seg2" role="group" aria-label="Clothes look">${[["solid","Solid"],["glass","See-through"],["figure","Figure only"]].map(([k,l])=>`<button data-avcmode="${k}" aria-pressed="${a.cmode===k}">${l}</button>`).join("")}</span></div>
     <p class="avnote">${a.cmode==="figure"?"Clothes take on the figure's look: blue as a Ghost, dark when Disturbed. When Alive they stay in color.":a.cmode==="glass"?"Clothes keep their color but you can see the body through them.":"Clothes in full color in every stage."}</p>`}</div>`}
+
+/* ===== src/hologram/hologram-3d.js ===== */
 /* ---------- 3D hologram (three.js) ---------- */
 function h3Init(T){
   const canvas=document.createElement("canvas");canvas.className="h3c";
@@ -4011,6 +4052,8 @@ function holoView(){const fit=figFit(),a=fit?fitAv():avatarOf()/* was avatarOf()
   if(fit){holoPreview=null;const L=fitLevel(D());return fig+`<div class="hfit"><div class="hfit-steps" style="--fi:${L.i}">${(()=>{/* each caption bit sits by the step it belongs to: the body type and the recent training by the current step, "N more" by the next one */const bt=bodyType(bmiInfo(D()).bmi,L.m),cs=String(L.cap).split(/(?<=\.)\s+/).map(x=>x.replace(/\.$/,"")),nx=cs.find(x=>/more to reach/i.test(x)),tr=cs.find(x=>!/more to reach/i.test(x));return FITST.map((x,k)=>`<span class="${k===L.i?"on":k<L.i?"past":""}">${x[0]}${k===L.i&&bt?`<em class="hf-x hf-bt">${bt}</em>`:""}${k===L.i&&tr?`<small class="hf-tr">${tr.replace(/training days in the last (\d+) weeks/i,"days trained · last $1 wks")}</small>`:""}${k===L.i+1&&nx?`<em class="hf-x">${nx.replace(/\s*to reach.*$/i,"")}</em>`:""}</span>`).join("")})()}</div><div class="hfit-bar"><i style="left:calc(${L.i*25}% - 4px);width:calc(25% + 8px)"></i></div></div><p class="hcap">${(bt=>bt?`<b style="color:rgba(var(--tL),1)">${bt}</b> · `:"")(bodyType(bmiInfo(D()).bmi,L.m))}${String(L.cap).split(/(?<=\.)\s+/).map(x=>`<span class="hc-l">${x.replace(/\.$/,"")}<i class="hc-dot">.</i></span>`).join(" ")/* was ${L.cap}: split into lines so the phone panel can stack them */}</p>${tab==="train"?musCard():""}${tab==="train"?(h=>`<div class="hmus">${MUS.map(([k,nm],i)=>`<span class="${h[i]?"on":""}"><i style="background:${MUSC[i]}"></i>${nm.replace(" (lats)","")}</span>`).join("")}</div><p class="hmus-n">${h.some(v=>v)?"Glowing = trained this week.":"Every muscle group has its own colour. The ones you train this week glow."}</p><p class="hmus-c">3D anatomy: <a href="https://github.com/charleeh/ecorche" target="_blank" rel="noopener">Écorché</a>, CC BY-SA 4.0, based on BodyParts3D © DBCLS and Z-Anatomy by Gauthier Kervyn</p>`)(musHeat(D())):""}`}
   holoPreview=null;const mN=missList(D()).length,scN=commitScore(),cap=(rs==="real"?"Alive unlocked. Pick any look.":rs==="holo"?"Reach 65% to unlock Alive and clothing colors.":"Reach 40% to unlock Ghost.")+(scN==null?"":`<br><button class="hwhy" data-missopen>${scN}% now${mN?` · ${mN} missed`:""} · see why</button>`);
   return fig+`<div class="hstage" role="group" aria-label="Figure stages">${["shadow","holo","real"].filter(k=>SRANK[k]<=SRANK[rs]).map(k=>`<button data-hstage="${k}" aria-pressed="${st===k}" title="Use this look">${HSTAGE[k][0]}</button>`).join("")}</div><p class="hcap">${cap}</p>`}
+
+/* ===== src/hologram/model.js ===== */
 /* ---------- your own 3D model: stored in Supabase Storage, cached on the device ---------- */
 const MODEL_EXT=["glb","gltf","fbx","obj"],MODEL_MAX=50*1024*1024;
 const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open("aot-models",1);r.onupgradeneeded=()=>r.result.createObjectStore("m");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
@@ -4307,6 +4350,8 @@ function projectsPanel(d){
      return `<div class="bcol"><div class="bhead"><span>${lab}</span><i>${col.length}</i></div>${col.map(card).join("")||`<div class="bempty">${k==="todo"?"Tap + to add a project":"—"}</div>`}</div>`}).join("")}</div>`}
   </div>`;
 }
+
+/* ===== src/passions/detail.js ===== */
 /* ---------- passion detail: weekly schedule + time log ---------- */
 let selP=null,pTab="schedule",wkOff=0;
 const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
@@ -4371,12 +4416,16 @@ function slotsOn(d,ds){
     if(st==="upcoming"||st==="open"||st==="missed")out.push({p,slot:sl,state:st})})});
   return out.sort((a,b)=>(a.slot.start||"99")<(b.slot.start||"99")?-1:1);
 }
+
+/* ===== src/passions/tasks.js ===== */
 /* ---------- tasks: time a skill until mastered; an optional deadline is locked once set ---------- */
 const hmOf=ms=>{const x=new Date(ms);return String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0")};
 const taskMs=t=>(t.runs||[]).reduce((a,r)=>a+((r.e||Date.now())-r.s),0);
 const taskRunning=t=>(t.runs||[]).some(r=>!r.e);
 function taskState(t){if(t.doneAt)return t.due&&t.doneAt>t.due?"late":"mastered";if(t.due&&Date.now()>t.due)return "overdue";if(t.startOn&&today()<t.startOn&&!(t.runs||[]).length)return "planned";return taskRunning(t)?"running":(t.runs||[]).length?"paused":"new"}
 function taskStats(p){let done=0,missed=0;(p.tasks||[]).forEach(t=>{if(t.remOnly)return;/* reminder-only items count nowhere */const st=taskState(t);if(st==="mastered")done++;else if(st==="late"||st==="overdue"){if(t.excused)return;if(t.countDone)done++;else missed++}});return {done,missed}}
+
+/* ===== src/passions/missed.js ===== */
 /* ---------- what counts as missed, and fixing it yourself ---------- */
 function missList(d,only){const out=[];(only||d.passions).forEach(p=>{schedStats(d,p).occ.forEach(o=>{if(o.st==="missed")out.push({k:"s",p,sl:o.sl,ds:o.ds,at:slotTimes(o.sl,o.ds).start})});(p.tasks||[]).forEach(t=>{const st=taskState(t);if((st==="late"||st==="overdue")&&!t.excused&&!t.countDone)out.push({k:"t",p,t,st,at:t.due||0})})});return out.sort((a,b)=>b.at-a.at)}
 let missBox=null;
@@ -4402,6 +4451,8 @@ const LOCK=`<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="
 function stopRun(p,t){const r=(t.runs||[]).find(x=>!x.e);if(!r)return 0;r.e=Date.now();const mins=Math.round((r.e-r.s)/6e4);
   if(mins>=1)data.sessions.push({id:uid(),pid:p.id,d:ymd(new Date(r.s)),time:hmOf(r.s),mins,note:"Task: "+t.title,taskId:t.id});return mins}
 let addTimeFor=null;
+
+/* ===== src/media/attachments.js ===== */
 /* ===== task attachments: photos, videos and YouTube links ===== */
 const CLIP='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg>';
 const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/);return m?m[1]:null};
@@ -4595,24 +4646,28 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   document.addEventListener("dblclick",e=>{if(e.target.closest&&e.target.closest("[data-tksplit]")){const P=Object.assign({},data.prefs);delete P.pjSplit;data.prefs=P;save();render()}})})();
 
 /* v1283: comparisons show in the Media panel as a playlist (rows like the videos), switched on by the compare button. × goes back to Media. */
-window.cmpPlT=null;window.pcRen=null;
-function cmpPlToggle(tid){window.cmpPlT=window.cmpPlT===tid?null:tid;if(window.cmpPlT&&(data.prefs||{}).plHide)data.prefs=Object.assign({},data.prefs,{plHide:false});try{cdClose()}catch(_){}render()}
+window.cmpPlT=null;window.pcRen=null;try{window.cmpPlOn=localStorage.getItem("aot-cmppl")==="1"}catch(_){window.cmpPlOn=false}
+const cmpPlSet=on=>{window.cmpPlOn=!!on;try{localStorage.setItem("aot-cmppl",on?"1":"0")}catch(_){}};
+/* v1285: Comparisons is one mode for every task (was: only the task where it was switched on) */
+function cmpPlToggle(tid){cmpPlSet(!window.cmpPlOn);if(window.cmpPlOn&&(data.prefs||{}).plHide)data.prefs=Object.assign({},data.prefs,{plHide:false});try{cdClose()}catch(_){}render()}
 function cmpPlHtml(t){const C=(t.cmps||[]).slice().sort((a,b)=>(b.used||b.at||0)-(a.used||a.at||0)),ro=false,DOTS='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
   const th=a=>a?`<span class="pc-h">${attThumb(a)}</span>`:`<span class="pc-h pc-gone"></span>`;
   const row=c=>{const L=attFind(c.L&&c.L.src),R=attFind(c.R&&c.R.src),k=t.id+":"+c.id,tr=(c.L&&c.L.t1!=null)||(c.R&&c.R.t1!=null),ren=window.pcRen===k;
     return `<div class="att-t pc-t"><button type="button" class="att-open" data-pcopen="${k}" aria-label="Open this comparison"><span class="pc-pair">${th(L)}${th(R)}</span></button>${ren?`<span class="att-lbl"><input class="att-renin pc-renin" data-pcrenin="${k}" value="${esc(c.name||"")}" placeholder="Name" maxlength="80" enterkeyhint="done"></span>`:`<button type="button" class="att-lbl" data-pcopen="${k}" tabindex="-1"><b>${esc(c.name||"Comparison")}</b><small>${new Date(c.at||Date.now()).toLocaleDateString(undefined,{month:"short",day:"numeric"})}${tr?" · trimmed":""}</small></button>`}${tr?`<span class="att-bdgs"><i title="Trimmed">${ICO_CUT}</i></span>`:""}${ro?"":`<span class="tk2-more att-imore"><button type="button" class="att-idots" data-tk2more aria-haspopup="menu" aria-expanded="false" aria-label="Options for this comparison">${DOTS}</button><div class="tk2-menu" role="menu"><button type="button" role="menuitem" data-pcren="${k}">${I2.pen}<span>Rename</span></button><button type="button" role="menuitem" data-pcdup="${k}">${I2.dup}<span>Duplicate</span></button><button type="button" role="menuitem" class="del" data-pcdel="${k}">${I2.del}<span>Delete</span></button></div></span>`}</div>`};
   return `<div class="att-pl-h"><b>Comparisons</b><small>${C.length}</small>${ro?"":`<button type="button" class="att-secadd" data-pcnew="${t.id}" title="New comparison">+ New</button>`}<button type="button" class="att-plx" data-pcback="${t.id}" aria-label="Back to media" title="Back to media">×</button></div>`
-    +(C.length?C.map(row).join(""):`<div class="att-none pc-none">No comparisons yet${ro?"":" · tap + New and pick 2 videos"}</div>`)}
-function cmpPlApply(){if(!window.cmpPlT)return;const t=findTaskAny(window.cmpPlT);if(!t){window.cmpPlT=null;return}
-  document.querySelectorAll(".att-strip").forEach(st=>{const ad=st.querySelector("[data-secadd]"),tid=st.dataset.pctid||(ad&&ad.dataset.secadd);if(tid!==t.id)return;st.dataset.pctid=tid;st.classList.add("att-cmpl");st.innerHTML=cmpPlHtml(t)});
-  document.querySelectorAll(`[data-cmpopen="${t.id}"]`).forEach(b=>b.classList.add("on"));const ri=document.querySelector(".pc-renin");if(ri&&document.activeElement!==ri){ri.focus();ri.select()}}
+    +(C.length?C.map(row).join(""):`<div class="pc-none">No comparisons yet${ro?"":" · tap + New and pick 2 videos from this task"}</div>`)}
+function cmpPlApply(){if(!window.cmpPlOn)return;
+  document.querySelectorAll(".att-strip").forEach(st=>{const ad=st.querySelector("[data-secadd]"),tid=st.dataset.pctid||(ad&&ad.dataset.secadd),t=tid&&findTaskAny(tid);if(!t)return;st.dataset.pctid=tid;st.classList.add("att-cmpl");st.innerHTML=cmpPlHtml(t)});
+  /* a task with no videos yet: its empty Media side shows the Comparisons panel too */
+  document.querySelectorAll(".att-none-pl").forEach(el=>{const th=el.closest("[data-tkthr]"),t=th&&findTaskAny(th.dataset.tkthr);if(!t)return;el.classList.add("pc-empty");el.innerHTML=`<div class="pc-eh"><b>Comparisons</b><small>0</small><button type="button" class="att-plx" data-pcback="${t.id}" aria-label="Back to media" title="Back to media">×</button></div><p>Add 2 videos to this task, then tap + New to compare them.</p>`});
+  document.querySelectorAll("[data-cmpopen]").forEach(b=>b.classList.add("on"));const ri=document.querySelector(".pc-renin");if(ri&&document.activeElement!==ri){ri.focus();ri.select()}}
 {const _ah2=attHydrate;attHydrate=function(){try{cmpPlApply()}catch(_){}return _ah2.apply(this,arguments)}}
 const pcK=v=>{const [tid,cid]=v.split(":"),t=findTaskAny(tid);return {tid,cid,t,c:t&&(t.cmps||[]).find(x=>x.id===cid)}};
 function pcRenDone(i,keep){const {c}=pcK(i.dataset.pcrenin);if(c&&keep){const v=i.value.trim();if(v&&v!==c.name){c.name=v;save()}}window.pcRen=null;render()}
 document.addEventListener("keydown",e=>{const i=e.target.closest&&e.target.closest(".pc-renin");if(!i)return;if(e.key==="Enter"){e.preventDefault();pcRenDone(i,true)}else if(e.key==="Escape"){e.preventDefault();pcRenDone(i,false)}},true);
 document.addEventListener("focusout",e=>{const i=e.target.closest&&e.target.closest(".pc-renin");if(i&&window.pcRen)setTimeout(()=>{if(window.pcRen===i.dataset.pcrenin)pcRenDone(i,true)},0)});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-pcopen],[data-pcnew],[data-pcback],[data-pcren],[data-pcdup],[data-pcdel]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
-  if(b.dataset.pcback){window.cmpPlT=null;render();return}
+  if(b.dataset.pcback){cmpPlSet(false);window.cmpPlT=null;render();return}
   if(b.dataset.pcnew){cmpGalSt={tid:b.dataset.pcnew,ro:false,pick:[],ren:null,only:true};cmpGalR();return}
   const k=b.dataset.pcopen||b.dataset.pcren||b.dataset.pcdup||b.dataset.pcdel,{tid,c,t}=pcK(k);if(!c)return;
   if(b.dataset.pcopen){cmpOpenSaved(tid,c.id,false);return}
@@ -4720,7 +4775,7 @@ function attHtml(t){const A=t.att||[];
   const lost=attLost&&attLost.length?`<div class="att-lost"><b>${attLost.length} video${attLost.length>1?"s":""}/photo${attLost.length>1?"s":""} found on this device that aren't in any task.</b><button type="button" class="btn" data-attrecover="${t.id}">Put them back in this task</button></div>`:"";
   return lost+`<div class="att"><div class="att-h">${CLIP}<span>Media</span>${A.length?`<small>${A.length}</small>`:""}</div>
     ${A.length?(()=>{const cur=A.find(a=>a.id===attSel[t.id])||A[0],i=A.indexOf(cur);
-      return `<div class="att-theater${(data.prefs||{}).plHide?" pl-off":""}"><div class="att-stage" data-atttid="${t.id}"><div class="att-slot" data-attstage="${t.id}:${cur.id}"></div><button type="button" class="att-plopen" data-plhide="0" title="Show playlist" aria-label="Show playlist"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h11M4 12h11M4 18h7M18 14l4 3-4 3z"/></svg><span>Playlist</span></button>
+      return `<div class="att-theater has-pl${(data.prefs||{}).plHide?" pl-off":""}"><div class="att-stage" data-atttid="${t.id}"><div class="att-slot" data-attstage="${t.id}:${cur.id}"></div><button type="button" class="att-plopen" data-plhide="0" title="Show playlist" aria-label="Show playlist"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h11M4 12h11M4 18h7M18 14l4 3-4 3z"/></svg><span>Playlist</span></button>
         ${A.length>1?`<span class="att-dots" aria-hidden="true">${A.map(a=>`<i${a.id===cur.id?' class="on"':""}></i>`).join("")}</span>`:""}
         <span class="tk2-more att-more"><button type="button" class="att-dotsb" data-tk2more aria-haspopup="menu" aria-expanded="false" aria-label="Media options" title="Options"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><div class="tk2-menu" role="menu"><button type="button" class="att-rep${attRepl&&attRepl.aid===cur.id?" on":""}" data-attrep="${t.id}:${cur.id}" aria-label="Replace this ${cur.kind==="yt"?"link":cur.kind==="vid"?"video":"photo"}" title="Replace"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span>Replace</span></button>
         ${cur.kind==="vid"?`<button type="button" class="att-trimb${cur.t1!=null?" on":""}" data-atttrim="${t.id}:${cur.id}" aria-label="Trim this video" title="Trim"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg><span>Trim</span></button>`:""}
@@ -4790,6 +4845,8 @@ function attDur(f){return new Promise(ok=>{const u=URL.createObjectURL(f),v=docu
   document.body.appendChild(v);v.src=u;try{v.load()}catch(e){}})}
 /* trim window: a video longer than 1 minute opens this — slide the 1-minute window to the part you want */
 const attMS=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
+
+/* ===== src/media/trimmer.js ===== */
 /* ===== trimmer like the iPhone Photos app: a strip of frames, a yellow frame with a handle on each end, the rest dimmed, a white playhead ===== */
 function trimUI(o){return new Promise(done=>{const max=o.max||ATT_VMAX;
   const w=document.createElement("div");w.className="attv ptrim";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");
@@ -5193,6 +5250,8 @@ function taskView(d,p){
 </div>`;
 }
 
+
+/* ===== src/passions/projects.js ===== */
 /* ---------- projects inside a passion ---------- */
 let renaming=null;
 const isRn=(k,id)=>renaming===k+":"+id;
@@ -5782,6 +5841,8 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(!isField(document.a
 function liveOff(){const c=$("#bglive");if(c)c.classList.remove("on");const k=liveRAF;setTimeout(()=>{if(liveRAF===k)cancelAnimationFrame(k)},450)}
 let wallTok=0,bgFront=0;
 const mainBlur=()=>Math.max(0,Math.min(3,+((data.profile||{}).wallBlur)||0));
+
+/* ===== src/audio/ambient.js ===== */
 /* ---------- ambient sound: a deep, slow, spacious drone made in the browser (no audio file) ---------- */
 const soundSet=()=>(data.profile||{}).sound!==false,soundOn=()=>soundSet()&&((data.profile||{}).audioMix!=="music")&&!(window.__affOn&&(data.profile||{}).affAmb==="off"),soundVol=()=>{const v=(data.profile||{}).soundVol;return (v==null?35:Math.max(0,Math.min(100,+v)))/100};
 function buildAmbient(ctx,out){const now=ctx.currentTime,mk=(type,f)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start(now);return o},G=v=>{const g=ctx.createGain();g.gain.value=v;return g};
@@ -5808,6 +5869,8 @@ function soundApply(){applyAudioSession();const vis=document.visibilityState==="
   if(on&&!ambBuilt){try{buildAmbient(AC,acOut);ambBuilt=true}catch(e){}}
   const t=AC.currentTime;acOut.gain.cancelScheduledValues(t);acOut.gain.setValueAtTime(acOut.gain.value,t);acOut.gain.linearRampToValueAtTime(on?soundVol()*.9:0,t+(on?2.6:vis?1.4:.45));if(!AC.onstatechange)AC.onstatechange=()=>{if(AC&&AC.state==="running"&&!soundBusy){soundBusy=true;setTimeout(()=>{soundBusy=false;soundApply()},60)}};
   const need=vis&&soundArmed&&(soundOn()||sfxOn());if(need)AC.resume&&AC.resume();else setTimeout(()=>{if(AC&&!(document.visibilityState==="visible"&&(soundOn()||sfxOn())))AC.suspend&&AC.suspend()},900)}
+
+/* ===== src/audio/ui-sounds.js ===== */
 /* ---------- interface sounds: a console blip for buttons, a whoosh for sliding panels, a wobbly sine for sliders ---------- */
 function sfx(kind){if(!soundArmed||!sfxOn()||document.visibilityState!=="visible")return;const c=acGet();if(!c||c.state!=="running"){c&&c.resume&&c.resume();if(!c||c.state==="closed")return}
   const t=c.currentTime,g=c.createGain();g.connect(fxOut);
@@ -5850,6 +5913,8 @@ let preloaded=false;
 function preloadWalls(){if(preloaded)return;preloaded=true;const d=D(),ids=new Set([wallOf().id,...d.passions.map(p=>p.wall),...((d.categories)||[]).map(c=>c.wall)].filter(Boolean));
   const list=[...ids].map(id=>allWalls().find(w=>w.id===id)).filter(w=>w&&!w.live).map(w=>bestSrc(w,animOn()&&KALEI.has(w.id)));
   let i=0;const next=()=>{if(i<list.length)loadImg(list[i++]).catch(()=>{}).then(()=>setTimeout(next,150))};setTimeout(next,1500)}
+
+/* ===== src/audio/affirmations.js ===== */
 /* ---------- affirmations: YouTube links or your own audio files, played in a floating audio player that stays open across tabs.
    YouTube plays audio-style by default; hold the player (or tap the screen icon) to see the video ---------- */
 const AFF=()=>{data.profile=data.profile||{};data.profile.affs=data.profile.affs||[];return data.profile.affs};
@@ -5955,6 +6020,8 @@ document.addEventListener("change",async e=>{const inp=e.target;if(!inp.dataset|
     data.customWalls=[...(data.customWalls||[]),{id,name,src,thumb}];
     if(inp.dataset.wallup==="passion"){const p=data.passions.find(x=>x.id===selP);if(p)p.wall=id;themeOpen=false}else if(inp.dataset.wallup==="category"){const c=cats().find(x=>x.id===passCat);if(c)c.wall=id}else data.profile=Object.assign({},data.profile,{wallpaper:id});
     render();save();toast("Your wallpaper is set")}catch(_){toast("Couldn't read that image. Try a JPG or PNG")}});
+
+/* ===== src/themes/box-color.js ===== */
 /* ---------- box color + glass ---------- */
 const LOOKS=[{id:"blue",name:"Ocean blue",h:223,s:.69},{id:"violet",name:"Violet",h:268,s:.55},{id:"rose",name:"Rose",h:335,s:.6},{id:"ember",name:"Ember",h:16,s:.78},{id:"orange",name:"Orange glow",h:28,s:.95},{id:"gold",name:"Gold",h:40,s:.72},{id:"sage",name:"Sage",h:138,s:.22},{id:"forest",name:"Forest",h:152,s:.5},{id:"teal",name:"Teal",h:186,s:.65},{id:"dream",name:"Dream",h:250,s:.38},{id:"graphite",name:"Graphite",h:220,s:.08},{id:"obsidian",name:"Obsidian",h:245,s:.18,l:.1}];
 const lookOf=()=>Object.assign({color:"blue",glass:35,trans:0,tone:50},(data.profile||{}).look||{});
@@ -6070,6 +6137,8 @@ function lookPanel(){const L=lookOf();return `<div class="panel" style="margin-t
   <div class="seg2 lines-sw" role="group" aria-label="Box outlines"><button data-lines="1" aria-pressed="${L.lines!==false}">Match box color</button><button data-lines="0" aria-pressed="${L.lines===false}">Classic blue</button></div>
   <p class="note">Each slider does one thing. Blur only frosts what shows behind the boxes. Transparency only sets how see-through they are. Color depth only makes the box color softer or deeper.</p></div>`}
 
+
+/* ===== src/themes/saved-themes.js ===== */
 /* ---------- saved themes: wallpaper + colors for main, every category and every passion ---------- */
 const TS_P=["wallpaper","look","wallBlur","animWall"],TS_C=["wall","look","wallBlur"],TS_S=["wall","look"];
 const tsPick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=JSON.parse(JSON.stringify(o[k]))});return r};
@@ -6112,6 +6181,8 @@ document.addEventListener("change",async e=>{const inp=e.target;if(!inp.dataset|
       const nm=String(t.name||"Imported theme").slice(0,28);if(have.has(tsKey(snap)+"|"+nm))return;data.themeSets.push({id:"t"+uid(),name:nm,at:Date.now(),snap});n++});
     render();save();toast(n?`${n} theme${n===1?"":"s"} imported${skipW?" · some wallpapers skipped, you already have 6":""}`:"Those themes are already here")}catch(_){toast("That file isn't an AssOnTrack themes file")}});
 
+
+/* ===== src/health/apple-health.js ===== */
 /* ---------- Apple Health: import the Health app's export (a website can't read HealthKit directly) ---------- */
 let hkBusy=null,hkMsg="";
 function hkPanel(){const h=(demoOn()?null:data.health)||null,pc=hkBusy?Math.round(hkBusy.p*100):0;
@@ -6219,6 +6290,8 @@ function dbgLabels(){dbgToggle();if(!DBG_LABELS||dbgOff||(tab!=="train"&&tab!=="
 function placeBranch(){const br=document.querySelector(".tkf-branch"),ch=document.querySelector(".tk-top-band .tkfilter .fchip.open");if(!br||!ch)return;const c=ch.getBoundingClientRect(),b=br.getBoundingClientRect();br.style.setProperty("--cx",Math.round(c.left+c.width/2-b.left)+"px");br.style.setProperty("--up",Math.round(b.top-c.bottom)+"px")}
 addEventListener("resize",()=>placeBranch());
 
+
+/* ===== src/app/events.js ===== */
 /* ---------- events ---------- */
 let confirmClear=false;
 function navGrpSet(){const g=document.getElementById("navGrp"),open=(()=>{try{return localStorage.getItem("aot-navtr")!=="0"}catch(_){return true}})();if(!g)return;g.classList.toggle("open",open);const t=document.querySelector('.navbtn[data-tab="train"]');if(t){t.classList.toggle("navgrp-closed",!open);const c=t.querySelector(".navcar");if(c)c.setAttribute("aria-expanded",String(open))}}
@@ -6368,7 +6441,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1284",APPT="2026-11-30T22:37:47Z";   /* APPT: when this update was made */
+const APPV="1285",APPT="2026-11-30T22:56:22Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -6446,6 +6519,8 @@ document.addEventListener("submit",e=>{
   render();save();
 });
 
+
+/* ===== src/app/clock.js ===== */
 /* ---------- clock + stardate ---------- */
 function tick(){const d=new Date();$("#clk").textContent=d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
   $("#sd").textContent=d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}
@@ -6671,3 +6746,4 @@ window.attRen=null;
     if(v.currentTime<s-0.05){try{v.currentTime=s}catch(_){}}else if(v.currentTime>=en-0.03){if(e.type==="seeking"){try{v.currentTime=Math.max(s,en-0.05)}catch(_){}}else{try{v.currentTime=s}catch(_){}}}};
   ["timeupdate","seeking","play","loadedmetadata"].forEach(n=>document.addEventListener(n,guard,true));
 })();
+

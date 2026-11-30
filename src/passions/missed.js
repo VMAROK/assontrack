@@ -1,0 +1,25 @@
+/* ---------- what counts as missed, and fixing it yourself ---------- */
+function missList(d,only){const out=[];(only||d.passions).forEach(p=>{schedStats(d,p).occ.forEach(o=>{if(o.st==="missed")out.push({k:"s",p,sl:o.sl,ds:o.ds,at:slotTimes(o.sl,o.ds).start})});(p.tasks||[]).forEach(t=>{const st=taskState(t);if((st==="late"||st==="overdue")&&!t.excused&&!t.countDone)out.push({k:"t",p,t,st,at:t.due||0})})});return out.sort((a,b)=>b.at-a.at)}
+let missBox=null;
+function missHTML(){const d=D(),L=missList(d),sc=commitScore(),demo=demoOn();let done=0;d.passions.forEach(p=>{done+=schedStats(d,p).done+taskStats(p).done});
+  const row=(m,i)=>{const when=m.k==="s"?(isWk(m.sl)?`${isMo(m.sl)?new Date(m.ds+"T12:00").toLocaleDateString(undefined,{month:"long",year:"numeric"}):"Week of "+fmtDate(m.ds)} · ${fmtH(wkLogged(d,m.p,m.sl,m.ds))} of ${fmtH(m.sl.dur)} logged`:`${DAYS[dow(m.ds)]}, ${fmtDate(m.ds)} · ${m.sl.dur?"any time that day":fmtTime(m.sl.start)+" – "+fmtTime(m.sl.end)}`):`Task “${esc(m.t.title||m.t.name||"Untitled")}” · ${m.st==="late"?"finished after its deadline":"deadline passed"}${m.t.due?" ("+fmtDate(ymd(new Date(m.t.due)))+")":""}`;
+    return `<div class="ms-r"><div class="ms-m"><b>${esc(m.p.name)}</b><small>${when}</small></div>${demo?"":`<button class="btn" data-missdone="${i}">I did it</button><button class="btn ghost" data-missskip="${i}">Doesn't count</button>`}</div>`};
+  return `<div class="panel ask-in ms-in" role="dialog" aria-label="What counts as missed"><div class="ph" style="margin:0"><span>What counts as missed</span><button class="x" data-missx aria-label="Close">×</button></div>
+    <p>Your score is the share of scheduled sessions and task deadlines you hit: <span>${done} done</span>, <span>${L.length} missed</span>${sc==null?"":` = <span>${sc}%</span>`}. A session is missed when its time passes without being checked off. If one of these is wrong, fix it here.</p>
+    ${L.length?`<div class="ms-list">${L.map(row).join("")}</div>${demo||L.length<2?"":`<div class="ask-btns"><button class="btn" data-missall="done">I did all of these</button><button class="btn ghost" data-missall="skip">None of these count</button></div>`}`:`<p class="ms-none">Nothing is counted as missed. ${sc==null?"Check off a scheduled session or finish a task and your score starts.":"You're clean."}</p>`}</div>`}
+function missOpen(){if(missBox)return;const o=document.createElement("div");o.className="askbox";document.body.appendChild(o);missBox=o;o.innerHTML=missHTML();sfx("whoosh")}
+function missClose(){if(missBox){missBox.remove();missBox=null}}
+function missFix(m,how){if(m.k==="s"){const p=data.passions.find(x=>x.id===m.p.id),sl=p&&(p.slots||[]).find(x=>x.id===m.sl.id);if(!sl)return;if(how==="done"&&sl.dur){const left=sl.dur-slotLogged(data,p,sl,m.ds);if(left>0)data.sessions.push({id:uid(),pid:p.id,d:isWk(sl)?pe(sl,m.ds):m.ds,time:"",mins:left,slotId:sl.id,late:1})}else if(how==="done"){if(!data.sessions.some(x=>x.pid===p.id&&x.slotId===sl.id&&x.d===m.ds))data.sessions.push({id:uid(),pid:p.id,d:m.ds,time:sl.start||"",mins:slotMins(sl),slotId:sl.id,late:1})}else{sl.skip=[...(sl.skip||[]),m.ds]}}
+  else{const p=data.passions.find(x=>x.id===m.p.id),t=p&&(p.tasks||[]).find(x=>x.id===m.t.id);if(!t)return;if(how==="done")t.countDone=1;else t.excused=1}}
+document.addEventListener("click",e=>{const T=e.target;if(!T.closest)return;if(T.closest("[data-missopen]")){e.preventDefault();e.stopPropagation();missOpen();return}if(!missBox)return;
+  if(T===missBox||T.closest("[data-missx]")){missClose();return}const b=T.closest("[data-missdone],[data-missskip],[data-missall]");if(!b)return;const L=missList(D());
+  if(b.dataset.missall){L.forEach(m=>missFix(m,b.dataset.missall));toast(b.dataset.missall==="done"?L.length+" marked as done":L.length+" no longer count")}
+  else{const how=b.dataset.missdone!==undefined?"done":"skip",m=L[+(b.dataset.missdone??b.dataset.missskip)];if(!m)return;missFix(m,how);toast(how==="done"?"Marked as done":"No longer counts")}
+  render();save();if(missBox)missBox.innerHTML=missHTML()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&missBox)missClose()});
+const fmtLeft=ms=>{const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`${d}d ${h}h`:h?`${h}h ${mm}m`:`${mm}m`};
+const fmtClock=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`};
+const LOCK=`<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="vertical-align:-2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+function stopRun(p,t){const r=(t.runs||[]).find(x=>!x.e);if(!r)return 0;r.e=Date.now();const mins=Math.round((r.e-r.s)/6e4);
+  if(mins>=1)data.sessions.push({id:uid(),pid:p.id,d:ymd(new Date(r.s)),time:hmOf(r.s),mins,note:"Task: "+t.title,taskId:t.id});return mins}
+let addTimeFor=null;
