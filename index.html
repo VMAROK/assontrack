@@ -6936,6 +6936,24 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list.has-wall::before,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list.has-wall::after{box-shadow:none!important;border:0!important;outline:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list.has-wall::before{left:-24px!important;width:calc(var(--bandw,55px) + 48px)!important;top:-24px!important;height:calc(var(--bandh,100%) + 48px)!important;clip-path:inset(24px 24px 24px 24px)!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list.has-wall::after{right:-24px!important;width:calc(var(--bandw,55px) + 48px)!important;top:-24px!important;height:calc(var(--bandh,100%) + 48px)!important;clip-path:inset(24px 24px 24px 24px)!important}
+/* v1218: New task / New project window — full-screen dimmed backdrop, clean inputs */
+body>.tknew-win.lifted{position:fixed!important;inset:0!important;z-index:9000!important;display:flex!important;align-items:center;justify-content:center;padding:16px;background:rgba(4,6,14,.66)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body>.tknew-win.lifted .tknew-box{width:min(500px,100%);background:#121726;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px 20px 18px;box-shadow:0 30px 80px rgba(0,0,0,.65)}
+body>.tknew-win.lifted .tknew-box .tknew-h{margin-bottom:14px}body>.tknew-win.lifted .tknew-box .tknew-h b{font-size:18px;font-weight:700;letter-spacing:-.2px}
+body>.tknew-win.lifted .tknew-box form{gap:12px!important}
+body>.tknew-win.lifted .tknew-box label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(232,236,246,.62);margin:0}
+body>.tknew-win.lifted .tknew-box input:not([type=checkbox]),body>.tknew-win.lifted .tknew-box select{width:100%;height:44px;box-sizing:border-box;padding:0 14px;font:500 15px/1 inherit;font-family:inherit;color:#eef1f8;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:10px!important;outline:0;box-shadow:none!important;transition:border-color .15s,background .15s;color-scheme:dark}
+body>.tknew-win.lifted .tknew-box input::placeholder{color:rgba(232,236,246,.32)}
+body>.tknew-win.lifted .tknew-box input:not([type=checkbox]):focus,body>.tknew-win.lifted .tknew-box select:focus{border-color:var(--accent,#8b6cf0)!important;background:rgba(255,255,255,.07)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#8b6cf0) 25%,transparent)!important}
+body>.tknew-win.lifted .tknew-box .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body>.tknew-win.lifted .tknew-box input[type=checkbox]{accent-color:var(--accent,#8b6cf0);width:18px;height:18px}
+body>.tknew-win.lifted .tknew-box .btn,body>.tknew-win.lifted .tknew-box button[type=submit],body>.tknew-win.lifted .tknew-box form>button:not([type=button]){height:46px;border:0!important;border-radius:11px!important;background:var(--accent,#8b6cf0)!important;color:#fff!important;font:700 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--accent,#8b6cf0) 35%,transparent)!important;margin-top:4px}
+body>.tknew-win.lifted .tknew-box .btn:hover{filter:brightness(1.08)}
+html.tpl-light body>.tknew-win.lifted{background:rgba(40,30,90,.35)!important}
+html.tpl-light body>.tknew-win.lifted .tknew-box{background:#fff;border-color:rgba(60,50,120,.14)}
+html.tpl-light body>.tknew-win.lifted .tknew-box .tknew-h b{color:#1d1840}html.tpl-light body>.tknew-win.lifted .tknew-box .tknew-x{color:rgba(29,24,64,.6)}
+html.tpl-light body>.tknew-win.lifted .tknew-box label{color:rgba(29,24,64,.6)}
+html.tpl-light body>.tknew-win.lifted .tknew-box input:not([type=checkbox]),html.tpl-light body>.tknew-win.lifted .tknew-box select{color:#1d1840;background:rgba(60,50,120,.05)!important;border-color:rgba(60,50,120,.16)!important;color-scheme:light}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -13100,7 +13118,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1217",APPT="2026-11-30T04:47:00Z";   /* APPT: when this update was made */
+const APPV="1218",APPT="2026-11-30T04:51:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13267,6 +13285,12 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener(
     o.querySelector(".we-ok").onclick=()=>{p.wall={x:Math.round(w.x*10)/10,y:Math.round(w.y*10)/10,z:Math.round(w.z*100)/100};close();save();render()};
   }
 })();
+
+/* v1218: New task / New project windows: lifted to the page so the dark backdrop covers the whole screen; tap outside or Esc closes */
+(function(){const lift=()=>{const v=document.getElementById("view");if(!v)return;const inV=[...v.querySelectorAll(".tknew-win")],open=(typeof tkNew!=="undefined"&&tkNew)||(typeof addingPrj!=="undefined"&&addingPrj);if(inV.length||!open)document.querySelectorAll("body>.tknew-win.lifted").forEach(o=>o.remove());inV.forEach(w=>{w.classList.add("lifted");const ph=document.createElement("i");ph.hidden=true;w.replaceWith(ph);document.body.appendChild(w);const f=w.querySelector("input:not([type=checkbox]):not([type=date])");f&&setTimeout(()=>f.focus({preventScroll:true}),30)})};
+  const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go,200);new MutationObserver(lift).observe(v,{childList:true,subtree:true});lift()};go();
+  document.addEventListener("click",e=>{if(e.target&&e.target.matches&&e.target.matches("[data-prjbg]")){addingPrj=false;render()}},true);
+  addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(typeof tkNew!=="undefined"&&tkNew){tkNew=false;render()}else if(typeof addingPrj!=="undefined"&&addingPrj){addingPrj=false;render()}})})();
 </script>
 
 <script>/* rings grow/shrink smoothly: every arc tagged data-ak animates from where it was on the last render (fast, like the water ring) */
@@ -14079,7 +14103,7 @@ function workView(d,p){
 
   else if(document.documentElement.classList.contains("phone")){right=""}   /* phone: nothing opens on its own above the list */
   else{const auto=T.filter(t=>!t.doneAt&&tkMedia(t)).sort(srt)[0];if(auto&&tkSel!==false)right=tk2Theater(p,auto)}
-  const newPrj=addingPrj?`<form class="prjform pj2-form tkw-pf" id="prjForm"><label>Project name<input id="pjT" required placeholder="e.g. Showcase routine" autocomplete="off"></label><label>Due date (optional)<input id="pjD" type="date" min="${today()}"></label><button class="btn">Create project</button></form>`:"";
+  const newPrj=addingPrj?`<div class="attv tknew-win" data-prjbg role="dialog" aria-modal="true" aria-label="New project"><div class="tknew-box"><div class="tknew-h"><b>New project · ${esc(((D().passions||[]).find(x=>x.id===selP)||{}).name||"")}</b><button type="button" class="tknew-x" data-addprj aria-label="Close">×</button></div><form class="prjform pj2-form tkw-pf" id="prjForm"><label>Project name<input id="pjT" required placeholder="e.g. Showcase routine" autocomplete="off"></label><label>Due date (optional)<input id="pjD" type="date" min="${today()}"></label><button class="btn">Create project</button></form></div></div>`:"";/* v1218: New project opens in a window like New task */
   return `<div class="tk2 two tkw">
     <div class="tk2-top"><div class="tk2-org"><button type="button" class="tkw-np tkw-nt" data-tknew="${p.id}">${I2.plus}<span>New task</span></button><button type="button" class="tkw-np" data-addprj>${addingPrj?"Close":`${I2.fold}<span>New project</span>`}</button></div></div>
     ${newPrj}
