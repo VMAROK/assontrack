@@ -11706,21 +11706,24 @@ const CLIP='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="
 const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/);return m?m[1]:null};
 const MDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{try{const r=indexedDB.open("aot-media",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
   /* stored as raw bytes + type: iPhone Safari can't play a video Blob that was read back from IndexedDB */
-  async put(k,v){try{const rec=v instanceof Blob?{t:v.type||"",b:await v.arrayBuffer()}:v;const db=await this.open();await new Promise((ok,no)=>{const x=db.transaction("f","readwrite");x.objectStore("f").put(rec,k);x.oncomplete=ok;x.onerror=()=>no(x.error)})}catch(e){}},
+  async put(k,v){try{const rec=v instanceof Blob?{t:v.type||"",b:await v.arrayBuffer()}:v;const db=await this.open();await new Promise((ok,no)=>{const x=db.transaction("f","readwrite");x.objectStore("f").put(rec,k);x.oncomplete=ok;x.onerror=()=>no(x.error);x.onabort=()=>no(x.error)});return true}catch(e){return false}},
   async get(k){try{const db=await this.open();const r=await new Promise(ok=>{const q=db.transaction("f").objectStore("f").get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)});
     if(!r)return null;if(r.b)return new Blob([r.b],{type:r.t||""});if(r instanceof Blob){const b=new Blob([await r.arrayBuffer()],{type:r.type||""});this.put(k,b);return b}return null}catch(e){return null}},
   async keys(){try{const db=await this.open();return await new Promise(ok=>{const q=db.transaction("f").objectStore("f").getAllKeys();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(e){return []}},
   async rec(k){try{const db=await this.open();return await new Promise(ok=>{const q=db.transaction("f").objectStore("f").get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}},
   async del(k){try{const db=await this.open();db.transaction("f","readwrite").objectStore("f").delete(k)}catch(e){}}};
 const attURLs=new Map();
+/* v1263: set a video's account link by its id in the current data (after a sync merge the old object is no longer the live one, so the link was being lost) */
+function attSetPath(id,pth){let hit=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>{if(a.id===id&&a.path!==pth){a.path=pth;hit=true}})));if(hit)save();return hit}
+let attCloudAt=0;
 async function attURL(a){if(attURLs.has(a.id))return attURLs.get(a.id);let blob=await MDB.get(a.id);
   if(!blob&&a.path&&typeof sbOn==="function"&&sbOn()){try{const {data}=await sb.storage.from("models").download(a.path);if(data){blob=a.type&&data.type!==a.type?new Blob([data],{type:a.type}):data;MDB.put(a.id,blob)}}catch(e){}}
   /* not on this device and no saved link: look in your account's backup folder for a file with this video's name (the upload can finish after the link was lost) */
-  if(!blob&&typeof sbOn==="function"&&sbOn()&&sbUser){try{const L=await attCloudList(),hit=L.find(f=>f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src));
-    if(hit){const pth=sbUser.id+"/att/"+hit.name,{data:dl}=await sb.storage.from("models").download(pth);if(dl){blob=a.type&&dl.type!==a.type?new Blob([dl],{type:a.type}):dl;MDB.put(a.id,blob);if(!a.path){a.path=pth;save()}}}}catch(e){}}
+  if(!blob&&typeof sbOn==="function"&&sbOn()&&sbUser){try{let L=await attCloudList(),hit=L.find(f=>f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src));if(!hit&&Date.now()-attCloudAt>15000){attCloudL=null;attCloudAt=Date.now();L=await attCloudList();hit=L.find(f=>f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src))}
+    if(hit){const pth=sbUser.id+"/att/"+hit.name,{data:dl}=await sb.storage.from("models").download(pth);if(dl){blob=a.type&&dl.type!==a.type?new Blob([dl],{type:a.type}):dl;MDB.put(a.id,blob);if(!a.path){a.path=pth;attSetPath(a.id,pth)}}}}catch(e){}}
   if(!blob)return null;const u=URL.createObjectURL(blob);attURLs.set(a.id,u);return u}
 let attCloudL=null;
-function attCloudList(){if(!attCloudL)attCloudL=(async()=>{const out=[];for(let off=0;off<5000;off+=1000){const {data:l,error}=await sb.storage.from("models").list(sbUser.id+"/att",{limit:1000,offset:off});if(error||!l)break;out.push(...l);if(l.length<1000)break}return out})().catch(()=>{attCloudL=null;return []});return attCloudL}
+function attCloudList(){if(!attCloudL){attCloudAt=Date.now();attCloudL=(async()=>{const out=[];for(let off=0;off<5000;off+=1000){const {data:l,error}=await sb.storage.from("models").list(sbUser.id+"/att",{limit:1000,offset:off});if(error||!l)break;out.push(...l);if(l.length<1000)break}return out})().catch(()=>{attCloudL=null;return []})}return attCloudL}
 let attLinkFor=null,attBusy=null,attView=null;
 /* theater: the big player keeps its element between redraws so a playing video doesn't restart */
 const attSel={},attStageEls=new Map();
@@ -11984,7 +11987,7 @@ async function tkDuplicate(id){const p=(data.passions||[]).find(x=>(x.tasks||[])
   let withMedia=false;if((t.att||[]).length){const v=await aotChoose({title:"Duplicate \u201c"+t.title+"\u201d",text:"The copy starts fresh: no time logged and no deadline.",opts:[["with","Duplicate with media ("+t.att.length+")"],["without","Duplicate without media"]]});if(!v)return;withMedia=v==="with"}
   const c={id:uid(),title:t.title+" (copy)",created:Date.now(),runs:[]};["proj","planH","note","startOn"].forEach(k=>{if(t[k]!=null&&t[k]!=="")c[k]=t[k]});
   if(withMedia){c.att=[];for(const a of t.att){const n=Object.assign({},a,{id:uid(),at:Date.now(),src:a.src||a.id});delete n.path;
-    if(a.kind!=="yt"){const bl=await MDB.get(a.id);if(!bl&&!(a.path&&typeof sbOn==="function"&&sbOn()))continue;if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){n.path=pth;save()}}).catch(()=>{})}}else n.path=a.path}
+    if(a.kind!=="yt"){const bl=await MDB.get(a.id);if(!bl&&!(a.path&&typeof sbOn==="function"&&sbOn()))continue;if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(n.id,pth)}}).catch(()=>{})}}else n.path=a.path}
     c.att.push(n)}}
   const i=p.tasks.indexOf(t);p.tasks.splice(i+1,0,c);tkOpen.add(c.id);save();render();toast("Task duplicated"+(withMedia?" with media":""))}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tkdup]");if(!b)return;e.preventDefault();e.stopPropagation();tkDuplicate(b.dataset.tkdup)},true);
@@ -12021,12 +12024,13 @@ async function attAddFiles(tid,files){const t=findTaskAny(tid);if(!t)return;attB
     let cut=null;if(vid){const d=await attDur(f);if(!d||d>ATT_VMAX+0.5){cut=await attTrimAsk(f,d);if(!cut)continue;if(cut==="all")cut=null}}
     const vt=f.type||(/\.mov$/i.test(f.name||"")?"video/quicktime":"video/mp4");
     const blob=vid?(f.type?f:new Blob([f],{type:vt})):await attShrink(f),id=uid(),a={id,kind:vid?"vid":"img",name:f.name||"",type:vid?vt:"image/jpeg",at:Date.now(),size:blob.size};if(cut){a.t0=cut[0];a.t1=cut[1]}
-    await attWait(MDB.put(id,blob),15000);
+    try{attURLs.set(id,URL.createObjectURL(blob))}catch(_){}   /* v1263: plays right away on this device, even before it is stored */
+    const stored=await attWait(MDB.put(id,blob),20000);if(stored===false)toast("This video is too big to keep offline on this device · it will play from your account once backed up");
     attPut(t,a);
     if(vid&&!cut){save();render();await attTrimEdit(t.id,a.id,true)}
     /* upload in the background so the screen never waits on it */
     if(typeof sbOn==="function"&&sbOn()){const ext=vid?((f.name||"").split(".").pop()||"mp4").toLowerCase():"jpg",pth=sbUser.id+"/att/"+id+"."+ext;
-      sb.storage.from("models").upload(pth,blob,{upsert:true,contentType:blob.type||"application/octet-stream"}).then(({error})=>{if(!error){a.path=pth;save()}}).catch(()=>{})}}}
+      const nm=a.name||"video";sb.storage.from("models").upload(pth,blob,{upsert:true,contentType:blob.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(id,pth)}else toast("Couldn't back up "+nm+" to your account"+(/size|large|413|exceed/i.test(error.message||"")?" · the file is too big (try trimming it shorter)":" · it stays on this device"))}).catch(()=>toast("Couldn't back up "+nm+" right now · it stays on this device"))}}}
   finally{attBusy=null;attRepl=null;save();render()}}
 /* one file picker that lives outside the redrawn screen — the screen redraws while the phone's photo picker is open,
    which threw away the old picker, so tapping the check mark did nothing */
@@ -13439,7 +13443,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1262",APPT="2026-11-30T19:19:00Z";   /* APPT: when this update was made */
+const APPV="1263",APPT="2026-11-30T19:34:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -14595,7 +14599,7 @@ window.pjDuplicate=async id=>{const x=prjById(id);if(!x)return;const P=data.proj
   for(const pp of (data.passions||[]))for(const t of [...(pp.tasks||[])]){if(!map[t.proj])continue;const c=JSON.parse(JSON.stringify(t));c.id=uid();c.proj=map[t.proj];c.created=Date.now();c.runs=[];delete c.doneAt;delete c.deadline;delete c.remAt;
     if(Array.isArray(c.notes))c.notes=c.notes.map(n=>Object.assign({},n,{id:uid()}));
     if(Array.isArray(t.att)&&t.att.length){c.att=[];for(const a of t.att){const n=Object.assign({},a,{id:uid(),src:a.src||a.id});delete n.path;
-      if(a.kind!=="yt"){try{const bl=await MDB.get(a.id);if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){n.path=pth;save()}}).catch(()=>{})}}else if(a.path)n.path=a.path;else continue}catch(_){if(a.path)n.path=a.path;else continue}}
+      if(a.kind!=="yt"){try{const bl=await MDB.get(a.id);if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(n.id,pth)}}).catch(()=>{})}}else if(a.path)n.path=a.path;else continue}catch(_){if(a.path)n.path=a.path;else continue}}
       c.att.push(n)}}
     pp.tasks.push(c)}
   try{save()}catch(_){}render();toast("Folder duplicated")};
