@@ -7304,6 +7304,39 @@ html body .acmp-seek::-webkit-slider-runnable-track{height:4px;border-radius:4px
 html body .acmp-seek::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--sc) var(--p),rgba(255,255,255,.22) var(--p))}
 html body .acmp-seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:var(--sc);border:0;margin-top:-5px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 html body .acmp-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--sc);border:0}
+/* v1274: comparisons gallery */
+#cmpGal{position:fixed;inset:0;z-index:1090;background:rgba(3,5,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;animation:mnIn .18s ease-out}
+#cmpGal .cg-box{width:min(760px,100%);max-height:min(86vh,100%);display:flex;flex-direction:column;background:#0d1220;border:1px solid rgba(255,255,255,.09);border-radius:16px;overflow:hidden;color:#e8ecf6}
+#cmpGal .cg-h{display:flex;align-items:baseline;gap:10px;padding:14px 14px 10px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+#cmpGal .cg-h b{font-size:17px}#cmpGal .cg-h small{flex:1;color:#8a93ab;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmpGal .cg-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1;cursor:pointer;align-self:center}
+#cmpGal .cg-body{overflow:auto;padding:14px 18px 18px;-webkit-overflow-scrolling:touch}
+#cmpGal .cg-new{width:100%;margin-bottom:12px;padding:11px;font-size:14px}
+#cmpGal .cg-list{display:flex;flex-direction:column;gap:8px}
+#cmpGal .cg-card{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;background:rgba(255,255,255,.04);cursor:pointer}
+#cmpGal .cg-card:active{background:rgba(255,255,255,.08)}
+#cmpGal .cg-pair{display:flex;gap:3px;flex:none}
+#cmpGal .cg-th{position:relative;display:block;width:84px;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:#000;flex:none}
+#cmpGal .cg-th img{width:100%;height:100%;object-fit:cover;display:block}
+#cmpGal .cg-th .att-play{display:none}
+#cmpGal .cg-th .att-vk{position:absolute;right:3px;bottom:3px}
+#cmpGal .cg-gone{display:grid;place-items:center;font-size:10px;color:#8a93ab}
+#cmpGal .cg-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#cmpGal .cg-meta b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmpGal .cg-meta small{font-size:12px;color:#8a93ab}
+#cmpGal .cg-ren{font:600 14px inherit;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(185,156,255,.5);border-radius:7px;padding:5px 8px;width:100%}
+#cmpGal .cg-more{width:34px;height:34px;border:0;border-radius:8px;background:none;color:#c9cfdd;cursor:pointer;display:grid;place-items:center;flex:none}
+#cmpGal .cg-empty{color:#8a93ab;text-align:center;padding:26px 8px;margin:0}
+#cmpGal .cg-tip{color:#8a93ab;font-size:12.5px;margin:0 0 10px}
+#cmpGal .cg-sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a93ab;margin:12px 0 6px}
+#cmpGal .cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#cmpGal .cg-it{position:relative;display:flex;flex-direction:column;gap:5px;padding:5px;border-radius:10px;border:2px solid transparent;background:rgba(255,255,255,.04);color:#e8ecf6;cursor:pointer;text-align:left}
+#cmpGal .cg-it .cg-th{width:100%}
+#cmpGal .cg-it.on{border-color:#ffd23f;background:rgba(255,210,63,.08)}
+#cmpGal .cg-n{position:absolute;top:9px;left:9px;width:22px;height:22px;border-radius:50%;background:#ffd23f;color:#111;font-size:12px;display:grid;place-items:center}
+#cmpGal .cg-nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+#cmpGal .cg-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.07)}
+#cmpGal .cg-foot .btn[disabled]{opacity:.4}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -11785,7 +11818,7 @@ function tvLive(id){for(const p of data.passions||[])for(const t of p.tasks||[])
 function tvBar(m,host){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.removeAttribute("controls");host=host||m.parentNode;host.classList.add("tvb-host");
   const b=document.createElement("div");b.className="acmp-cb tvb";b.innerHTML=`<button type="button" class="acmp-pp" aria-label="Play">${CMP_PLAY}</button><span class="acmp-tm">0:00</span><input type="range" class="acmp-seek" min="0" max="1000" value="0" aria-label="Seek"><span class="acmp-tm acmp-dur">0:00</span><button type="button" class="acmp-mute" aria-label="Sound">${CMP_SND}</button><button type="button" class="acmp-fs" aria-label="Full screen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`;
   host.appendChild(b);const pp=b.querySelector(".acmp-pp"),sk=b.querySelector(".acmp-seek"),tm=b.querySelector(".acmp-tm"),du=b.querySelector(".acmp-dur"),mu=b.querySelector(".acmp-mute"),fs=b.querySelector(".acmp-fs");
-  const rng=()=>{const a=m.dataset.attid?tvLive(m.dataset.attid):null,D=m.duration||0,s0=a&&a.t0?Math.min(a.t0,D||a.t0):0,e0=a&&a.t1!=null?Math.min(a.t1,D||a.t1):D;return [s0,Math.max(0,e0-s0)]};
+  const rng=()=>{const a=m.dataset.attid?attLiveAny(m.dataset.attid):null,D=m.duration||0,s0=a&&a.t0?Math.min(a.t0,D||a.t0):0,e0=a&&a.t1!=null?Math.min(a.t1,D||a.t1):D;return [s0,Math.max(0,e0-s0)]};
   const upd=()=>{const [s0,len]=rng();pp.innerHTML=m.paused?CMP_PLAY:CMP_PAUSE;const c=Math.max(0,Math.min(len,(m.currentTime||0)-s0));tm.textContent=attMS(c);du.textContent=attMS(len);if(len&&!sk.matches(":active"))sk.value=Math.round(c/len*1000);sk.style.setProperty("--p","calc(7px + "+(sk.value/1000)+" * (100% - 14px))");mu.innerHTML=m.muted?CMP_MUTE:CMP_SND};
   ["timeupdate","play","pause","loadedmetadata","durationchange","volumechange","seeked"].forEach(k=>m.addEventListener(k,upd));
   const tog=()=>{if(m.paused){const [s0,len]=rng();if(len&&m.currentTime>=s0+len-0.05)m.currentTime=s0;const q=m.play();q&&q.catch(()=>{})}else m.pause()};
@@ -11795,6 +11828,52 @@ function tvBar(m,host){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.remove
   mu.addEventListener("click",e=>{e.stopPropagation();m.muted=!m.muted;upd()});
   fs.addEventListener("click",e=>{e.stopPropagation();const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const r=host.requestFullscreen||host.webkitRequestFullscreen;if(r){try{const q=r.call(host);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
   upd()}
+
+/* v1274: saved comparisons. Each one picks 2 items from the playlist (any section) and keeps its OWN trim, position, zoom, mirror and speed.
+   Nothing done in a comparison changes the playlist video. t.cmps=[{id,name,at,L:{src,t0,t1,view},R:{...}}] */
+function attLiveAny(id){if(!id)return null;if(typeof attCmp!=="undefined"&&attCmp&&attCmp.vs){for(const k of ["L","R"]){const v=attCmp.vs[k];if(v&&v.id===id)return v}}return attFind(id)}
+function cmpReal(a){return a&&a.src0?(attFind(a.src0)||a):a}
+function cmpVirt(c,side){const s=c[side]||{},o=attFind(s.src);if(!o)return null;const v=Object.assign({},o);v.id=c.id+"-"+side;v.src0=o.id;delete v.t0;delete v.t1;delete v.view;if(s.t0!=null)v.t0=s.t0;if(s.t1!=null)v.t1=s.t1;if(s.view)v.view=JSON.parse(JSON.stringify(s.view));return v}
+function cmpRec(){if(!attCmp||!attCmp.cid)return null;const t=findTaskAny(attCmp.tid);return t&&(t.cmps||[]).find(x=>x.id===attCmp.cid)||null}
+function cmpName(){const c=cmpRec();return c&&c.name||"Comparison"}
+function cmpSync(){const c=cmpRec();if(!c)return;["L","R"].forEach(k=>{const v=attCmp.vs[k];if(!v)return;const s=c[k]||(c[k]={});s.src=v.src0;if(v.t0!=null)s.t0=v.t0;else delete s.t0;if(v.t1!=null)s.t1=v.t1;else delete s.t1;if(v.view)s.view=JSON.parse(JSON.stringify(v.view));else delete s.view});c.ed=Date.now()}
+function cmpOpenSaved(tid,cid,ro){const t=findTaskAny(tid),c=t&&(t.cmps||[]).find(x=>x.id===cid);if(!c)return;const vs={L:cmpVirt(c,"L"),R:cmpVirt(c,"R")};
+  if(!vs.L||!vs.R){toast("A video in this comparison was deleted from the playlist");return}
+  attCmp={tid,cid,vs,L:vs.L.id,R:vs.R.id,mL:false,mR:false,sp:1,spL:1,spR:1,align:false,hide:false,tf:{L:{x:0,y:0,s:1},R:{x:0,y:0,s:1}}};if(ro){attCmp.ro=true;attCmp.lock=true}
+  cmpGalSt=null;const g=document.getElementById("cmpGal");g&&g.remove();cmpRender();attHydrate();if(ro){const w=document.getElementById("attCmp");if(w){w.classList.add("ro");cmpStyle()}}}
+let cmpGalSt=null;
+function cmpGal(tid,ro){cmpGalSt={tid,ro:!!ro,pick:null,ren:null};cmpGalR()}
+const cgId=()=>"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function cgThumb(a){return a?`<span class="cg-th">${attThumb(a)}</span>`:`<span class="cg-th cg-gone">Deleted</span>`}
+function cmpGalR(){let g=document.getElementById("cmpGal");if(!cmpGalSt){if(g)g.remove();return}const S=cmpGalSt,t=findTaskAny(S.tid);if(!t){cmpGalSt=null;g&&g.remove();return}
+  if(!g){g=document.createElement("div");g.id="cmpGal";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Comparisons");document.body.appendChild(g)}
+  const A=t.att||[],C=t.cmps||[];let body;
+  if(S.pick){const P=S.pick,it=a=>{const n=P.indexOf(a.id)+1;return `<button type="button" class="cg-it${n?" on":""}" data-cgpick="${a.id}" aria-pressed="${!!n}">${cgThumb(a)}${n?`<b class="cg-n">${n}</b>`:""}<span class="cg-nm">${esc(a.name||(a.kind==="yt"?"YouTube":"Video"))}</span></button>`};
+    const secs=(t.secs||[]).filter(x=>x&&x.id),ids=new Set(secs.map(x=>x.id)),loose=A.filter(a=>!a.sec||!ids.has(a.sec));let h="";
+    if(loose.length)h+=(secs.length?`<div class="cg-sec">Not in a section</div>`:"")+`<div class="cg-grid">${loose.map(it).join("")}</div>`;
+    secs.forEach(sc=>{const L=A.filter(a=>a.sec===sc.id);if(L.length)h+=`<div class="cg-sec">${esc(sc.name||"Section")}</div><div class="cg-grid">${L.map(it).join("")}</div>`});
+    body=`<p class="cg-tip">Pick 2 from your playlist, from any section. Tap 1 first (left), then 2 (right).</p>${h||`<p class="cg-empty">Add videos to the playlist first.</p>`}`;
+  }else{body=(S.ro?"":`<button type="button" class="btn cg-new" data-cgnew>+ New comparison</button>`)+(C.length?`<div class="cg-list">${C.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(c=>{const L=attFind(c.L&&c.L.src),R=attFind(c.R&&c.R.src);
+      return `<div class="cg-card" data-cgopen="${c.id}" role="button" tabindex="0"><div class="cg-pair">${cgThumb(L)}${cgThumb(R)}</div><div class="cg-meta">${S.ren===c.id?`<input class="cg-ren" data-cgren="${c.id}" value="${esc(c.name||"")}" aria-label="Name">`:`<b>${esc(c.name||"Comparison")}</b>`}<small>${new Date(c.at||Date.now()).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}${(c.L&&c.L.t1!=null)||(c.R&&c.R.t1!=null)?" · trimmed":""}</small></div>${S.ro?"":`<button type="button" class="cg-more" data-cgmore="${c.id}" aria-label="More"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg></button>`}</div>`}).join("")}</div>`:`<p class="cg-empty">No comparisons yet.${S.ro?"":" Tap New comparison and pick 2 videos from your playlist."}</p>`)}
+  g.innerHTML=`<div class="cg-box"><div class="cg-h"><b>${S.pick?"New comparison":"Comparisons"}</b><small>${esc(t.title||"")}</small><button type="button" class="cg-x" data-cgclose aria-label="Close">×</button></div><div class="cg-body">${body}</div>${S.pick?`<div class="cg-foot"><button type="button" class="att-b" data-cgcancel>Cancel</button><button type="button" class="btn" data-cggo ${S.pick.length<2?"disabled":""}>Compare</button></div>`:""}</div>`;
+  attHydrate();const ri=g.querySelector(".cg-ren");if(ri){ri.focus();ri.select()}}
+function cgRenDone(inp,keep){const t=cmpGalSt&&findTaskAny(cmpGalSt.tid),c=t&&(t.cmps||[]).find(x=>x.id===inp.dataset.cgren);if(c&&keep){const v=inp.value.trim();if(v&&v!==c.name){c.name=v;save()}}cmpGalSt.ren=null;cmpGalR()}
+document.addEventListener("keydown",e=>{const i=e.target.closest&&e.target.closest(".cg-ren");if(!i)return;if(e.key==="Enter"){e.preventDefault();cgRenDone(i,true)}else if(e.key==="Escape")cgRenDone(i,false)});
+document.addEventListener("focusout",e=>{const i=e.target.closest&&e.target.closest(".cg-ren");if(i&&cmpGalSt&&cmpGalSt.ren)setTimeout(()=>{if(cmpGalSt&&cmpGalSt.ren===i.dataset.cgren)cgRenDone(i,true)},0)});
+document.addEventListener("click",async e=>{const g=e.target.closest&&e.target.closest("#cmpGal");if(!g||!cmpGalSt)return;const S=cmpGalSt,t=findTaskAny(S.tid);if(!t)return;
+  if(e.target===g||e.target.closest("[data-cgclose]")){cmpGalSt=null;cmpGalR();return}
+  if(e.target.closest(".cg-ren"))return;
+  if(e.target.closest("[data-cgnew]")){S.pick=[];cmpGalR();return}
+  if(e.target.closest("[data-cgcancel]")){S.pick=null;cmpGalR();return}
+  const pk=e.target.closest("[data-cgpick]");if(pk){const id=pk.dataset.cgpick,i=S.pick.indexOf(id);if(i>=0)S.pick.splice(i,1);else{if(S.pick.length>=2)S.pick.shift();S.pick.push(id)}cmpGalR();return}
+  if(e.target.closest("[data-cggo]")){if(S.pick.length<2)return;const L=attFind(S.pick[0]),R=attFind(S.pick[1]);const nm=(a,d)=>(a&&a.name||d).replace(/\.[a-z0-9]{2,4}$/i,"").slice(0,28);
+    const c={id:cgId(),name:nm(L,"Video 1")+" vs "+nm(R,"Video 2"),at:Date.now(),L:{src:S.pick[0]},R:{src:S.pick[1]}};t.cmps=(t.cmps||[]).concat([c]);save();cmpOpenSaved(S.tid,c.id,false);return}
+  const mo=e.target.closest("[data-cgmore]");if(mo){e.stopPropagation();const c=(t.cmps||[]).find(x=>x.id===mo.dataset.cgmore);if(!c)return;
+    const v=await aotChoose({title:c.name||"Comparison",opts:[["ren","Rename"],["dup","Duplicate"],["del","Delete"]]});if(!v||!cmpGalSt)return;
+    if(v==="ren"){S.ren=c.id;cmpGalR();return}
+    if(v==="dup"){const d=JSON.parse(JSON.stringify(c));d.id=cgId();d.name=(c.name||"Comparison")+" copy";d.at=Date.now();t.cmps=(t.cmps||[]).concat([d]);save();cmpGalR();return}
+    if(v==="del"){const ok=await aotChoose({title:"Delete this comparison?",text:"Only the comparison goes. The videos stay in your playlist.",opts:[["del","Delete"],["no","Keep"]]});if(ok==="del"){t.cmps=(t.cmps||[]).filter(x=>x.id!==c.id);save();cmpGalR()}return}}
+  const op=e.target.closest("[data-cgopen]");if(op){cmpOpenSaved(S.tid,op.dataset.cgopen,S.ro);return}},true);
 /* v1272: one load per video at a time (thumbnails + player were each starting their own full download), and videos that are only in your account stream straight away instead of waiting for the whole file */
 const attURLp=new Map(),attDLp=new Map();
 function attURL(a){if(attURLs.has(a.id))return Promise.resolve(attURLs.get(a.id));if(attURLp.has(a.id))return attURLp.get(a.id);const pr=attURL0(a).finally(()=>attURLp.delete(a.id));attURLp.set(a.id,pr);return pr}
@@ -12161,13 +12240,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&attView){attView=nu
 let attCmp=null;
 const passOfTask=id=>(data.passions||[]).find(p=>(p.tasks||[]).some(t=>t.id===id));
 const attSame=a=>a.kind==="yt"?"yt:"+ytId(a.url):a.src?"id:"+a.src:(a.size&&a.name?"f:"+a.name+":"+a.size:"id:"+a.id);
-function cmpPool(tid){const t=findTaskAny(tid),p=passOfTask(tid);if(!t)return [];const out=(t.att||[]).map(a=>({a,t}));
+function cmpPool(tid){const t=findTaskAny(tid),p=passOfTask(tid);if(!t)return [];if(attCmp&&attCmp.cid&&attCmp.tid===tid&&attCmp.vs)return ["L","R"].map(k=>attCmp.vs[k]).filter(Boolean).map(a=>({a,t}));const out=(t.att||[]).map(a=>({a,t}));
   /* only this task's own media (was: every task in the passion) */
   /* the same video shows once, even if a duplicated task carries a copy of it */
   const seen=new Set();return out.filter(x=>{const k=attSame(x.a)+(x.a.t1!=null?"@"+(x.a.t0||0)+"-"+x.a.t1:"");if(seen.has(k))return false;seen.add(k);return true})}
 function cmpOpen(tid){const P=cmpPool(tid);if(P.length<2){toast("Add 2 videos or photos to compare them side by side");return}const own=P.filter(x=>x.t.id===tid);
   attCmp={tid,L:own[0].a.id,R:(own[1]||P.find(x=>x.a.id!==own[0].a.id)).a.id,mL:false,mR:false,sp:1,spL:1,spR:1,align:false,hide:false,tf:{L:{x:0,y:0,s:1},R:{x:0,y:0,s:1}}};cmpRender()}
-function cmpOpenView(tid){cmpOpen(tid);if(!attCmp)return;attCmp.ro=true;attCmp.lock=true;const w=document.getElementById("attCmp");if(w){w.classList.add("ro");const h=w.querySelector(".acmp-h small");if(h)h.textContent="Finished · view only"}cmpStyle()}
+function cmpOpenView(tid){return cmpGal(tid,true);cmpOpen(tid);if(!attCmp)return;attCmp.ro=true;attCmp.lock=true;const w=document.getElementById("attCmp");if(w){w.classList.add("ro");const h=w.querySelector(".acmp-h small");if(h)h.textContent="Finished · view only"}cmpStyle()}
 function cmpVids(){return [...document.querySelectorAll("#attCmp video[data-cmpv]")]}
 function cmpRender(){let w=document.getElementById("attCmp");
   if(!attCmp){if(w)w.remove();return}
@@ -12182,15 +12261,15 @@ function cmpRender(){let w=document.getElementById("attCmp");
       ${a.kind==="vid"?`<div class="acmp-cb" data-side="${side}"><button type="button" class="acmp-j" data-cmpjump="${side}:-30" aria-label="Back 30 seconds" title="Back 30s"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/><text x="12.2" y="15.2" font-size="7.2" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui">30</text></svg></button><button type="button" class="acmp-pp" data-cmppp="${side}" aria-label="Play"></button><button type="button" class="acmp-j" data-cmpjump="${side}:30" aria-label="Forward 30 seconds" title="Forward 30s"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/><text x="11.8" y="15.2" font-size="7.2" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui">30</text></svg></button><span class="acmp-tm">0:00</span><input type="range" class="acmp-seek" data-cmpseek="${side}" min="0" max="1000" value="0" aria-label="Seek"><span class="acmp-tm acmp-dur">0:00</span><button type="button" class="acmp-mute" data-cmpmute="${side}" aria-label="Sound"></button><button type="button" class="acmp-fs" data-cmpfs="${side}" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>`:""}
       <div class="acmp-lab">${side==="L"?"Left":"Right"}</div>
       ${P.length>2?`<div class="acmp-pick" role="group" aria-label="Choose the ${side==="L"?"left":"right"} media">${P.map(x=>`<button type="button" class="acmp-th${x.a.id===attCmp[side]?" on":""}" data-cmppick="${side}:${x.a.id}" aria-pressed="${x.a.id===attCmp[side]}" title="${esc(x.t.title)}">${attThumb(x.a)}</button>`).join("")}</div>`:""}</div>`};
-  w.innerHTML=`<div class="acmp-box"><div class="acmp-h"><b>Compare</b>${P.length>2?`<small>Pick what goes on each side</small>`:""}<button type="button" class="attv-x acmp-x" data-cmpclose aria-label="Close">×</button></div>
+  w.innerHTML=`<div class="acmp-box"><div class="acmp-h"><b>${attCmp.cid?esc(cmpName()):"Compare"}</b>${P.length>2?`<small>Pick what goes on each side</small>`:""}<button type="button" class="attv-x acmp-x" data-cmpclose aria-label="Close">×</button></div>
     <div class="acmp-panes">${pane("L")}${pane("R")}</div>
     <div class="acmp-ctl"><button type="button" class="att-b" data-cmpgo="restart">⟲ Restart both</button><button type="button" class="btn" data-cmpgo="play">▶ Play both</button><button type="button" class="att-b" data-cmpgo="pause">❚❚ Pause</button><button type="button" class="att-b" data-cmpgo="speed">Speed both ${attCmp.sp}×</button><button type="button" class="att-b acmp-al${attCmp.align?" on":""}" data-cmpgo="align" aria-pressed="${attCmp.align}">✥ Align</button>${attCmp.align?`<button type="button" class="att-b" data-cmpgo="alignreset">Reset</button>`:""}<button type="button" class="att-b acmp-lk${attCmp.lock?" on":""}" data-cmpgo="lock" aria-pressed="${!!attCmp.lock}" aria-label="${attCmp.lock?"Unlock position and zoom":"Lock position and zoom"}" title="Lock position and zoom">${attCmp.lock?ICO_LOCK:ICO_UNLOCK}</button><button type="button" class="att-b acmp-sv" data-cmpgo="savealign" disabled aria-label="Save alignment" title="Save alignment"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Save</button></div>
     ${attCmp.align?`<p class="acmp-hint">Drag a video to move it · pinch (or scroll) to zoom · tap Align again when they line up</p>`:""}</div>`;
   ["L","R"].forEach(side=>{const a=get(attCmp[side]).a;if(a.kind==="yt")return;
-    attURL(a).then(u=>{const el=w.querySelector(a.kind==="vid"?`[data-cmpv="${side}"]`:`[data-cmpi="${side}"]`);if(!el)return;
+    attURL(cmpReal(a)).then(u=>{const el=w.querySelector(a.kind==="vid"?`[data-cmpv="${side}"]`:`[data-cmpi="${side}"]`);if(!el)return;
       if(!u){el.replaceWith(Object.assign(document.createElement("p"),{className:"attv-miss",textContent:"This file isn't on this device yet."}));return}
       if(a.kind!=="vid"){el.src=u;return}
-      el.dataset.attid=a.id;attPoster(a).then(pu=>{if(pu)el.poster=pu});const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";el.appendChild(so);el.playbackRate=attCmp["sp"+side];el.controls=false;cmpBar(el,side);
+      el.dataset.attid=a.id;attPoster(cmpReal(a)).then(pu=>{if(pu)el.poster=pu});const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";el.appendChild(so);el.playbackRate=attCmp["sp"+side];el.controls=false;cmpBar(el,side);
       el.addEventListener("loadedmetadata",()=>{try{el.currentTime=a.view&&a.view.at!=null?Math.max(a.t0||0,Math.min(a.view.at,(a.t1!=null?a.t1:el.duration)-0.05)):(a.t0||0)}catch(_){}el.playbackRate=attCmp?attCmp["sp"+side]:1},{once:true});
       if(a.t1!=null)el.addEventListener("timeupdate",()=>{if(el.currentTime>=a.t1)el.currentTime=a.t0||0});
       el.load()})});
@@ -12202,7 +12281,7 @@ function cmpRender(){let w=document.getElementById("attCmp");
 /* compare's own player bar (the phone's built-in one turned a pinch into full screen) */
 function cmpBar(v,side){const bar=document.querySelector(`#attCmp .acmp-cb[data-side="${side}"]`);if(!bar)return;const pp=bar.querySelector(".acmp-pp"),sk=bar.querySelector(".acmp-seek"),tm=bar.querySelector(".acmp-tm"),du=bar.querySelector(".acmp-dur");
   /* v1272: the bar covers only the trimmed part: 0:00 is the trim start, the end is the trimmed length */
-  const rng=()=>{let a=null;const id=v.dataset.attid;if(id)for(const p of data.passions||[])for(const t of p.tasks||[]){const x=(t.att||[]).find(y=>y.id===id);if(x){a=x;break}}const D=v.duration||0,s0=a&&a.t0?Math.min(a.t0,D||a.t0):0,e0=a&&a.t1!=null?Math.min(a.t1,D||a.t1):D;return [s0,Math.max(0,e0-s0)]};
+  const rng=()=>{const a=attLiveAny(v.dataset.attid);const D=v.duration||0,s0=a&&a.t0?Math.min(a.t0,D||a.t0):0,e0=a&&a.t1!=null?Math.min(a.t1,D||a.t1):D;return [s0,Math.max(0,e0-s0)]};
   const upd=()=>{const [s0,len]=rng();pp.innerHTML=v.paused?CMP_PLAY:CMP_PAUSE;pp.setAttribute("aria-label",v.paused?"Play":"Pause");const c=Math.max(0,Math.min(len,(v.currentTime||0)-s0));tm.textContent=attMS(c);du.textContent=attMS(len);if(len&&!sk.matches(":active"))sk.value=Math.round(c/len*1000);sk.style.setProperty("--p","calc(7px + "+(sk.value/1000)+" * (100% - 14px))");mu&&(mu.innerHTML=v.muted?CMP_MUTE:CMP_SND)};
   const mu=bar.querySelector(".acmp-mute");
   ["timeupdate","play","pause","loadedmetadata","durationchange","volumechange"].forEach(k=>v.addEventListener(k,upd));
@@ -12216,7 +12295,7 @@ function cmpSnap(){const o={};["L","R"].forEach(side=>{const m=document.querySel
 function cmpIsDef(v){return Math.abs(v.x||0)<.002&&Math.abs(v.y||0)<.002&&Math.abs((v.s||1)-1)<.01}
 function cmpSave(){const P=cmpPool(attCmp.tid),snap=JSON.parse(cmpSnap());["L","R"].forEach(side=>{const it=P.find(x=>x.a.id===attCmp[side]);if(!it||it.a.kind==="yt"||!snap[side])return;const v=snap[side];
   const vid=document.querySelector(`#attCmp video[data-cmpv="${side}"]`);if(vid&&vid.currentTime>((it.a.t0||0)+0.3))v.at=+vid.currentTime.toFixed(2);
-  if(cmpIsDef(v)&&!v.m&&v.sp===1&&v.at==null&&!v.lk)delete it.a.view;else it.a.view=v});attCmp.base=cmpSnap();save();render();cmpStyle();cmpBadges();toast("Saved: position, zoom, speed and spot in the video")}
+  if(cmpIsDef(v)&&!v.m&&v.sp===1&&v.at==null&&!v.lk)delete it.a.view;else it.a.view=v});attCmp.base=cmpSnap();cmpSync();save();render();cmpStyle();cmpBadges();toast("Saved: position, zoom, speed and spot in the video")}
 function cmpStyle(){const w=document.getElementById("attCmp");if(!w||!attCmp)return;
   /* changed since last save: the Save button lights up; a side that's been moved/zoomed/mirrored gets the yellow move badge */
   const snapNow=attCmp.base!=null?cmpSnap():null,dirty=snapNow!=null&&snapNow!==attCmp.base,sv=w.querySelector('[data-cmpgo="savealign"]');if(sv){sv.classList.toggle("dirty",dirty);sv.disabled=!dirty}
@@ -12235,7 +12314,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
       cmpTap={side,t:now};clearTimeout(cmpTapT);cmpTapT=setTimeout(()=>{cmpTapT=null;if(attCmp){attCmp.hide=!attCmp.hide;cmpStyle()}},320);return}
     if(attCmp&&Date.now()-cmpDragAt>400&&e.target.closest&&e.target.closest("#attCmp")&&!e.target.closest("iframe,.acmp-tr,.acmp-pick,.acmp-ctl,.acmp-cb,button,input")&&!(attCmp.align&&e.target.closest(".acmp-m"))){attCmp.hide=!attCmp.hide;cmpStyle()}return}
   e.preventDefault();e.stopPropagation();
-  if(b.dataset.cmpopen){cmpOpen(b.dataset.cmpopen);attHydrate();return}
+  if(b.dataset.cmpopen){cmpGal(b.dataset.cmpopen,!!(findTaskAny(b.dataset.cmpopen)||{}).doneAt);return}
   if(b.dataset.cmpclose!==undefined){cmpClose();return}
   if(!attCmp)return;
   if(b.dataset.cmppick){const [s,id]=b.dataset.cmppick.split(":");attCmp[s]=id;cmpRender();attHydrate();return}
@@ -12243,8 +12322,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
     /* trim right there under this side's video, the other side keeps playing so you can line them up (old: full-screen trimmer) */
     const pane=b.closest(".acmp-p"),v=pane&&pane.querySelector("video[data-cmpv]");if(!v||pane.querySelector(".acmp-tr"))return;
     const host=document.createElement("div");host.className="acmp-tr";pane.insertBefore(host,pane.querySelector(".acmp-lab"));pane.classList.add("trimming");
-    attURL(it.a).then(u=>mkTrimStrip({host,v,url:u,type:it.a.type,t0:it.a.t0,t1:it.a.t1,done:r=>{host.remove();pane.classList.remove("trimming");if(!r)return;const a=it.a;
-      if(r==="all"){delete a.t0;delete a.t1}else{a.t0=r[0];a.t1=r[1]}[...attStageEls.keys()].forEach(k=>{if(k.endsWith(":"+a.id))attStageEls.delete(k)});save();render();
+    attURL(cmpReal(it.a)).then(u=>mkTrimStrip({host,v,url:u,type:it.a.type,t0:it.a.t0,t1:it.a.t1,done:r=>{host.remove();pane.classList.remove("trimming");if(!r)return;const a=it.a;
+      if(r==="all"){delete a.t0;delete a.t1}else{a.t0=r[0];a.t1=r[1]}[...attStageEls.keys()].forEach(k=>{if(k.endsWith(":"+a.id))attStageEls.delete(k)});cmpSync();save();render();
       const w=document.getElementById("attCmp");if(w)w.dataset.k="";cmpRender();attHydrate();toast("Trim saved")}}));return}
   if(b.dataset.cmpmir){const k="m"+b.dataset.cmpmir;attCmp[k]=!attCmp[k];cmpStyle();return}
   if(b.dataset.cmpjump){const [sd,n]=b.dataset.cmpjump.split(":");cmpJump(sd,+n);return}
@@ -12298,7 +12377,7 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1&&e.target.closes
 /* the only ways out of compare: the × or a hard swipe up. The window follows the finger and glides away;
    if something changed and wasn't saved, it asks first */
 function cmpDirty(){return !!attCmp&&!attCmp.ro&&attCmp.base!=null&&cmpSnap()!==attCmp.base}
-function cmpGone(){const w=document.getElementById("attCmp");if(!w){attCmp=null;return}w.querySelectorAll("video").forEach(v=>v.pause());w.style.transition="transform .32s cubic-bezier(.4,0,.2,1),opacity .32s";w.style.transform="translate3d(0,-100%,0)";w.style.opacity="0";setTimeout(()=>{attCmp=null;cmpRender()},330)}
+function cmpGone(){const w=document.getElementById("attCmp");if(!w){attCmp=null;return}w.querySelectorAll("video").forEach(v=>v.pause());w.style.transition="transform .32s cubic-bezier(.4,0,.2,1),opacity .32s";w.style.transform="translate3d(0,-100%,0)";w.style.opacity="0";setTimeout(()=>{const bk=attCmp&&attCmp.cid?[attCmp.tid,!!attCmp.ro]:null;attCmp=null;cmpRender();if(bk)cmpGal(bk[0],bk[1])},330)}
 function cmpBack(){const w=document.getElementById("attCmp");if(!w)return;w.style.transition="transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s";w.style.transform="";w.style.opacity=""}
 async function cmpClose(){if(!attCmp)return;if(cmpDirty()){cmpBack();const v=await aotChoose({title:"Save your changes?",text:"You changed the position, zoom, mirror or speed and haven't saved.",opts:[["save","Save and close"],["drop","Close without saving"]]});
     if(!v)return;if(v==="save")cmpSave()}cmpGone()}
@@ -13543,7 +13622,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1273",APPT="2026-11-30T21:05:54Z";   /* APPT: when this update was made */
+const APPV="1274",APPT="2026-11-30T21:18:54Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13837,7 +13916,7 @@ window.attRen=null;
 })();
 
 /* v1271: a trimmed video stays trimmed everywhere — the big player, compare and full screen all keep playback between its trim points (read live, so a trim made a moment ago counts right away) */
-(function(){const live=id=>{for(const p of data.passions||[])for(const t of p.tasks||[]){const a=(t.att||[]).find(x=>x.id===id);if(a)return a}return null};
+(function(){const live=id=>attLiveAny(id);
   const guard=e=>{const v=e.target;if(!v||v.tagName!=="VIDEO"||!v.dataset||!v.dataset.attid)return;if(v.closest&&v.closest(".trimming"))return;const a=live(v.dataset.attid);if(!a||(a.t0==null&&a.t1==null))return;
     const s=a.t0||0,en=a.t1!=null?a.t1:v.duration||Infinity;if(!isFinite(v.currentTime))return;
     if(v.currentTime<s-0.05){try{v.currentTime=s}catch(_){}}else if(v.currentTime>=en-0.03){if(e.type==="seeking"){try{v.currentTime=Math.max(s,en-0.05)}catch(_){}}else{try{v.currentTime=s}catch(_){}}}};
