@@ -7239,6 +7239,14 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tn-fmt.open{max-width:360px;opacity:1;padding:3px!important;border-color:rgba(255,255,255,.12)!important;transform:none;pointer-events:auto}
 html.tpl-light html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tn-fmtt{color:#1d1840}
 @media (prefers-reduced-motion:reduce){html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tn-fmt{transition:none}}
+/* v1260: menus open and close with a smooth fade + scale */
+@keyframes mnIn{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes mnOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px) scale(.97)}}
+.pjm{animation:mnIn .22s cubic-bezier(.22,.61,.36,1) both;transform-origin:top right}
+.pjm.out{animation:mnOut .16s ease-in both;pointer-events:none}
+.pjm .pjm-i{transition:background .15s}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-more.open .tk2-menu{animation:mnIn .22s cubic-bezier(.22,.61,.36,1) both;transform-origin:top right}
+@media (prefers-reduced-motion:reduce){.pjm,.pjm.out,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-more.open .tk2-menu{animation:none}}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -13428,7 +13436,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1259",APPT="2026-11-30T18:51:00Z";   /* APPT: when this update was made */
+const APPV="1260",APPT="2026-11-30T18:54:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -14524,7 +14532,7 @@ window.addEventListener("click",e=>{if(window.__pjSwipeOpen){return}const b=e.ta
     render()};
   inp.addEventListener("keydown",k=>{if(k.key==="Enter"){k.preventDefault();fin(true)}else if(k.key==="Escape"){fin(false)}});inp.addEventListener("blur",()=>fin(true))},true);
 /* folder + menu: New task / New sub-folder / Rename / Delete */
-(function(){let m=null;const close=()=>{if(m){m.remove();m=null}};
+(function(){let m=null;const close=()=>{if(m){const o=m;m=null;o.classList.add("out");setTimeout(()=>o.remove(),160)}};
   const fire=(attr,id)=>{const b=document.createElement("button");b.setAttribute(attr,id);b.style.display="none";(document.getElementById("view")||document.body).appendChild(b);b.click();b.remove()};
   document.addEventListener("click",e=>{const it=m&&e.target.closest&&e.target.closest(".pjm-i");if(it){e.preventDefault();e.stopPropagation();const id=m&&m.dataset.id,k=it.dataset.k,x=id&&prjById(id);close();if(!x)return;
       if(k==="task"){fire("data-prjadd",id)}
@@ -14551,16 +14559,17 @@ window.addEventListener("click",e=>{if(window.__pjSwipeOpen){return}const b=e.ta
   addEventListener("contextmenu",e=>{const r=e.target.closest&&e.target.closest(".tkw .pjrow");if(!r)return;e.preventDefault();close();const b=r.querySelector("[data-pjsel]");b&&window.pjHoldMenu&&pjHoldMenu(b.dataset.pjsel,r)},true);
 })();</script>
 <script>/* hold a folder (touch) or right-click it -> Choose picture / Remove picture / Rename / Delete */
-(function(){let m=null;const close=()=>{if(m){m.remove();m=null}};
+(function(){let m=null;const close=()=>{if(m){const o=m;m=null;o.classList.add("out");setTimeout(()=>o.remove(),160)}};
   const pick=x=>{const f=document.createElement("input");f.type="file";f.accept="image/*";f.style.display="none";document.body.appendChild(f);
     f.onchange=()=>{const file=f.files&&f.files[0];f.remove();if(!file)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const S=96,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),k=Math.max(S/im.width,S/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(S-w)/2,(S-h)/2,w,h);x.img=c.toDataURL("image/jpeg",.82);try{save()}catch(_){}render()};im.src=rd.result};rd.readAsDataURL(file)};f.click()};
-  window.pjHoldMenu=(id,el)=>{const x=prjById(id);if(!x)return;close();m=document.createElement("div");m.className="pjm";m.innerHTML=`<button class="pjm-i" data-k="pic">${x.img?"Change picture":"Choose picture"}</button>${x.img&&kidsOf(x).length?`<button class="pjm-i" data-k="kids">Use this picture on everything inside</button>`:""}${x.img?`<button class="pjm-i" data-k="nopic">Remove picture</button>`:""}<button class="pjm-i" data-k="sub2">New sub-folder</button><button class="pjm-i" data-k="ren">Rename</button><button class="pjm-i del" data-k="del">Delete</button>`;document.body.appendChild(m);
+  window.pjHoldMenu=(id,el)=>{const x=prjById(id);if(!x)return;close();m=document.createElement("div");m.className="pjm";m.innerHTML=`<button class="pjm-i" data-k="pic">${x.img?"Change picture":"Choose picture"}</button>${x.img&&kidsOf(x).length?`<button class="pjm-i" data-k="kids">Use this picture on everything inside</button>`:""}${x.img?`<button class="pjm-i" data-k="nopic">Remove picture</button>`:""}<button class="pjm-i" data-k="sub2">New sub-folder</button><button class="pjm-i" data-k="ren">Rename</button><button class="pjm-i" data-k="dup">Duplicate</button><button class="pjm-i del" data-k="del">Delete</button>`;document.body.appendChild(m);
     const r=(el&&el.isConnected?el:document.querySelector(`.tkw [data-pjsel="${id}"]`)||document.body).getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,isD=!!(el&&el.matches&&el.matches("[data-pjdots]"));m.style.left=Math.max(8,Math.min(innerWidth-w-8,isD?r.right-w:r.left+40))+"px";m.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+"px";
     m.onclick=e=>{const b=e.target.closest(".pjm-i");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.k;close();
       if(k==="pic")pick(x);else if(k==="nopic"){delete x.img;delete x.imgBg;try{save()}catch(_){}render()}else if(k==="bg"){x.imgBg=!x.imgBg;try{save()}catch(_){}render()}
       else if(k==="kids"){const ids=treeIds(x).filter(q=>q!==x.id);ids.forEach(q=>{const y=prjById(q);if(!y)return;y.img=x.img;if(x.imgBg)y.imgBg=true;else delete y.imgBg});
         const all=treeIds(x);(D().passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>{if(all.includes(t.proj)){t.img=x.img;t.imgBg=true}}));   /* tasks inside get the picture background too */try{save()}catch(_){}render()}   /* each child can still get its own picture afterwards */
       else if(k==="ren"){pjRenStart(id)}
+      else if(k==="dup"){pjDuplicate(id)}
       else if(k==="sub2"){const n={id:uid(),pid:x.pid,parent:x.id,title:"New folder",due:"",status:"todo",created:Date.now()};data.projects.push(n);pjFold.delete(x.id);try{save()}catch(_){}pjRenStart(n.id)}
       else if(k==="del"){if(!confirm("Delete \""+x.title+"\"? Its tasks and sub-folders move up one level."))return;const d=document.createElement("button");d.dataset.delprj=id;d.dataset.armed="1";d.style.display="none";(document.getElementById("view")||document.body).appendChild(d);d.click();d.remove()}}};
   addEventListener("pointerdown",e=>{if(m&&!(e.target.closest&&e.target.closest(".pjm")))close()},true);addEventListener("scroll",close,true);
@@ -14574,6 +14583,18 @@ window.pjRenStart=id=>{window.pjRen=id;render();setTimeout(()=>{const i=document
   document.addEventListener("keydown",e=>{const i=e.target;if(!i.matches||!i.matches("[data-pjren]"))return;if(e.key==="Enter"||e.key==="Escape"){e.preventDefault();i.__done=1;end(i)}},true);
   document.addEventListener("focusout",e=>{const i=e.target;if(i.matches&&i.matches("[data-pjren]")&&!i.__done&&i.isConnected){i.__done=1;setTimeout(()=>end(i),0)}},true);
 })();
+
+/* v1260: duplicate a folder — the copy sits right below the original and brings along its sub-folders and the tasks inside them (fresh: no time logged, not done), videos and photos included */
+window.pjDuplicate=async id=>{const x=prjById(id);if(!x)return;const P=data.projects,map={},copyP=(o,par)=>{const n=Object.assign({},JSON.parse(JSON.stringify(o)),{id:uid(),created:Date.now()});if(par!==undefined)n.parent=par;delete n.doneAt;map[o.id]=n.id;return n};
+  const top=copyP(x);top.title=x.title+" (copy)";const out=[top],walk=src=>P.filter(q=>q.parent===src.id).forEach(k=>{const n=copyP(k,map[src.id]);out.push(n);walk(k)});walk(x);
+  const at=P.indexOf(x);P.splice(at+1,0,...out);
+  for(const pp of (data.passions||[]))for(const t of [...(pp.tasks||[])]){if(!map[t.proj])continue;const c=JSON.parse(JSON.stringify(t));c.id=uid();c.proj=map[t.proj];c.created=Date.now();c.runs=[];delete c.doneAt;delete c.deadline;delete c.remAt;
+    if(Array.isArray(c.notes))c.notes=c.notes.map(n=>Object.assign({},n,{id:uid()}));
+    if(Array.isArray(t.att)&&t.att.length){c.att=[];for(const a of t.att){const n=Object.assign({},a,{id:uid(),src:a.src||a.id});delete n.path;
+      if(a.kind!=="yt"){try{const bl=await MDB.get(a.id);if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){n.path=pth;save()}}).catch(()=>{})}}else if(a.path)n.path=a.path;else continue}catch(_){if(a.path)n.path=a.path;else continue}}
+      c.att.push(n)}}
+    pp.tasks.push(c)}
+  try{save()}catch(_){}render();toast("Folder duplicated")};
 </script>
 <script>/* smooth folder open/close */
 window.pjToggle=function(id){const list=document.querySelector(".tkw .tk2-list");const closing=!pjFold.has(id);
@@ -14591,7 +14612,7 @@ window.pjToggle=function(id){const list=document.querySelector(".tkw .tk2-list")
 addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".tkw [data-pjfold]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();pjToggle(b.dataset.pjfold)},true);
 </script>
 <script>/* passions: hold (touch) or right-click a passion -> picture / background */
-(function(){let m=null,t=null,sx=0,sy=0,row=null,fired=false;const close=()=>{if(m){m.remove();m=null}};
+(function(){let m=null,t=null,sx=0,sy=0,row=null,fired=false;const close=()=>{if(m){const o=m;m=null;o.classList.add("out");setTimeout(()=>o.remove(),160)}};
   const P=id=>(D().passions||[]).find(p=>p.id===id);
   const pick=p=>{const f=document.createElement("input");f.type="file";f.accept="image/*";f.style.display="none";document.body.appendChild(f);f.onchange=()=>{const file=f.files&&f.files[0];f.remove();if(!file)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{/* v1199: keep the whole picture at good quality (longest side up to 1200px, original shape) — it used to be cut to a 128px square, which made the band and editor blurry */const M=1200,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);p.img=c.toDataURL("image/jpeg",.82);if(p.wall)delete p.wall;try{save()}catch(_){}render()};im.src=rd.result};rd.readAsDataURL(file)};f.click()};
   const open=(id,el)=>{const p=P(id);if(!p)return;close();m=document.createElement("div");m.className="pjm";m.innerHTML=`<button class="pjm-i" data-k="pic">${p.img?"Change picture":"Choose picture"}</button>${p.img?`<button class="pjm-i" data-k="nopic">Remove picture</button>`:""}<button class="pjm-i del" data-k="pdel">Delete passion</button>`;document.body.appendChild(m);
