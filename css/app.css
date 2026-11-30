@@ -6244,3 +6244,8 @@ html body #view .tk2-thr.mv1 .att-none-pl.pc-empty .pc-eh{width:auto!important;a
 /* v1287: while the 3D figure loads (or if it can't), a plain message — no backup drawing */
 .holo.holo-wait{display:grid;place-items:center;min-height:320px}
 .holo.holo-wait .holo-msg{margin:0;padding:0 18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+/* v1288: a comparison's thumbnail is ONE square with both videos inside it (left half / right half), not two separate squares */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr .att-strip.att-cmpl .pc-t>.att-open{width:64px!important;min-width:64px!important;max-width:64px!important;height:64px!important;aspect-ratio:1/1!important;flex:none!important;border-radius:8px!important;overflow:hidden!important;padding:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.att-cmpl .pc-pair{gap:0!important;width:100%!important;height:100%!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.att-cmpl .pc-h{flex:1 1 50%!important;width:50%!important;height:100%!important;aspect-ratio:auto!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.att-cmpl .pc-h+.pc-h{box-shadow:inset 1px 0 0 rgba(0,0,0,.85)}
