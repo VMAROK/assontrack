@@ -7371,6 +7371,10 @@ html body .att-strip{position:relative}
 #cmpDrop .cd-more{flex:none;width:32px;height:32px;border:0;border-radius:7px;background:none;color:#c9cfdd;cursor:pointer;display:grid;place-items:center}
 #cmpDrop .cd-more:hover{background:rgba(255,255,255,.07)}
 #cmpDrop .cd-empty{margin:0;padding:12px 10px;color:#8a93ab;font-size:12.5px}
+/* v1278: section ⋮ menu (replaces the ×) */
+html body .att-sec-h .att-secmore{position:relative;flex:none;margin-left:2px;margin-right:-6px}
+html body .att-sec-h .att-secmore .att-idots{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer;opacity:.8}
+html body .att-sec-h .att-secmore .att-idots:hover{opacity:1;color:#fff;background:rgba(255,255,255,.08)}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -12007,6 +12011,10 @@ document.addEventListener("click",async e=>{const m=e.target.closest&&e.target.c
     if(v==="dup"){const d=JSON.parse(JSON.stringify(c));d.id=cgId();d.name=(c.name||"Comparison")+" copy";d.at=Date.now();t.cmps=(t.cmps||[]).concat([d]);save();cdR();return}
     if(v==="del"){const ok=await aotChoose({title:"Delete this comparison?",text:"Only the comparison goes. The videos stay in your playlist.",opts:[["del","Delete"],["no","Keep"]]});if(ok==="del"){t.cmps=(t.cmps||[]).filter(x=>x.id!==c.id);save()}if(cdSt)cdR();return}return}
   const op=e.target.closest("[data-cdopen]");if(op){const ro=S.ro;cdClose();cmpOpenSaved(S.tid,op.dataset.cdopen,ro)}},true);
+
+/* v1278: section ⋮ → Rename puts the cursor in the section name */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-secrenm]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
+  const k=b.dataset.secrenm;setTimeout(()=>{const i=document.querySelector(`[data-secname="${k}"]`);if(i){i.focus();i.select()}},60)},true);
 /* v1272: one load per video at a time (thumbnails + player were each starting their own full download), and videos that are only in your account stream straight away instead of waiting for the whole file */
 const attURLp=new Map(),attDLp=new Map();
 function attURL(a){if(attURLs.has(a.id))return Promise.resolve(attURLs.get(a.id));if(attURLp.has(a.id))return attURLp.get(a.id);const pr=attURL0(a).finally(()=>attURLp.delete(a.id));attURLp.set(a.id,pr);return pr}
@@ -12099,7 +12107,7 @@ function attGroups(t,A,row){attSecRepair(t);const S=(t.secs||[]).filter(x=>x&&x.
   const loose=A.filter(a=>!a.sec||!ids.has(a.sec));
   const g2=((data.prefs||{}).mview===2),W=(h,body)=>g2?`<div class="att-sgrp">${h}<div class="att-sgrp-r">${body}</div></div>`:h+body;
   return (loose.length?W(`<div class="att-sec-h loose" data-secid=""><span>No section</span><i>${loose.length}</i></div>`,loose.map(a=>row(a,idx(a))).join("")):"")
-   +S.map(x=>{const its=A.filter(a=>a.sec===x.id);return W(`<div class="att-sec-h" data-secid="${x.id}"><button type="button" class="att-secgrip" data-secgrip="${t.id}:${x.id}" aria-label="Drag to reorder this section" title="Drag to reorder"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><input data-secname="${t.id}:${x.id}" value="${esc(x.name)}" maxlength="40" aria-label="Section name"><i>${its.length}</i><button type="button" class="att-secdel" data-secdel="${t.id}:${x.id}" aria-label="Remove section" title="Remove section">×</button></div>`,its.length?its.map(a=>row(a,idx(a))).join(""):`<div class="att-sgrp-empty" data-secdrop="${x.id}">Empty · drag a video here</div>`)}).join("")}
+   +S.map(x=>{const its=A.filter(a=>a.sec===x.id);return W(`<div class="att-sec-h" data-secid="${x.id}"><button type="button" class="att-secgrip" data-secgrip="${t.id}:${x.id}" aria-label="Drag to reorder this section" title="Drag to reorder"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><input data-secname="${t.id}:${x.id}" value="${esc(x.name)}" maxlength="40" aria-label="Section name"><i>${its.length}</i><span class="tk2-more att-secmore"><button type="button" class="att-idots" data-tk2more aria-haspopup="menu" aria-expanded="false" aria-label="Section options"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><div class="tk2-menu" role="menu"><button type="button" role="menuitem" data-secrenm="${t.id}:${x.id}">${I2.pen}<span>Rename</span></button><button type="button" role="menuitem" class="del" data-secdel="${t.id}:${x.id}">${I2.del}<span>Delete section</span></button></div></span></div>`,its.length?its.map(a=>row(a,idx(a))).join(""):`<div class="att-sgrp-empty" data-secdrop="${x.id}">Empty · drag a video here</div>`)}).join("")}
 function attHtml(t){const A=t.att||[];
   const PLAY='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,.55)"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>';
   const tile=a=>{const inner=attThumb(a);
@@ -13755,7 +13763,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1277",APPT="2026-11-30T21:52:56Z";   /* APPT: when this update was made */
+const APPV="1278",APPT="2026-11-30T21:56:34Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13943,7 +13951,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
     if(a.dataset.secadd){const t=T(a.dataset.secadd);if(t)addSec(t,true);return}
     const [tid,sid]=a.dataset.secdel.split(":"),t=T(tid);if(!t)return;const x=(t.secs||[]).find(q=>q.id===sid),n=(t.att||[]).filter(m=>m.sec===sid).length;
     /* v1275: ask first — one stray tap used to wipe a section */
-    aotChoose({title:"Remove section “"+((x&&x.name)||"Section")+"”?",text:n===1?"Its video stays in the playlist under No section.":n?"Its "+n+" videos stay in the playlist under No section.":"It's empty.",opts:[["del","Remove section"],["no","Keep it"]]}).then(v=>{if(v!=="del")return;
+    aotChoose({title:"Delete section “"+((x&&x.name)||"Section")+"”?",text:n===1?"Its video stays in the playlist under No section.":n?"Its "+n+" videos stay in the playlist under No section.":"It's empty.",opts:[["del","Delete section"],["no","Keep it"]]}).then(v=>{if(v!=="del")return;
       t.secs=(t.secs||[]).filter(q=>q.id!==sid);(t.att||[]).forEach(m=>{if(m.sec===sid)delete m.sec});if(t.secN)delete t.secN[sid];t.secGone=(t.secGone||[]).concat([sid]);save();render()})},true);
   document.addEventListener("change",e=>{const el=e.target;if(el.matches&&el.matches("[data-attsec]")){const [tid,aid]=el.dataset.attsec.split(":"),t=T(tid),m=t&&(t.att||[]).find(x=>x.id===aid);if(!m)return;let v=el.value;if(v==="__new"){v=addSec(t,true).id}if(v)m.sec=v;else delete m.sec;save();render();return}
     if(el.matches&&el.matches("[data-secname]")){const [tid,sid]=el.dataset.secname.split(":"),t=T(tid),x=t&&(t.secs||[]).find(q=>q.id===sid);if(!x)return;x.name=el.value.trim()||"Section";save();render()}},true);
