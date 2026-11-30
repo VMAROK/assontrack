@@ -6846,8 +6846,10 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .p
 .wedit{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .wedit .we-box{background:#111827;border:1px solid rgba(255,255,255,.12);padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:92vw}
 .wedit .we-t{font-weight:600;color:#fff}.wedit .we-t small{display:block;font-weight:400;color:#8a93ab;font-size:12px;text-align:center}
-.wedit .we-frame{background-repeat:no-repeat;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 2000px rgba(0,0,0,.35);cursor:grab;touch-action:none;max-height:60vh}
-.wedit .we-frame:active{cursor:grabbing}
+.wedit .we-stage{position:relative;overflow:hidden;line-height:0}
+.wedit .we-stage img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.wedit .we-crop{position:absolute;border:2px solid #fff;box-shadow:0 0 0 4000px rgba(0,0,0,.6);cursor:grab;touch-action:none}
+.wedit .we-crop:active{cursor:grabbing}
 .wedit input[type=range]{width:220px;accent-color:#b99cff}
 .wedit .we-b{display:flex;gap:8px}.wedit .we-b button{padding:8px 16px;border:1px solid rgba(255,255,255,.18);background:none;color:#e8ecf6;font:inherit;cursor:pointer}
 .wedit .we-b .we-ok{background:#8a5fdc;border-color:#8a5fdc;color:#fff}
@@ -13029,7 +13031,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1197",APPT="2026-11-30T02:34:00Z";   /* APPT: when this update was made */
+const APPV="1198",APPT="2026-11-30T02:37:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13175,18 +13177,20 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener(
   document.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>8)cancel()},true);
   document.addEventListener("pointerup",cancel,true);document.addEventListener("pointercancel",cancel,true);
   function open(l){const p=(D().passions||[]).find(x=>x.id===l.dataset.wallp);if(!p||!p.img)return;try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}
-    const band=l.getBoundingClientRect(),bw=parseFloat(getComputedStyle(l,"::before").width)||55,bh=parseFloat(l.style.getPropertyValue("--bandh"))||band.height;
-    const sc=Math.min(4,(innerHeight*.6)/bh,(innerWidth*.8)/bw),FW=Math.round(bw*sc),FH=Math.round(bh*sc);
+    const bw=parseFloat(getComputedStyle(l,"::before").width)||55,bh=parseFloat(l.style.getPropertyValue("--bandh"))||l.getBoundingClientRect().height,AR=bw/bh;
     let w=Object.assign({x:50,y:50,z:1},p.wall||{});
     const o=document.createElement("div");o.className="wedit";
-    o.innerHTML=`<div class="we-box"><div class="we-t">Position picture<small>Drag to move · slider to zoom</small></div><div class="we-frame" style="width:${FW}px;height:${FH}px"></div><input type="range" min="1" max="3" step="0.01" aria-label="Zoom"><div class="we-b"><button type="button" class="we-r">Reset</button><button type="button" class="we-c">Cancel</button><button type="button" class="we-ok">Save</button></div></div>`;
-    document.body.appendChild(o);const f=o.querySelector(".we-frame"),rg=o.querySelector("input");rg.value=w.z;
-    const img=new Image();let iw=1,ih=1;img.onload=()=>{iw=img.naturalWidth;ih=img.naturalHeight};img.src=p.img;
-    const paint=()=>{f.style.backgroundImage=`url('${p.img}')`;f.style.backgroundSize=`auto ${w.z*100}%`;f.style.backgroundPosition=`${w.x}% ${w.y}%`};paint();
-    let d=null;f.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,wx:w.x,wy:w.y};f.setPointerCapture(e.pointerId)});
-    f.addEventListener("pointermove",e=>{if(!d)return;const dh=FH*w.z,dw=dh*iw/ih,ox=dw-FW,oy=dh-FH;
-      if(ox>0)w.x=Math.max(0,Math.min(100,d.wx-(e.clientX-d.x)/ox*100));if(oy>0)w.y=Math.max(0,Math.min(100,d.wy-(e.clientY-d.y)/oy*100));paint()});
-    f.addEventListener("pointerup",()=>d=null);f.addEventListener("pointercancel",()=>d=null);
+    o.innerHTML=`<div class="we-box"><div class="we-t">Position picture<small>Drag the box to choose what shows · slider to zoom</small></div><div class="we-stage"><img alt=""><div class="we-crop"></div></div><input type="range" min="1" max="4" step="0.01" aria-label="Zoom"><div class="we-b"><button type="button" class="we-r">Reset</button><button type="button" class="we-c">Cancel</button><button type="button" class="we-ok">Save</button></div></div>`;
+    document.body.appendChild(o);const im=o.querySelector("img"),cr=o.querySelector(".we-crop"),rg=o.querySelector("input");rg.value=w.z;
+    let SW=0,SH=0;
+    /* the whole picture is shown; the box is the band's shape. Zoom 1 = the box as tall as it can be; more zoom = smaller box */
+    const box=()=>{let h=SH/w.z,bwid=h*AR;if(bwid>SW){bwid=SW;h=bwid/AR}return [bwid,h]};
+    const paint=()=>{if(!SW)return;const [cw,ch]=box();cr.style.width=cw+"px";cr.style.height=ch+"px";cr.style.left=(SW-cw)*w.x/100+"px";cr.style.top=(SH-ch)*w.y/100+"px"};
+    im.onload=()=>{const mw=Math.min(innerWidth*.86,640),mh=innerHeight*.58,r=Math.min(mw/im.naturalWidth,mh/im.naturalHeight);SW=Math.round(im.naturalWidth*r);SH=Math.round(im.naturalHeight*r);im.style.width=SW+"px";im.style.height=SH+"px";paint()};im.src=p.img;
+    let d=null;cr.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,wx:w.x,wy:w.y};cr.setPointerCapture(e.pointerId);e.preventDefault()});
+    cr.addEventListener("pointermove",e=>{if(!d)return;const [cw,ch]=box(),ox=SW-cw,oy=SH-ch;
+      if(ox>0)w.x=Math.max(0,Math.min(100,d.wx+(e.clientX-d.x)/ox*100));if(oy>0)w.y=Math.max(0,Math.min(100,d.wy+(e.clientY-d.y)/oy*100));paint()});
+    cr.addEventListener("pointerup",()=>d=null);cr.addEventListener("pointercancel",()=>d=null);
     rg.addEventListener("input",()=>{w.z=+rg.value;paint()});
     const close=()=>o.remove();
     o.querySelector(".we-c").onclick=close;o.addEventListener("click",e=>{if(e.target===o)close()});
