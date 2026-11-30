@@ -775,6 +775,12 @@ html body #view#view#view#view .tkw .tk2-row.b-done .tk2-ic::before{border-color
 html body #view#view#view#view .tkw .tk2-row:hover .tk2-ic::before{transform:scale(1.12)}
 html.tpl-light body #view#view#view#view .tkw .tk2-row:not(.b-rem):not(.b-today):not(.b-prog):not(.b-overdue):not(.b-done) .tk2-ic::before{border-color:rgba(60,50,120,.45)}
 html.tpl-light body #view#view#view#view .tkw .tk2-row.b-today .tk2-ic::before{border-color:#7b5ce6}
+
+/* square smaller + right next to the name (v1168) */
+html body #view#view#view#view#view .tkw .tk2-row .tk2-main{gap:6px!important;column-gap:6px!important}
+html body #view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic{width:10px!important;height:10px!important;min-width:10px!important;margin:0!important;padding:0!important}
+html body #view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic::before{width:10px!important;height:10px!important;border-radius:3px!important;border-width:1.5px!important}
+html body #view#view#view#view#view .tkw .tk2-row .tk2-tx{margin-left:0!important;padding-left:0!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12841,7 +12847,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1167",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1168",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
