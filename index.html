@@ -781,6 +781,14 @@ html body #view#view#view#view#view .tkw .tk2-row .tk2-main{gap:6px!important;co
 html body #view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic{width:10px!important;height:10px!important;min-width:10px!important;margin:0!important;padding:0!important}
 html body #view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic::before{width:10px!important;height:10px!important;border-radius:3px!important;border-width:1.5px!important}
 html body #view#view#view#view#view .tkw .tk2-row .tk2-tx{margin-left:0!important;padding-left:0!important}
+
+/* v1169: same text size for tasks and folders; bars back UNDER the folder name (still compact) */
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .tk2-row .tk2-tx b{font-size:14.5px!important;font-weight:600!important}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow .pj2-sel{font-size:14.5px!important;font-weight:600!important}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow.par .pj2-sel{font-size:14.5px!important;font-weight:800!important}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow{padding-bottom:9px!important;position:relative!important}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pjh-bar{position:absolute!important;order:0;left:calc(48px + var(--dep,0) * 16px)!important;right:96px!important;width:auto!important;bottom:4px!important}
+html body #view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list .pjrow>.pjh-bar.seg{width:auto!important;bottom:3px!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12847,7 +12855,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1168",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1169",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
