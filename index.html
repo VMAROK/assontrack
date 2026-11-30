@@ -6977,11 +6977,17 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-body.has-wall>.tk2-list.has-wall{background:transparent!important}
 /* v1221: weekly schedule — each scheduled slot spans the full width of its day column, edge to edge */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .week .wday:has(>.slot){padding-top:0!important;gap:0!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .week .wday>.slot{margin:0 -5px!important;width:auto!important;max-width:none!important;align-self:stretch!important;border-radius:0!important;flex:1 1 0!important;min-height:44px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .week .wday>.slot{margin:0 -5px!important;width:auto!important;max-width:none!important;align-self:stretch!important;border-radius:0!important;flex:0 0 auto!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .week .wday>.slot+.slot{border-top:1px solid rgba(255,255,255,.08)!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .week .wday>.slot .slot-main{height:100%!important;align-content:center}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .week .wday:has(>.slot)>:not(.slot):last-child{margin-top:6px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .week .wday:has(>.slot)>:not(.slot):last-child{margin-top:auto!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .week .wday>.slot .slot-main{width:100%!important;justify-content:center;text-align:center}
+/* v1223: no bands — the task list uses its full width; project rows and tasks run edge to edge and are a little roomier */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list{padding-left:0!important;padding-right:0!important;--tkpl:0px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list::before,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list::after{display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-gh{margin-left:0!important;margin-right:0!important;width:auto!important;padding-left:18px!important;padding-right:18px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row{margin-left:0!important;margin-right:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-grp{width:100%!important;margin:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow{padding-top:11px!important;padding-bottom:11px!important;padding-left:calc(18px + var(--dep,0) * 18px)!important;padding-right:18px!important;border-bottom:1px solid rgba(255,255,255,.07)}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -13146,7 +13152,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1222",APPT="2026-11-30T05:20:00Z";   /* APPT: when this update was made */
+const APPV="1223",APPT="2026-11-30T05:24:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13739,7 +13745,7 @@ function taskView2(d,p){
     return `<div class="tk2-grp g-${k}"><button type="button" class="tk2-gh" data-tkgrp="${k==="done"?"done":"x"+k}" aria-expanded="${!fold}">${fold?I2.chev:I2.down}<span>${l}</span><i>${L.length}</i></button>${fold?"":L.map(t=>tk2Row(p,t)).join("")}</div>`}).join("");
   return `<div class="tk2${two?" two":""}">
     <div class="tk2-top">${tk2Week(p)}<div class="tk2-org"><span>Organize by</span>${[["status","Status"],["today","Today"],["upcoming","Upcoming"],["completed","Completed"]].map(([k,l])=>`<button type="button" data-tkorg="${k}" aria-pressed="${tkOrg===k}">${l}</button>`).join("")}</div></div>
-    <div class="tk2-body${p&&p.img?" has-wall":""}"${p&&p.img?` style="--pwall:url('${p.img}')"`:""}><div class="tk2-list${p&&p.img?" has-wall":""}"${p&&p.img?` data-wallp="${p.id}" style="--pwall:url('${p.img}');--wx:${(p.wall||{}).x??50}%;--wy:${(p.wall||{}).y??50}%;--wz:${(p.wall||{}).z||1}"`:""}><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${groups||`<div class="tk2-empty">${T.length?"Nothing here":"No tasks yet. Tap New task to add one."}</div>`}</div>
+    <div class="tk2-body"><div class="tk2-list"><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${groups||`<div class="tk2-empty">${T.length?"Nothing here":"No tasks yet. Tap New task to add one."}</div>`}</div>
     ${two?`<div class="tk2-side">${tk2Theater(p,cur)}</div>`:""}</div></div>`}
 
 /* ---------- Projects ---------- */
@@ -14139,7 +14145,7 @@ function workView(d,p){
   return `<div class="tk2 two tkw">
     <div class="tk2-top"><div class="tk2-org"><button type="button" class="tkw-np tkw-nt" data-tknew="${p.id}">${I2.plus}<span>New task</span></button><button type="button" class="tkw-np" data-addprj>${addingPrj?"Close":`${I2.fold}<span>New project</span>`}</button></div></div>
     ${newPrj}
-    <div class="tk2-body${p&&p.img?" has-wall":""}"${p&&p.img?` style="--pwall:url('${p.img}')"`:""}><div class="tk2-list${p&&p.img?" has-wall":""}"${p&&p.img?` data-wallp="${p.id}" style="--pwall:url('${p.img}');--wx:${(p.wall||{}).x??50}%;--wy:${(p.wall||{}).y??50}%;--wz:${(p.wall||{}).z||1}"`:""}><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${tree||`<div class="tk2-empty">No tasks yet. Tap + to add one.</div>`}</div>
+    <div class="tk2-body"><div class="tk2-list"><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${tree||`<div class="tk2-empty">No tasks yet. Tap + to add one.</div>`}</div>
     ${right||!document.documentElement.classList.contains("phone")?`<div class="tk2-side">${right||`<div class="tk2-empty">Pick a task or a project</div>`}</div>`:""}</div></div>`}
 /* tapping a folder opens the folder on the right (not a task) */
 let __pjLastTap={id:null,t:0};
