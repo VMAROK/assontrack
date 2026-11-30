@@ -6901,6 +6901,22 @@ html.tpl-light body #view#view#view#view#view#view#view#view#view#view#view#view
 html.tpl-light body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on.bgpic::after{background:linear-gradient(rgba(255,196,64,.14),rgba(255,196,64,.14)),linear-gradient(color-mix(in srgb,var(--accent,#8b6cf0) 42%,transparent),color-mix(in srgb,var(--accent,#8b6cf0) 42%,transparent)),var(--pjbg) center/cover no-repeat!important}
 html.tpl-light body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list.has-wall::before{background:linear-gradient(color-mix(in srgb,var(--accent,#8b6cf0) 42%,transparent),color-mix(in srgb,var(--accent,#8b6cf0) 42%,transparent)),var(--pwall) var(--wx,50%) var(--wy,50%)/auto calc(var(--wz,1) * 100%) no-repeat!important;filter:blur(6px) brightness(.95) saturate(1.1)!important}
 html.tpl-light body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow.bgpic::before,html.tpl-light body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.bgpic.on::before{background:linear-gradient(90deg,rgba(60,40,130,.42),rgba(60,40,130,0))!important}
+/* v1207: My passions donut legend lists each passion and scrolls inside the donut's height (the panel never grows) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl{max-height:92px!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:none;align-content:start;padding-right:2px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl::-webkit-scrollbar{display:none}
+/* v1207: passion row rings are flat like the donut — plain track, plain progress arc, no metal / chrome sheen */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pie-m circle{display:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pie-m circle.pg-r,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pie-m circle.pg-g{display:inline}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pie-m circle.pg-r{stroke:rgba(255,255,255,.14)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pie-m circle.pg-g{stroke:var(--catc,#3ddc84)!important;stroke-linecap:round}
+html.tpl-light body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow:not(.bgpic) .pie-m circle.pg-r{stroke:rgba(60,50,120,.14)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pie-m .pg-g,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pie-m .pg-r{filter:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pie{filter:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li{height:18px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl{gap:6px!important;max-height:90px!important}
+/* v1207: passion row sub-line stays on one line (it wrapped to a third line and spilled out of the row) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow .m{min-width:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow .m small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 
 <div id="bgimg" class="on" aria-hidden="true"></div><div id="bgimg2" aria-hidden="true"></div><canvas id="bglive" aria-hidden="true"></canvas><div id="bgspin" aria-hidden="true"></div>
@@ -12282,7 +12298,7 @@ function passSummary(d){const P=d.passions||[];if(!P.length)return "";const p=P.
   const MN=base.toLocaleDateString("en-US",{month:"long",year:"numeric"});
   /* Passions list panel donut: under All, where this week's planned time goes by category; with a category tab picked, by the passions in it. Scrollable list beside it */
   {const PAL=["#ff6b8a","#5b8cff","#3ddc84","#ffb547","#a77bff","#2fd4d4","#ff8a4c","#c9d34a"];const cSel=(typeof passCat!=="undefined"&&passCat!=="all")?C.find(c=>c.id===passCat):null;
-   const rows=cSel?P.filter(q=>q.cat===cSel.id).map((q,i)=>({n:q.name,c:PAL[i%PAL.length],g:planM(q)})):byC.map(x=>({n:x.n,c:x.c,g:x.g||0}));const RT=rows.filter(x=>x.g).sort((a,b)=>b.g-a.g),tot=RT.reduce((a,x)=>a+x.g,0),C4=2*Math.PI*30;let ac=0;
+   const rows=(cSel?P.filter(q=>q.cat===cSel.id):P).map((q,i)=>({n:q.name,c:PAL[i%PAL.length],g:planM(q)}));/* v1207: the donut lists every passion (was: categories), the list scrolls */const RT=rows.filter(x=>x.g).sort((a,b)=>b.g-a.g),tot=RT.reduce((a,x)=>a+x.g,0),C4=2*Math.PI*30;let ac=0;
    const segs=RT.map(x=>{const f=x.g/tot,sg=`<circle cx="40" cy="40" r="30" fill="none" stroke="${x.c}" stroke-width="12" stroke-dasharray="${(f*C4).toFixed(2)} ${C4.toFixed(2)}" stroke-dashoffset="${(-ac*C4).toFixed(2)}" transform="rotate(-90 40 40)"/>`;ac+=f;return sg}).join("");
    window.__passPlan=`<div class="pm-plan"><div class="pc-pl"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="rgba(var(--lr),.12)" stroke-width="12"/>${segs}</svg><div><b${tot%60?' class="hm2"':""}>${tot?hm(tot):"0h"}</b><small>planned</small></div></div><ul class="pm-pl">${RT.length?RT.map(x=>`<li><i style="background:${x.c}"></i><span>${esc(x.n)}</span><em>${Math.round(x.g/tot*100)}%</em><b>${hm(x.g)}</b></li>`).join(""):`<li class="none">Nothing planned this week</li>`}</ul></div>`}
   return `<div class="panel psum pcal"><div class="psm-band pc-top"><div class="pc-hr"><div class="pc-hr-h"><b>${esc(p.name)}</b><span>${hm(wm)}${gm?` <i>of ${p.goal}h this week</i>`:` <i>this week</i>`}</span></div><div class="pc-bar"><i style="width:${(gm?pc:(wm?1:0))*100}%"></i></div></div></div>
@@ -13053,7 +13069,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1206",APPT="2026-11-30T03:05:00Z";   /* APPT: when this update was made */
+const APPV="1207",APPT="2026-11-30T03:47:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
