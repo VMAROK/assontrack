@@ -7290,6 +7290,21 @@ const demoOn=()=>false;
 
 let writing=false,pending=false,lastLocal=0,pulledOnce=false;const canceledRuns=new Set();
 const stripCanceled=d=>{let n=0;(d.passions||[]).forEach(p=>(p.tasks||[]).forEach(t=>{const b=(t.runs||[]).length;t.runs=(t.runs||[]).filter(r=>!canceledRuns.has(t.id+":"+r.s));n+=b-t.runs.length}));return n};
+/* v1253: two devices never wipe each other's work. Every save first looks at the account copy; if another device changed it since this device last synced,
+   the two are merged (three-way, by id): new projects / folders / tasks / videos from both sides are kept, deletions are only applied when the other side didn't change that item.
+   Before this, the last device to save replaced the whole account copy, so a device with an old copy (or one simply going to the background) erased new work */
+const SJ=x=>JSON.stringify(x);let syncBase=null;try{const b=localStorage.getItem("aot-base");if(b)syncBase=JSON.parse(b)}catch(e){}
+const setBase=d=>{syncBase=JSON.parse(SJ(d));try{localStorage.setItem("aot-base",SJ(syncBase))}catch(e){}};
+const isIdArr=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==="object"&&!Array.isArray(x)&&x.id!=null);
+function merge3(b,l,r){if(SJ(l)===SJ(r))return l;if(b!==undefined&&SJ(l)===SJ(b))return r;if(b!==undefined&&SJ(r)===SJ(b))return l;
+  if(l===undefined)return r;if(r===undefined)return l;
+  const la=Array.isArray(l),ra=Array.isArray(r);
+  if(la&&ra&&(isIdArr(l)||isIdArr(r))&&l.every(x=>x&&x.id!=null)&&r.every(x=>x&&x.id!=null)){const B=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id!=null).map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),R=new Map(r.map(x=>[x.id,x])),out=[];
+    for(const x of l){const id=x.id,bb=B.get(id);if(R.has(id))out.push(merge3(bb,x,R.get(id)));else if(!bb||SJ(bb)!==SJ(x))out.push(x)}
+    r.forEach((x,i)=>{const id=x.id;if(L.has(id))return;const bb=B.get(id);if(bb&&SJ(bb)===SJ(x))return;let at=out.length;const prev=i>0?r[i-1].id:null;if(prev!=null){const j=out.findIndex(q=>q.id===prev);if(j>=0)at=j+1}out.splice(at,0,x)});return out}
+  if(!la&&!ra&&l&&r&&typeof l==="object"&&typeof r==="object"){const bo=(b&&typeof b==="object"&&!Array.isArray(b))?b:{},o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=merge3(bo[k],l[k],r[k]);if(v!==undefined)o[k]=v});return o}
+  return l}
+function mergeIn(inc){const before=SJ(data);const m=merge3(syncBase===null?undefined:syncBase,data,inc);m._rev=Math.max(Date.now(),(inc._rev||0)+1,(data._rev||0)+1);data=Object.assign(EMPTY(),m);stripCanceled(data);try{localStorage.setItem("aot",SJ(data))}catch(e){}return SJ(data)!==before}
 async function save(){
   if(window.aotPreview)return;   /* preview: sample data lives in memory only, nothing is written anywhere */
   lastLocal=Date.now();data._rev=Math.max(Date.now(),(data._rev||0)+1);
@@ -7299,7 +7314,8 @@ async function save(){
   if(!navigator.onLine){syncDirty=true;if(!storeNote){storeNote="You're offline. Changes are kept on this device and will sync when you're back online.";render()}return}
   if(writing){pending=true;return}
   writing=true;
-  try{await saveRef.set(JSON.parse(JSON.stringify(data)));syncDirty=false;if(storeNote){storeNote="";render()}}catch(e){syncDirty=true;toast("Couldn't sync right now · saved on this device")}
+  try{let changed=false;if(sb&&sbUser){const {data:row,error}=await sb.from("trackers").select("data").eq("user_id",sbUser.id).maybeSingle();if(error)throw error;const inc=row&&row.data;if(inc&&(!syncBase||(inc._rev||0)!==(syncBase._rev||0))&&SJ(inc)!==SJ(data)){snapshot(data,"Before merging changes from another device");changed=mergeIn(inc)}}
+    const out=JSON.parse(SJ(data));await saveRef.set(out);setBase(out);syncDirty=false;if(storeNote){storeNote="";render()}else if(changed&&typeof softRender==="function")softRender()}catch(e){syncDirty=true;toast("Couldn't sync right now · saved on this device")}
   writing=false;lastLocal=Date.now();if(pending){pending=false;save()}
 }
 try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(e){}
@@ -7325,9 +7341,10 @@ async function pull(){
     const owner=(()=>{try{return localStorage.getItem("aot-owner")}catch(e){return null}})(),mine=owner===sbUser.id;
     if(row&&row.data){const inc=row.data;
       // a copy that was never synced with this account must never replace the account: the account wins, the device copy is kept aside
-      if(!mine){if(!isEmpty(data)&&JSON.stringify(data)!==JSON.stringify(inc))snapshot(data,"Before signing in on this device");data=Object.assign(EMPTY(),inc);stripCanceled(data);syncDirty=false;try{localStorage.setItem("aot",JSON.stringify(data))}catch(e){}}
-      else if(!writing&&!pending&&(inc._rev||0)>(data._rev||0)){snapshot(data,"Before an update from another device");data=Object.assign(EMPTY(),inc);stripCanceled(data);try{localStorage.setItem("aot",JSON.stringify(data))}catch(e){}}
-      else if((data._rev||0)>(inc._rev||0)||syncDirty)save()}
+      if(!mine){if(!isEmpty(data)&&JSON.stringify(data)!==JSON.stringify(inc))snapshot(data,"Before signing in on this device");data=Object.assign(EMPTY(),inc);stripCanceled(data);syncDirty=false;setBase(inc);try{localStorage.setItem("aot",JSON.stringify(data))}catch(e){}}
+      else if(!writing&&!pending&&(inc._rev||0)!==(syncBase?syncBase._rev||0:-1)&&SJ(inc)!==SJ(data)){const localWork=!syncBase||SJ(data)!==SJ(syncBase);
+        if(localWork){snapshot(data,"Before merging changes from another device");mergeIn(inc);setBase(inc);save()}else{data=Object.assign(EMPTY(),inc);stripCanceled(data);setBase(inc);try{localStorage.setItem("aot",SJ(data))}catch(e){}}}
+      else if(syncDirty||(syncBase&&SJ(data)!==SJ(syncBase)))save();else if(!syncBase)setBase(inc)}
     else if(!isEmpty(data))save();
     try{localStorage.setItem("aot-owner",sbUser.id)}catch(e){}
     applyPrefs();pulledOnce=true;
@@ -7450,7 +7467,7 @@ if(sb){
   addEventListener("online",()=>{storeNote="";pull()});
   setInterval(()=>{if(document.visibilityState==="visible")pull()},60000);
   /* v1225: changes made on another device show up within a few seconds — a tiny check of the saved version number every 4s, and a full pull only when it changed */
-  setInterval(async()=>{try{if(document.visibilityState!=="visible"||!sb||!sbUser||pulling||writing||pending)return;const {data:r,error}=await sb.from("trackers").select("rev:data->_rev").eq("user_id",sbUser.id).maybeSingle();if(error||!r)return;const rv=+r.rev||0;if(rv>(data._rev||0))pull()}catch(_){}},4000);
+  setInterval(async()=>{try{if(document.visibilityState!=="visible"||!sb||!sbUser||pulling||writing||pending)return;const {data:r,error}=await sb.from("trackers").select("rev:data->_rev").eq("user_id",sbUser.id).maybeSingle();if(error||!r)return;const rv=+r.rev||0;if(rv!==((syncBase&&syncBase._rev)||0))pull()}catch(_){}},4000);
 }
 
 /* ---------- demo data (shown only until you log something) ---------- */
@@ -13369,7 +13386,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1252",APPT="2026-11-30T18:32:00Z";   /* APPT: when this update was made */
+const APPV="1253",APPT="2026-11-30T18:34:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13575,8 +13592,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
         flushing=true;a.__lastFlushed=a.value;try{a.dispatchEvent(new Event("input",{bubbles:true}));a.dispatchEvent(new Event("change",{bubbles:true}))}finally{flushing=false}}}catch(_){}
     return _render.apply(this,arguments)};
   window.render=render;
-  addEventListener("pagehide",()=>{try{const a=document.activeElement;if(a&&a.blur)a.blur();save()}catch(_){}});
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{const a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))a.dispatchEvent(new Event("change",{bubbles:true}));save()}catch(_){}}});
+  addEventListener("pagehide",()=>{try{const a=document.activeElement;if(a&&a.blur)a.blur()}catch(_){}});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{const a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))a.dispatchEvent(new Event("change",{bubbles:true}))}catch(_){}}});
 })();
 
 /* v1246: ⋯ menu open/close */
