@@ -6240,3 +6240,7 @@ html body #view .att-none-pl.pc-empty p{max-width:100%;box-sizing:border-box;ove
 html body #view .att-none-pl.pc-empty .att-plx{display:inline-flex!important;align-items:center;justify-content:center}
 html body #view .tk2-thr.mv1 .att-none-pl.pc-empty{padding-right:43px!important}
 html body #view .tk2-thr.mv1 .att-none-pl.pc-empty .pc-eh{width:auto!important;align-self:stretch}
+
+/* v1287: while the 3D figure loads (or if it can't), a plain message — no backup drawing */
+.holo.holo-wait{display:grid;place-items:center;min-height:320px}
+.holo.holo-wait .holo-msg{margin:0;padding:0 18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}

@@ -105,64 +105,7 @@ async function addModel(f,mtlFile){const ext=(f.name.split(".").pop()||"").toLow
   catch(e){avEditMsg=null;render();toast("Couldn't open that file as a 3D model")}finally{mdlBusy=false}}
 document.addEventListener("change",e=>{const i=e.target;if(!i.matches||!i.matches("[data-modelup]"))return;const fs=[...(i.files||[])];i.value="";const f=fs.find(x=>/\.(glb|gltf|fbx|obj)$/i.test(x.name)),m=fs.find(x=>/\.mtl$/i.test(x.name));
   if(!f){if(m){const a=avatarOf();if(a.model){m.text().then(t=>{const c=parseMtl(t);if(Object.keys(c).length){a.model.mtl=c;data.profile=Object.assign({},data.profile,{avatar:a});mdl={key:null};render();save();toast("Colors added from "+m.name)}})}else toast("Pick the model file too")}else toast("Use a .glb, .gltf, .fbx or .obj file");return}addModel(f,m)});
-function hologram(a){
-  const A=typeof a==="string"?Object.assign({},AV_DEF,{body:a}):Object.assign({},AV_DEF,a||{});
-  const K=A.body||"woman",M=K==="man",N=K==="neither";
-  const avgP=(w,m)=>{const mn=m.match(/-?\d+(\.\d+)?/g);let k=0;return w.replace(/-?\d+(\.\d+)?/g,v=>String(Math.round((parseFloat(v)+parseFloat(mn[k++]))*5)/10))};
-  const pk=(m,w)=>N?(typeof m==="number"?(m+w)/2:avgP(w,m)):M?m:w;
-  const both=pl=>pl+" "+mirP(pl);
-  const body=N?"M100 86 C87 86 67 90 61 101 L58 113 C61 140 72 158 79 172 C78 190 77 204 77 214 L79 300 L82 340 L96 340 L97 300 L100 232 L103 300 L104 340 L118 340 L121 300 L123 214 C123 204 122 190 121 172 C128 158 139 140 142 113 L139 101 C133 90 113 86 100 86 Z":pk("M100 86 C86 86 64 90 58 102 L56 114 C60 140 72 158 78 172 C76 190 74 204 74 214 L78 300 L82 340 L96 340 L97 300 L100 232 L103 300 L104 340 L118 340 L122 300 L126 214 C126 204 124 190 122 172 C128 158 140 140 144 114 L142 102 C136 90 114 86 100 86 Z","M100 86 C88 86 70 90 64 100 L60 112 C62 132 70 150 84 172 C74 186 66 202 66 216 C66 240 72 270 76 300 L80 340 L94 340 L96 300 L100 236 L104 300 L106 340 L120 340 L124 300 C128 270 134 240 134 216 C134 202 126 186 116 172 C130 150 138 132 140 112 L136 100 C130 90 112 86 100 86 Z");
-  const armL=pk("M58 102 C47 114 43 140 43 168 C43 192 48 212 51 226 L60 226 C58 208 57 188 58 168 C60 146 64 128 68 116 Z","M64 100 C54 112 50 140 50 168 C50 190 54 210 56 222 L64 222 C63 206 62 188 64 168 C66 148 70 128 72 116 Z");
-  const hair=N?"":pk("M80 48 C78 26 122 26 120 48 C116 38 84 38 80 48 Z","M77 54 C74 30 126 30 123 54 C121 42 112 36 100 36 C88 36 79 42 77 54 Z M120 46 C134 56 134 88 125 106 C121 88 119 70 114 58 Z");
-  const coat=N?"M87 88 L139 101 L143 113 C140 140 129 158 122 172 C125 196 130 230 132 271 L68 271 C70 230 75 196 78 172 C71 158 60 140 57 113 L61 101 Z":pk("M86 88 L142 102 L145 114 C142 140 130 158 124 172 C128 196 136 230 140 272 L60 272 C64 230 72 196 76 172 C70 158 58 140 55 114 L58 102 Z","M88 88 L136 100 L141 112 C138 132 130 150 117 172 C128 192 138 228 142 270 L58 270 C62 228 72 192 83 172 C70 150 62 132 59 112 L64 100 Z");
-  const sleeves=both(pk("M58 102 C46 114 41 140 41 168 C41 192 46 208 49 220 L62 220 C59 204 57 188 59 168 C61 146 65 128 69 116 Z","M64 100 C53 112 48 140 48 168 C48 190 52 206 54 216 L67 216 C65 200 64 186 66 168 C68 148 71 128 73 116 Z"));
-  const cuffs=both(pk("M48 211 L61 211 L62 220 L49 220 Z","M53 207 L66 207 L67 216 L54 216 Z"));
-  const lapels=both(pk("M86 88 L76 100 L95 136 L100 104 Z","M88 88 L79 99 L96 132 L100 104 Z"));
-  const hem=pk(272,270), bw=N?[77,123]:M?[76,124]:[82,118];
-  const belt=`M${bw[0]} 166 L${bw[1]} 166 L${bw[1]+1} 176 L${bw[0]-1} 176 Z`;
-  const buckle="M94 165 L106 165 L106 177 L94 177 Z";
-  const c=pk(89,87);
-  const boots=both(`M${c-9} 298 L${c+9} 298 L${c+10} 338 L${c+13} 346 L${c-12} 346 L${c-10} 338 Z`);
-  const soles=both(`M${c-12} 343 L${c+13} 343`)+" "+both(`M${c-9} 304 L${c+9} 304`);
-  const crown="M82 39 C81 25 91 18 100 24 C109 18 119 25 118 39 Z";
-  const band="M82 33 L118 33 L118 39.5 L82 39.5 Z";
-  const brim="M64 43 Q100 32 136 43 Q132 49 118 46.5 Q100 44 82 46.5 Q68 49 64 43 Z";
-  const bodyShapes=`<ellipse cx="100" cy="54" rx="${pk(19,18)}" ry="23"/><rect x="93" y="74" width="14" height="16" rx="4"/><path d="${body}"/><path d="${both(armL)}"/>`;
-  const buttons=[[92,140],[108,140],[92,190],[108,190],[92,226],[108,226]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2"/>`).join("");
-  return `<svg class="holo" style="transform:perspective(900px) rotateY(${holoRot}deg)" viewBox="0 0 200 400" role="img" aria-label="Hologram of a ${pk("man","woman")} in a black fedora, trench coat and boots">
-   <defs>
-    <linearGradient id="hFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe4ff" stop-opacity=".38"/><stop offset="1" stop-color="#2f7bff" stop-opacity=".1"/></linearGradient>
-    <linearGradient id="hBlack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#444b59"/><stop offset=".45" stop-color="#1b1f27"/><stop offset="1" stop-color="#08090c"/></linearGradient>
-    <linearGradient id="hBlack2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565e6e"/><stop offset="1" stop-color="#22262f"/></linearGradient>
-    <linearGradient id="hCone" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4cc9ff" stop-opacity=".35"/><stop offset="1" stop-color="#4cc9ff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="hBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff0ff" stop-opacity="0"/><stop offset=".5" stop-color="#bff0ff" stop-opacity=".6"/><stop offset="1" stop-color="#bff0ff" stop-opacity="0"/></linearGradient>
-    <pattern id="hScan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.3" fill="#bff0ff" opacity=".22"/></pattern>
-    <clipPath id="hClip">${bodyShapes}${hair?`<path d="${hair}"/>`:""}</clipPath>
-   </defs>
-   <polygon points="58,378 142,378 128,30 72,30" fill="url(#hCone)" opacity=".35"/>
-   <g class="holo-fig">
-    <g fill="url(#hFill)" stroke="#8fe4ff" stroke-width="1.2" stroke-linejoin="round" filter="url(#glow)">${bodyShapes}</g>
-    ${hair?`<path d="${hair}" fill="#8fe4ff" fill-opacity=".45" stroke="#bff0ff" stroke-width="1"/>`:""}
-    <g clip-path="url(#hClip)"><rect x="0" y="0" width="200" height="360" fill="url(#hScan)"/><rect class="holo-bar" x="0" y="0" width="200" height="34" fill="url(#hBar)"/></g>
-    <g stroke="#7d8aa3" stroke-width="1" stroke-linejoin="round">
-      ${A.shoes==="boots"?`<path d="${boots}" fill="url(#hBlack)"/>`:""}
-      ${A.top==="trench"?`<path d="${sleeves}" fill="url(#hBlack)"/>
-      <path d="${coat}" fill="url(#hBlack)"/>
-      <path d="${lapels}" fill="url(#hBlack2)"/>
-      <path d="${cuffs}" fill="#15181e"/>
-      <path d="${belt}" fill="#101217"/>
-      <path d="${buckle}" fill="none" stroke="#aab4c6" stroke-width="1.4"/>
-      <g fill="#aab4c6" stroke="none">${buttons}</g>`:""}
-      ${A.hat==="fedora"?`<path d="${brim}" fill="url(#hBlack)"/>
-      <path d="${crown}" fill="url(#hBlack)"/>
-      <path d="${band}" fill="#0b0c10" stroke="none"/>`:""}
-    </g>
-   </g>
-   <ellipse cx="100" cy="378" rx="54" ry="10" fill="none" stroke="#4cc9ff" stroke-width="2" filter="url(#glow)"/>
-   <ellipse cx="100" cy="378" rx="36" ry="6" fill="#4cc9ff" opacity=".35"/>
-   <ellipse class="holo-ring" cx="100" cy="378" rx="70" ry="13" fill="none" stroke="#4cc9ff" stroke-width="1" opacity=".5"/>
-  </svg>`;
-}
+/* v1287: the flat backup figure (function hologram) was removed — the 3D figure is the only figure */
 
 function pie(pct){
   const r=18,C=2*Math.PI*r,p=Math.max(0,Math.min(pct,1)),D=`${(p*C).toFixed(2)} ${C.toFixed(2)}`,hl=`${(C*.16).toFixed(2)} ${C.toFixed(2)}`;
