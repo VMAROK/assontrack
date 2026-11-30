@@ -7209,6 +7209,12 @@ body>.ytwin .att-go{flex:none;height:46px;padding:0 20px;border:0;border-radius:
 html.tpl-light body>.ytwin .ytbox{background:#fff;border-color:rgba(60,50,120,.15)}
 html.tpl-light body>.ytwin .ytbox b{color:#1d1840}
 html.tpl-light body>.ytwin input{color:#1d1840;background:rgba(60,50,120,.05);border-color:rgba(60,50,120,.18)}
+/* v1255: folder ⋮ button and in-place rename */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-dots{flex:none;width:30px;height:30px;display:grid;place-items:center;margin-left:2px;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;position:relative;z-index:2}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-dots:hover{background:rgba(255,255,255,.08);color:#fff}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-renw{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ren{flex:1;min-width:0;height:30px!important;padding:0 8px!important;margin:0!important;font:600 15px/1 inherit;font-family:inherit;color:var(--fg,#e8ecf6)!important;background:rgba(255,255,255,.06)!important;border:1px solid var(--accent,#8b6cf0)!important;border-radius:6px!important;outline:0;box-shadow:none!important}
+html.tpl-light html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ren{color:#1d1840!important;background:#fff!important}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -13398,7 +13404,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1254",APPT="2026-11-30T18:36:00Z";   /* APPT: when this update was made */
+const APPV="1255",APPT="2026-11-30T18:40:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -14449,7 +14455,7 @@ function workView(d,p){
     return bar};
   /* projects use the to-do design: folder rows + task rows in one tree under a "Projects" header, with the strip and branches */
   const fRow=(x,dp,pp="")=>{if(!showAll&&!hasAny(x))return "";const K=dp>12?[]:kidsOf(x),fold=pjFold.has(x.id),L=mine(x);
-    return `<div class="tk2-row pjrow${K.length?" par":" sub"}" data-pp="${pp}" data-pjid="${x.id}" style="--dep:${dp}">${K.length||L.length?`<button type="button" class="pj2-fold" data-pjfold="${x.id}" aria-expanded="${!fold}" aria-label="${fold?"Expand":"Collapse"}">${fold?I2.chev:I2.down}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${x.id}">${x.img?`<img class="pjr-img" src="${x.img}" alt="">`:I2.fold}<span>${esc(x.title)}</span></button>${cnt(x)}<button type="button" class="pjr-del" data-pjdel="${x.id}" tabindex="-1">Delete</button></div>${fold?"":L.map(t=>{const tb=null;return tk2Row(p,t).replace('class="tk2-row',`data-pp="${pp} ${x.id}" style="--dep:${dp+1}${tb?`;--pjbg:url('${tb}')`:""}" class="tk2-row tkin${tb?" bgpic":""}`)}).join("")+K.map(k=>fRow(k,dp+1,pp+" "+x.id)).join("")}`};
+    return `<div class="tk2-row pjrow${K.length?" par":" sub"}" data-pp="${pp}" data-pjid="${x.id}" style="--dep:${dp}">${K.length||L.length?`<button type="button" class="pj2-fold" data-pjfold="${x.id}" aria-expanded="${!fold}" aria-label="${fold?"Expand":"Collapse"}">${fold?I2.chev:I2.down}</button>`:`<span class="pj2-fold"></span>`}${window.pjRen===x.id?`<span class="pj2-sel pjr-renw">${x.img?`<img class="pjr-img" src="${x.img}" alt="">`:I2.fold}<input class="pjr-ren" data-pjren="${x.id}" value="${esc(x.title)}" maxlength="80" aria-label="Folder name" enterkeyhint="done"></span>`:`<button type="button" class="pj2-sel" data-pjsel="${x.id}">${x.img?`<img class="pjr-img" src="${x.img}" alt="">`:I2.fold}<span>${esc(x.title)}</span></button>`}${cnt(x)}<button type="button" class="pjr-dots" data-pjdots="${x.id}" aria-label="Folder options" title="Options"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><button type="button" class="pjr-del" data-pjdel="${x.id}" tabindex="-1">Delete</button></div>${fold?"":L.map(t=>{const tb=null;return tk2Row(p,t).replace('class="tk2-row',`data-pp="${pp} ${x.id}" style="--dep:${dp+1}${tb?`;--pjbg:url('${tb}')`:""}" class="tk2-row tkin${tb?" bgpic":""}`)}).join("")+K.map(k=>fRow(k,dp+1,pp+" "+x.id)).join("")}`};
   const pjOpen=!tkGrpOpen.has("pjclosed");
   const loose=T.filter(t=>(!t.proj||!ids.has(t.proj))&&match(t)).sort(srt);
   const done=[],dOpen=false;
@@ -14513,16 +14519,27 @@ window.addEventListener("click",e=>{if(window.__pjSwipeOpen){return}const b=e.ta
 (function(){let m=null;const close=()=>{if(m){m.remove();m=null}};
   const pick=x=>{const f=document.createElement("input");f.type="file";f.accept="image/*";f.style.display="none";document.body.appendChild(f);
     f.onchange=()=>{const file=f.files&&f.files[0];f.remove();if(!file)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const S=96,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),k=Math.max(S/im.width,S/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(S-w)/2,(S-h)/2,w,h);x.img=c.toDataURL("image/jpeg",.82);try{save()}catch(_){}render()};im.src=rd.result};rd.readAsDataURL(file)};f.click()};
-  window.pjHoldMenu=(id,el)=>{const x=prjById(id);if(!x)return;close();m=document.createElement("div");m.className="pjm";m.innerHTML=`<button class="pjm-i" data-k="pic">${x.img?"Change picture":"Choose picture"}</button>${x.img&&kidsOf(x).length?`<button class="pjm-i" data-k="kids">Use this picture on everything inside</button>`:""}${x.img?`<button class="pjm-i" data-k="nopic">Remove picture</button>`:""}<button class="pjm-i" data-k="ren">Rename</button><button class="pjm-i del" data-k="del">Delete</button>`;document.body.appendChild(m);
-    const r=(el&&el.isConnected?el:document.querySelector(`.tkw [data-pjsel="${id}"]`)||document.body).getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+40))+"px";m.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+"px";
+  window.pjHoldMenu=(id,el)=>{const x=prjById(id);if(!x)return;close();m=document.createElement("div");m.className="pjm";m.innerHTML=`<button class="pjm-i" data-k="pic">${x.img?"Change picture":"Choose picture"}</button>${x.img&&kidsOf(x).length?`<button class="pjm-i" data-k="kids">Use this picture on everything inside</button>`:""}${x.img?`<button class="pjm-i" data-k="nopic">Remove picture</button>`:""}<button class="pjm-i" data-k="sub2">New sub-folder</button><button class="pjm-i" data-k="ren">Rename</button><button class="pjm-i del" data-k="del">Delete</button>`;document.body.appendChild(m);
+    const r=(el&&el.isConnected?el:document.querySelector(`.tkw [data-pjsel="${id}"]`)||document.body).getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,isD=!!(el&&el.matches&&el.matches("[data-pjdots]"));m.style.left=Math.max(8,Math.min(innerWidth-w-8,isD?r.right-w:r.left+40))+"px";m.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+"px";
     m.onclick=e=>{const b=e.target.closest(".pjm-i");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.k;close();
       if(k==="pic")pick(x);else if(k==="nopic"){delete x.img;delete x.imgBg;try{save()}catch(_){}render()}else if(k==="bg"){x.imgBg=!x.imgBg;try{save()}catch(_){}render()}
       else if(k==="kids"){const ids=treeIds(x).filter(q=>q!==x.id);ids.forEach(q=>{const y=prjById(q);if(!y)return;y.img=x.img;if(x.imgBg)y.imgBg=true;else delete y.imgBg});
         const all=treeIds(x);(D().passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>{if(all.includes(t.proj)){t.img=x.img;t.imgBg=true}}));   /* tasks inside get the picture background too */try{save()}catch(_){}render()}   /* each child can still get its own picture afterwards */
-      else if(k==="ren"){const btn=document.querySelector(`.tkw [data-pjsel="${id}"]`);btn&&btn.click()}
+      else if(k==="ren"){pjRenStart(id)}
+      else if(k==="sub2"){const n={id:uid(),pid:x.pid,parent:x.id,title:"New folder",due:"",status:"todo",created:Date.now()};data.projects.push(n);pjFold.delete(x.id);try{save()}catch(_){}pjRenStart(n.id)}
       else if(k==="del"){if(!confirm("Delete \""+x.title+"\"? Its tasks and sub-folders move up one level."))return;const d=document.createElement("button");d.dataset.delprj=id;d.dataset.armed="1";d.style.display="none";(document.getElementById("view")||document.body).appendChild(d);d.click();d.remove()}}};
   addEventListener("pointerdown",e=>{if(m&&!(e.target.closest&&e.target.closest(".pjm")))close()},true);addEventListener("scroll",close,true);
-})();</script>
+})();
+/* v1255: folders work like cloud storage — ⋮ on each folder opens its menu; New sub-folder appears right below and its name is typed in place; Rename edits the name in place */
+window.pjRen=null;
+window.pjRenStart=id=>{window.pjRen=id;render();setTimeout(()=>{const i=document.querySelector(`[data-pjren="${id}"]`);if(i){i.focus();i.select();try{i.scrollIntoView({block:"nearest"})}catch(_){}}},40)};
+(function(){let st=null;const end=i=>{const x=prjById(i.dataset.pjren);window.pjRen=null;if(x){x.title=(i.value||"").trim()||x.title||"New folder";try{save()}catch(_){}}render()};
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pjdots]");if(!b)return;e.preventDefault();e.stopPropagation();window.pjHoldMenu&&pjHoldMenu(b.dataset.pjdots,b)},true);
+  document.addEventListener("input",e=>{const i=e.target;if(!i.matches||!i.matches("[data-pjren]"))return;const x=prjById(i.dataset.pjren);if(x&&i.value.trim()){x.title=i.value.trim();clearTimeout(st);st=setTimeout(()=>{try{save()}catch(_){}},600)}},true);
+  document.addEventListener("keydown",e=>{const i=e.target;if(!i.matches||!i.matches("[data-pjren]"))return;if(e.key==="Enter"||e.key==="Escape"){e.preventDefault();i.__done=1;end(i)}},true);
+  document.addEventListener("focusout",e=>{const i=e.target;if(i.matches&&i.matches("[data-pjren]")&&!i.__done&&i.isConnected){i.__done=1;setTimeout(()=>end(i),0)}},true);
+})();
+</script>
 <script>/* smooth folder open/close */
 window.pjToggle=function(id){const list=document.querySelector(".tkw .tk2-list");const closing=!pjFold.has(id);
   if(closing){const rows=list?[...list.querySelectorAll(".tk2-row[data-pp]")].filter(r=>(" "+r.dataset.pp+" ").includes(" "+id+" ")):[];
