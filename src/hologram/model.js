@@ -8,7 +8,7 @@ const sbOn=()=>typeof sb!=="undefined"&&sb&&typeof sbUser!=="undefined"&&sbUser;
 const mKey=m=>m.path+"@"+m.v;
 async function modelBuffer(m){const hit=await IDB.get(mKey(m));if(hit)return hit;if(m.path==="local"||!sbOn())return null;
   const {data:blob,error}=await sb.storage.from("models").download(m.path);if(error||!blob)throw error||new Error("missing");const buf=await blob.arrayBuffer();IDB.put(mKey(m),buf);return buf}
-async function parseModel(buf,ext){const L="./lib/jsm/loaders/";
+async function parseModel(buf,ext){const L=new URL("lib/jsm/loaders/",document.baseURI).href;
   if(ext==="glb"||ext==="gltf"){const {GLTFLoader}=await import(L+"GLTFLoader.js");return await new Promise((ok,no)=>new GLTFLoader().parse(buf,"",g=>ok({obj:g.scene,clips:g.animations||[]}),no))}
   if(ext==="fbx"){const {FBXLoader}=await import(L+"FBXLoader.js");const o=new FBXLoader().parse(buf,"");return {obj:o,clips:o.animations||[]}}
   if(ext==="obj"){const {OBJLoader}=await import(L+"OBJLoader.js");const txt=new TextDecoder().decode(buf).replace(/^l\s.*$/gm,"");
@@ -61,7 +61,7 @@ const fitAv=()=>{const a={body:fitBody()};for(const k in AV_ITEMS)a[k]=AV_DEF[k]
 const figAv=()=>{const a=avatarOf();if(realStage()!=="real")a.cmode="figure";return a};
 const fitLoad={};
 let musLoad=null;function musEnsure(){if(musLoad||!window.H3ecoPut)return;
-  musLoad=Promise.all([import("./lib/jsm/loaders/GLTFLoader.js"),import("./lib/jsm/libs/meshopt_decoder.module.js"),fetch("lib/ecorche-map-1.json").then(r=>{if(!r.ok)throw 0;return r.json()})])
+  musLoad=Promise.all([import(new URL("lib/",document.baseURI).href+"jsm/loaders/GLTFLoader.js"),import(new URL("lib/",document.baseURI).href+"jsm/libs/meshopt_decoder.module.js"),fetch("lib/ecorche-map-1.json").then(r=>{if(!r.ok)throw 0;return r.json()})])
     .then(([{GLTFLoader},{MeshoptDecoder},map])=>new Promise((ok,no)=>{const l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);l.load("lib/ecorche-1.glb",g=>ok([g.scene,map]),undefined,no)}))
     .then(([root,map])=>{window.H3ecoPut(root,map);if(figFit())holoMount()}).catch(e=>{console.warn("anatomy model",e);setTimeout(()=>{musLoad=null},8000)})}
 function fitEnsure(g){if(tab==="train")musEnsure();if(!H3F||H3F.fitHas(g)||fitLoad[g])return;fitLoad[g]=fetch("lib/body2-"+g+".txt").then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const q=atob(t.trim()),u=new Uint8Array(q.length);for(let i=0;i<q.length;i++)u[i]=q.charCodeAt(i);H3F.fitPut(g,u.buffer);if(figFit())holoMount()}).catch(()=>{setTimeout(()=>{fitLoad[g]=null;if(figFit())holoMount()},6000)})}
@@ -93,7 +93,7 @@ async function addModel(f,mtlFile){const ext=(f.name.split(".").pop()||"").toLow
   if(!MODEL_EXT.includes(ext)){toast("Use a .glb, .gltf, .fbx or .obj file");return}
   if(f.size>MODEL_MAX){toast("That model is over 50 MB. Try a smaller one");return}
   if(mdlBusy)return;mdlBusy=true;avEditMsg="Checking your model…";render();
-  try{const buf=await f.arrayBuffer();await import("./lib/three-r160.module.js");await parseModel(buf,ext);   // make sure it opens before keeping it
+  try{const buf=await f.arrayBuffer();await import(new URL("lib/",document.baseURI).href+"three-r160.module.js");await parseModel(buf,ext);   // make sure it opens before keeping it
     const v=Date.now();let path="local",note="";
     if(sbOn()){avEditMsg="Uploading…";render();const pth=sbUser.id+"/model."+ext;const {error}=await sb.storage.from("models").upload(pth,f,{upsert:true,contentType:"application/octet-stream",cacheControl:"3600"});
       if(error){note=/bucket|not found|policy|security/i.test(error.message||"")?" Saved on this device only: model storage isn't set up in Supabase yet.":" Saved on this device only: the upload didn't go through."}else path=pth}

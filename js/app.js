@@ -4036,7 +4036,7 @@ float musAt(vec3 c,out float ed,out float dep,out vec3 mc){float id=-1.;ed=99.;d
   return {canvas,cam,set,start,stop,fitPut,pick,setSel,fitHas:g=>!!fitData[g],mount(el){host=el;if(canvas.parentNode!==el)el.appendChild(canvas);size();start()},renderNow(){size();last=0;frame(performance.now());cancelAnimationFrame(raf);raf=0}}}
 
 let H3=null,H3F=null/* the body hologram's own engine */,h3Load=null,h3Fail=false,holoPreview=null,holoPrevTimer=0;
-function h3Ensure(){if(h3Load||h3Fail)return;h3Load=import("./lib/three-r160.module.js").then(T=>{H3=h3Init(T);H3F=H3&&h3Init(T);/* was: one engine for both figures */if(!H3||!H3F)h3Fail=true;if(tab!=="set")render()}).catch(()=>{h3Fail=true})}
+function h3Ensure(){if(h3Load||h3Fail)return;h3Load=import(new URL("lib/",document.baseURI).href+"three-r160.module.js").then(T=>{H3=h3Init(T);H3F=H3&&h3Init(T);/* was: one engine for both figures */if(!H3||!H3F)h3Fail=true;if(tab!=="set")render()}).catch(()=>{h3Fail=true})}
 function commitScore(only){const d=D(),P=only||d.passions,W={Priority:3,Moderate:2,Bonus:1};let sw=0,ss=0;
   P.forEach(p=>{const sc0=schedStats(d,p),tk=taskStats(p),dn=sc0.done+tk.done,ms=sc0.missed+tk.missed,gm=(p.goal||0)*60,tot=d.sessions.filter(s=>s.pid===p.id&&!s.planned).reduce((a,s)=>a+(+s.mins||0),0);
     const pct=dn+ms>0?dn/(dn+ms):(gm?tot/gm:null);if(pct==null)return;const w=W[p.lvl]||2;sw+=w;ss+=w*Math.min(pct,1)});return sw?Math.round(ss/sw*100):null}
@@ -4064,7 +4064,7 @@ const sbOn=()=>typeof sb!=="undefined"&&sb&&typeof sbUser!=="undefined"&&sbUser;
 const mKey=m=>m.path+"@"+m.v;
 async function modelBuffer(m){const hit=await IDB.get(mKey(m));if(hit)return hit;if(m.path==="local"||!sbOn())return null;
   const {data:blob,error}=await sb.storage.from("models").download(m.path);if(error||!blob)throw error||new Error("missing");const buf=await blob.arrayBuffer();IDB.put(mKey(m),buf);return buf}
-async function parseModel(buf,ext){const L="./lib/jsm/loaders/";
+async function parseModel(buf,ext){const L=new URL("lib/jsm/loaders/",document.baseURI).href;
   if(ext==="glb"||ext==="gltf"){const {GLTFLoader}=await import(L+"GLTFLoader.js");return await new Promise((ok,no)=>new GLTFLoader().parse(buf,"",g=>ok({obj:g.scene,clips:g.animations||[]}),no))}
   if(ext==="fbx"){const {FBXLoader}=await import(L+"FBXLoader.js");const o=new FBXLoader().parse(buf,"");return {obj:o,clips:o.animations||[]}}
   if(ext==="obj"){const {OBJLoader}=await import(L+"OBJLoader.js");const txt=new TextDecoder().decode(buf).replace(/^l\s.*$/gm,"");
@@ -4117,7 +4117,7 @@ const fitAv=()=>{const a={body:fitBody()};for(const k in AV_ITEMS)a[k]=AV_DEF[k]
 const figAv=()=>{const a=avatarOf();if(realStage()!=="real")a.cmode="figure";return a};
 const fitLoad={};
 let musLoad=null;function musEnsure(){if(musLoad||!window.H3ecoPut)return;
-  musLoad=Promise.all([import("./lib/jsm/loaders/GLTFLoader.js"),import("./lib/jsm/libs/meshopt_decoder.module.js"),fetch("lib/ecorche-map-1.json").then(r=>{if(!r.ok)throw 0;return r.json()})])
+  musLoad=Promise.all([import(new URL("lib/",document.baseURI).href+"jsm/loaders/GLTFLoader.js"),import(new URL("lib/",document.baseURI).href+"jsm/libs/meshopt_decoder.module.js"),fetch("lib/ecorche-map-1.json").then(r=>{if(!r.ok)throw 0;return r.json()})])
     .then(([{GLTFLoader},{MeshoptDecoder},map])=>new Promise((ok,no)=>{const l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);l.load("lib/ecorche-1.glb",g=>ok([g.scene,map]),undefined,no)}))
     .then(([root,map])=>{window.H3ecoPut(root,map);if(figFit())holoMount()}).catch(e=>{console.warn("anatomy model",e);setTimeout(()=>{musLoad=null},8000)})}
 function fitEnsure(g){if(tab==="train")musEnsure();if(!H3F||H3F.fitHas(g)||fitLoad[g])return;fitLoad[g]=fetch("lib/body2-"+g+".txt").then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const q=atob(t.trim()),u=new Uint8Array(q.length);for(let i=0;i<q.length;i++)u[i]=q.charCodeAt(i);H3F.fitPut(g,u.buffer);if(figFit())holoMount()}).catch(()=>{setTimeout(()=>{fitLoad[g]=null;if(figFit())holoMount()},6000)})}
@@ -4149,7 +4149,7 @@ async function addModel(f,mtlFile){const ext=(f.name.split(".").pop()||"").toLow
   if(!MODEL_EXT.includes(ext)){toast("Use a .glb, .gltf, .fbx or .obj file");return}
   if(f.size>MODEL_MAX){toast("That model is over 50 MB. Try a smaller one");return}
   if(mdlBusy)return;mdlBusy=true;avEditMsg="Checking your model…";render();
-  try{const buf=await f.arrayBuffer();await import("./lib/three-r160.module.js");await parseModel(buf,ext);   // make sure it opens before keeping it
+  try{const buf=await f.arrayBuffer();await import(new URL("lib/",document.baseURI).href+"three-r160.module.js");await parseModel(buf,ext);   // make sure it opens before keeping it
     const v=Date.now();let path="local",note="";
     if(sbOn()){avEditMsg="Uploading…";render();const pth=sbUser.id+"/model."+ext;const {error}=await sb.storage.from("models").upload(pth,f,{upsert:true,contentType:"application/octet-stream",cacheControl:"3600"});
       if(error){note=/bucket|not found|policy|security/i.test(error.message||"")?" Saved on this device only: model storage isn't set up in Supabase yet.":" Saved on this device only: the upload didn't go through."}else path=pth}
@@ -6441,7 +6441,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1285",APPT="2026-11-30T22:56:22Z";   /* APPT: when this update was made */
+const APPV="1286",APPT="2026-11-30T23:24:37Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
