@@ -12860,7 +12860,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1170",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1171",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13768,11 +13768,11 @@ const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go
 <script>/* Tasks + Projects combined: one tree (folders with their tasks under them) on the left, the opened task or folder on the right */
 function workView(d,p){
   const T=p.tasks||[],PRall=projOf(d,p),ids=new Set(PRall.map(x=>x.id));
-  const match={status:t=>!t.doneAt,today:t=>["overdue","prog","today"].includes(tkBucket(t)),upcoming:t=>tkBucket(t)==="up",completed:t=>!!t.doneAt}[tkOrg]||(t=>!t.doneAt);
-  const srt=(a,b)=>(a.doneAt&&b.doneAt?b.doneAt-a.doneAt:0)||(a.due||9e15)-(b.due||9e15)||(a.created||0)-(b.created||0);
+  const match=t=>true;   /* no filters: every task lives in its project (done ones at the end) */
+  const srt=(a,b)=>(!!a.doneAt-!!b.doneAt)||(a.doneAt&&b.doneAt?b.doneAt-a.doneAt:0)||(a.due||9e15)-(b.due||9e15)||(a.created||0)-(b.created||0);
   const mine=x=>T.filter(t=>t.proj===x.id&&match(t)).sort(srt);
   const hasAny=x=>treeIds(x).some(id=>T.some(t=>t.proj===id&&match(t)));
-  const showAll=tkOrg==="status";
+  const showAll=true;
   const st=x=>{const ids=treeIds(x),ts=T.filter(t=>ids.includes(t.proj)),dn=ts.filter(t=>t.doneAt).length;return {n:ts.length,dn,ms:ts.reduce((a,t)=>a+taskMs(t),0)}};
   const fm=m=>(m=Math.round(m),m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m");
   const cnt=x=>{const s=st(x),K=kidsOf(x);
@@ -13784,10 +13784,10 @@ function workView(d,p){
     return `<div class="tk2-row pjrow${K.length?" par":" sub"}" style="--dep:${dp}">${K.length||L.length?`<button type="button" class="pj2-fold" data-pjfold="${x.id}" aria-expanded="${!fold}" aria-label="${fold?"Expand":"Collapse"}">${fold?I2.chev:I2.down}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${x.id}">${I2.fold}<span>${esc(x.title)}</span></button>${cnt(x)}<button type="button" class="pjh-add" data-pjmenu="${x.id}" aria-label="Add or edit ${esc(x.title)}" title="New task, sub-folder, rename, delete">${I2.plus}</button></div>${fold?"":L.map(t=>tk2Row(p,t).replace('class="tk2-row',`style="--dep:${dp+1}" class="tk2-row tkin`)).join("")+K.map(k=>fRow(k,dp+1)).join("")}`};
   const pjOpen=!tkGrpOpen.has("pjclosed");
   const loose=T.filter(t=>(!t.proj||!ids.has(t.proj))&&match(t)).sort(srt);
-  const done=showAll?T.filter(t=>t.doneAt).sort((a,b)=>b.doneAt-a.doneAt):[];const dOpen=tkGrpOpen.has("done");
+  const done=[],dOpen=false;
   const prjRows=topsOf(d,p).map(x=>fRow(x,0)).join("");
-  const tree=(prjRows||showAll?`<div class="tk2-grp g-pjs"><button type="button" class="tk2-gh" data-tkgrp="pjclosed" aria-expanded="${pjOpen}">${pjOpen?I2.down:I2.chev}<span>Projects</span><i>${projOf(d,p).length}</i></button>${pjOpen?prjRows:""}</div>`:"")
-    +((loose.length||showAll)?`<div class="tk2-grp g-none"><div class="tk2-gh pjnone"><span class="pjn-t">No project</span>${loose.length?`<i>${loose.length}</i>`:""}<button type="button" class="pjh-add" data-tknew="${p.id}" aria-label="New task without a project" title="New task">${I2.plus}</button></div>${loose.map(t=>tk2Row(p,t)).join("")}</div>`:"")
+  const tree=(prjRows?`<div class="tk2-grp g-pjs">${prjRows}</div>`:"")
+    +((loose.length||showAll)?`<div class="tk2-grp g-none"><div class="tk2-gh pjnone"><span class="pjn-t">General tasks</span>${loose.length?`<i>${loose.length}</i>`:""}<button type="button" class="pjh-add" data-tknew="${p.id}" aria-label="New task without a project" title="New task">${I2.plus}</button></div>${loose.map(t=>tk2Row(p,t)).join("")}</div>`:"")
     +(done.length?`<div class="tk2-grp g-done"><button type="button" class="tk2-gh" data-tkgrp="done" aria-expanded="${dOpen}">${dOpen?I2.down:I2.chev}<span>Completed</span><i>${done.length}</i></button>${dOpen?done.map(t=>tk2Row(p,t)).join(""):""}</div>`:"");
   if(tkSel&&!T.some(t=>t.id===tkSel&&tkMedia(t)))tkSel=null;
   let right="";
@@ -13798,7 +13798,7 @@ function workView(d,p){
   else{const auto=T.filter(t=>!t.doneAt&&tkMedia(t)).sort(srt)[0];if(auto&&tkSel!==false)right=tk2Theater(p,auto)}
   const newPrj=addingPrj?`<form class="prjform pj2-form tkw-pf" id="prjForm"><label>Project name<input id="pjT" required placeholder="e.g. Showcase routine" autocomplete="off"></label><label>Due date (optional)<input id="pjD" type="date" min="${today()}"></label><button class="btn">Create project</button></form>`:"";
   return `<div class="tk2 two tkw">
-    <div class="tk2-top"><div class="tk2-org">${[["status","Status"],["today","Today"],["upcoming","Upcoming"],["completed","Completed"]].map(([k,l])=>`<button type="button" data-tkorg="${k}" aria-pressed="${tkOrg===k}">${l}</button>`).join("")}<button type="button" class="tkw-np" data-addprj>${addingPrj?"Close":`${I2.fold}<span>New project</span>`}</button></div></div>
+    <div class="tk2-top"><div class="tk2-org"><button type="button" class="tkw-np" data-addprj>${addingPrj?"Close":`${I2.fold}<span>New project</span>`}</button></div></div>
     ${newPrj}
     <div class="tk2-body"><div class="tk2-list"><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${tree||`<div class="tk2-empty">No tasks yet. Tap + to add one.</div>`}</div>
     ${right||!document.documentElement.classList.contains("phone")?`<div class="tk2-side">${right||`<div class="tk2-empty">Pick a task or a project</div>`}</div>`:""}</div></div>`}
