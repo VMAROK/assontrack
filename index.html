@@ -7231,6 +7231,13 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tn .tn-in i,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tn .tn-txt i{font-style:italic}
 html.tpl-light html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tn-fmt{border-color:rgba(60,50,120,.18)}
 html.tpl-light html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tn-fmt .tn-b{color:#1d1840}
+/* v1258: pop-up formatting bar over selected note text */
+.tn-pop{position:fixed;z-index:9500;display:none;gap:2px;padding:4px;background:#1b2133;border:1px solid rgba(255,255,255,.14);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.tn-pop button{min-width:34px;height:34px;padding:0 6px;border:0;border-radius:7px;background:none;color:#eef1f8;font:700 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.tn-pop button:hover{background:rgba(255,255,255,.08)}
+.tn-pop button.on{background:var(--accent,#8b6cf0);color:#fff}
+html.tpl-light .tn-pop{background:#fff;border-color:rgba(60,50,120,.18);box-shadow:0 10px 30px rgba(40,30,90,.2)}
+html.tpl-light .tn-pop button{color:#1d1840}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -13420,7 +13427,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1257",APPT="2026-11-30T18:46:00Z";   /* APPT: when this update was made */
+const APPV="1258",APPT="2026-11-30T18:48:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13666,6 +13673,19 @@ addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".t
     o.addEventListener("click",e=>{if(e.target===o){attLinkFor=null;render()}});setTimeout(()=>{const i=c.querySelector("input");i&&i.focus()},30)};
   const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go,200);new MutationObserver(lift).observe(v,{childList:true,subtree:true});lift()};go();
   addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector("body>.ytwin")){attLinkFor=null;render()}})})();
+
+/* v1258: select text in a note box and a formatting bar pops up right above the selection */
+(function(){let bar=null;const CMDS=[["bold","<b>B</b>","Bold"],["italic","<i style=\"font-family:Georgia,serif\">I</i>","Italic"],["underline","<u>U</u>","Underline"],["strikeThrough","<s>S</s>","Strikethrough"],["insertUnorderedList","•","Bullet list"],["insertOrderedList","1.","Numbered list"],["removeFormat","⨯","Clear formatting"]];
+  const mk=()=>{bar=document.createElement("div");bar.className="tn-pop";bar.setAttribute("role","toolbar");bar.innerHTML=CMDS.map(([c,h,t])=>`<button type="button" data-popfmt="${c}" title="${t}" aria-label="${t}">${h}</button>`).join("");document.body.appendChild(bar);
+    bar.addEventListener("pointerdown",e=>e.preventDefault());bar.addEventListener("mousedown",e=>e.preventDefault());
+    bar.addEventListener("click",e=>{const b=e.target.closest("[data-popfmt]");if(!b)return;e.preventDefault();const a=document.activeElement;document.execCommand(b.dataset.popfmt);if(a&&a.matches&&a.matches(".tn-in")){a.dispatchEvent(new Event("input",{bubbles:true}));window.tnSync&&tnSync(a)}place()})};
+  const hide=()=>{if(bar)bar.style.display="none"};
+  const place=()=>{const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return hide();const n=sel.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement),box=el&&el.closest&&el.closest(".tn-in");if(!box)return hide();
+    const r=sel.getRangeAt(0).getBoundingClientRect();if(!r.width&&!r.height)return hide();if(!bar)mk();bar.style.display="flex";
+    bar.querySelectorAll("[data-popfmt]").forEach(b=>{let on=false;try{on=b.dataset.popfmt!=="removeFormat"&&document.queryCommandState(b.dataset.popfmt)}catch(_){}b.classList.toggle("on",on)});
+    const w=bar.offsetWidth,h=bar.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-10;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=r.bottom+10;bar.style.left=x+"px";bar.style.top=y+"px"};
+  document.addEventListener("selectionchange",()=>requestAnimationFrame(place));addEventListener("scroll",()=>{if(bar&&bar.style.display!=="none")place()},true);addEventListener("resize",place);
+})();
 </script>
 
 <script>/* rings grow/shrink smoothly: every arc tagged data-ak animates from where it was on the last render (fast, like the water ring) */
