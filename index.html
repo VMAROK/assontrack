@@ -6993,6 +6993,8 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html.tpl-light html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow .pl-pic{box-shadow:0 0 0 1px rgba(60,50,120,.18)}
 /* v1226: project pictures are a square icon (no picture backgrounds), bigger, row height unchanged */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-img{width:30px!important;height:30px!important;object-fit:cover;border-radius:6px;flex:none;margin:-6px 2px -6px 0!important;box-shadow:0 0 0 1px rgba(255,255,255,.14);vertical-align:middle}
+/* v1227: task rows stay inside the list (one wrapper stuck 38px out to the right) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .g-none-b,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-grp>div{margin-left:0!important;margin-right:0!important;width:auto!important;max-width:100%!important}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -13159,7 +13161,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1226",APPT="2026-11-30T05:30:00Z";   /* APPT: when this update was made */
+const APPV="1227",APPT="2026-11-30T05:33:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13726,7 +13728,7 @@ function tk2Theater(p,t){const parts=prjParts(t);
     ${t.doneAt?"":`<label class="tk2-note"><span>Notes</span><textarea data-tknote="${t.id}" rows="2" placeholder="What to work on, what felt off, counts, cues">${esc(t.note||"")}</textarea></label>`}</div>`}
 
 /* one row, used by both tabs */
-function tk2Row(p,t){const b=tkBucket(t),m=tkMedia(t),open=!m&&tkOpen.has(t.id),sel=m&&tkSel===t.id,parts=prjParts(t);
+function tk2Row(p,t){const b=tkBucket(t),m=tkMedia(t),sd=m||!document.documentElement.classList.contains("phone")/* v1227: on iPad / computer every task opens on the right */,open=!sd&&tkOpen.has(t.id),sel=sd&&tkSel===t.id,parts=prjParts(t);
   const ic=b==="done"?I2.done:b==="prog"?I2.prog:b==="overdue"?I2.over:b==="rem"?`<span class="tk2-bell">${I2.bell}</span>`:I2.circ;
   const due=t.doneAt?"":t.due?`<span class="tk2-due${b==="overdue"?" red":b==="today"?" acc":""}">${b==="today"?"Due today":"Due "+fmtDate(ymd(new Date(t.due)))}</span>`:t.remOnly&&t.remAt?`<span class="tk2-due">${remTxt(t.remAt)}</span>`:"";
   const tags=(b==="overdue"?`<span class="tk2-tag red">Overdue</span>`:"")+(tkPlanned(t)&&!t.doneAt?`<span class="tk2-tag wk">This week</span>`:"")+(m?`<span class="tk2-att">${CLIP}${t.att.length}</span>`:"");
@@ -13745,7 +13747,7 @@ function taskView2(d,p){
   Object.keys(by).forEach(k=>by[k].sort(srt[k]||((a,b)=>(a.created||0)-(b.created||0))));
   const show={status:TKG.map(g=>g[0]),today:["overdue","prog","today"],upcoming:["up"],completed:["done"]}[tkOrg]||TKG.map(g=>g[0]);
   const media=T.filter(t=>tkMedia(t)&&!t.doneAt);
-  if(tkSel&&!T.some(t=>t.id===tkSel&&tkMedia(t)))tkSel=null;   /* tkSel false = theater closed by hand */
+  if(tkSel&&!T.some(t=>t.id===tkSel&&(tkMedia(t)||!document.documentElement.classList.contains("phone"))))tkSel=null;   /* tkSel false = theater closed by hand */
   const cur=tkSel===false?null:tkSel?T.find(t=>t.id===tkSel):(by.prog||[]).concat(by.overdue||[],by.today||[],by.up||[],by.todo||[]).find(tkMedia)||null;
   const two=!!cur;
   const groups=TKG.filter(([k])=>show.includes(k)&&(by[k]||[]).length).map(([k,l])=>{const L=by[k],fold=k==="done"&&tkOrg==="status"&&!tkGrpOpen.has("done")||k!=="done"&&tkGrpOpen.has("x"+k);
@@ -13789,7 +13791,7 @@ function projView2(d,p){
 
 /* clicks for the new views (the old handlers still run timer, done, undo, delete, duplicate, rename, project forms) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tk2],[data-tk2close],[data-tkorg],[data-tkgrp],[data-tkwk],[data-pjsel],[data-pjfold],[data-pjrt],[data-pjtl]");if(!b)return;e.preventDefault();e.stopPropagation();const ds=b.dataset;
-  if(ds.tk2){const t=findTaskAny(ds.tk2);if(!t)return;if(tkMedia(t)){tkSel=tkSel===t.id&&!b.classList.contains("tk2-btn")?false:t.id;render();requestAnimationFrame(()=>{const w=document.querySelector(`[data-tkthr="${t.id}"]`);void w})}else{tkOpen.has(t.id)?tkOpen.delete(t.id):tkOpen.add(t.id);render()}return}
+  if(ds.tk2){const t=findTaskAny(ds.tk2);if(!t)return;if(tkMedia(t)||!document.documentElement.classList.contains("phone")){tkSel=tkSel===t.id&&!b.classList.contains("tk2-btn")?false:t.id;render();requestAnimationFrame(()=>{const w=document.querySelector(`[data-tkthr="${t.id}"]`);void w})}else{tkOpen.has(t.id)?tkOpen.delete(t.id):tkOpen.add(t.id);render()}return}
   if(ds.tk2close!==undefined){document.querySelectorAll(".tk2-thr video").forEach(v=>v.pause());tkSel=false;render();return}
   if(ds.tkorg){tkOrg=ds.tkorg;render();return}
   if(ds.tkgrp){tkGrpOpen.has(ds.tkgrp)?tkGrpOpen.delete(ds.tkgrp):tkGrpOpen.add(ds.tkgrp);render();return}
@@ -14141,7 +14143,7 @@ function workView(d,p){
   const tree=(prjRows?`<div class="tk2-grp g-pjs">${prjRows}</div>`:"")
     +((loose.length||showAll)?`<div class="tk2-grp g-none"><div class="tk2-gh pjnone"><span class="pjn-t">General tasks</span></div><div class="g-none-b">${loose.map(t=>tk2Row(p,t)).join("")}</div></div>`:"")
     +(done.length?`<div class="tk2-grp g-done"><button type="button" class="tk2-gh" data-tkgrp="done" aria-expanded="${dOpen}">${dOpen?I2.down:I2.chev}<span>Completed</span><i>${done.length}</i></button>${dOpen?done.map(t=>tk2Row(p,t)).join(""):""}</div>`:"");
-  if(tkSel&&!T.some(t=>t.id===tkSel&&tkMedia(t)))tkSel=null;
+  if(tkSel&&!T.some(t=>t.id===tkSel&&(tkMedia(t)||!document.documentElement.classList.contains("phone"))))tkSel=null;
   let right="";
   const curT=tkSel?T.find(t=>t.id===tkSel):null;
   if(curT)right=tk2Theater(p,curT);
