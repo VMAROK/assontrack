@@ -11780,7 +11780,7 @@ const attSel={},attStageEls=new Map(),attMissTry=new Map();
 function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return attStageEls.get(k);const y=a.kind==="yt"?ytId(a.url):null;
   const w=document.createElement("div");w.className="att-stage-in";
   if(a.kind==="yt")w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video" loading="lazy"></iframe>`;
-  else{const m=document.createElement(a.kind==="vid"?"video":"img");if(a.kind==="vid"){m.controls=true;m.playsInline=true;m.setAttribute("playsinline","");m.setAttribute("webkit-playsinline","");m.preload="auto"}else m.alt=a.name||"Photo";w.appendChild(m);
+  else{const m=document.createElement(a.kind==="vid"?"video":"img");if(a.kind==="vid"){m.dataset.attid=a.id;m.controls=true;m.playsInline=true;m.setAttribute("playsinline","");m.setAttribute("webkit-playsinline","");m.preload="auto"}else m.alt=a.name||"Photo";w.appendChild(m);
     attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?"Sign in to load this video from your account.":!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video isn't stored on this device and was never backed up to your account. Open it on the device you added it from.")+'</p>';attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
       if(a.kind!=="vid"){m.src=u;return}/* same as the full-screen player (which plays on iPhone): plain file address, no "#t=" on it — iPhone won't play a saved video addressed that way */
       attPoster(a).then(pu=>{if(pu)m.poster=pu});
@@ -11908,7 +11908,7 @@ function attHydrate(){barsSync();if(document.querySelector(".att"))setTimeout(at
     if(!v){v=document.createElement("div");v.id="attViewer";v.className="attv";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");document.body.appendChild(v)}
     if(v.dataset.k===attView)return;v.dataset.k=attView;
     const y=a.kind==="yt"?ytId(a.url):null;
-    v.innerHTML=`<button type="button" class="attv-x" data-attclose aria-label="Close">×</button><div class="attv-in">${a.kind==="yt"?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe>`:a.kind==="vid"?`<video controls playsinline preload="auto" data-attfull></video>`:`<img data-attfull alt="${esc(a.name||"Photo")}">`}</div>`;
+    v.innerHTML=`<button type="button" class="attv-x" data-attclose aria-label="Close">×</button><div class="attv-in">${a.kind==="yt"?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe>`:a.kind==="vid"?`<video controls playsinline preload="auto" data-attfull data-attid="${a.id}"></video>`:`<img data-attfull alt="${esc(a.name||"Photo")}">`}</div>`;
     if(a.kind!=="yt")attURL(a).then(u=>{const m=v.querySelector("[data-attfull]");if(!m)return;
       if(!u){m.replaceWith(Object.assign(document.createElement("p"),{className:"attv-miss",textContent:"This file isn't on this device yet."}));return}
       if(a.kind!=="vid"){m.src=u;return}
@@ -12154,7 +12154,7 @@ function cmpRender(){let w=document.getElementById("attCmp");
     attURL(a).then(u=>{const el=w.querySelector(a.kind==="vid"?`[data-cmpv="${side}"]`:`[data-cmpi="${side}"]`);if(!el)return;
       if(!u){el.replaceWith(Object.assign(document.createElement("p"),{className:"attv-miss",textContent:"This file isn't on this device yet."}));return}
       if(a.kind!=="vid"){el.src=u;return}
-      attPoster(a).then(pu=>{if(pu)el.poster=pu});const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";el.appendChild(so);el.playbackRate=attCmp["sp"+side];el.controls=false;cmpBar(el,side);
+      el.dataset.attid=a.id;attPoster(a).then(pu=>{if(pu)el.poster=pu});const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";el.appendChild(so);el.playbackRate=attCmp["sp"+side];el.controls=false;cmpBar(el,side);
       el.addEventListener("loadedmetadata",()=>{try{el.currentTime=a.view&&a.view.at!=null?Math.max(a.t0||0,Math.min(a.view.at,(a.t1!=null?a.t1:el.duration)-0.05)):(a.t0||0)}catch(_){}el.playbackRate=attCmp?attCmp["sp"+side]:1},{once:true});
       if(a.t1!=null)el.addEventListener("timeupdate",()=>{if(el.currentTime>=a.t1)el.currentTime=a.t0||0});
       el.load()})});
@@ -12410,7 +12410,7 @@ function tkDoneView(t){const A=(t.att||[]).filter(a=>a.kind!=="yt"||ytId(a.url))
     <div class="tkd-notes"><span>Notes</span><p>${t.note?esc(t.note):"<em>No notes.</em>"}</p></div>
     <div class="tkd-ro">${ICO_LOCK} Finished · view only. Tap Undo to edit it again.</div></div>`}
 function tkDoneHydrate(){document.querySelectorAll("[data-dvsrc]").forEach(el=>{if(el.dataset.dvok)return;el.dataset.dvok=1;const a=attFind(el.dataset.dvsrc);if(!a)return;
-  attURL(a).then(u=>{if(!u)return;if(el.tagName==="IMG"){el.src=u;return}attPoster(a).then(pu=>{if(pu)el.poster=pu});const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";el.appendChild(so);
+  attURL(a).then(u=>{if(!u)return;if(el.tagName==="IMG"){el.src=u;return}el.dataset.attid=a.id;attPoster(a).then(pu=>{if(pu)el.poster=pu});const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";el.appendChild(so);
     const v=a.view||{};el.addEventListener("loadedmetadata",()=>{const pn=el.closest(".tkd-pane");if(pn&&!v.pa&&el.videoWidth)pn.style.aspectRatio=el.videoWidth+"/"+el.videoHeight;try{el.currentTime=v.at!=null?v.at:(a.t0||0)}catch(_){}el.playbackRate=v.sp||1},{once:true});el.addEventListener("play",()=>{const vw=el.closest(".tkd-view"),orig=vw&&vw.querySelector('[data-tkdmode$=":whole"][aria-pressed="true"]');el.playbackRate=orig?1:(v.sp||1)});
     if(a.t1!=null)el.addEventListener("timeupdate",()=>{if(el.currentTime>=a.t1)el.currentTime=a.t0||0});el.load()})})}
 /* finished-task theater: one button plays/pauses both sides; tapping a side plays/pauses just that one */
@@ -13501,7 +13501,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1270",APPT="2026-11-30T20:16:00Z";   /* APPT: when this update was made */
+const APPV="1271",APPT="2026-11-30T20:45:40Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13792,6 +13792,14 @@ window.attRen=null;
   document.addEventListener("keydown",e=>{const i=e.target;if(i.matches&&i.matches("[data-attrenin]")&&(e.key==="Enter"||e.key==="Escape")){e.preventDefault();i.__d=1;done(i)}},true);
   document.addEventListener("focusout",e=>{const i=e.target;if(i.matches&&i.matches("[data-attrenin]")&&!i.__d&&i.isConnected){i.__d=1;setTimeout(()=>done(i),0)}},true);
   document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("[data-attrenin]"))e.stopPropagation()},true);
+})();
+
+/* v1271: a trimmed video stays trimmed everywhere — the big player, compare and full screen all keep playback between its trim points (read live, so a trim made a moment ago counts right away) */
+(function(){const live=id=>{for(const p of data.passions||[])for(const t of p.tasks||[]){const a=(t.att||[]).find(x=>x.id===id);if(a)return a}return null};
+  const guard=e=>{const v=e.target;if(!v||v.tagName!=="VIDEO"||!v.dataset||!v.dataset.attid)return;const a=live(v.dataset.attid);if(!a||(a.t0==null&&a.t1==null))return;
+    const s=a.t0||0,en=a.t1!=null?a.t1:v.duration||Infinity;if(!isFinite(v.currentTime))return;
+    if(v.currentTime<s-0.05){try{v.currentTime=s}catch(_){}}else if(v.currentTime>=en-0.03){if(e.type==="seeking"){try{v.currentTime=Math.max(s,en-0.05)}catch(_){}}else{try{v.currentTime=s}catch(_){}}}};
+  ["timeupdate","seeking","play","loadedmetadata"].forEach(n=>document.addEventListener(n,guard,true));
 })();
 </script>
 
