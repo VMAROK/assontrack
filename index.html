@@ -6836,8 +6836,43 @@ html body #view#view#view#view#view .pleft .pmine.has-tabs .ptabs-in .cat-bar{fl
 html body #view#view#view#view#view .pleft .pmine.has-tabs .ptabs-in .cat-gear{flex:0 0 44px!important;width:44px;padding:0!important;margin:0!important;display:grid!important;place-items:center;border:0!important;border-radius:0!important;border-right:1px solid rgba(var(--lr),.18)!important;background:rgba(0,0,0,.22)!important;color:var(--muted);box-shadow:none!important;cursor:pointer}
 html body #view#view#view#view#view .pleft .pmine.has-tabs .ptabs-in .cat-gear:hover,html body #view#view#view#view#view .pleft .pmine.has-tabs .ptabs-in .cat-gear.on{color:#fff;background:rgba(255,255,255,.1)!important}
 /* v1194: Tasks & Projects — the dark band down the left of the list shows the passion's own picture, blurred and filling the band (cover); no picture = the plain dark band as before */
-html body #view#view#view#view#view#view#view .tk2-list.has-wall::before{background:var(--pwall) center/cover no-repeat!important;filter:blur(6px) brightness(.62) saturate(1.15);clip-path:inset(0);bottom:calc(-1 * var(--ptpb,0px) - 24px)!important}
+html body #view#view#view#view#view#view#view .tk2-list.has-wall::before{background:var(--pwall) var(--wx,50%) var(--wy,50%)/auto calc(var(--wz,1) * 100%) no-repeat!important;filter:blur(6px) brightness(.62) saturate(1.15);clip-path:inset(0);bottom:auto!important;height:var(--bandh,100%)!important}
 html.tpl-light body #view#view#view#view#view#view#view .tk2-list.has-wall::before{filter:blur(6px) brightness(.9) saturate(1.1)}
+/* v1195: selected passion with a picture background — the gold tint covered only the left 45% (it was painted on the dark-shadow layer), so the row looked half coloured. The tint now covers the whole row, over the picture; the shadow layer keeps only the category stripe */
+html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on.bgpic::before{box-shadow:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on.bgpic.has-cc::before{box-shadow:inset 6px 0 0 var(--catc)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow.on.bgpic::after{background:linear-gradient(rgba(255,196,64,.16),rgba(255,196,64,.16)),var(--pjbg) center/cover no-repeat!important}
+/* v1195: hold the picture band in Tasks & Projects to reposition / zoom it (like a profile photo) */
+.wedit{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.wedit .we-box{background:#111827;border:1px solid rgba(255,255,255,.12);padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:92vw}
+.wedit .we-t{font-weight:600;color:#fff}.wedit .we-t small{display:block;font-weight:400;color:#8a93ab;font-size:12px;text-align:center}
+.wedit .we-frame{background-repeat:no-repeat;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 2000px rgba(0,0,0,.35);cursor:grab;touch-action:none;max-height:60vh}
+.wedit .we-frame:active{cursor:grabbing}
+.wedit input[type=range]{width:220px;accent-color:#b99cff}
+.wedit .we-b{display:flex;gap:8px}.wedit .we-b button{padding:8px 16px;border:1px solid rgba(255,255,255,.18);background:none;color:#e8ecf6;font:inherit;cursor:pointer}
+.wedit .we-b .we-ok{background:#8a5fdc;border-color:#8a5fdc;color:#fff}
+/* v1195: My passions — rows run the full width of the panel, edge to edge, sit at a natural height (no stretching to fill the panel), divided by thin lines; picture rows lose the rounded clip so they meet the edges too */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{margin:0 -18px!important;gap:0!important;align-content:start!important;grid-auto-rows:auto!important;border-top:1px solid rgba(var(--lr),.1)}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plrow{min-height:58px!important;height:auto!important;padding:9px 18px 9px 20px!important;margin:0!important;border-radius:0!important;border:0!important;border-bottom:1px solid rgba(var(--lr),.1)!important;align-items:center!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plrow.bgpic{clip-path:inset(0)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plrow.has-cc{box-shadow:inset 4px 0 0 var(--catc)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plrow.bgpic.has-cc::before{box-shadow:inset 4px 0 0 var(--catc)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plrow.on{outline-offset:-1.5px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plrow .m>div:first-child{font-size:14.5px;font-weight:600}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plrow .m small{font-size:11.5px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .addrow{margin-top:12px!important}
+/* v1195: My passions donut — bigger ring, thinner stroke, small quiet labels; the legend lines up in neat columns */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{align-items:center!important;gap:16px!important;padding:6px 0 14px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl{width:96px!important;height:96px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl circle{stroke-width:8px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl b{font-size:17px!important;font-weight:700;letter-spacing:-.2px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pc-pl small{font-size:9px!important;text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl{flex:1;min-width:0;display:grid!important;gap:7px!important;margin:0!important;padding:0!important;list-style:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li{display:grid!important;grid-template-columns:8px minmax(0,1fr) auto auto;align-items:center;gap:8px;font-size:12.5px!important;line-height:1.2;margin:0!important;padding:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li i{width:8px!important;height:8px!important;border-radius:2px!important;margin:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li span{color:var(--fg,#e8ecf6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li em{font-style:normal;font-size:11px;color:var(--muted);text-align:right}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan .pm-pl li b{font-size:12.5px!important;text-align:right}
 </style>
 
 <div id="bgimg" class="on" aria-hidden="true"></div><div id="bgimg2" aria-hidden="true"></div><canvas id="bglive" aria-hidden="true"></canvas><div id="bgspin" aria-hidden="true"></div>
@@ -12990,7 +13025,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1194",APPT="2026-11-30T02:30:00Z";   /* APPT: when this update was made */
+const APPV="1195",APPT="2026-11-30T02:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13122,6 +13157,37 @@ addEventListener("resize",()=>{try{tkBridge()}catch(e){}});
 render();
 
 if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{}));let reloaded=false;const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadCtl||reloaded)return;const go=()=>{if(reloaded)return;if(typing()||(window.attHold&&attHold())){setTimeout(go,1500);return}reloaded=true;location.reload()};go()})}
+
+/* v1195: the picture band runs from the top of the task list to the bottom of its panel; measure that height so the picture fits it */
+(function(){let q=0;const fit=()=>{q=0;document.querySelectorAll(".tk2-list.has-wall").forEach(l=>{const pn=l.closest(".panel");if(!pn)return;const h=Math.max(60,Math.round(pn.getBoundingClientRect().bottom-l.getBoundingClientRect().top-1));if(l.style.getPropertyValue("--bandh")!==h+"px")l.style.setProperty("--bandh",h+"px")})};
+  const ro=new ResizeObserver(()=>k()),seen=new WeakSet();const k=()=>{if(!q)q=requestAnimationFrame(()=>{fit();document.querySelectorAll(".tk2-list.has-wall").forEach(l=>{const pn=l.closest(".panel");[l,pn].forEach(e=>{if(e&&!seen.has(e)){seen.add(e);ro.observe(e)}})})})};new MutationObserver(k).observe(document.body,{childList:true,subtree:true});addEventListener("resize",k);addEventListener("scroll",k,true)})();
+/* v1195: hold the picture band beside the task list to drag / zoom the picture (saved per passion as p.wall {x,y,z}) */
+(function(){let tm=null,sx=0,sy=0,armed=null;
+  const bandHit=(l,e)=>{const r=l.getBoundingClientRect(),w=parseFloat(getComputedStyle(l,"::before").width)||55;return e.clientX>=r.left-4&&e.clientX<=r.left+w+2&&e.clientY>=r.top};
+  document.addEventListener("pointerdown",e=>{const l=e.target.closest&&e.target.closest(".tk2-list.has-wall");if(!l||!bandHit(l,e))return;sx=e.clientX;sy=e.clientY;armed=l;clearTimeout(tm);tm=setTimeout(()=>{tm=null;open(armed)},450)},true);
+  const cancel=()=>{clearTimeout(tm);tm=null};
+  document.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>8)cancel()},true);
+  document.addEventListener("pointerup",cancel,true);document.addEventListener("pointercancel",cancel,true);
+  function open(l){const p=(D().passions||[]).find(x=>x.id===l.dataset.wallp);if(!p||!p.img)return;try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}
+    const band=l.getBoundingClientRect(),bw=parseFloat(getComputedStyle(l,"::before").width)||55,bh=parseFloat(l.style.getPropertyValue("--bandh"))||band.height;
+    const sc=Math.min(4,(innerHeight*.6)/bh,(innerWidth*.8)/bw),FW=Math.round(bw*sc),FH=Math.round(bh*sc);
+    let w=Object.assign({x:50,y:50,z:1},p.wall||{});
+    const o=document.createElement("div");o.className="wedit";
+    o.innerHTML=`<div class="we-box"><div class="we-t">Position picture<small>Drag to move · slider to zoom</small></div><div class="we-frame" style="width:${FW}px;height:${FH}px"></div><input type="range" min="1" max="3" step="0.01" aria-label="Zoom"><div class="we-b"><button type="button" class="we-r">Reset</button><button type="button" class="we-c">Cancel</button><button type="button" class="we-ok">Save</button></div></div>`;
+    document.body.appendChild(o);const f=o.querySelector(".we-frame"),rg=o.querySelector("input");rg.value=w.z;
+    const img=new Image();let iw=1,ih=1;img.onload=()=>{iw=img.naturalWidth;ih=img.naturalHeight};img.src=p.img;
+    const paint=()=>{f.style.backgroundImage=`url('${p.img}')`;f.style.backgroundSize=`auto ${w.z*100}%`;f.style.backgroundPosition=`${w.x}% ${w.y}%`};paint();
+    let d=null;f.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,wx:w.x,wy:w.y};f.setPointerCapture(e.pointerId)});
+    f.addEventListener("pointermove",e=>{if(!d)return;const dh=FH*w.z,dw=dh*iw/ih,ox=dw-FW,oy=dh-FH;
+      if(ox>0)w.x=Math.max(0,Math.min(100,d.wx-(e.clientX-d.x)/ox*100));if(oy>0)w.y=Math.max(0,Math.min(100,d.wy-(e.clientY-d.y)/oy*100));paint()});
+    f.addEventListener("pointerup",()=>d=null);f.addEventListener("pointercancel",()=>d=null);
+    rg.addEventListener("input",()=>{w.z=+rg.value;paint()});
+    const close=()=>o.remove();
+    o.querySelector(".we-c").onclick=close;o.addEventListener("click",e=>{if(e.target===o)close()});
+    o.querySelector(".we-r").onclick=()=>{w={x:50,y:50,z:1};rg.value=1;paint()};
+    o.querySelector(".we-ok").onclick=()=>{p.wall={x:Math.round(w.x*10)/10,y:Math.round(w.y*10)/10,z:Math.round(w.z*100)/100};close();save();render()};
+  }
+})();
 </script>
 
 <script>/* rings grow/shrink smoothly: every arc tagged data-ak animates from where it was on the last render (fast, like the water ring) */
@@ -13538,7 +13604,7 @@ function taskView2(d,p){
     return `<div class="tk2-grp g-${k}"><button type="button" class="tk2-gh" data-tkgrp="${k==="done"?"done":"x"+k}" aria-expanded="${!fold}">${fold?I2.chev:I2.down}<span>${l}</span><i>${L.length}</i></button>${fold?"":L.map(t=>tk2Row(p,t)).join("")}</div>`}).join("");
   return `<div class="tk2${two?" two":""}">
     <div class="tk2-top">${tk2Week(p)}<div class="tk2-org"><span>Organize by</span>${[["status","Status"],["today","Today"],["upcoming","Upcoming"],["completed","Completed"]].map(([k,l])=>`<button type="button" data-tkorg="${k}" aria-pressed="${tkOrg===k}">${l}</button>`).join("")}</div></div>
-    <div class="tk2-body"><div class="tk2-list${p&&p.img?" has-wall":""}"${p&&p.img?` style="--pwall:url('${p.img}')"`:""}><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${groups||`<div class="tk2-empty">${T.length?"Nothing here":"No tasks yet. Tap New task to add one."}</div>`}</div>
+    <div class="tk2-body"><div class="tk2-list${p&&p.img?" has-wall":""}"${p&&p.img?` data-wallp="${p.id}" style="--pwall:url('${p.img}');--wx:${(p.wall||{}).x??50}%;--wy:${(p.wall||{}).y??50}%;--wz:${(p.wall||{}).z||1}"`:""}><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${groups||`<div class="tk2-empty">${T.length?"Nothing here":"No tasks yet. Tap New task to add one."}</div>`}</div>
     ${two?`<div class="tk2-side">${tk2Theater(p,cur)}</div>`:""}</div></div>`}
 
 /* ---------- Projects ---------- */
@@ -13930,7 +13996,7 @@ function workView(d,p){
   return `<div class="tk2 two tkw">
     <div class="tk2-top"><div class="tk2-org"><button type="button" class="tkw-np tkw-nt" data-tknew="${p.id}">${I2.plus}<span>New task</span></button><button type="button" class="tkw-np" data-addprj>${addingPrj?"Close":`${I2.fold}<span>New project</span>`}</button></div></div>
     ${newPrj}
-    <div class="tk2-body"><div class="tk2-list${p&&p.img?" has-wall":""}"${p&&p.img?` style="--pwall:url('${p.img}')"`:""}><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${tree||`<div class="tk2-empty">No tasks yet. Tap + to add one.</div>`}</div>
+    <div class="tk2-body"><div class="tk2-list${p&&p.img?" has-wall":""}"${p&&p.img?` data-wallp="${p.id}" style="--pwall:url('${p.img}');--wx:${(p.wall||{}).x??50}%;--wy:${(p.wall||{}).y??50}%;--wz:${(p.wall||{}).z||1}"`:""}><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${tree||`<div class="tk2-empty">No tasks yet. Tap + to add one.</div>`}</div>
     ${right||!document.documentElement.classList.contains("phone")?`<div class="tk2-side">${right||`<div class="tk2-empty">Pick a task or a project</div>`}</div>`:""}</div></div>`}
 /* tapping a folder opens the folder on the right (not a task) */
 let __pjLastTap={id:null,t:0};
