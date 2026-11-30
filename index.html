@@ -814,6 +814,9 @@ html body .tkw .pjrow{touch-action:pan-y;overflow:hidden}
 
 .tkw .pjrow .pjr-img{width:18px;height:18px;border-radius:5px;object-fit:cover;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
 html.tpl-light .tkw .pjrow .pjr-img{box-shadow:0 0 0 1px rgba(60,50,120,.15)}
+
+html body .tkw .pjrow,html body .tkw .pjrow *,html body .tkw .tk2-row,html body .tkw .tk2-row *{-webkit-touch-callout:none!important;-webkit-user-drag:none!important;-webkit-user-select:none!important;user-select:none!important}
+html body .tkw .pjrow .pjr-in{-webkit-user-select:text!important;user-select:text!important}
 </style>
 <script>/* phones: lay the page out exactly like the iPad/desktop (1180px wide, scaled to fit) — only the tabs move to the bottom */
 (function(){try{var w=Math.min(screen.width,screen.height),W=Math.max(screen.width,screen.height);
@@ -12880,7 +12883,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1173",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
+const APPV="1174",APPT="2026-11-29T06:40:00Z";   /* APPT: when this update was made */
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -13404,7 +13407,7 @@ function tk2Theater(p,t){const parts=prjParts(t);
 /* one row, used by both tabs */
 function tk2Row(p,t){const b=tkBucket(t),m=tkMedia(t),open=!m&&tkOpen.has(t.id),sel=m&&tkSel===t.id,parts=prjParts(t);
   const ic=b==="done"?I2.done:b==="prog"?I2.prog:b==="overdue"?I2.over:b==="rem"?`<span class="tk2-bell">${I2.bell}</span>`:I2.circ;
-  const due=t.doneAt?`<span class="tk2-due">Done ${fmtDate(ymd(new Date(t.doneAt)))}</span>`:t.due?`<span class="tk2-due${b==="overdue"?" red":b==="today"?" acc":""}">${b==="today"?"Due today":"Due "+fmtDate(ymd(new Date(t.due)))}</span>`:t.remOnly&&t.remAt?`<span class="tk2-due">${remTxt(t.remAt)}</span>`:"";
+  const due=t.doneAt?"":t.due?`<span class="tk2-due${b==="overdue"?" red":b==="today"?" acc":""}">${b==="today"?"Due today":"Due "+fmtDate(ymd(new Date(t.due)))}</span>`:t.remOnly&&t.remAt?`<span class="tk2-due">${remTxt(t.remAt)}</span>`:"";
   const tags=(b==="overdue"?`<span class="tk2-tag red">Overdue</span>`:"")+(tkPlanned(t)&&!t.doneAt?`<span class="tk2-tag wk">This week</span>`:"")+(m?`<span class="tk2-att">${CLIP}${t.att.length}</span>`:"");
   return `<div class="tk2-row b-${b}${open?" open":""}${sel?" sel":""}">
     <button type="button" class="tk2-main" data-tk2="${t.id}" aria-expanded="${m?sel:open}" aria-label="${esc(t.title)}">
@@ -13752,8 +13755,8 @@ const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go
   const tgtAt=(x,y)=>{if(!st)return null;if(st.ghost)st.ghost.style.display="none";const e=document.elementFromPoint(x,y);if(st.ghost)st.ghost.style.display="";const r=e&&e.closest(".pj2-r,.pj2-tr,.pj2-lh,.tkw .pjrow,.tkw .tk2-gh.pjh,.tkw .tk2-gh.pjnone,.tkw .g-pjs>.tk2-gh");return r&&r.closest(".pj2,.tkw")?r:null};
   const tidOf=r=>{if(!r||r.classList.contains("pj2-lh")||r.classList.contains("pjnone")||(r.parentElement&&r.parentElement.classList.contains("g-pjs")&&r.classList.contains("tk2-gh")))return null;const b=r.matches("[data-pjsel]")?r:r.querySelector("[data-pjsel]");return b?b.dataset.pjsel:null};
   function ok(r){if(!r||!st)return false;const tid=tidOf(r);if(st.kind==="task")return true;const A=prjById(st.id);if(!A)return false;if(!tid)return !!A.parent;const B=prjById(tid);if(!B||A.parent===B.id)return false;return !treeIds(A).includes(B.id)}   /* not into itself or anything inside it */
-  function begin(){const src=st.el.closest(".pj2-r,.pj2-tr,.tk2-row,.tk2-gh")||st.el,b=src.getBoundingClientRect(),g=src.cloneNode(true);g.className+=" pj-ghost";g.style.width=b.width+"px";g.style.left=b.left+"px";g.style.top=b.top+"px";document.body.appendChild(g);st.ghost=g;st.dx=st.x0-b.left;st.dy=st.y0-b.top;st.on=true;src.classList.add("pj-src");st.srcEl=src;document.documentElement.classList.add("pj-dragging");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
-  function move(x,y){if(!st||!st.on)return;if(Math.hypot(x-st.x0,y-st.y0)>10)st.moved=true;st.ghost.style.left=(x-st.dx)+"px";st.ghost.style.top=(y-st.dy)+"px";const r=tgtAt(x,y),v=ok(r)?r:null;if(st.over!==v){st.over&&st.over.classList.remove("pj-drop-on");v&&v.classList.add("pj-drop-on");st.over=v}}
+  function begin(){const src=st.el.closest(".pj2-r,.pj2-tr,.tk2-row,.tk2-gh")||st.el,b=src.getBoundingClientRect(),g=src.cloneNode(true);g.querySelectorAll(".pjr-del,.pjh-bar,.pj2-fold").forEach(x=>x.remove());g.className+=" pj-ghost";if(st.pt!=="mouse")g.style.visibility="hidden";g.style.width=b.width+"px";g.style.left=b.left+"px";g.style.top=b.top+"px";document.body.appendChild(g);st.ghost=g;st.dx=st.x0-b.left;st.dy=st.y0-b.top;st.on=true;src.classList.add("pj-src");st.srcEl=src;document.documentElement.classList.add("pj-dragging");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
+  function move(x,y){if(!st||!st.on)return;if(Math.hypot(x-st.x0,y-st.y0)>10){st.moved=true;if(st.ghost)st.ghost.style.visibility=""}st.ghost.style.left=(x-st.dx)+"px";st.ghost.style.top=(y-st.dy)+"px";const r=tgtAt(x,y),v=ok(r)?r:null;if(st.over!==v){st.over&&st.over.classList.remove("pj-drop-on");v&&v.classList.add("pj-drop-on");st.over=v}}
   function end(apply){if(!st)return;clearTimeout(st.timer);const was=st.on,over=st.over,kind=st.kind,id=st.id,held=st.on&&!st.moved&&st.pt!=="mouse",hEl=st.srcEl;if(st.ghost)st.ghost.remove();st.srcEl&&st.srcEl.classList.remove("pj-src");over&&over.classList.remove("pj-drop-on");document.documentElement.classList.remove("pj-dragging");st=null;
     if(!was)return;swallow=true;setTimeout(()=>swallow=false,400);if(held&&kind==="prj"&&window.pjHoldMenu){pjHoldMenu(id,hEl);return}if(!apply||!over)return;const tid=tidOf(over);
     if(kind==="task"){const t=findTaskAny(id);if(!t)return;if(tid)t.proj=tid;else delete t.proj}
@@ -13823,7 +13826,11 @@ function workView(d,p){
     <div class="tk2-body"><div class="tk2-list"><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${tree||`<div class="tk2-empty">No tasks yet. Tap + to add one.</div>`}</div>
     ${right||!document.documentElement.classList.contains("phone")?`<div class="tk2-side">${right||`<div class="tk2-empty">Pick a task or a project</div>`}</div>`:""}</div></div>`}
 /* tapping a folder opens the folder on the right (not a task) */
+let __pjLastTap={id:null,t:0};
 window.addEventListener("click",e=>{if(window.__pjSwipeOpen){return}const b=e.target.closest&&e.target.closest(".tkw [data-pjsel]");if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.pjsel,x=prjById(id);if(!x)return;
+  const now=Date.now(),dbl=__pjLastTap.id===id&&now-__pjLastTap.t<400;__pjLastTap={id,t:now};
+  if(!dbl){clearTimeout(window.__pjFoldT);window.__pjFoldT=setTimeout(()=>{if(__pjLastTap.id===id&&Date.now()-__pjLastTap.t>=380&&(kidsOf(x).length||(D().passions||[]).some(q=>(q.tasks||[]).some(t=>t.proj===id)))){pjFold.has(id)?pjFold.delete(id):pjFold.add(id);render()}},400);return}   /* single tap = open/close the folder; double tap = rename */
+  clearTimeout(window.__pjFoldT);__pjLastTap={id:null,t:0};
   /* tap the folder = rename it right there; Enter/tap away saves, Esc cancels, empty name = delete */
   const inp=document.createElement("input");inp.className="pjr-in";inp.value=x.title;inp.setAttribute("aria-label","Folder name");b.replaceWith(inp);inp.focus({preventScroll:true});inp.select();let done=false;
   const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==x.title){x.title=v;try{save()}catch(_){}}
