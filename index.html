@@ -7280,6 +7280,16 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip .att-imore .tk2-menu{z-index:9600}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip .att-renin{width:100%;height:28px!important;padding:0 7px!important;margin:0!important;font:600 13px/1 inherit;font-family:inherit;color:var(--fg,#e8ecf6)!important;background:rgba(255,255,255,.06)!important;border:1px solid var(--accent,#8b6cf0)!important;border-radius:6px!important;outline:0;box-shadow:none!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv2 .att-strip .att-t:has(.att-renin)>.att-lbl{display:block!important;position:absolute;left:4px;right:4px;bottom:4px;z-index:4}
+/* v1270: floating menu layer */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-more .tk2-menu{display:none!important}
+body>.fmenu{position:fixed;z-index:9700;display:flex;flex-direction:column;min-width:172px;padding:6px;background:#161b2b;border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.55);animation:mnIn .22s cubic-bezier(.22,.61,.36,1) both}
+body>.fmenu.out{animation:mnOut .15s ease-in both;pointer-events:none}
+body>.fmenu button{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 10px;border:0;border-radius:8px;background:none;color:#e8ecf6;font:500 14px/1 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+body>.fmenu button svg{width:16px;height:16px;flex:none;opacity:.8}
+body>.fmenu button:hover{background:rgba(255,255,255,.08)}
+body>.fmenu button.del{color:#ff6b7a}body>.fmenu button.del:hover{background:rgba(255,107,122,.12)}
+html.tpl-light body>.fmenu{background:#fff;border-color:rgba(60,50,120,.15);box-shadow:0 16px 40px rgba(40,30,90,.18)}
+html.tpl-light body>.fmenu button{color:#1d1840}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -11754,12 +11764,13 @@ const attURLs=new Map();
 /* v1263: set a video's account link by its id in the current data (after a sync merge the old object is no longer the live one, so the link was being lost) */
 function attSetPath(id,pth){let hit=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>{if(a.id===id&&a.path!==pth){a.path=pth;hit=true}})));if(hit)save();return hit}
 let attCloudAt=0;
-async function attURL(a){if(attURLs.has(a.id))return attURLs.get(a.id);let blob=await MDB.get(a.id);
-  if(!blob&&a.path&&typeof sbOn==="function"&&sbOn()){try{const {data}=await sb.storage.from("models").download(a.path);if(data){blob=a.type&&data.type!==a.type?new Blob([data],{type:a.type}):data;MDB.put(a.id,blob)}}catch(e){}}
+const attWhy=new Map();   /* v1270: why a video could not be loaded, shown on the player */
+async function attURL(a){if(attURLs.has(a.id))return attURLs.get(a.id);let blob=await MDB.get(a.id);const why={local:!!blob,path:!!a.path,online:navigator.onLine,signed:!!(typeof sbOn==="function"&&sbOn())};
+  if(!blob&&a.path&&typeof sbOn==="function"&&sbOn()){try{const {data,error:de}=await sb.storage.from("models").download(a.path);if(de)why.dl=String(de.message||de.error||de.statusCode||"error");if(data){blob=a.type&&data.type!==a.type?new Blob([data],{type:a.type}):data;MDB.put(a.id,blob)}}catch(e){}}
   /* not on this device and no saved link: look in your account's backup folder for a file with this video's name (the upload can finish after the link was lost) */
   if(!blob&&typeof sbOn==="function"&&sbOn()&&sbUser){try{let L=await attCloudList(),hit=L.find(f=>f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src));if(!hit&&Date.now()-attCloudAt>15000){attCloudL=null;attCloudAt=Date.now();L=await attCloudList();hit=L.find(f=>f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src))}
     if(hit){const pth=sbUser.id+"/att/"+hit.name,{data:dl}=await sb.storage.from("models").download(pth);if(dl){blob=a.type&&dl.type!==a.type?new Blob([dl],{type:a.type}):dl;MDB.put(a.id,blob);if(!a.path){a.path=pth;attSetPath(a.id,pth)}}}}catch(e){}}
-  if(!blob)return null;if(a.kind==="vid"&&!a.made&&!a.__mk){a.__mk=1;attMade(blob).then(md=>{if(md&&md.src!=="file"){let hit=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(x=>{if(x.id===a.id&&!x.made){x.made=md.at;x.madeSrc=md.src;hit=true}})));if(hit){save();if(typeof softRender==="function")softRender()}}})}
+  if(!blob){why.cloud=typeof attCloudL!=="undefined";attWhy.set(a.id,why);return null}if(a.kind==="vid"&&!a.made&&!a.__mk){a.__mk=1;attMade(blob).then(md=>{if(md&&md.src!=="file"){let hit=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(x=>{if(x.id===a.id&&!x.made){x.made=md.at;x.madeSrc=md.src;hit=true}})));if(hit){save();if(typeof softRender==="function")softRender()}}})}
   const u=URL.createObjectURL(blob);attURLs.set(a.id,u);return u}
 let attCloudL=null;
 function attCloudList(){if(!attCloudL){attCloudAt=Date.now();attCloudL=(async()=>{const out=[];for(let off=0;off<5000;off+=1000){const {data:l,error}=await sb.storage.from("models").list(sbUser.id+"/att",{limit:1000,offset:off});if(error||!l)break;out.push(...l);if(l.length<1000)break}return out})().catch(()=>{attCloudL=null;return []})}return attCloudL}
@@ -11770,7 +11781,7 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
   const w=document.createElement("div");w.className="att-stage-in";
   if(a.kind==="yt")w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video" loading="lazy"></iframe>`;
   else{const m=document.createElement(a.kind==="vid"?"video":"img");if(a.kind==="vid"){m.controls=true;m.playsInline=true;m.setAttribute("playsinline","");m.setAttribute("webkit-playsinline","");m.preload="auto"}else m.alt=a.name||"Photo";w.appendChild(m);
-    attURL(a).then(u=>{if(!u){w.innerHTML='<p class="attv-miss">Getting this video from your account…</p>';attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
+    attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?"Sign in to load this video from your account.":!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video isn't stored on this device and was never backed up to your account. Open it on the device you added it from.")+'</p>';attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
       if(a.kind!=="vid"){m.src=u;return}/* same as the full-screen player (which plays on iPhone): plain file address, no "#t=" on it — iPhone won't play a saved video addressed that way */
       attPoster(a).then(pu=>{if(pu)m.poster=pu});
       const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";m.appendChild(so);
@@ -13490,7 +13501,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1269",APPT="2026-11-30T20:08:00Z";   /* APPT: when this update was made */
+const APPV="1270",APPT="2026-11-30T20:16:00Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13701,8 +13712,17 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 })();
 
 /* v1246: ⋯ menu open/close */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tk2more]");document.querySelectorAll(".tk2-more.open").forEach(m=>{if(!b||m!==b.parentElement){m.classList.remove("open");const x=m.querySelector("[data-tk2more]");x&&x.setAttribute("aria-expanded","false")}});if(!b)return;e.preventDefault();e.stopPropagation();const m=b.parentElement,o=!m.classList.contains("open");m.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));if(o&&m.classList.contains("att-imore")){const mn=m.querySelector(".tk2-menu"),r=b.getBoundingClientRect();mn.style.position="fixed";mn.style.top=Math.min(innerHeight-mn.offsetHeight-8,r.bottom+6)+"px";mn.style.left=Math.max(8,Math.min(innerWidth-mn.offsetWidth-8,r.right-mn.offsetWidth))+"px";mn.style.right="auto"}},true);
-addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".tk2-more.open").forEach(m=>m.classList.remove("open"))});
+/* v1270: every ⋮ menu opens in a layer above everything, right under its ⋮ (right edges lined up), flipping up if there's no room below — never cut off or hidden behind the media */
+const fmClose=()=>{const f=document.querySelector("body>.fmenu");if(f){f.classList.add("out");setTimeout(()=>f.remove(),150)}document.querySelectorAll("[data-tk2more][aria-expanded=true]").forEach(x=>x.setAttribute("aria-expanded","false"));document.querySelectorAll(".tk2-more.open").forEach(m=>m.classList.remove("open"))};
+document.addEventListener("click",e=>{const inMenu=e.target.closest&&e.target.closest("body>.fmenu");const b=e.target.closest&&e.target.closest("[data-tk2more]");
+  if(inMenu){if(e.target.closest("button"))setTimeout(fmClose,0);return}
+  const was=b&&b.getAttribute("aria-expanded")==="true";fmClose();if(!b||was){return}e.preventDefault();e.stopPropagation();
+  const src=b.parentElement.querySelector(".tk2-menu");if(!src)return;const f=document.createElement("div");f.className="fmenu tk2-menu";f.setAttribute("role","menu");f.innerHTML=src.innerHTML;document.body.appendChild(f);
+  b.setAttribute("aria-expanded","true");b.parentElement.classList.add("open");
+  const r=b.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight;let top=r.bottom+6;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-6);f.style.top=top+"px";f.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+"px";f.style.transformOrigin=(top<r.top?"bottom":"top")+" right"},true);
+addEventListener("scroll",e=>{if(document.querySelector("body>.fmenu")&&!(e.target.closest&&e.target.closest(".fmenu")))fmClose()},true);addEventListener("resize",fmClose);
+
+addEventListener("keydown",e=>{if(e.key==="Escape")fmClose()});
 
 /* v1251: notes feed actions */
 (function(){const T=id=>findTaskAny(id),done=t=>{delete t.note;save();render()};
