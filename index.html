@@ -7338,8 +7338,10 @@ html body .acmp-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
 #cmpGal .cg-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.07)}
 #cmpGal .cg-foot .btn[disabled]{opacity:.4}
 /* v1275: the Media / + Section bar stays on top; section headers never cover it */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-strip>.att-pl-h{position:sticky;top:0;z-index:6!important;background:#0e121e!important;flex:none!important;height:auto!important;min-height:46px!important;box-sizing:border-box!important;align-items:center!important;padding:8px 12px!important;overflow:visible!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-strip>.att-pl-h{position:sticky;top:0;z-index:6!important;background:var(--plbg,rgba(0,0,0,.35))!important;flex:none!important;height:auto!important;min-height:46px!important;box-sizing:border-box!important;align-items:center!important;padding:8px 12px!important;overflow:visible!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-strip>.att-sec-h{position:relative;z-index:1}
+/* v1276: playlist bits follow the theme instead of navy */
+html body .att-ghost{background:var(--plbg,rgba(30,30,34,.96))!important}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -7439,13 +7441,18 @@ const stripCanceled=d=>{let n=0;(d.passions||[]).forEach(p=>(p.tasks||[]).forEac
 const SJ=x=>JSON.stringify(x);let syncBase=null;try{const b=localStorage.getItem("aot-base");if(b)syncBase=JSON.parse(b)}catch(e){}
 const setBase=d=>{syncBase=JSON.parse(SJ(d));try{localStorage.setItem("aot-base",SJ(syncBase))}catch(e){}};
 const isIdArr=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==="object"&&!Array.isArray(x)&&x.id!=null);
-function merge3(b,l,r){if(SJ(l)===SJ(r))return l;if(b!==undefined&&SJ(l)===SJ(b))return r;if(b!==undefined&&SJ(r)===SJ(b))return l;
+function merge3(b,l,r,kd){if(SJ(l)===SJ(r))return l;
+  /* v1276: kd = the other copy was written by an old app version that saves blindly. It can add and change things, but anything missing from it
+     was simply never there in its stale copy, so a missing thing is NOT a deletion */
+  const la=Array.isArray(l),ra=Array.isArray(r),idA=la&&ra&&(isIdArr(l)||isIdArr(r))&&l.every(x=>x&&x.id!=null)&&r.every(x=>x&&x.id!=null),ob=!la&&!ra&&l&&r&&typeof l==="object"&&typeof r==="object";
+  if(kd&&r===undefined)return l;
+  if(b!==undefined&&SJ(l)===SJ(b)&&!(kd&&(idA||ob)))return r;if(b!==undefined&&SJ(r)===SJ(b))return l;
   if(l===undefined)return r;if(r===undefined)return l;
-  const la=Array.isArray(l),ra=Array.isArray(r);
-  if(la&&ra&&(isIdArr(l)||isIdArr(r))&&l.every(x=>x&&x.id!=null)&&r.every(x=>x&&x.id!=null)){const B=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id!=null).map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),R=new Map(r.map(x=>[x.id,x])),out=[];
-    for(const x of l){const id=x.id,bb=B.get(id);if(R.has(id))out.push(merge3(bb,x,R.get(id)));else if(!bb||SJ(bb)!==SJ(x))out.push(x)}
+  if(idA){const B=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id!=null).map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),R=new Map(r.map(x=>[x.id,x])),out=[];
+    for(const x of l){const id=x.id,bb=B.get(id);if(R.has(id))out.push(merge3(bb,x,R.get(id),kd));else if(kd||!bb||SJ(bb)!==SJ(x))out.push(x)}
     r.forEach((x,i)=>{const id=x.id;if(L.has(id))return;const bb=B.get(id);if(bb&&SJ(bb)===SJ(x))return;let at=out.length;const prev=i>0?r[i-1].id:null;if(prev!=null){const j=out.findIndex(q=>q.id===prev);if(j>=0)at=j+1}out.splice(at,0,x)});return out}
-  if(!la&&!ra&&l&&r&&typeof l==="object"&&typeof r==="object"){const bo=(b&&typeof b==="object"&&!Array.isArray(b))?b:{},o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=merge3(bo[k],l[k],r[k]);if(v!==undefined)o[k]=v});return o}
+  if(ob){const bo=(b&&typeof b==="object"&&!Array.isArray(b))?b:{},o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=merge3(bo[k],l[k],r[k],kd);if(v!==undefined)o[k]=v});return o}
+  if(b!==undefined&&SJ(l)===SJ(b))return r;
   return l}
 /* v1264: updates from the account are written INTO the objects already on screen (matched by id) instead of swapping in new copies.
    Anything still working on a task — a video being trimmed or stored, an upload finishing, a picture being picked — keeps pointing at the live task, so its result is never lost */
@@ -7455,7 +7462,12 @@ function reconcile(cur,nxt){if(cur===nxt)return cur;
   if(Array.isArray(cur)&&Array.isArray(nxt)){const byId=new Map(cur.filter(x=>isObj(x)&&x.id!=null).map(x=>[x.id,x])),res=nxt.map(x=>isObj(x)&&x.id!=null&&byId.has(x.id)?reconcile(byId.get(x.id),x):x);cur.length=0;res.forEach(x=>cur.push(x));return cur}
   return nxt}
 function adopt(inc){const nx=JSON.parse(SJ(Object.assign(EMPTY(),inc)));reconcile(data,nx);stripCanceled(data);try{localStorage.setItem("aot",SJ(data))}catch(e){}}
-function mergeIn(inc){const before=SJ(data);const m=JSON.parse(SJ(merge3(syncBase===null?undefined:syncBase,data,inc)));m._rev=Math.max(Date.now(),(inc._rev||0)+1,(data._rev||0)+1);adopt(m);return SJ(data)!==before}
+const SYNCV=1276,aotLegacy=d=>!!d&&!((+d._ver||0)>=SYNCV);/* SYNCV = first version that saves safely; _ver = version that wrote it */
+function mergeIn(inc){const before=SJ(data);const m=JSON.parse(SJ(merge3(syncBase===null?undefined:syncBase,data,inc,aotLegacy(inc))));m._rev=Math.max(Date.now(),(inc._rev||0)+1,(data._rev||0)+1);adopt(m);return SJ(data)!==before}
+
+/* v1276: a copy of the app that sees a newer version has written to the account reloads itself, so it never keeps saving with old code */
+function aotSeeVer(inc){try{const v=+(inc&&inc._ver)||0;if(v<=Math.max(SYNCV,+APPV||0))return;const k="aot-verjump",last=+sessionStorage.getItem(k)||0;if(Date.now()-last<600000)return;sessionStorage.setItem(k,String(Date.now()));
+  setTimeout(()=>{if(!writing)location.reload();else setTimeout(()=>location.reload(),1500)},400)}catch(_){}}
 async function save(){
   if(window.aotPreview)return;   /* preview: sample data lives in memory only, nothing is written anywhere */
   lastLocal=Date.now();data._rev=Math.max(Date.now(),(data._rev||0)+1);
@@ -7465,8 +7477,15 @@ async function save(){
   if(!navigator.onLine){syncDirty=true;if(!storeNote){storeNote="You're offline. Changes are kept on this device and will sync when you're back online.";render()}return}
   if(writing){pending=true;return}
   writing=true;
-  try{let changed=false;if(sb&&sbUser){const {data:row,error}=await sb.from("trackers").select("data").eq("user_id",sbUser.id).maybeSingle();if(error)throw error;const inc=row&&row.data;if(inc&&(!syncBase||(inc._rev||0)!==(syncBase._rev||0))&&SJ(inc)!==SJ(data)){snapshot(data,"Before merging changes from another device");changed=mergeIn(inc)}}
-    const out=JSON.parse(SJ(data));await saveRef.set(out);setBase(out);syncDirty=false;if(storeNote){storeNote="";render()}else if(changed&&typeof softRender==="function")softRender()}catch(e){syncDirty=true;toast("Couldn't sync right now · saved on this device")}
+  try{let changed=false,out=null;
+    /* v1276: a save only lands if the account still holds the copy we just read and merged. If another device saved in between,
+       read again, merge again, try again. (It used to read, then blindly write — the other device's changes in between were wiped.) */
+    for(let tries=0;;tries++){let exp=null;
+      if(sb&&sbUser){const {data:row,error}=await sb.from("trackers").select("data").eq("user_id",sbUser.id).maybeSingle();if(error)throw error;const inc=row&&row.data;exp=inc?(inc._rev||0):null;
+        if(inc&&(!syncBase||(inc._rev||0)!==(syncBase._rev||0)||aotLegacy(inc))&&SJ(inc)!==SJ(data)){snapshot(data,"Before merging changes from another device");if(mergeIn(inc))changed=true}aotSeeVer(inc)}
+      data._ver=Math.max(SYNCV,+APPV||0);out=JSON.parse(SJ(data));
+      const ok=await saveRef.set(out,exp);if(ok!==false)break;if(tries>=6)throw new Error("busy")}
+    setBase(out);syncDirty=false;if(storeNote){storeNote="";render()}else if(changed&&typeof softRender==="function")softRender()}catch(e){syncDirty=true;toast("Couldn't sync right now · saved on this device")}
   writing=false;lastLocal=Date.now();if(pending){pending=false;save()}
 }
 try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(e){}
@@ -7493,7 +7512,7 @@ async function pull(){
     if(row&&row.data){const inc=row.data;
       // a copy that was never synced with this account must never replace the account: the account wins, the device copy is kept aside
       if(!mine){if(!isEmpty(data)&&JSON.stringify(data)!==JSON.stringify(inc))snapshot(data,"Before signing in on this device");data=Object.assign(EMPTY(),inc);stripCanceled(data);syncDirty=false;setBase(inc);try{localStorage.setItem("aot",JSON.stringify(data))}catch(e){}}
-      else if(!writing&&!pending&&(inc._rev||0)!==(syncBase?syncBase._rev||0:-1)&&SJ(inc)!==SJ(data)){const localWork=!syncBase||SJ(data)!==SJ(syncBase);
+      else if(!writing&&!pending&&(inc._rev||0)!==(syncBase?syncBase._rev||0:-1)&&SJ(inc)!==SJ(data)){aotSeeVer(inc);const localWork=!syncBase||SJ(data)!==SJ(syncBase)||aotLegacy(inc);
         if(localWork){snapshot(data,"Before merging changes from another device");mergeIn(inc);setBase(inc);save()}else{adopt(inc);setBase(inc)}}
       else if(syncDirty||(syncBase&&SJ(data)!==SJ(syncBase)))save();else if(!syncBase)setBase(inc)}
     else if(!isEmpty(data))save();
@@ -7505,7 +7524,9 @@ async function pull(){
 async function onSession(session){
   const u=session&&session.user||null;if((u&&u.id)===(sbUser&&sbUser.id))return;
   sbUser=u;pulledOnce=false;
-  saveRef=sbUser?{set:async v=>{const {error}=await sb.from("trackers").upsert({user_id:sbUser.id,data:v,updated_at:new Date().toISOString()});if(error)throw error}}:null;
+  saveRef=sbUser?{set:async(v,exp)=>{const at=new Date().toISOString();
+      if(exp==null){const {error}=await sb.from("trackers").upsert({user_id:sbUser.id,data:v,updated_at:at});if(error)throw error;return true}
+      const {data:rows,error}=await sb.from("trackers").update({data:v,updated_at:at}).eq("user_id",sbUser.id).eq("data->>_rev",String(exp)).select("user_id");if(error)throw error;return !!(rows&&rows.length)}}:null;
   setUplink();
   if(sbUser){if(recovering)showAuth("reset");else hideAuth();await pull()}else render();
 }
@@ -11880,10 +11901,30 @@ document.addEventListener("click",async e=>{const g=e.target.closest&&e.target.c
 
 /* v1275: a section can't silently vanish. Every section's name is also kept in t.secN; if videos still belong to a section that's missing
    from the list (e.g. lost in a sync), the section is put back with its name */
-function attSecRepair(t){if(!t)return;const S=t.secs=t.secs||[],ids=new Set(S.map(x=>x&&x.id)),N=t.secN=t.secN||{};let fix=false;
+function attSecRepair(t){if(!t)return;attSecRecover(t);const S=t.secs=t.secs||[],ids=new Set(S.map(x=>x&&x.id)),N=t.secN=t.secN||{};let fix=false;
   S.forEach(x=>{if(x&&x.id&&x.name&&N[x.id]!==x.name)N[x.id]=x.name});
   (t.att||[]).forEach(a=>{if(a.sec&&!ids.has(a.sec)){ids.add(a.sec);S.push({id:a.sec,name:N[a.sec]||"Recovered section"});fix=true}});
   if(fix)setTimeout(()=>{try{save()}catch(_){}},0)}
+
+/* v1276: bring back sections that were lost before v1275. The device keeps earlier copies of your data (taken before each merge with another
+   device, plus the last synced copy). If an earlier copy has a section this task no longer has, and its videos are now under "No section",
+   the section is put back with its name and position and those videos go back into it. Sections you removed yourself (with the confirm) stay removed. */
+let secOld=null;
+function secOldMap(){if(secOld)return secOld;secOld={};const add=d=>{try{(d&&d.passions||[]).forEach(p=>(p.tasks||[]).forEach(t=>{(t.secs||[]).forEach((x,i)=>{if(!x||!x.id)return;
+    const k=t.id+"|"+x.id;if(secOld[k])return;secOld[k]={tid:t.id,id:x.id,name:x.name||"Section",i,mem:(t.att||[]).filter(a=>a.sec===x.id).map(a=>a.id)}})}))}catch(_){}};
+  try{JSON.parse(localStorage.getItem("aot-snaps")||"[]").forEach(x=>add(x&&x.data))}catch(_){}try{add(syncBase)}catch(_){}return secOld}
+const secTried=new Set();
+function attSecRecover(t){if(secTried.has(t.id))return;secTried.add(t.id);const M=secOldMap(),S=t.secs=t.secs||[],have=new Set(S.map(x=>x&&x.id)),gone=new Set(t.secGone||[]),A=t.att||[];let n=0;
+  Object.values(M).filter(o=>o.tid===t.id&&!have.has(o.id)&&!gone.has(o.id)).sort((a,b)=>a.i-b.i).forEach(o=>{const back=A.filter(a=>o.mem.includes(a.id)&&!a.sec);if(!back.length)return;
+    S.splice(Math.min(o.i,S.length),0,{id:o.id,name:o.name});have.add(o.id);back.forEach(a=>a.sec=o.id);(t.secN=t.secN||{})[o.id]=o.name;n++});
+  if(n)setTimeout(()=>{try{save();render();toast(n===1?"Brought back a lost section":"Brought back "+n+" lost sections")}catch(_){}},0)}
+/* v1276: the playlist uses the theme's own panel colour (it was hard-coded navy) */
+function plCol(c){const m=c.match(/rgba?\(([^)]+)\)/);if(m){const v=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]}
+  const k=c.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/);if(k)return [k[1]*255,k[2]*255,k[3]*255,k[4]!=null?+k[4]:1];return [0,0,0,0]}
+function plBg(el){const L=[];let p=el;while(p&&p.nodeType===1){const c=plCol(getComputedStyle(p).backgroundColor);if(c[3]>0)L.push(c);if(c[3]>=.99)break;p=p.parentElement}
+  let r=[12,12,14];for(let i=L.length-1;i>=0;i--){const c=L[i],a=c[3];r=[c[0]*a+r[0]*(1-a),c[1]*a+r[1]*(1-a),c[2]*a+r[2]*(1-a)]}return `rgb(${r.map(x=>Math.round(x)).join(",")})`}
+function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.style.setProperty("--plbg",plBg(st))}catch(_){}})}
+{const _ah=attHydrate;attHydrate=function(){const r=_ah.apply(this,arguments);try{plTheme()}catch(_){}return r}}
 /* v1272: one load per video at a time (thumbnails + player were each starting their own full download), and videos that are only in your account stream straight away instead of waiting for the whole file */
 const attURLp=new Map(),attDLp=new Map();
 function attURL(a){if(attURLs.has(a.id))return Promise.resolve(attURLs.get(a.id));if(attURLp.has(a.id))return attURLp.get(a.id);const pr=attURL0(a).finally(()=>attURLp.delete(a.id));attURLp.set(a.id,pr);return pr}
@@ -13632,7 +13673,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1275",APPT="2026-11-30T21:30:17Z";   /* APPT: when this update was made */
+const APPV="1276",APPT="2026-11-30T21:41:57Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -13821,7 +13862,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
     const [tid,sid]=a.dataset.secdel.split(":"),t=T(tid);if(!t)return;const x=(t.secs||[]).find(q=>q.id===sid),n=(t.att||[]).filter(m=>m.sec===sid).length;
     /* v1275: ask first — one stray tap used to wipe a section */
     aotChoose({title:"Remove section “"+((x&&x.name)||"Section")+"”?",text:n===1?"Its video stays in the playlist under No section.":n?"Its "+n+" videos stay in the playlist under No section.":"It's empty.",opts:[["del","Remove section"],["no","Keep it"]]}).then(v=>{if(v!=="del")return;
-      t.secs=(t.secs||[]).filter(q=>q.id!==sid);(t.att||[]).forEach(m=>{if(m.sec===sid)delete m.sec});if(t.secN)delete t.secN[sid];save();render()})},true);
+      t.secs=(t.secs||[]).filter(q=>q.id!==sid);(t.att||[]).forEach(m=>{if(m.sec===sid)delete m.sec});if(t.secN)delete t.secN[sid];t.secGone=(t.secGone||[]).concat([sid]);save();render()})},true);
   document.addEventListener("change",e=>{const el=e.target;if(el.matches&&el.matches("[data-attsec]")){const [tid,aid]=el.dataset.attsec.split(":"),t=T(tid),m=t&&(t.att||[]).find(x=>x.id===aid);if(!m)return;let v=el.value;if(v==="__new"){v=addSec(t,true).id}if(v)m.sec=v;else delete m.sec;save();render();return}
     if(el.matches&&el.matches("[data-secname]")){const [tid,sid]=el.dataset.secname.split(":"),t=T(tid),x=t&&(t.secs||[]).find(q=>q.id===sid);if(!x)return;x.name=el.value.trim()||"Section";save();render()}},true);
   document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.target.matches("[data-secname]")){e.preventDefault();e.target.blur()}},true);
