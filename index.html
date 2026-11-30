@@ -7428,6 +7428,43 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #cmpDrop.wide .cd-row{background:rgba(255,255,255,.04);border-radius:10px}
 #cmpDrop.wide .cd-th{width:74px}
 #cmpDrop.wide .cd-t b{font-size:13.5px}
+/* v1283: compact folder rows */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow{min-height:40px!important;padding-top:2px!important;padding-bottom:2px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring{width:32px!important;height:32px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring>svg{width:32px!important;height:32px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-in{width:22px!important;height:22px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-in>img.pjr-img{width:22px!important;height:22px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-in>svg{width:13px!important;height:13px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pjr-ringbtn{margin-right:4px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pj2-sel{font-size:14px}
+/* v1283: folders / General tasks split */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list>.g-pjs{min-height:70px;overflow:auto}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list:has(>.g-pjs[style*="flex"])>.g-none{flex:1 1 0;min-height:90px;overflow:auto}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list>.tk2-split{flex:none;height:14px;margin:0;display:grid;place-items:center;cursor:row-resize;touch-action:none;-webkit-user-select:none;user-select:none;position:relative;z-index:3}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list>.tk2-split>i{display:block;width:44px;height:4px;border-radius:3px;background:rgba(255,255,255,.22);transition:background .15s,width .15s}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list>.tk2-split:hover>i,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list>.tk2-split.on>i{background:#ffd23f;width:64px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list>.tk2-split::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.07)}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list.splitting{cursor:row-resize;user-select:none}
+/* v1283: comparisons playlist */
+.att-strip.att-cmpl .pc-pair{position:relative;display:flex;gap:2px;width:100%;height:100%;background:#000}
+.att-strip.att-cmpl .pc-h{position:relative;flex:1 1 50%;min-width:0;overflow:hidden;display:block}
+.att-strip.att-cmpl .pc-h img{width:100%;height:100%;object-fit:cover;display:block}
+.att-strip.att-cmpl .pc-h .att-play,.att-strip.att-cmpl .pc-h .att-vk{display:none!important}
+.att-strip.att-cmpl .pc-gone{background:rgba(255,255,255,.06)}
+.att-strip.att-cmpl .pc-none{padding:22px 12px;text-align:center;color:var(--muted)}
+[data-cmpopen].on{background:rgba(255,210,63,.16)!important;color:#ffd23f!important;box-shadow:inset 0 0 0 1px rgba(255,210,63,.5)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr .att-theater .att-strip.att-cmpl>.att-pl-h{display:flex!important}
+/* v1283: comparison thumbnails are squares (each video its own square, side by side), never stretched */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr .att-strip.att-cmpl .pc-t .att-open{width:114px!important;min-width:114px!important;height:56px!important;flex:none!important;aspect-ratio:auto!important;padding:0!important;overflow:hidden;border-radius:8px}
+.att-strip.att-cmpl .pc-pair{gap:2px}
+.att-strip.att-cmpl .pc-h{flex:0 0 56px!important;width:56px!important;height:56px!important;aspect-ratio:1/1}
+.att-strip.att-cmpl .pc-h img{width:100%!important;height:100%!important;object-fit:cover!important}
+#cmpGal .cg-th{aspect-ratio:1/1!important}
+#cmpGal .cg-card .cg-th{width:64px!important}
+#cmpGal .cg-it .cg-th{width:100%!important}
+#cmpGal .cg-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important}
+#cmpDrop .cd-th{aspect-ratio:1/1!important;width:44px!important}
+#cmpGal .cg-th img,#cmpDrop .cd-th img{object-fit:cover!important}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -12088,6 +12125,41 @@ function cmpEnter(tid,ro){const t=findTaskAny(tid);if(!t)return;const C=(t.cmps|
   if((t.att||[]).length<2){toast("Add 2 videos or photos to compare them side by side");return}
   cmpGalSt={tid,ro:false,pick:[],ren:null,only:true};cmpGalR()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cmpswitch]");if(!b||!attCmp)return;e.preventDefault();e.stopPropagation();cmpDrop(b,attCmp.tid,!!attCmp.ro)},true);
+
+/* v1283: drag the line between the folders and General tasks to give one more room and the other less (saved, as a share of the column) */
+(()=>{let d=null;
+  document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("[data-tksplit]");if(!h||e.button>0)return;e.preventDefault();e.stopPropagation();
+    const L=h.parentElement,g=L&&L.querySelector(".g-pjs");if(!g)return;d={h,L,g,y0:e.clientY,h0:g.getBoundingClientRect().height,H:L.getBoundingClientRect().height,id:e.pointerId};h.classList.add("on");L.classList.add("splitting");try{h.setPointerCapture(e.pointerId)}catch(_){}},true);
+  document.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;e.preventDefault();const nh=Math.max(70,Math.min(d.H-90,d.h0+e.clientY-d.y0));d.f=nh/d.H;d.g.style.flex=`0 0 ${(d.f*100).toFixed(2)}%`},{passive:false});
+  const end=e=>{if(!d||(e&&e.pointerId!==d.id))return;const D=d;d=null;D.h.classList.remove("on");D.L.classList.remove("splitting");if(D.f){data.prefs=Object.assign({},data.prefs,{pjSplit:+D.f.toFixed(4)});save()}};
+  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+  document.addEventListener("dblclick",e=>{if(e.target.closest&&e.target.closest("[data-tksplit]")){const P=Object.assign({},data.prefs);delete P.pjSplit;data.prefs=P;save();render()}})})();
+
+/* v1283: comparisons show in the Media panel as a playlist (rows like the videos), switched on by the compare button. × goes back to Media. */
+window.cmpPlT=null;window.pcRen=null;
+function cmpPlToggle(tid){window.cmpPlT=window.cmpPlT===tid?null:tid;if(window.cmpPlT&&(data.prefs||{}).plHide)data.prefs=Object.assign({},data.prefs,{plHide:false});try{cdClose()}catch(_){}render()}
+function cmpPlHtml(t){const C=(t.cmps||[]).slice().sort((a,b)=>(b.used||b.at||0)-(a.used||a.at||0)),ro=!!t.doneAt,DOTS='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  const th=a=>a?`<span class="pc-h">${attThumb(a)}</span>`:`<span class="pc-h pc-gone"></span>`;
+  const row=c=>{const L=attFind(c.L&&c.L.src),R=attFind(c.R&&c.R.src),k=t.id+":"+c.id,tr=(c.L&&c.L.t1!=null)||(c.R&&c.R.t1!=null),ren=window.pcRen===k;
+    return `<div class="att-t pc-t"><button type="button" class="att-open" data-pcopen="${k}" aria-label="Open this comparison"><span class="pc-pair">${th(L)}${th(R)}</span></button>${ren?`<span class="att-lbl"><input class="att-renin pc-renin" data-pcrenin="${k}" value="${esc(c.name||"")}" placeholder="Name" maxlength="80" enterkeyhint="done"></span>`:`<button type="button" class="att-lbl" data-pcopen="${k}" tabindex="-1"><b>${esc(c.name||"Comparison")}</b><small>${new Date(c.at||Date.now()).toLocaleDateString(undefined,{month:"short",day:"numeric"})}${tr?" · trimmed":""}</small></button>`}${tr?`<span class="att-bdgs"><i title="Trimmed">${ICO_CUT}</i></span>`:""}${ro?"":`<span class="tk2-more att-imore"><button type="button" class="att-idots" data-tk2more aria-haspopup="menu" aria-expanded="false" aria-label="Options for this comparison">${DOTS}</button><div class="tk2-menu" role="menu"><button type="button" role="menuitem" data-pcren="${k}">${I2.pen}<span>Rename</span></button><button type="button" role="menuitem" data-pcdup="${k}">${I2.dup}<span>Duplicate</span></button><button type="button" role="menuitem" class="del" data-pcdel="${k}">${I2.del}<span>Delete</span></button></div></span>`}</div>`};
+  return `<div class="att-pl-h"><b>Comparisons</b><small>${C.length}</small>${ro?"":`<button type="button" class="att-secadd" data-pcnew="${t.id}" title="New comparison">+ New</button>`}<button type="button" class="att-plx" data-pcback="${t.id}" aria-label="Back to media" title="Back to media">×</button></div>`
+    +(C.length?C.map(row).join(""):`<div class="att-none pc-none">No comparisons yet${ro?"":" · tap + New and pick 2 videos"}</div>`)}
+function cmpPlApply(){if(!window.cmpPlT)return;const t=findTaskAny(window.cmpPlT);if(!t){window.cmpPlT=null;return}
+  document.querySelectorAll(".att-strip").forEach(st=>{const ad=st.querySelector("[data-secadd]"),tid=st.dataset.pctid||(ad&&ad.dataset.secadd);if(tid!==t.id)return;st.dataset.pctid=tid;st.classList.add("att-cmpl");st.innerHTML=cmpPlHtml(t)});
+  document.querySelectorAll(`[data-cmpopen="${t.id}"]`).forEach(b=>b.classList.add("on"));const ri=document.querySelector(".pc-renin");if(ri&&document.activeElement!==ri){ri.focus();ri.select()}}
+{const _ah2=attHydrate;attHydrate=function(){try{cmpPlApply()}catch(_){}return _ah2.apply(this,arguments)}}
+const pcK=v=>{const [tid,cid]=v.split(":"),t=findTaskAny(tid);return {tid,cid,t,c:t&&(t.cmps||[]).find(x=>x.id===cid)}};
+function pcRenDone(i,keep){const {c}=pcK(i.dataset.pcrenin);if(c&&keep){const v=i.value.trim();if(v&&v!==c.name){c.name=v;save()}}window.pcRen=null;render()}
+document.addEventListener("keydown",e=>{const i=e.target.closest&&e.target.closest(".pc-renin");if(!i)return;if(e.key==="Enter"){e.preventDefault();pcRenDone(i,true)}else if(e.key==="Escape"){e.preventDefault();pcRenDone(i,false)}},true);
+document.addEventListener("focusout",e=>{const i=e.target.closest&&e.target.closest(".pc-renin");if(i&&window.pcRen)setTimeout(()=>{if(window.pcRen===i.dataset.pcrenin)pcRenDone(i,true)},0)});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-pcopen],[data-pcnew],[data-pcback],[data-pcren],[data-pcdup],[data-pcdel]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
+  if(b.dataset.pcback){window.cmpPlT=null;render();return}
+  if(b.dataset.pcnew){cmpGalSt={tid:b.dataset.pcnew,ro:false,pick:[],ren:null,only:true};cmpGalR();return}
+  const k=b.dataset.pcopen||b.dataset.pcren||b.dataset.pcdup||b.dataset.pcdel,{tid,c,t}=pcK(k);if(!c)return;
+  if(b.dataset.pcopen){cmpOpenSaved(tid,c.id,!!t.doneAt);return}
+  if(b.dataset.pcren){window.pcRen=k;render();return}
+  if(b.dataset.pcdup){const d=JSON.parse(JSON.stringify(c));d.id=cgId();d.name=(c.name||"Comparison")+" copy";d.at=Date.now();delete d.used;t.cmps=(t.cmps||[]).concat([d]);save();render();return}
+  if(b.dataset.pcdel){const ok=await aotChoose({title:"Delete this comparison?",text:"Only the comparison goes. The videos stay in your playlist.",opts:[["del","Delete"],["no","Keep"]]});if(ok==="del"){t.cmps=(t.cmps||[]).filter(x=>x.id!==c.id);save();render()}}},true);
 /* v1272: one load per video at a time (thumbnails + player were each starting their own full download), and videos that are only in your account stream straight away instead of waiting for the whole file */
 const attURLp=new Map(),attDLp=new Map();
 function attURL(a){if(attURLs.has(a.id))return Promise.resolve(attURLs.get(a.id));if(attURLp.has(a.id))return attURLp.get(a.id);const pr=attURL0(a).finally(()=>attURLp.delete(a.id));attURLp.set(a.id,pr);return pr}
@@ -12529,7 +12601,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
       cmpTap={side,t:now};clearTimeout(cmpTapT);cmpTapT=setTimeout(()=>{cmpTapT=null;if(attCmp){attCmp.hide=!attCmp.hide;cmpStyle()}},320);return}
     if(attCmp&&Date.now()-cmpDragAt>400&&e.target.closest&&e.target.closest("#attCmp")&&!e.target.closest("iframe,.acmp-tr,.acmp-pick,.acmp-ctl,.acmp-cb,button,input")&&!(attCmp.align&&e.target.closest(".acmp-m"))){attCmp.hide=!attCmp.hide;cmpStyle()}return}
   e.preventDefault();e.stopPropagation();
-  if(b.dataset.cmpopen){cmpDrop(b,b.dataset.cmpopen,!!(findTaskAny(b.dataset.cmpopen)||{}).doneAt);return}
+  if(b.dataset.cmpopen){cmpPlToggle(b.dataset.cmpopen);return}
   if(b.dataset.cmpclose!==undefined){cmpClose();return}
   if(!attCmp)return;
   if(b.dataset.cmppick){const [s,id]=b.dataset.cmppick.split(":");attCmp[s]=id;cmpRender();attHydrate();return}
@@ -13837,7 +13909,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1282",APPT="2026-11-30T22:19:29Z";   /* APPT: when this update was made */
+const APPV="1283",APPT="2026-11-30T22:25:26Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -14967,7 +15039,7 @@ function workView(d,p){
   const loose=T.filter(t=>(!t.proj||!ids.has(t.proj))&&match(t)).sort(srt);
   const done=[],dOpen=false;
   const prjRows=topsOf(d,p).map(x=>fRow(x,0)).join("");
-  const tree=(prjRows?`<div class="tk2-grp g-pjs">${prjRows}</div>`:"")
+  const tree=(prjRows?`<div class="tk2-grp g-pjs"${(data.prefs||{}).pjSplit?` style="flex:0 0 ${(+data.prefs.pjSplit*100).toFixed(2)}%"`:""}>${prjRows}</div>${(loose.length||showAll)?`<div class="tk2-split" data-tksplit role="separator" aria-orientation="horizontal" aria-label="Drag to resize folders and General tasks" title="Drag to resize"><i></i></div>`:""}`:"")
     +((loose.length||showAll)?`<div class="tk2-grp g-none"><div class="tk2-gh pjnone"><span class="pjn-t">General tasks</span></div><div class="g-none-b">${loose.map(t=>tk2Row(p,t)).join("")}</div></div>`:"")
     +(done.length?`<div class="tk2-grp g-done"><button type="button" class="tk2-gh" data-tkgrp="done" aria-expanded="${dOpen}">${dOpen?I2.down:I2.chev}<span>Completed</span><i>${done.length}</i></button>${dOpen?done.map(t=>tk2Row(p,t)).join(""):""}</div>`:"");
   if(tkSel&&!T.some(t=>t.id===tkSel&&(tkMedia(t)||!document.documentElement.classList.contains("phone"))))tkSel=null;
