@@ -7342,6 +7342,35 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-strip>.att-sec-h{position:relative;z-index:1}
 /* v1276: playlist bits follow the theme instead of navy */
 html body .att-ghost{background:var(--plbg,rgba(30,30,34,.96))!important}
+/* v1277: section drag grip */
+html body .att-sec-h .att-secgrip{flex:none;display:grid;place-items:center;width:22px;height:24px;margin:0 2px 0 -6px;padding:0;border:0;background:none;color:var(--muted);opacity:.7;cursor:grab;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border-radius:5px}
+html body .att-sec-h .att-secgrip:hover{opacity:1;color:#fff;background:rgba(255,255,255,.08)}
+html body .att-sec-h .att-secgrip:active{cursor:grabbing}
+html body .att-strip{position:relative}
+.sec-ins{position:absolute;z-index:8;pointer-events:none;background:#ffd23f;border-radius:2px;box-shadow:0 0 8px rgba(255,210,63,.6)}
+.sec-ins.y{left:8px;right:8px;height:3px}.sec-ins.x{top:6px;bottom:6px;width:3px}
+.sec-ghost{opacity:.92;box-shadow:0 14px 34px rgba(0,0,0,.55);border-radius:10px;background:var(--plbg,#1c1d21)!important;transform:scale(1.02)}
+.sec-dragging{opacity:.35}
+/* v1277: compare dropdown */
+#cmpDrop{position:fixed;z-index:1095;max-height:min(70vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--plbg,#17181c);background:color-mix(in srgb,var(--plbg,#17181c) 96%,#fff 4%);border:1px solid rgba(255,255,255,.1);border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.55);padding:6px;color:#e8ecf6;transform-origin:top right;animation:mnIn .16s ease-out}
+#cmpDrop.up{transform-origin:bottom right}#cmpDrop.out{animation:mnOut .15s ease-in forwards}
+#cmpDrop .cd-new{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:0;border-radius:8px;background:none;color:#fff;font:600 13.5px inherit;cursor:pointer;text-align:left}
+#cmpDrop .cd-new:hover,#cmpDrop .cd-open:hover{background:rgba(255,255,255,.07)}
+#cmpDrop .cd-plus{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.1);font-size:15px;line-height:1}
+#cmpDrop .cd-list{border-top:1px solid rgba(255,255,255,.08);margin-top:4px;padding-top:4px}
+#cmpDrop .cd-row{display:flex;align-items:center}
+#cmpDrop .cd-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:7px 6px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;text-align:left}
+#cmpDrop .cd-pair{display:flex;gap:2px;flex:none}
+#cmpDrop .cd-th{position:relative;display:block;width:50px;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:#000}
+#cmpDrop .cd-th img{width:100%;height:100%;object-fit:cover;display:block}
+#cmpDrop .cd-th .att-play,#cmpDrop .cd-th .att-vk{display:none}
+#cmpDrop .cd-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#cmpDrop .cd-t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmpDrop .cd-t small{font-size:11.5px;color:#8a93ab}
+#cmpDrop .cd-ren{font:600 13px inherit;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(185,156,255,.5);border-radius:6px;padding:4px 6px;width:100%}
+#cmpDrop .cd-more{flex:none;width:32px;height:32px;border:0;border-radius:7px;background:none;color:#c9cfdd;cursor:pointer;display:grid;place-items:center}
+#cmpDrop .cd-more:hover{background:rgba(255,255,255,.07)}
+#cmpDrop .cd-empty{margin:0;padding:12px 10px;color:#8a93ab;font-size:12.5px}
 /* v1213: no line under the donut */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pm-plan{border-bottom:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view .pleft .pmine .plist{border-top:0!important}
@@ -11888,7 +11917,7 @@ document.addEventListener("click",async e=>{const g=e.target.closest&&e.target.c
   if(e.target===g||e.target.closest("[data-cgclose]")){cmpGalSt=null;cmpGalR();return}
   if(e.target.closest(".cg-ren"))return;
   if(e.target.closest("[data-cgnew]")){S.pick=[];cmpGalR();return}
-  if(e.target.closest("[data-cgcancel]")){S.pick=null;cmpGalR();return}
+  if(e.target.closest("[data-cgcancel]")){if(S.only){cmpGalSt=null;cmpGalR();return}S.pick=null;cmpGalR();return}
   const pk=e.target.closest("[data-cgpick]");if(pk){const id=pk.dataset.cgpick,i=S.pick.indexOf(id);if(i>=0)S.pick.splice(i,1);else{if(S.pick.length>=2)S.pick.shift();S.pick.push(id)}cmpGalR();return}
   if(e.target.closest("[data-cggo]")){if(S.pick.length<2)return;const L=attFind(S.pick[0]),R=attFind(S.pick[1]);const nm=(a,d)=>(a&&a.name||d).replace(/\.[a-z0-9]{2,4}$/i,"").slice(0,28);
     const c={id:cgId(),name:nm(L,"Video 1")+" vs "+nm(R,"Video 2"),at:Date.now(),L:{src:S.pick[0]},R:{src:S.pick[1]}};t.cmps=(t.cmps||[]).concat([c]);save();cmpOpenSaved(S.tid,c.id,false);return}
@@ -11925,6 +11954,59 @@ function plBg(el){const L=[];let p=el;while(p&&p.nodeType===1){const c=plCol(get
   let r=[12,12,14];for(let i=L.length-1;i>=0;i--){const c=L[i],a=c[3];r=[c[0]*a+r[0]*(1-a),c[1]*a+r[1]*(1-a),c[2]*a+r[2]*(1-a)]}return `rgb(${r.map(x=>Math.round(x)).join(",")})`}
 function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.style.setProperty("--plbg",plBg(st))}catch(_){}})}
 {const _ah=attHydrate;attHydrate=function(){const r=_ah.apply(this,arguments);try{plTheme()}catch(_){}return r}}
+
+/* v1277: reorder playlist sections by dragging the grip on the section header (up/down in View 1, left/right in View 2) */
+(()=>{let d=null;const blk=h=>h.closest(".att-sgrp")||h;
+  const heads=()=>[...d.st.querySelectorAll(".att-sec-h[data-secid]:not(.loose)")].filter(h=>h!==d.h);
+  document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest("[data-secgrip]");if(!g||e.button>0)return;e.preventDefault();e.stopPropagation();
+    const h=g.closest(".att-sec-h"),st=h&&h.closest(".att-strip");if(!st)return;const [tid,sid]=g.dataset.secgrip.split(":"),x=st.closest(".mv2")?"x":"y",b=blk(h),r=b.getBoundingClientRect();
+    const gh=b.cloneNode(true);gh.classList.add("sec-ghost");Object.assign(gh.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:(x==="x"?r.height:Math.min(r.height,h.getBoundingClientRect().height))+"px",overflow:"hidden",zIndex:9800,pointerEvents:"none",margin:0});document.body.appendChild(gh);
+    const ln=document.createElement("div");ln.className="sec-ins "+x;st.appendChild(ln);b.classList.add("sec-dragging");
+    d={tid,sid,h,b,st,gh,ln,ax:x,x0:e.clientX,y0:e.clientY,r,id:e.pointerId,to:undefined,t:null};try{g.setPointerCapture(e.pointerId)}catch(_){}
+    const tick=()=>{if(!d)return;const sr=d.st.getBoundingClientRect(),p=d.ax==="x"?d.px:d.py,lo=d.ax==="x"?sr.left:sr.top,hi=d.ax==="x"?sr.right:sr.bottom;if(p!=null){if(p<lo+44)d.st[d.ax==="x"?"scrollLeft":"scrollTop"]-=10;else if(p>hi-44)d.st[d.ax==="x"?"scrollLeft":"scrollTop"]+=10}d.t=requestAnimationFrame(tick)};d.t=requestAnimationFrame(tick)},true);
+  document.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;
+    if(d.ax==="x")d.gh.style.left=(d.r.left+e.clientX-d.x0)+"px";else d.gh.style.top=(d.r.top+e.clientY-d.y0)+"px";
+    const H=heads(),sr=d.st.getBoundingClientRect();let to=null,at=null;
+    for(const h of H){const R=blk(h).getBoundingClientRect(),c=d.ax==="x"?R.left+R.width/2:h.getBoundingClientRect().top+h.getBoundingClientRect().height/2;if((d.ax==="x"?e.clientX:e.clientY)<c){to=h.dataset.secid;at=d.ax==="x"?R.left:R.top;break}}
+    if(to===null){const last=H.length?blk(H[H.length-1]):null;let end=null;if(last){if(d.ax==="x")end=last.getBoundingClientRect().right;else{let n=last,e2=last.getBoundingClientRect().bottom;while((n=n.nextElementSibling)&&!n.matches(".att-sec-h:not(.loose),.sec-ins")){if(n!==d.b)e2=Math.max(e2,n.getBoundingClientRect().bottom)}end=e2}}at=end}
+    d.to=to;if(at==null){d.ln.style.display="none";return}d.ln.style.display="block";
+    if(d.ax==="x"){d.ln.style.left=(at-sr.left+d.st.scrollLeft-2)+"px"}else{d.ln.style.top=(at-sr.top+d.st.scrollTop-1)+"px"}},{passive:false});
+  const end=e=>{if(!d||(e&&e.pointerId!==d.id))return;const D=d;d=null;cancelAnimationFrame(D.t);D.gh.remove();D.ln.remove();D.b.classList.remove("sec-dragging");
+    if(D.to===undefined)return;const t=findTaskAny(D.tid);if(!t||!t.secs)return;const S=t.secs,i=S.findIndex(x=>x.id===D.sid);if(i<0)return;const [x]=S.splice(i,1);
+    let j=D.to===null?S.length:S.findIndex(q=>q.id===D.to);if(j<0)j=S.length;S.splice(j,0,x);if(i!==S.indexOf(x)||true){save();render()}};
+  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+  /* a tap on the grip shouldn't do anything else */
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-secgrip]")){e.preventDefault();e.stopPropagation()}},true)})();
+
+/* v1277: the compare button opens a dropdown of this task's saved comparisons. Only "New comparison" opens a window (to pick the 2 videos) */
+let cdSt=null;
+function cdClose(){const m=document.getElementById("cmpDrop");cdSt=null;if(m){m.classList.add("out");setTimeout(()=>m.remove(),160)}}
+function cmpDrop(btn,tid,ro){const was=cdSt;if(was&&was.tid===tid&&document.getElementById("cmpDrop")){cdClose();return}const old=document.getElementById("cmpDrop");old&&old.remove();cdSt={tid,ro:!!ro,ren:null,btn};cdR()}
+function cdR(){if(!cdSt)return;const S=cdSt,t=findTaskAny(S.tid);if(!t){cdClose();return}let m=document.getElementById("cmpDrop");
+  if(!m){m=document.createElement("div");m.id="cmpDrop";m.setAttribute("role","menu");document.body.appendChild(m)}
+  const C=(t.cmps||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0)),th=a=>a?`<span class="cd-th">${attThumb(a)}</span>`:`<span class="cd-th cd-gone"></span>`;
+  m.innerHTML=(S.ro?"":`<button type="button" class="cd-new" data-cdnew role="menuitem"><span class="cd-plus">+</span> New comparison</button>`)
+   +(C.length?`<div class="cd-list">${C.map(c=>{const L=attFind(c.L&&c.L.src),R=attFind(c.R&&c.R.src),tr=(c.L&&c.L.t1!=null)||(c.R&&c.R.t1!=null);
+      return `<div class="cd-row"><button type="button" class="cd-open" data-cdopen="${c.id}" role="menuitem"><span class="cd-pair">${th(L)}${th(R)}</span><span class="cd-t">${S.ren===c.id?`<input class="cd-ren" data-cdren="${c.id}" value="${esc(c.name||"")}" aria-label="Name">`:`<b>${esc(c.name||"Comparison")}</b>`}<small>${new Date(c.at||Date.now()).toLocaleDateString(undefined,{month:"short",day:"numeric"})}${tr?" · trimmed":""}</small></span></button>${S.ro?"":`<button type="button" class="cd-more" data-cdmore="${c.id}" aria-label="More"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg></button>`}</div>`}).join("")}</div>`
+   :`<p class="cd-empty">No comparisons yet${S.ro?".":" · tap New comparison and pick 2 videos"}</p>`);
+  cdPlace();attHydrate();const ri=m.querySelector(".cd-ren");if(ri){ri.focus();ri.select()}}
+function cdPlace(){const m=document.getElementById("cmpDrop");if(!m||!cdSt)return;let b=cdSt.btn;if(!b||!b.isConnected){b=document.querySelector(`[data-cmpopen="${cdSt.tid}"]`)||document.querySelector(`[data-tkdfull="${cdSt.tid}"]`);cdSt.btn=b}
+  const W=Math.min(340,innerWidth-16);m.style.width=W+"px";if(!b){m.style.left=(innerWidth-W)/2+"px";m.style.top="80px";return}const r=b.getBoundingClientRect(),H=m.offsetHeight;
+  let x=Math.max(8,Math.min(r.right-W,innerWidth-W-8)),y=r.bottom+6;if(y+H>innerHeight-8&&r.top-6-H>8){y=r.top-6-H;m.classList.add("up")}else m.classList.remove("up");m.style.left=x+"px";m.style.top=Math.max(8,y)+"px"}
+addEventListener("resize",cdPlace);addEventListener("scroll",()=>{if(cdSt)cdPlace()},true);
+function cdRenDone(i,keep){const t=cdSt&&findTaskAny(cdSt.tid),c=t&&(t.cmps||[]).find(x=>x.id===i.dataset.cdren);if(c&&keep){const v=i.value.trim();if(v&&v!==c.name){c.name=v;save()}}if(cdSt){cdSt.ren=null;cdR()}}
+document.addEventListener("keydown",e=>{const i=e.target.closest&&e.target.closest(".cd-ren");if(i){if(e.key==="Enter"){e.preventDefault();cdRenDone(i,true)}else if(e.key==="Escape")cdRenDone(i,false);return}if(e.key==="Escape"&&cdSt)cdClose()});
+document.addEventListener("focusout",e=>{const i=e.target.closest&&e.target.closest(".cd-ren");if(i&&cdSt&&cdSt.ren)setTimeout(()=>{if(cdSt&&cdSt.ren===i.dataset.cdren)cdRenDone(i,true)},0)});
+document.addEventListener("pointerdown",e=>{if(!cdSt)return;if(e.target.closest&&(e.target.closest("#cmpDrop")||e.target.closest("[data-cmpopen]")||e.target.closest(".aconf")))return;cdClose()},true);
+document.addEventListener("click",async e=>{const m=e.target.closest&&e.target.closest("#cmpDrop");if(!m||!cdSt)return;e.preventDefault();e.stopPropagation();const S=cdSt,t=findTaskAny(S.tid);if(!t)return;
+  if(e.target.closest(".cd-ren"))return;
+  if(e.target.closest("[data-cdnew]")){cdClose();cmpGalSt={tid:S.tid,ro:false,pick:[],ren:null,only:true};cmpGalR();return}
+  const mo=e.target.closest("[data-cdmore]");if(mo){const c=(t.cmps||[]).find(x=>x.id===mo.dataset.cdmore);if(!c)return;
+    const v=await aotChoose({title:c.name||"Comparison",opts:[["ren","Rename"],["dup","Duplicate"],["del","Delete"]]});if(!cdSt)return;
+    if(v==="ren"){S.ren=c.id;cdR();return}
+    if(v==="dup"){const d=JSON.parse(JSON.stringify(c));d.id=cgId();d.name=(c.name||"Comparison")+" copy";d.at=Date.now();t.cmps=(t.cmps||[]).concat([d]);save();cdR();return}
+    if(v==="del"){const ok=await aotChoose({title:"Delete this comparison?",text:"Only the comparison goes. The videos stay in your playlist.",opts:[["del","Delete"],["no","Keep"]]});if(ok==="del"){t.cmps=(t.cmps||[]).filter(x=>x.id!==c.id);save()}if(cdSt)cdR();return}return}
+  const op=e.target.closest("[data-cdopen]");if(op){const ro=S.ro;cdClose();cmpOpenSaved(S.tid,op.dataset.cdopen,ro)}},true);
 /* v1272: one load per video at a time (thumbnails + player were each starting their own full download), and videos that are only in your account stream straight away instead of waiting for the whole file */
 const attURLp=new Map(),attDLp=new Map();
 function attURL(a){if(attURLs.has(a.id))return Promise.resolve(attURLs.get(a.id));if(attURLp.has(a.id))return attURLp.get(a.id);const pr=attURL0(a).finally(()=>attURLp.delete(a.id));attURLp.set(a.id,pr);return pr}
@@ -12017,7 +12099,7 @@ function attGroups(t,A,row){attSecRepair(t);const S=(t.secs||[]).filter(x=>x&&x.
   const loose=A.filter(a=>!a.sec||!ids.has(a.sec));
   const g2=((data.prefs||{}).mview===2),W=(h,body)=>g2?`<div class="att-sgrp">${h}<div class="att-sgrp-r">${body}</div></div>`:h+body;
   return (loose.length?W(`<div class="att-sec-h loose" data-secid=""><span>No section</span><i>${loose.length}</i></div>`,loose.map(a=>row(a,idx(a))).join("")):"")
-   +S.map(x=>{const its=A.filter(a=>a.sec===x.id);return W(`<div class="att-sec-h" data-secid="${x.id}"><input data-secname="${t.id}:${x.id}" value="${esc(x.name)}" maxlength="40" aria-label="Section name"><i>${its.length}</i><button type="button" class="att-secdel" data-secdel="${t.id}:${x.id}" aria-label="Remove section" title="Remove section">×</button></div>`,its.length?its.map(a=>row(a,idx(a))).join(""):`<div class="att-sgrp-empty" data-secdrop="${x.id}">Empty · drag a video here</div>`)}).join("")}
+   +S.map(x=>{const its=A.filter(a=>a.sec===x.id);return W(`<div class="att-sec-h" data-secid="${x.id}"><button type="button" class="att-secgrip" data-secgrip="${t.id}:${x.id}" aria-label="Drag to reorder this section" title="Drag to reorder"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><input data-secname="${t.id}:${x.id}" value="${esc(x.name)}" maxlength="40" aria-label="Section name"><i>${its.length}</i><button type="button" class="att-secdel" data-secdel="${t.id}:${x.id}" aria-label="Remove section" title="Remove section">×</button></div>`,its.length?its.map(a=>row(a,idx(a))).join(""):`<div class="att-sgrp-empty" data-secdrop="${x.id}">Empty · drag a video here</div>`)}).join("")}
 function attHtml(t){const A=t.att||[];
   const PLAY='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,.55)"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>';
   const tile=a=>{const inner=attThumb(a);
@@ -12297,7 +12379,7 @@ function cmpPool(tid){const t=findTaskAny(tid),p=passOfTask(tid);if(!t)return []
   const seen=new Set();return out.filter(x=>{const k=attSame(x.a)+(x.a.t1!=null?"@"+(x.a.t0||0)+"-"+x.a.t1:"");if(seen.has(k))return false;seen.add(k);return true})}
 function cmpOpen(tid){const P=cmpPool(tid);if(P.length<2){toast("Add 2 videos or photos to compare them side by side");return}const own=P.filter(x=>x.t.id===tid);
   attCmp={tid,L:own[0].a.id,R:(own[1]||P.find(x=>x.a.id!==own[0].a.id)).a.id,mL:false,mR:false,sp:1,spL:1,spR:1,align:false,hide:false,tf:{L:{x:0,y:0,s:1},R:{x:0,y:0,s:1}}};cmpRender()}
-function cmpOpenView(tid){return cmpGal(tid,true);cmpOpen(tid);if(!attCmp)return;attCmp.ro=true;attCmp.lock=true;const w=document.getElementById("attCmp");if(w){w.classList.add("ro");const h=w.querySelector(".acmp-h small");if(h)h.textContent="Finished · view only"}cmpStyle()}
+function cmpOpenView(tid){return cmpDrop(document.querySelector(`[data-tkdfull="${tid}"]`),tid,true);cmpOpen(tid);if(!attCmp)return;attCmp.ro=true;attCmp.lock=true;const w=document.getElementById("attCmp");if(w){w.classList.add("ro");const h=w.querySelector(".acmp-h small");if(h)h.textContent="Finished · view only"}cmpStyle()}
 function cmpVids(){return [...document.querySelectorAll("#attCmp video[data-cmpv]")]}
 function cmpRender(){let w=document.getElementById("attCmp");
   if(!attCmp){if(w)w.remove();return}
@@ -12365,7 +12447,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
       cmpTap={side,t:now};clearTimeout(cmpTapT);cmpTapT=setTimeout(()=>{cmpTapT=null;if(attCmp){attCmp.hide=!attCmp.hide;cmpStyle()}},320);return}
     if(attCmp&&Date.now()-cmpDragAt>400&&e.target.closest&&e.target.closest("#attCmp")&&!e.target.closest("iframe,.acmp-tr,.acmp-pick,.acmp-ctl,.acmp-cb,button,input")&&!(attCmp.align&&e.target.closest(".acmp-m"))){attCmp.hide=!attCmp.hide;cmpStyle()}return}
   e.preventDefault();e.stopPropagation();
-  if(b.dataset.cmpopen){cmpGal(b.dataset.cmpopen,!!(findTaskAny(b.dataset.cmpopen)||{}).doneAt);return}
+  if(b.dataset.cmpopen){cmpDrop(b,b.dataset.cmpopen,!!(findTaskAny(b.dataset.cmpopen)||{}).doneAt);return}
   if(b.dataset.cmpclose!==undefined){cmpClose();return}
   if(!attCmp)return;
   if(b.dataset.cmppick){const [s,id]=b.dataset.cmppick.split(":");attCmp[s]=id;cmpRender();attHydrate();return}
@@ -12428,7 +12510,7 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1&&e.target.closes
 /* the only ways out of compare: the × or a hard swipe up. The window follows the finger and glides away;
    if something changed and wasn't saved, it asks first */
 function cmpDirty(){return !!attCmp&&!attCmp.ro&&attCmp.base!=null&&cmpSnap()!==attCmp.base}
-function cmpGone(){const w=document.getElementById("attCmp");if(!w){attCmp=null;return}w.querySelectorAll("video").forEach(v=>v.pause());w.style.transition="transform .32s cubic-bezier(.4,0,.2,1),opacity .32s";w.style.transform="translate3d(0,-100%,0)";w.style.opacity="0";setTimeout(()=>{const bk=attCmp&&attCmp.cid?[attCmp.tid,!!attCmp.ro]:null;attCmp=null;cmpRender();if(bk)cmpGal(bk[0],bk[1])},330)}
+function cmpGone(){const w=document.getElementById("attCmp");if(!w){attCmp=null;return}w.querySelectorAll("video").forEach(v=>v.pause());w.style.transition="transform .32s cubic-bezier(.4,0,.2,1),opacity .32s";w.style.transform="translate3d(0,-100%,0)";w.style.opacity="0";setTimeout(()=>{attCmp=null;cmpRender()},330)}
 function cmpBack(){const w=document.getElementById("attCmp");if(!w)return;w.style.transition="transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s";w.style.transform="";w.style.opacity=""}
 async function cmpClose(){if(!attCmp)return;if(cmpDirty()){cmpBack();const v=await aotChoose({title:"Save your changes?",text:"You changed the position, zoom, mirror or speed and haven't saved.",opts:[["save","Save and close"],["drop","Close without saving"]]});
     if(!v)return;if(v==="save")cmpSave()}cmpGone()}
@@ -13673,7 +13755,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1276",APPT="2026-11-30T21:41:57Z";   /* APPT: when this update was made */
+const APPV="1277",APPT="2026-11-30T21:52:56Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
