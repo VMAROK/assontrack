@@ -6577,3 +6577,11 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .at
 .tvb-tpop button.on{background:#ffb020;border-color:#ffb020;color:#1a1300;font-weight:700}
 .tvb-host>.tvb-tpop{top:auto!important;right:auto!important;bottom:64px!important;height:auto!important;max-height:none!important}
 .tvb-host>.tvb-tpop>div{position:static!important;height:auto!important;inset:auto!important;background:none!important}
+.tvb-tpop button.tvb-swap{align-self:flex-start;border-style:dashed;color:#ffd48a;border-color:rgba(255,176,32,.5)}
+/* v1328: original (untrimmed) viewer */
+.att-orig{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px}
+.att-orig-in{width:min(760px,100%);max-height:100%;background:#10131c;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.att-orig-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:14px}
+.att-orig-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}
+.att-orig video{width:100%;max-height:68vh;background:#000;display:block}
+.att-orig-f{display:flex;flex-direction:column;gap:2px;padding:10px 14px 14px;font-size:13px}.att-orig-n{font-weight:600}.att-orig-i{color:#9aa6c4}
