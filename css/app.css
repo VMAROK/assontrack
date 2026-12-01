@@ -6331,3 +6331,61 @@ html:not(.phone):not(.nav-mini) body .shell{grid-template-columns:213.4px minmax
 html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pleft,html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.holopanel{width:352px!important;max-width:352px!important;justify-self:stretch}
 /* v1293: the hologram column starts right at the side panel's edge, like the mockup */
 html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"]{padding-left:0!important}
+
+/* v1294 (mockup, Midnight theme): side panel + hologram/passions column exactly like the mockup, colours included */
+html.tpl-midnight:not(.phone) body,html.tpl-midnight:not(.phone) body .shell,html.tpl-midnight:not(.phone) body .main{background:#0a1020!important}
+html.tpl-midnight:not(.phone) body .shell{grid-template-rows:auto minmax(0,1fr)!important}
+html.tpl-midnight:not(.phone) body aside{grid-column:1!important;grid-row:1/-1!important;background:#080d1a!important;border-right:1px solid rgba(255,255,255,.07)!important;padding:18px 12px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important}
+html.tpl-midnight:not(.phone) body .topbar{grid-column:2!important;background:transparent!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
+html.tpl-midnight:not(.phone) body .topbar .logo{display:none!important}
+html.tpl-midnight:not(.phone) aside .sp-brand{order:-10;display:flex;align-items:center;gap:8px;margin:2px 6px 22px;font-size:15px;color:#e9edf7}
+html.tpl-midnight:not(.phone) aside .sp-brand b{font-weight:700}
+html.tpl-midnight:not(.phone) aside .sp-dot{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8fb4ff,#3d63d9);flex:none}
+html:not(.tpl-midnight) aside .sp-brand{display:none}
+html.nav-mini aside .sp-brand b{display:none}
+html.tpl-midnight:not(.phone) aside .navbtn{display:flex!important;align-items:center!important;gap:10px!important;padding:9px 10px!important;margin:0 0 2px!important;border:0!important;border-radius:9px!important;background:none!important;box-shadow:none!important;color:#c9d1e6!important;font-size:13.5px!important;font-weight:500!important;min-height:0!important;height:auto!important;filter:none!important}
+html.tpl-midnight:not(.phone) aside .navbtn svg{width:16px!important;height:16px!important;color:#c9d1e6!important;stroke:currentColor!important;filter:none!important;opacity:.9}
+html.tpl-midnight:not(.phone) aside .navbtn::before,html.tpl-midnight:not(.phone) aside .navbtn::after{display:none!important}
+html.tpl-midnight:not(.phone) aside .navbtn.on,html.tpl-midnight:not(.phone) aside .navbtn[aria-selected="true"]{background:#5b8cff!important;color:#fff!important}
+html.tpl-midnight:not(.phone) aside .navbtn.on svg,html.tpl-midnight:not(.phone) aside .navbtn[aria-selected="true"] svg{color:#fff!important}
+html.tpl-midnight:not(.phone) aside .side-pass .sp-h{font-size:10.5px;letter-spacing:.09em;color:#7f8aa6;padding:0 10px 8px;margin-top:4px}
+html.tpl-midnight:not(.phone) aside .side-pass .sp-h2{margin-top:22px}
+html.tpl-midnight:not(.phone) aside .side-pass .sp-r{color:#c9d1e6;height:28px;font-size:13px}
+html.tpl-midnight:not(.phone) aside .side-pass .sp-r small{color:#7f8aa6}
+html.tpl-midnight:not(.phone) aside .side-pass .sp-l{height:280px;max-height:280px}
+aside .side-pass .sp-w .sp-s{cursor:default}aside .side-pass .sp-w .sp-s:hover{background:none}
+aside .side-pass .sp-h2{margin-top:18px}
+/* column */
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel>.ph{position:absolute!important;top:10px;right:10px;left:auto;z-index:5;padding:0!important;background:none!important;border:0!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel>.ph>span{display:none!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .holo{border-radius:12px!important;background:#0d1428!important;margin:4px 20px 14px!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel{padding:0!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .hstage button[aria-pressed="true"]{background:rgba(255,107,122,.18)!important;color:#ffb3bb!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .ptabs-in{display:flex!important;gap:6px!important;padding:0 20px 12px!important;background:none!important;border:0!important;box-shadow:none!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .cat-tab{border:0!important;border-radius:99px!important;padding:5px 11px!important;font-size:12px!important;color:#7f8aa6!important;background:rgba(255,255,255,.04)!important;box-shadow:none!important;height:auto!important;min-height:0!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .cat-tab.on{background:rgba(91,140,255,.18)!important;color:#cfe0ff!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .plrow.on{background:rgba(91,140,255,.1)!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .pl-gh{padding:10px 20px 6px!important;font-size:12px!important;color:#7f8aa6!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .plrow{padding:10px 20px!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .plrow .pl-pic{width:36px!important;height:36px!important;border-radius:9px!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .plrow .pl-nm{font-size:14px!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .plrow .m small{font-size:12px!important;color:#7f8aa6!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .plrow .hrs b{font-size:14px!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pg-fig,html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pleft{border-right:1px solid rgba(255,255,255,.07)}
+html.tpl-midnight:not(.phone) body .shell aside button.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]{background:#5b8cff!important;background-image:none!important;color:#fff!important;box-shadow:none!important}
+html.tpl-midnight:not(.phone) body .shell aside button.navbtn.navbtn.navbtn.navbtn[aria-selected="true"] svg{color:#fff!important}
+html.tpl-midnight:not(.phone) body .shell aside .side-pass .sp-l{height:auto!important;max-height:280px!important}
+/* the right side keeps its own height (it was squashed to the shorter hologram) */
+html.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight body .shell aside button.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]:not(.nav-done){background:#5b8cff!important;background-image:none!important;color:#fff!important;box-shadow:inset 0 0 0 999px #5b8cff!important;border-radius:9px!important}
+html.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight.tpl-midnight body .shell aside button.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]:not(.nav-done) svg{color:#fff!important}
+
+/* v1294: THIS WEEK progress bars in the side panel */
+aside .side-pass .sp-w{padding:0 10px}
+aside .side-pass .sp-b{margin:0 0 12px}
+aside .side-pass .sp-bt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:#c9d1e6;margin-bottom:6px}
+aside .side-pass .sp-bt small{color:#7f8aa6;font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+aside .side-pass .sp-bb{height:5px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+aside .side-pass .sp-bb i{display:block;height:100%;border-radius:4px;transition:width .4s}
+html.tpl-light aside .side-pass .sp-bt{color:#2a2550}html.tpl-light aside .side-pass .sp-bb{background:rgba(60,50,120,.1)}
+html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"],html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]:hover{background:#5b8cff!important;background-image:none!important;box-shadow:none!important;color:#fff!important;border-radius:9px!important}
+html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"] svg{color:#fff!important}
