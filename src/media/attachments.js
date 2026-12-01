@@ -20,12 +20,12 @@ function tvLive(id){for(const p of data.passions||[])for(const t of p.tasks||[])
 function tvBar(m,host){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.removeAttribute("controls");host=host||m.parentNode;host.classList.add("tvb-host");
   const b=document.createElement("div");b.className="acmp-cb tvb";b.innerHTML=`<button type="button" class="acmp-pp" aria-label="Play">${CMP_PLAY}</button><span class="acmp-tm">0:00</span><input type="range" class="acmp-seek" min="0" max="1000" value="0" aria-label="Seek"><span class="acmp-tm acmp-dur">0:00</span><button type="button" class="acmp-mute" aria-label="Sound">${CMP_SND}</button><button type="button" class="acmp-fs" aria-label="Full screen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`;
   host.appendChild(b);const pp=b.querySelector(".acmp-pp"),sk=b.querySelector(".acmp-seek"),tm=b.querySelector(".acmp-tm"),du=b.querySelector(".acmp-dur"),mu=b.querySelector(".acmp-mute"),fs=b.querySelector(".acmp-fs");
-  const rng=()=>{const a=m.dataset.attid?attLiveAny(m.dataset.attid):null,D=m.duration||0,s0=a&&a.t0?Math.min(a.t0,D||a.t0):0,e0=a&&a.t1!=null?Math.min(a.t1,D||a.t1):D;return [s0,Math.max(0,e0-s0)]};
+  const rng=()=>{if(m.__cmb){const C=m.__cmb;return [(C.P[C.i()].t0||0)-C.pre[C.i()],C.len]}const a=m.dataset.attid?attLiveAny(m.dataset.attid):null,D=m.duration||0,s0=a&&a.t0?Math.min(a.t0,D||a.t0):0,e0=a&&a.t1!=null?Math.min(a.t1,D||a.t1):D;return [s0,Math.max(0,e0-s0)]};
   const upd=()=>{const [s0,len]=rng();pp.innerHTML=m.paused?CMP_PLAY:CMP_PAUSE;const c=Math.max(0,Math.min(len,(m.currentTime||0)-s0));tm.textContent=attMS(c);du.textContent=attMS(len);if(len&&!sk.matches(":active"))sk.value=Math.round(c/len*1000);sk.style.setProperty("--p","calc(7px + "+(sk.value/1000)+" * (100% - 14px))");mu.innerHTML=m.muted?CMP_MUTE:CMP_SND};
   ["timeupdate","play","pause","loadedmetadata","durationchange","volumechange","seeked"].forEach(k=>m.addEventListener(k,upd));
   const tog=()=>{if(m.paused){const [s0,len]=rng();if(len&&m.currentTime>=s0+len-0.05)m.currentTime=s0;const q=m.play();q&&q.catch(()=>{})}else m.pause()};
   pp.addEventListener("click",e=>{e.stopPropagation();tog()});m.addEventListener("click",e=>{e.stopPropagation();tog()});
-  sk.addEventListener("input",()=>{const [s0,len]=rng();if(len)m.currentTime=s0+sk.value/1000*len;upd()});
+  sk.addEventListener("input",()=>{const [s0,len]=rng();if(m.__cmb&&len){m.__cmb.seek(sk.value/1000*len);upd();return}if(len)m.currentTime=s0+sk.value/1000*len;upd()});
   ["pointerdown","touchstart","mousedown"].forEach(k=>b.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
   mu.addEventListener("click",e=>{e.stopPropagation();m.muted=!m.muted;upd()});
   fs.addEventListener("click",e=>{e.stopPropagation();const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const r=host.requestFullscreen||host.webkitRequestFullscreen;if(r){try{const q=r.call(host);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
@@ -243,8 +243,8 @@ let attLinkFor=null,attBusy=null,attView=null;
 /* theater: the big player keeps its element between redraws so a playing video doesn't restart */
 const attSel={},attStageEls=new Map(),attMissTry=new Map();
 /* v1323: combined video = its clips played back to back (oldest first); each clip keeps its own trim */
-function attComboPlay(m,a,play){const P=(a.combo||[]).map(id=>attFind(id)).filter(Boolean);if(!P.length)return;let i=0;
-  const load=(n,go)=>{i=n;const c=P[n];attURL(c).then(u=>{if(!u)return;m.src=u;m.addEventListener("loadedmetadata",()=>{try{m.currentTime=c.t0||0.01}catch(_){}if(go){const pl=m.play();pl&&pl.catch(()=>{})}},{once:true});m.load()})};
+function attComboPlay(m,a,play){const P=(a.combo||[]).map(id=>attFind(id)).filter(Boolean);if(!P.length)return;let i=0;const L=P.map(c=>tkEff(c)||0),pre=[];L.reduce((q,x,k)=>(pre[k]=q,q+x),0);m.__cmb={P,pre,len:L.reduce((q,x)=>q+x,0),i:()=>i,seek:sec=>{let j=P.length-1;for(let k=0;k<P.length;k++)if(sec<pre[k]+L[k]){j=k;break}const at=(P[j].t0||0)+Math.max(0,sec-pre[j]);if(j===i){try{m.currentTime=at}catch(_){}}else{const was=!m.paused;load(j,was,at)}}};
+  const load=(n,go,at)=>{i=n;const c=P[n];attURL(c).then(u=>{if(!u)return;m.src=u;m.addEventListener("loadedmetadata",()=>{try{m.currentTime=at!=null?at:(c.t0||0.01)}catch(_){}if(go){const pl=m.play();pl&&pl.catch(()=>{})}},{once:true});m.load()})};
   m.addEventListener("timeupdate",()=>{const c=P[i];if(c&&c.t1!=null&&m.currentTime>=c.t1&&i<P.length-1)load(i+1,true);else if(c&&c.t1!=null&&m.currentTime>=c.t1){m.pause();load(0,false)}});
   m.addEventListener("ended",()=>{if(i<P.length-1)load(i+1,true);else load(0,false)});load(0,!!play)}
 function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return attStageEls.get(k);const y=a.kind==="yt"?ytId(a.url):null;
