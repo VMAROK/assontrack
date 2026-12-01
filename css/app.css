@@ -6550,3 +6550,7 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#vie
 .dv .dv-act{display:flex;gap:8px;align-items:center}
 .dv .dv-go{flex:1;height:40px;border-radius:10px;border:0;background:#5b8cff;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
 .dv .dv-cn{height:40px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;font-size:13.5px;cursor:pointer}
+/* v1322: combined video — its dates scroll sideways in one row */
+.att-lbl small.att-dates{display:flex!important;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;max-width:100%;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;scroll-snap-type:x proximity}
+.att-lbl small.att-dates::-webkit-scrollbar{display:none}
+.att-lbl small.att-dates i{font-style:normal;flex:none;scroll-snap-align:start;padding:1px 7px;border-radius:9px;background:rgba(255,255,255,.08)}
