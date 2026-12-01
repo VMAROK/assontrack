@@ -51,8 +51,11 @@ const SYNCV=1276,aotLegacy=d=>!!d&&!((+d._ver||0)>=SYNCV);/* SYNCV = first versi
 function mergeIn(inc){const before=SJ(data);const m=JSON.parse(SJ(merge3(syncBase===null?undefined:syncBase,data,inc,aotLegacy(inc))));m._rev=Math.max(Date.now(),(inc._rev||0)+1,(data._rev||0)+1);adopt(m);return SJ(data)!==before}
 
 /* v1276: a copy of the app that sees a newer version has written to the account reloads itself, so it never keeps saving with old code */
-function aotSeeVer(inc){try{const v=+(inc&&inc._ver)||0;if(v<=Math.max(SYNCV,+APPV||0))return;const k="aot-verjump",last=+sessionStorage.getItem(k)||0;if(Date.now()-last<600000)return;sessionStorage.setItem(k,String(Date.now()));
-  setTimeout(()=>{if(!writing)location.reload();else setTimeout(()=>location.reload(),1500)},400)}catch(_){}}
+function aotSeeVer(inc){try{const v=+(inc&&inc._ver)||0;if(v<=Math.max(SYNCV,+APPV||0))return;if(document.getElementById("aotNewVer"))return;
+  /* v1307: no forced reload any more (that was the "website keeps refreshing"). Like other apps: a small "update available" bar, you reload when you choose. Saving stays safe — compare-and-swap + merge, never deletes. */
+  const b=document.createElement("div");b.id="aotNewVer";b.setAttribute("role","status");b.style.cssText="position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2000;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:99px;background:#0d1428;border:1px solid rgba(91,140,255,.6);color:#e9edf7;font:600 13.5px/1.2 Inter,-apple-system,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.5)";
+  b.innerHTML='<span>A newer version is available</span><button style="font:inherit;border:0;border-radius:99px;padding:7px 14px;background:#5b8cff;color:#fff;cursor:pointer">Update</button><button aria-label="Dismiss" style="font:inherit;border:0;background:none;color:#7f8aa6;cursor:pointer;padding:4px 6px">\u00d7</button>';
+  const [u,x]=b.querySelectorAll("button");u.onclick=()=>location.reload();x.onclick=()=>b.remove();document.body.appendChild(b)}catch(_){}}
 async function save(){
   if(window.aotPreview)return;   /* preview: sample data lives in memory only, nothing is written anywhere */
   lastLocal=Date.now();data._rev=Math.max(Date.now(),(data._rev||0)+1);
@@ -6391,7 +6394,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1306",APPT="Nov 30, 8:18 PM";   /* APPT: when this update was made */
+const APPV="1307",APPT="Nov 30, 8:20 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
