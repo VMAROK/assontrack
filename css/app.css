@@ -6525,3 +6525,28 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#vie
 .dv-dur{display:inline-flex;align-items:center;gap:5px}.dv-dur i{font-style:normal;color:var(--muted,#7f8aa6);font-size:12.5px;margin-right:6px}
 .dv-in.dv-d1{width:54px;height:32px;padding:0 6px;text-align:center}
 .dv-hr .dv-mn{gap:0}
+/* v1321: challenge start form redesign (cards, switches, chips) */
+.dv .dv-cards{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+.dv .dv-card{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.dv .dv-card.on{border-color:rgba(91,140,255,.45);background:rgba(91,140,255,.07)}
+.dv .dv-ch{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;margin:0}
+.dv .dv-ct{display:flex;flex-direction:column;gap:1px;min-width:0}.dv .dv-ct b{font-size:14px;font-weight:600}.dv .dv-ct small{font-size:12px;color:var(--muted,#7f8aa6)}
+.dv input.dv-tg{-webkit-appearance:none!important;appearance:none!important;flex:none;width:40px!important;height:24px!important;min-width:40px;border-radius:12px!important;background:rgba(255,255,255,.18)!important;border:0!important;position:relative;cursor:pointer;padding:0!important;margin:0!important;transition:background .15s}
+.dv input.dv-tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.dv input.dv-tg:checked{background:#5b8cff!important}.dv input.dv-tg:checked::after{transform:translateX(16px)}
+.dv .dv-srow{display:flex;flex-direction:column;gap:7px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
+.dv .dv-srow.off{opacity:.55}
+.dv .dv-pick{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin:0;cursor:pointer}
+.dv .dv-pick input{width:18px!important;height:18px!important;margin:0!important;accent-color:#5b8cff}
+.dv .dv-len{display:flex;flex-direction:column;gap:7px}
+.dv .dv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dv .dv-chip{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.dv .dv-chip.on{background:#5b8cff;border-color:#5b8cff;color:#fff;font-weight:600}
+.dv .dv-seg{display:flex;background:rgba(255,255,255,.07);border-radius:9px;padding:3px;gap:3px}
+.dv .dv-seg label{flex:1;text-align:center;margin:0;cursor:pointer}
+.dv .dv-seg label input{position:absolute;opacity:0;width:0!important;height:0!important;pointer-events:none}
+.dv .dv-seg label span{display:block;padding:7px 6px;border-radius:7px;font-size:12.5px;line-height:1.2}
+.dv .dv-seg label.on span{background:#5b8cff;color:#fff;font-weight:600}
+.dv .dv-act{display:flex;gap:8px;align-items:center}
+.dv .dv-go{flex:1;height:40px;border-radius:10px;border:0;background:#5b8cff;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.dv .dv-cn{height:40px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;font-size:13.5px;cursor:pointer}
