@@ -6496,3 +6496,9 @@ html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view
 .dv-d.past{border-color:rgba(255,255,255,.22);color:var(--muted,#7f8aa6)}
 .dv-need{display:flex;flex-wrap:wrap;gap:6px}.dv-rq{padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--text,#dfe6f7);font-size:12px}
 .dv-sp{margin:0 8px;color:var(--muted,#7f8aa6)}
+
+/* v1317: challenge form tidy: round radios that match the checkboxes, and an opened task on a phone is no longer squeezed into the fixed general-tasks box */
+.dv-sec input[type=radio]{-webkit-appearance:none!important;appearance:none!important;flex:none!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;padding:0!important;margin:0!important;border-radius:50%!important;border:2px solid rgba(255,255,255,.4)!important;background:transparent!important;box-shadow:none!important;display:inline-grid!important;place-content:center;cursor:pointer}
+.dv-sec input[type=radio]:checked{border-color:#5b8cff!important}.dv-sec input[type=radio]:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:#5b8cff}
+.dv-reqs .dv-secs{align-items:center}
+html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list>.g-none>.g-none-b:has(.tk2-row.open){height:auto!important;max-height:none!important;overflow:visible!important}
