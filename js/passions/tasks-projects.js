@@ -164,12 +164,12 @@ document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closes
 
 /* v1290: task checklists. t.checks=[{id,text,done}]. The task's donut fills with how much of its checklist is checked off (media doesn't count). */
 function tkCk(t){const C=(t.checks||[]).filter(x=>x&&x.id);return {n:C.length,d:C.filter(x=>x.done).length}}
-function tkRing(t,b){const {n,d}=tkCk(t),f=t.doneAt?1:n?d/n:0,R=9,C=2*Math.PI*R,col=t.doneAt||(n&&d===n)?"#3ddc84":b==="overdue"?"#ff5e6c":"#3ddc84";
+function tkRing(t,b){const {n,d}=tkCk(t),SK=tkStreak(t),f=t.doneAt?1:SK?SK.got/SK.days:n?d/n:0,R=9,C=2*Math.PI*R,col=t.doneAt||(n&&d===n)?"#3ddc84":b==="overdue"?"#ff5e6c":"#3ddc84";
   return `<svg class="tk2-ring" viewBox="0 0 24 24" width="22" height="22" aria-label="${t.doneAt?"Done":n?d+" of "+n+" checked":"No checklist"}"><circle cx="12" cy="12" r="${R}" fill="none" stroke="${b==="overdue"&&!t.doneAt?"rgba(255,94,108,.35)":"rgba(255,255,255,.16)"}" stroke-width="3"/>${f>0?`<circle cx="12" cy="12" r="${R}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="${f>=1?"butt":"round"}" stroke-dasharray="${(C*f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 12 12)"/>`:""}${t.doneAt?`<path d="M8.2 12.3l2.5 2.5 5-5.2" fill="none" stroke="#3ddc84" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:""}</svg>`}
 function tkChecks(t){const C=(t.checks||[]).filter(x=>x&&x.id),{n,d}=tkCk(t),DOTS='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
   return `<div class="tc" data-tctid="${t.id}"><div class="tc-h"><span class="tc-t">Checklist</span>${n?`<span class="tc-n">${d} of ${n} done</span><span class="tc-bar"><i style="width:${Math.round(d/n*100)}%"></i></span>`:""}</div>
     <div class="tc-list">${C.map(x=>{const k=t.id+":"+x.id,ren=window.tcRen===k;return `<div class="tc-i${x.done?" on":""}"><button type="button" class="tc-box" data-tcchk="${k}" role="checkbox" aria-checked="${!!x.done}" aria-label="${x.done?"Uncheck":"Check"} ${esc(x.text)}">${x.done?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':""}</button>${ren?`<input class="tc-ren" data-tcren="${k}" value="${esc(x.text)}" maxlength="200" enterkeyhint="done" aria-label="Edit item">`:`<span class="tc-x">${esc(x.text)}</span>`}<span class="tk2-more tc-more"><button type="button" class="att-idots" data-tk2more aria-haspopup="menu" aria-expanded="false" aria-label="Options for this item">${DOTS}</button><div class="tk2-menu" role="menu"><button type="button" role="menuitem" data-tcedit="${k}">${I2.pen}<span>Edit</span></button><button type="button" role="menuitem" class="del" data-tcdel="${k}">${I2.del}<span>Delete</span></button></div></span></div>`}).join("")}</div>
-    <div class="tc-add"><span class="tc-plus">+</span><input class="tc-in" data-tcadd="${t.id}" placeholder="Add a checklist item" maxlength="200" enterkeyhint="done" aria-label="Add a checklist item"></div></div>`}
+    <div class="tc-add"><span class="tc-plus">+</span><input class="tc-in" data-tcadd="${t.id}" placeholder="Add a checklist item" maxlength="200" enterkeyhint="done" aria-label="Add a checklist item"></div></div>${tkStreakHtml(t)}`}
 (()=>{const T=id=>findTaskAny(id),K=k=>{const [tid,cid]=k.split(":"),t=T(tid);return {t,x:t&&(t.checks||[]).find(q=>q.id===cid)}};
   const refocus=tid=>setTimeout(()=>{const i=document.querySelector(`[data-tcadd="${tid}"]`);if(i){i.focus()}},30);
   document.addEventListener("keydown",e=>{const a=e.target.closest&&e.target.closest("[data-tcadd]");if(a&&e.key==="Enter"){e.preventDefault();const v=a.value.trim();if(!v)return;const t=T(a.dataset.tcadd);if(!t)return;
@@ -181,3 +181,30 @@ function tkChecks(t){const C=(t.checks||[]).filter(x=>x&&x.id),{n,d}=tkCk(t),DOT
     if(b.dataset.tcchk){x.done=!x.done;save();render();return}
     if(b.dataset.tcedit){window.tcRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-tcren="${k}"]`);if(i){i.focus();i.select()}},40);return}
     if(b.dataset.tcdel){t.checks=(t.checks||[]).filter(q=>q.id!==x.id);save();render()}},true)})();
+
+/* v1314: daily-video challenge. t.streak={days,start:"YYYY-MM-DD",got:[dates],settled,result}.
+   One video counts for its day — more videos the same day change nothing. When the last day has passed the task closes itself:
+   every day posted = done, otherwise it is marked with how many days were missed. */
+function tkStreak(t){const s=t&&t.streak;if(!s||!s.days||!s.start)return null;
+  const dates=[];for(let i=0;i<s.days;i++){const d=new Date(s.start+"T12:00:00");d.setDate(d.getDate()+i);dates.push(ymd(d))}
+  const have=new Set((s.got||[]).concat((t.att||[]).filter(a=>a&&(a.kind==="vid"||a.kind==="yt")&&a.at).map(a=>ymd(new Date(a.at)))));
+  const tod=today(),cells=dates.map(d=>({d,st:have.has(d)?"got":d<tod?"miss":d===tod?"now":"future"})),got=cells.filter(c=>c.st==="got").length;
+  return {cells,got,days:s.days,missed:s.days-got,over:tod>dates[dates.length-1],last:dates[dates.length-1],have,dates}}
+function tkStreakSettle(){try{let ch=false;const P=(data&&data.passions)||[];P.forEach(p=>(p.tasks||[]).forEach(t=>{const S=tkStreak(t);if(!S)return;
+    const keep=S.dates.filter(d=>S.have.has(d));if(keep.length!==((t.streak.got||[]).length)){t.streak.got=keep;ch=true}
+    if(S.over&&!t.streak.settled){t.streak.settled=true;t.streak.result={got:S.got,missed:S.missed};if(!t.doneAt)t.doneAt=new Date(S.last+"T23:59:59").getTime();ch=true}}));
+    if(ch)save()}catch(_){}}
+function tkStreakHtml(t){const S=tkStreak(t),open=window.tsOpen===t.id;
+  if(!S){if(t.doneAt)return "";return `<div class="dv" data-tstid="${t.id}">${open?`<div class="dv-form"><span class="dv-q">Post a video every day for</span><input type="number" class="dv-in" data-tsdays="${t.id}" min="2" max="365" value="7" inputmode="numeric" aria-label="Number of days"><span class="dv-q">days</span><button type="button" class="tk2-btn done" data-tsgo="${t.id}">Start</button><button type="button" class="tk2-btn" data-tsno="${t.id}">Cancel</button></div>`:`<button type="button" class="dv-open" data-tsopen="${t.id}">＋ Daily video challenge</button>`}</div>`}
+  const r=t.streak.result,res=r?(r.missed?`<span class="dv-res bad">Missed ${r.missed} ${r.missed===1?"day":"days"}</span>`:`<span class="dv-res ok">All ${S.days} days posted</span>`):"";
+  return `<div class="dv" data-tstid="${t.id}"><div class="dv-h"><span class="dv-t">Daily videos</span><span class="dv-n">${S.got} of ${S.days} days</span>${res}${t.doneAt?"":`<button type="button" class="dv-x" data-tsdel="${t.id}" aria-label="Remove the daily video challenge" title="Remove">×</button>`}</div>
+    <div class="dv-dots" role="list">${S.cells.map((c,i)=>`<span class="dv-d ${c.st}" role="listitem" title="${c.d}${c.st==="got"?" · posted":c.st==="miss"?" · missed":""}"><i>${i+1}</i></span>`).join("")}</div>
+    <div class="dv-hint">One video a day is enough. More videos the same day count as the same day.</div></div>`}
+(()=>{document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tsopen],[data-tsno],[data-tsgo],[data-tsdel]");if(!b)return;e.preventDefault();e.stopPropagation();
+    const id=b.dataset.tsopen||b.dataset.tsno||b.dataset.tsgo||b.dataset.tsdel,t=findTaskAny(id);if(!t)return;
+    if(b.dataset.tsopen){window.tsOpen=id;render();setTimeout(()=>{const i=document.querySelector(`[data-tsdays="${id}"]`);i&&i.focus()},40);return}
+    if(b.dataset.tsno){window.tsOpen=null;render();return}
+    if(b.dataset.tsgo){const i=document.querySelector(`[data-tsdays="${id}"]`),n=Math.max(2,Math.min(365,parseInt(i&&i.value,10)||7));t.streak={days:n,start:today(),got:[]};window.tsOpen=null;save();render();return}
+    if(b.dataset.tsdel){delete t.streak;save();render()}},true);
+  const r0=window.render;if(typeof r0==="function"){window.render=function(){tkStreakSettle();return r0.apply(this,arguments)}}
+  setTimeout(()=>{tkStreakSettle()},1500)})();
