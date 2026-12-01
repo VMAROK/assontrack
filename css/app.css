@@ -6310,3 +6310,17 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1291 (mockup): shorter hologram on Passions */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .holo{height:290px!important;min-height:0!important;max-height:290px!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .holo canvas{max-height:290px!important}
+/* v1292: My passions in the side panel — fixed height (10 rows), scrolls after that */
+aside .side-pass{margin:18px 4px 0;min-width:0}
+aside .side-pass .sp-h{font-size:10.5px;font-weight:700;letter-spacing:.09em;color:var(--muted);padding:0 10px 6px}
+aside .side-pass .sp-l{height:320px;max-height:320px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+aside .side-pass .sp-r{display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--fg,#e8ecf6);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+aside .side-pass .sp-r:hover{background:rgba(255,255,255,.05)}
+aside .side-pass .sp-r.on{background:rgba(91,140,255,.14)}
+aside .side-pass .sp-r em{flex:none;width:7px;height:7px;border-radius:50%}
+aside .side-pass .sp-r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+aside .side-pass .sp-r small{flex:none;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+html.nav-mini aside .side-pass,html.phone aside .side-pass{display:none!important}
+html.tpl-light aside .side-pass .sp-r{color:#2a2550}
+aside .side-pass{order:998!important}
+aside .side-foot{order:999!important}
