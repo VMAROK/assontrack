@@ -404,8 +404,9 @@ function taskView(d,p){
 
 /* v1323: combine videos — pick 2+ clips, they become one item that plays them in order and keeps every date */
 window.attCmb=null;
-document.addEventListener("click",e=>{const T=e.target.closest&&e.target.closest("[data-attcmb],[data-attsplit],[data-attcmbgo],[data-attcmbno],[data-attsel]");if(!T)return;
+document.addEventListener("click",e=>{const T=e.target.closest&&e.target.closest("[data-attcmb],[data-atttrans],[data-attsplit],[data-attcmbgo],[data-attcmbno],[data-attsel]");if(!T)return;
   if(T.dataset.attcmb){e.preventDefault();e.stopPropagation();const [tid,aid]=T.dataset.attcmb.split(":");window.attCmb={tid,ids:[aid]};toast("Tap the other clips to combine, then Combine");render();return}
+  if(T.dataset.atttrans){e.preventDefault();e.stopPropagation();const [tid,aid]=T.dataset.atttrans.split(":"),t=findTaskAny(tid),c=t&&(t.att||[]).find(x=>x.id===aid);if(!c)return;const O=["cut","fade","black"];c.trans=O[(O.indexOf(c.trans||"fade")+1)%3];save();render();toast("Transition: "+({cut:"Cut",fade:"Fade",black:"Dip to black"})[c.trans]);return}
   if(T.dataset.attcmbno){e.preventDefault();e.stopPropagation();window.attCmb=null;render();return}
   if(T.dataset.attsplit){e.preventDefault();e.stopPropagation();const [tid,aid]=T.dataset.attsplit.split(":"),t=findTaskAny(tid);if(!t)return;t.att=(t.att||[]).filter(x=>x.id!==aid);(t.att||[]).forEach(x=>{if(x.inCombo===aid)delete x.inCombo});save();render();return}
   if(T.dataset.attcmbgo){e.preventDefault();e.stopPropagation();const t=findTaskAny(T.dataset.attcmbgo),C=window.attCmb;if(!t||!C||C.ids.length<2)return;

@@ -6565,3 +6565,5 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .at
 html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h small{display:none!important}
 html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h .att-secadd{font-size:13px!important;padding:0 8px!important;white-space:nowrap;flex:0 1 auto;min-width:0}
 html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h b{flex:0 0 auto}
+/* v1326: combined video — split markers on the seek bar */
+.tvb-host>.tvb .tvb-split{position:absolute;top:50%;width:3px;height:14px;margin:-7px 0 0 -1px;border-radius:2px;background:#ffb020;pointer-events:none;z-index:2}
