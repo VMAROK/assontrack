@@ -6554,3 +6554,9 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#vie
 .att-lbl small.att-dates{display:flex!important;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;max-width:100%;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;scroll-snap-type:x proximity}
 .att-lbl small.att-dates::-webkit-scrollbar{display:none}
 .att-lbl small.att-dates i{font-style:normal;flex:none;scroll-snap-align:start;padding:1px 7px;border-radius:9px;background:rgba(255,255,255,.08)}
+/* v1323: combine videos */
+.att-t.cmb-on .att-open{outline:2px solid #5b8cff;outline-offset:-2px;border-radius:10px}
+.att-t.cmb-on .att-open::after{content:"✓";position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;background:#5b8cff;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.att-t.cmb-no{opacity:.4}
+.att-cmbbar{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.att-cmbbar .att-secadd{background:#5b8cff;color:#fff;border-color:#5b8cff}.att-cmbbar .att-secadd[disabled]{opacity:.45}

@@ -202,7 +202,7 @@ function tkStreak(t){const s=t&&t.streak;if(!s||!s.days||!s.start)return null;
   const dates=[];for(let i=0;i<s.days;i++){const d=new Date(s.start+"T12:00:00");d.setDate(d.getDate()+i);dates.push(ymd(d))}
   const vid=s.vid!==false,SX=t.secs||[],nm=id=>{const x=SX.find(q=>q&&q.id===id);return x?x.name||"Section":"Section"},
     need=vid?(s.secs||[]).filter(id=>SX.some(x=>x&&x.id===id)):[],keys=new Set(s.have||[]),mins=s.mins||{},best={},unk={},tk=new Set(s.tdone||[]);let old=0,after=0;
-  if(vid)(t.att||[]).forEach(a=>{if(!a||!(a.kind==="vid"||a.kind==="yt"))return;const w=a.made||a.at;if(!w)return;const d=ymd(new Date(w)),sec=need.length?(need.includes(a.sec)?a.sec:null):"*";if(!sec)return;
+  if(vid)(t.att||[]).forEach(a=>{if(!a||a.inCombo||!(a.kind==="vid"||a.kind==="yt"))return;const w=a.made||a.at;if(!w)return;const d=ymd(new Date(w)),sec=need.length?(need.includes(a.sec)?a.sec:null):"*";if(!sec)return;
     if(d<dates[0])old++;else if(d>dates[dates.length-1])after++;else{const kk=d+"|"+sec;keys.add(kk);const L=tkEff(a);if(a.kind==="yt")unk[kk]=1;else if(L==null)unk[kk]=2;else best[kk]=Math.max(best[kk]||0,L)}});
   const tod=today(),ckn=tkCk(t),tm=s.tm&&s.tm.mins>0?s.tm:null,U=[];
   if(vid)(need.length?need:["*"]).forEach(k=>{const m=+mins[k]||0,lab=k==="*"?"Video":nm(k);
@@ -222,7 +222,7 @@ function tkStreak(t){const s=t&&t.streak;if(!s||!s.days||!s.start)return null;
     frac:endOnly?(s.ck==="end"&&ckn.n?ckn.d/ckn.n:tm&&tm.mins?Math.min(1,tmTot/tm.mins):0):got/s.days}}
 /* video lengths: new uploads store a.dur; older ones are measured here once (the file is read on this device) */
 const tkMeasuring=new Map();
-function tkMeasure(t){if(typeof attURL!=="function")return;(t.att||[]).forEach(a=>{if(!a||a.kind!=="vid"||a.dur>0||Date.now()-(tkMeasuring.get(a.id)||0)<20000)return;tkMeasuring.set(a.id,Date.now());
+function tkMeasure(t){if(typeof attURL!=="function")return;(t.att||[]).forEach(c=>{if(c&&c.combo){const ps=c.combo.map(id=>(t.att||[]).find(x=>x.id===id));if(ps.every(q=>q&&tkEff(q)!=null)){const sm=Math.round(ps.reduce((q,x)=>q+tkEff(x),0)*10)/10;if(Math.abs((c.dur||0)-sm)>.05)c.dur=sm}}});(t.att||[]).forEach(a=>{if(!a||a.kind!=="vid"||a.combo||a.dur>0||Date.now()-(tkMeasuring.get(a.id)||0)<20000)return;tkMeasuring.set(a.id,Date.now());
   attURL(a).then(u=>{if(!u)return;const v=document.createElement("video");let done=false;const fin=d=>{if(done)return;done=true;v.removeAttribute("src");v.remove();if(d>0){a.dur=Math.round(d*10)/10;save();try{render()}catch(_){}}};
     v.preload="metadata";v.muted=true;v.setAttribute("playsinline","");v.style.cssText="position:fixed;left:-9999px;width:2px;height:2px;opacity:0;pointer-events:none";
     const rd=()=>{if(isFinite(v.duration)&&v.duration>0)fin(v.duration)};v.addEventListener("loadedmetadata",rd);v.addEventListener("durationchange",rd);v.onerror=()=>fin(0);setTimeout(()=>fin(0),8000);document.body.appendChild(v);v.src=u}).catch(()=>{})})}

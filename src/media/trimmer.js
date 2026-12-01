@@ -186,7 +186,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.attclose!==undefined){attView=null;attHydrate();return}
   if(b.dataset.attdel){const [tid,aid]=b.dataset.attdel.split(":"),t=findTaskAny(tid);if(!t)return;
     if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Remove?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="×";b.classList.remove("armed")}},2500);return}
-    const a=(t.att||[]).find(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a){MDB.del(a.id);if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
+    const a=(t.att||[]).find(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
     save();render()}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&attView){attView=null;attHydrate()}});
 
@@ -401,3 +401,17 @@ function taskView(d,p){
 </div>`;
 }
 
+
+/* v1323: combine videos — pick 2+ clips, they become one item that plays them in order and keeps every date */
+window.attCmb=null;
+document.addEventListener("click",e=>{const T=e.target.closest&&e.target.closest("[data-attcmb],[data-attsplit],[data-attcmbgo],[data-attcmbno],[data-attsel]");if(!T)return;
+  if(T.dataset.attcmb){e.preventDefault();e.stopPropagation();const [tid,aid]=T.dataset.attcmb.split(":");window.attCmb={tid,ids:[aid]};toast("Tap the other clips to combine, then Combine");render();return}
+  if(T.dataset.attcmbno){e.preventDefault();e.stopPropagation();window.attCmb=null;render();return}
+  if(T.dataset.attsplit){e.preventDefault();e.stopPropagation();const [tid,aid]=T.dataset.attsplit.split(":"),t=findTaskAny(tid);if(!t)return;t.att=(t.att||[]).filter(x=>x.id!==aid);(t.att||[]).forEach(x=>{if(x.inCombo===aid)delete x.inCombo});save();render();return}
+  if(T.dataset.attcmbgo){e.preventDefault();e.stopPropagation();const t=findTaskAny(T.dataset.attcmbgo),C=window.attCmb;if(!t||!C||C.ids.length<2)return;
+    const P=C.ids.map(id=>(t.att||[]).find(x=>x.id===id)).filter(a=>a&&a.kind==="vid"&&!a.combo).sort((x,y)=>(x.made||x.at||0)-(y.made||y.at||0));if(P.length<2)return;
+    const id=uid(),f=P[0],c={id,kind:"vid",name:"Combined "+P.length+" clips",type:f.type||"video/mp4",at:Date.now(),made:f.made||f.at,dates:P.map(x=>x.made||x.at),combo:P.map(x=>x.id)};if(f.sec)c.sec=f.sec;
+    const ds=P.map(x=>typeof tkEff==="function"?tkEff(x):null);if(ds.every(d=>d!=null))c.dur=Math.round(ds.reduce((q,d)=>q+d,0)*10)/10;
+    P.forEach(x=>{x.inCombo=id});t.att.push(c);window.attCmb=null;attSel[t.id]=id;save();render();toast("Combined · dates kept");return}
+  const sel=T.dataset.attsel;if(sel&&window.attCmb){const [tid,aid]=sel.split(":");if(tid!==attCmb.tid)return;e.preventDefault();e.stopPropagation();const t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);if(!a||a.kind!=="vid"||a.combo){toast("Only plain videos can be combined");return}
+    const i=attCmb.ids.indexOf(aid);if(i>=0)attCmb.ids.splice(i,1);else attCmb.ids.push(aid);render()}},true);
