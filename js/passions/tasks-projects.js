@@ -182,29 +182,44 @@ function tkChecks(t){const C=(t.checks||[]).filter(x=>x&&x.id),{n,d}=tkCk(t),DOT
     if(b.dataset.tcedit){window.tcRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-tcren="${k}"]`);if(i){i.focus();i.select()}},40);return}
     if(b.dataset.tcdel){t.checks=(t.checks||[]).filter(q=>q.id!==x.id);save();render()}},true)})();
 
-/* v1314: daily-video challenge. t.streak={days,start:"YYYY-MM-DD",got:[dates],settled,result}.
-   One video counts for its day — more videos the same day change nothing. When the last day has passed the task closes itself:
-   every day posted = done, otherwise it is marked with how many days were missed. */
+/* v1315: daily-video challenge. t.streak={days,start:"YYYY-MM-DD",secs:[section ids that each need a video every day],have:["date|sec"],settled,result}.
+   A video counts for the day it was FILMED (its metadata: a.made), not the day it was uploaded; no metadata = the upload time.
+   One video a day per section is enough (more the same day change nothing). A day is complete when every required section has one.
+   Filmed before the start = old (never counts). When the last day has passed the task closes itself: all days complete = done, otherwise marked with the days missed;
+   a video added later for a day inside the window still fixes the result. */
 function tkStreak(t){const s=t&&t.streak;if(!s||!s.days||!s.start)return null;
   const dates=[];for(let i=0;i<s.days;i++){const d=new Date(s.start+"T12:00:00");d.setDate(d.getDate()+i);dates.push(ymd(d))}
-  const have=new Set((s.got||[]).concat((t.att||[]).filter(a=>a&&(a.kind==="vid"||a.kind==="yt")&&a.at).map(a=>ymd(new Date(a.at)))));
-  const tod=today(),cells=dates.map(d=>({d,st:have.has(d)?"got":d<tod?"miss":d===tod?"now":"future"})),got=cells.filter(c=>c.st==="got").length;
-  return {cells,got,days:s.days,missed:s.days-got,over:tod>dates[dates.length-1],last:dates[dates.length-1],have,dates}}
-function tkStreakSettle(){try{let ch=false;const P=(data&&data.passions)||[];P.forEach(p=>(p.tasks||[]).forEach(t=>{const S=tkStreak(t);if(!S)return;
-    const keep=S.dates.filter(d=>S.have.has(d));if(keep.length!==((t.streak.got||[]).length)){t.streak.got=keep;ch=true}
-    if(S.over&&!t.streak.settled){t.streak.settled=true;t.streak.result={got:S.got,missed:S.missed};if(!t.doneAt)t.doneAt=new Date(S.last+"T23:59:59").getTime();ch=true}}));
+  const need=(s.secs||[]).filter(id=>(t.secs||[]).some(x=>x&&x.id===id)),keys=new Set(s.have||[]);let old=0,after=0;
+  (t.att||[]).forEach(a=>{if(!a||!(a.kind==="vid"||a.kind==="yt"))return;const w=a.made||a.at;if(!w)return;const d=ymd(new Date(w)),sec=need.length?(need.includes(a.sec)?a.sec:null):"*";if(!sec)return;
+    if(d<dates[0])old++;else if(d>dates[dates.length-1])after++;else keys.add(d+"|"+sec)});
+  const tod=today(),want=need.length?need:["*"],cells=dates.map(d=>{const n=want.filter(k=>keys.has(d+"|"+k)).length,full=n===want.length;
+    return {d,n,of:want.length,miss:want.filter(k=>!keys.has(d+"|"+k)),pips:want.map(k=>keys.has(d+"|"+k)),st:full?"got":d<tod?(n?"part":"miss"):d===tod?(n?"nowp":"now"):"future"}});
+  const got=cells.filter(c=>c.st==="got").length;
+  return {cells,got,days:s.days,missed:s.days-got,over:tod>dates[dates.length-1],last:dates[dates.length-1],keys,dates,need,old,after,want}}
+function tkStreakSettle(){try{let ch=false;((data&&data.passions)||[]).forEach(p=>(p.tasks||[]).forEach(t=>{const S=tkStreak(t);if(!S)return;
+    const have=[...S.keys].filter(k=>S.dates.includes(k.split("|")[0])).sort();if(have.join()!==(t.streak.have||[]).join()){t.streak.have=have;ch=true}
+    if(S.over){const r=t.streak.result;if(!r||r.got!==S.got||r.missed!==S.missed){t.streak.result={got:S.got,missed:S.missed};ch=true}
+      if(!t.streak.settled){t.streak.settled=true;if(!t.doneAt)t.doneAt=new Date(S.last+"T23:59:59").getTime();ch=true}}}));
     if(ch)save()}catch(_){}}
 function tkStreakHtml(t){const S=tkStreak(t),open=window.tsOpen===t.id;
-  if(!S){if(t.doneAt)return "";return `<div class="dv" data-tstid="${t.id}">${open?`<div class="dv-form"><span class="dv-q">Post a video every day for</span><input type="number" class="dv-in" data-tsdays="${t.id}" min="2" max="365" value="7" inputmode="numeric" aria-label="Number of days"><span class="dv-q">days</span><button type="button" class="tk2-btn done" data-tsgo="${t.id}">Start</button><button type="button" class="tk2-btn" data-tsno="${t.id}">Cancel</button></div>`:`<button type="button" class="dv-open" data-tsopen="${t.id}">＋ Daily video challenge</button>`}</div>`}
-  const r=t.streak.result,res=r?(r.missed?`<span class="dv-res bad">Missed ${r.missed} ${r.missed===1?"day":"days"}</span>`:`<span class="dv-res ok">All ${S.days} days posted</span>`):"";
+  if(!S){if(t.doneAt)return "";const SC=(t.secs||[]).filter(x=>x&&x.id),sel=(window.tsSel&&window.tsSel[t.id])||SC.map(x=>x.id);
+    return `<div class="dv" data-tstid="${t.id}">${open?`<div class="dv-form"><span class="dv-q">Post a video every day for</span><input type="number" class="dv-in" data-tsdays="${t.id}" min="2" max="365" value="7" inputmode="numeric" aria-label="Number of days"><span class="dv-q">days</span></div>
+      ${SC.length?`<div class="dv-secs"><span class="dv-q">Every day, one video in each of:</span>${SC.map(x=>`<label class="dv-sec"><input type="checkbox" data-tssec="${t.id}:${x.id}" ${sel.includes(x.id)?"checked":""}><span>${esc(x.name||"Section")}</span></label>`).join("")}</div>`:""}
+      <div class="dv-form"><button type="button" class="tk2-btn done" data-tsgo="${t.id}">Start</button><button type="button" class="tk2-btn" data-tsno="${t.id}">Cancel</button></div>`:`<button type="button" class="dv-open" data-tsopen="${t.id}">＋ Daily video challenge</button>`}</div>`}
+  const r=t.streak.result,res=r?(r.missed?`<span class="dv-res bad">Missed ${r.missed} ${r.missed===1?"day":"days"}</span>`:`<span class="dv-res ok">All ${S.days} days done</span>`):"";
+  const nm=id=>{const x=(t.secs||[]).find(q=>q&&q.id===id);return x?x.name||"Section":"Section"};
+  const note=[S.old?`${S.old} older ${S.old===1?"video was":"videos were"} filmed before the start and ${S.old===1?"doesn't":"don't"} count`:"",S.after?`${S.after} filmed after the last day`:""].filter(Boolean).join(" · ");
   return `<div class="dv" data-tstid="${t.id}"><div class="dv-h"><span class="dv-t">Daily videos</span><span class="dv-n">${S.got} of ${S.days} days</span>${res}${t.doneAt?"":`<button type="button" class="dv-x" data-tsdel="${t.id}" aria-label="Remove the daily video challenge" title="Remove">×</button>`}</div>
-    <div class="dv-dots" role="list">${S.cells.map((c,i)=>`<span class="dv-d ${c.st}" role="listitem" title="${c.d}${c.st==="got"?" · posted":c.st==="miss"?" · missed":""}"><i>${i+1}</i></span>`).join("")}</div>
-    <div class="dv-hint">One video a day is enough. More videos the same day count as the same day.</div></div>`}
-(()=>{document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tsopen],[data-tsno],[data-tsgo],[data-tsdel]");if(!b)return;e.preventDefault();e.stopPropagation();
+    ${S.need.length?`<div class="dv-need">${S.need.map(nm).map(esc).join(" · ")}</div>`:""}
+    <div class="dv-dots" role="list">${S.cells.map((c,i)=>`<span class="dv-c" role="listitem" title="${c.d}${c.st==="got"?" · done":c.miss.length&&S.need.length?" · missing: "+c.miss.map(nm).join(", "):c.st==="miss"?" · missed":""}"><span class="dv-d ${c.st}"><i>${i+1}</i></span>${c.of>1?`<span class="dv-pips">${c.pips.map(g=>`<b class="${g?"on":""}"></b>`).join("")}</span>`:""}</span>`).join("")}</div>
+    <div class="dv-hint">${S.need.length?"One video per section per day. ":"One video a day is enough. "}A video counts for the day it was filmed (its metadata), not the day you upload it.${note?" · "+note:""}</div></div>`}
+(()=>{document.addEventListener("change",e=>{const c=e.target.closest&&e.target.closest("[data-tssec]");if(!c)return;const [tid]=c.dataset.tssec.split(":");window.tsSel=window.tsSel||{};window.tsSel[tid]=[...document.querySelectorAll(`[data-tssec^="${tid}:"]`)].filter(x=>x.checked).map(x=>x.dataset.tssec.split(":")[1])},true);
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tsopen],[data-tsno],[data-tsgo],[data-tsdel]");if(!b)return;e.preventDefault();e.stopPropagation();
     const id=b.dataset.tsopen||b.dataset.tsno||b.dataset.tsgo||b.dataset.tsdel,t=findTaskAny(id);if(!t)return;
     if(b.dataset.tsopen){window.tsOpen=id;render();setTimeout(()=>{const i=document.querySelector(`[data-tsdays="${id}"]`);i&&i.focus()},40);return}
     if(b.dataset.tsno){window.tsOpen=null;render();return}
-    if(b.dataset.tsgo){const i=document.querySelector(`[data-tsdays="${id}"]`),n=Math.max(2,Math.min(365,parseInt(i&&i.value,10)||7));t.streak={days:n,start:today(),got:[]};window.tsOpen=null;save();render();return}
+    if(b.dataset.tsgo){const i=document.querySelector(`[data-tsdays="${id}"]`),n=Math.max(2,Math.min(365,parseInt(i&&i.value,10)||7)),boxes=[...document.querySelectorAll(`[data-tssec^="${id}:"]`)],secs=boxes.length?boxes.filter(x=>x.checked).map(x=>x.dataset.tssec.split(":")[1]):[];
+      t.streak={days:n,start:today(),secs,have:[]};window.tsOpen=null;if(window.tsSel)delete window.tsSel[id];save();render();return}
     if(b.dataset.tsdel){delete t.streak;save();render()}},true);
   const r0=window.render;if(typeof r0==="function"){window.render=function(){tkStreakSettle();return r0.apply(this,arguments)}}
   setTimeout(()=>{tkStreakSettle()},1500)})();
