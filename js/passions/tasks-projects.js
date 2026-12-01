@@ -73,7 +73,7 @@ function tk2Title(p,t,tag){if(isRn("task",t.id)){const PR=prjOrdered(data,p);ret
 
 /* text-only task: everything opens inline, right under its row */
 function tk2Inline(p,t){return `<div class="tk2-in">
-    ${tkNotes(t)}
+    ${tkChecks(t)}${tkNotes(t)}
     <div class="tk2-facts"><label class="tk2-f">${I2.bell}<span>Reminder</span><input type="datetime-local" data-tkrem="${t.id}" value="${t.remAt?dtLocal(t.remAt):""}" aria-label="Reminder"></label>
       ${t.due?`<span class="tk2-f${!t.doneAt&&Date.now()>t.due?" red":""}">${LOCK}<span>Due ${fmtDate(ymd(new Date(t.due)))}, ${clock(t.due)}</span></span>`:""}${tk2Plan(t)}</div>
     <div class="tk2-acts">${tk2Timer(p,t)}<span class="tk2-sp"></span>${tk2Tools(t)}${tk2Done(t)}</div></div>`}
@@ -85,16 +85,16 @@ function tk2Theater(p,t){const parts=prjParts(t),MV=((data.prefs||{}).mview===2)
     <div class="tk2-media">${MT.body}</div>
     ${!t.doneAt&&(t.att||[]).length>=2?`<button type="button" class="tk2-cmp" data-cmpopen="${t.id}">${I2.cmp}<span>Compare side by side</span></button>`:""}
     <div class="tk2-acts">${tk2Timer(p,t)}<span class="tk2-sp"></span>${tk2Done(t)}</div>
-    ${tkNotes(t)}</div>`}
+    ${tkChecks(t)}${tkNotes(t)}</div>`}
 
 /* one row, used by both tabs */
 function tk2Row(p,t){const b=tkBucket(t),m=tkMedia(t),sd=m||!document.documentElement.classList.contains("phone")/* v1227: on iPad / computer every task opens on the right */,open=!sd&&tkOpen.has(t.id),sel=sd&&tkSel===t.id,parts=prjParts(t);
   const ic=b==="done"?I2.done:b==="prog"?I2.prog:b==="overdue"?I2.over:b==="rem"?`<span class="tk2-bell">${I2.bell}</span>`:I2.circ;
   const due=t.doneAt?"":t.due?`<span class="tk2-due${b==="overdue"?" red":b==="today"?" acc":""}">${b==="today"?"Due today":"Due "+fmtDate(ymd(new Date(t.due)))}</span>`:t.remOnly&&t.remAt?`<span class="tk2-due">${remTxt(t.remAt)}</span>`:"";
-  const tags=(b==="overdue"?`<span class="tk2-tag red">Overdue</span>`:"")+(tkPlanned(t)&&!t.doneAt?`<span class="tk2-tag wk">This week</span>`:"")+(m?`<span class="tk2-att">${CLIP}${t.att.length}</span>`:"");
+  const ck=tkCk(t),tags=(ck.n?`<span class="tk2-ckn${ck.d===ck.n?" all":""}">${ck.d}/${ck.n}</span>`:"")+(b==="overdue"?`<span class="tk2-tag red">Overdue</span>`:"")+(tkPlanned(t)&&!t.doneAt?`<span class="tk2-tag wk">This week</span>`:"")+(m?`<span class="tk2-att">${CLIP}${t.att.length}</span>`:"");
   return `<div class="tk2-row b-${b}${open?" open":""}${sel?" sel":""}">
     <button type="button" class="tk2-main" data-tk2="${t.id}" aria-expanded="${m?sel:open}" aria-label="${esc(t.title)}">
-      <span class="tk2-ic">${ic}</span><span class="tk2-tx">${isRn("task",t.id)?"":`<b>${esc(t.title)}</b>`}${parts.length||t.remOnly?`<small>${t.remOnly?"Reminder only":""}${parts.length&&t.remOnly?" · ":""}${esc(parts.join(" › "))}</small>`:""}</span>
+      <span class="tk2-ic">${b==="rem"?ic:tkRing(t,b)}</span><span class="tk2-tx">${isRn("task",t.id)?"":`<b>${esc(t.title)}</b>`}${parts.length||t.remOnly?`<small>${t.remOnly?"Reminder only":""}${parts.length&&t.remOnly?" · ":""}${esc(parts.join(" › "))}</small>`:""}</span>
       <span class="tk2-meta">${tags}${due}</span><span class="tk2-go">${m?I2.chev:open?I2.down:I2.chev}</span></button>
     ${isRn("task",t.id)?`<div class="tk2-rn">${tk2Title(p,t,"b")}</div>`:""}${open?tk2Inline(p,t):""}</div>`}
 
@@ -161,3 +161,23 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(ds.pjrt){pjRT=ds.pjrt;render();return}
   if(ds.pjtl){pjTL=ds.pjtl;render();return}},true);
 document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-tkrem]");if(!i)return;const t=findTaskAny(i.dataset.tkrem);if(!t)return;if(i.value)t.remAt=+new Date(i.value);else delete t.remAt;save();toast(i.value?"Reminder set · "+remTxt(t.remAt):"Reminder cleared")});
+
+/* v1290: task checklists. t.checks=[{id,text,done}]. The task's donut fills with how much of its checklist is checked off (media doesn't count). */
+function tkCk(t){const C=(t.checks||[]).filter(x=>x&&x.id);return {n:C.length,d:C.filter(x=>x.done).length}}
+function tkRing(t,b){const {n,d}=tkCk(t),f=t.doneAt?1:n?d/n:0,R=9,C=2*Math.PI*R,col=t.doneAt||(n&&d===n)?"#3ddc84":b==="overdue"?"#ff5e6c":"#3ddc84";
+  return `<svg class="tk2-ring" viewBox="0 0 24 24" width="22" height="22" aria-label="${t.doneAt?"Done":n?d+" of "+n+" checked":"No checklist"}"><circle cx="12" cy="12" r="${R}" fill="none" stroke="${b==="overdue"&&!t.doneAt?"rgba(255,94,108,.35)":"rgba(255,255,255,.16)"}" stroke-width="3"/>${f>0?`<circle cx="12" cy="12" r="${R}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="${f>=1?"butt":"round"}" stroke-dasharray="${(C*f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 12 12)"/>`:""}${t.doneAt?`<path d="M8.2 12.3l2.5 2.5 5-5.2" fill="none" stroke="#3ddc84" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:""}</svg>`}
+function tkChecks(t){const C=(t.checks||[]).filter(x=>x&&x.id),{n,d}=tkCk(t),DOTS='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  return `<div class="tc" data-tctid="${t.id}"><div class="tc-h"><span class="tc-t">Checklist</span>${n?`<span class="tc-n">${d} of ${n} done</span><span class="tc-bar"><i style="width:${Math.round(d/n*100)}%"></i></span>`:""}</div>
+    <div class="tc-list">${C.map(x=>{const k=t.id+":"+x.id,ren=window.tcRen===k;return `<div class="tc-i${x.done?" on":""}"><button type="button" class="tc-box" data-tcchk="${k}" role="checkbox" aria-checked="${!!x.done}" aria-label="${x.done?"Uncheck":"Check"} ${esc(x.text)}">${x.done?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':""}</button>${ren?`<input class="tc-ren" data-tcren="${k}" value="${esc(x.text)}" maxlength="200" enterkeyhint="done" aria-label="Edit item">`:`<span class="tc-x">${esc(x.text)}</span>`}<span class="tk2-more tc-more"><button type="button" class="att-idots" data-tk2more aria-haspopup="menu" aria-expanded="false" aria-label="Options for this item">${DOTS}</button><div class="tk2-menu" role="menu"><button type="button" role="menuitem" data-tcedit="${k}">${I2.pen}<span>Edit</span></button><button type="button" role="menuitem" class="del" data-tcdel="${k}">${I2.del}<span>Delete</span></button></div></span></div>`}).join("")}</div>
+    <div class="tc-add"><span class="tc-plus">+</span><input class="tc-in" data-tcadd="${t.id}" placeholder="Add a checklist item" maxlength="200" enterkeyhint="done" aria-label="Add a checklist item"></div></div>`}
+(()=>{const T=id=>findTaskAny(id),K=k=>{const [tid,cid]=k.split(":"),t=T(tid);return {t,x:t&&(t.checks||[]).find(q=>q.id===cid)}};
+  const refocus=tid=>setTimeout(()=>{const i=document.querySelector(`[data-tcadd="${tid}"]`);if(i){i.focus()}},30);
+  document.addEventListener("keydown",e=>{const a=e.target.closest&&e.target.closest("[data-tcadd]");if(a&&e.key==="Enter"){e.preventDefault();const v=a.value.trim();if(!v)return;const t=T(a.dataset.tcadd);if(!t)return;
+      t.checks=(t.checks||[]).concat([{id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:v,done:false}]);a.value="";save();render();refocus(t.id);return}
+    const r=e.target.closest&&e.target.closest("[data-tcren]");if(r){if(e.key==="Enter"){e.preventDefault();r.blur()}else if(e.key==="Escape"){e.preventDefault();window.tcRen=null;render()}}},true);
+  document.addEventListener("focusout",e=>{const r=e.target.closest&&e.target.closest("[data-tcren]");if(!r)return;const {x}=K(r.dataset.tcren);if(x){const v=r.value.trim();if(v&&v!==x.text){x.text=v;save()}}if(window.tcRen===r.dataset.tcren){window.tcRen=null;setTimeout(render,0)}});
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tcchk],[data-tcedit],[data-tcdel]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
+    const k=b.dataset.tcchk||b.dataset.tcedit||b.dataset.tcdel,{t,x}=K(k);if(!x)return;
+    if(b.dataset.tcchk){x.done=!x.done;save();render();return}
+    if(b.dataset.tcedit){window.tcRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-tcren="${k}"]`);if(i){i.focus();i.select()}},40);return}
+    if(b.dataset.tcdel){t.checks=(t.checks||[]).filter(q=>q.id!==x.id);save();render()}},true)})();
