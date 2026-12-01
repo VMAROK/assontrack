@@ -6345,10 +6345,6 @@ html.tpl-midnight:not(.phone) aside .sp-dot{width:22px;height:22px;border-radius
 html:not(.tpl-midnight) aside .sp-brand{display:none}
 html.nav-mini aside .sp-brand b{display:none}
 html.tpl-midnight:not(.phone) aside .navbtn{display:flex!important;align-items:center!important;gap:10px!important;padding:9px 10px!important;margin:0 0 2px!important;border:0!important;border-radius:9px!important;background:none!important;box-shadow:none!important;color:#c9d1e6!important;font-size:13.5px!important;font-weight:500!important;min-height:0!important;height:auto!important;filter:none!important}
-html.tpl-midnight:not(.phone) aside .navbtn svg{width:16px!important;height:16px!important;color:#c9d1e6!important;stroke:currentColor!important;filter:none!important;opacity:.9}
-html.tpl-midnight:not(.phone) aside .navbtn::before,html.tpl-midnight:not(.phone) aside .navbtn::after{display:none!important}
-html.tpl-midnight:not(.phone) aside .navbtn.on,html.tpl-midnight:not(.phone) aside .navbtn[aria-selected="true"]{background:#5b8cff!important;color:#fff!important}
-html.tpl-midnight:not(.phone) aside .navbtn.on svg,html.tpl-midnight:not(.phone) aside .navbtn[aria-selected="true"] svg{color:#fff!important}
 html.tpl-midnight:not(.phone) aside .side-pass .sp-h{font-size:10.5px;letter-spacing:.09em;color:#7f8aa6;padding:0 10px 8px;margin-top:4px}
 html.tpl-midnight:not(.phone) aside .side-pass .sp-h2{margin-top:22px}
 html.tpl-midnight:not(.phone) aside .side-pass .sp-r{color:#c9d1e6;height:28px;font-size:13px}
@@ -6389,8 +6385,6 @@ aside .side-pass .sp-bt small{color:#7f8aa6;font-size:11.5px;font-variant-numeri
 aside .side-pass .sp-bb{height:5px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
 aside .side-pass .sp-bb i{display:block;height:100%;border-radius:4px;transition:width .4s}
 html.tpl-light aside .side-pass .sp-bt{color:#2a2550}html.tpl-light aside .side-pass .sp-bb{background:rgba(60,50,120,.1)}
-html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"],html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]:hover{background:#5b8cff!important;background-image:none!important;box-shadow:none!important;color:#fff!important;border-radius:9px!important}
-html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body aside .navbtn.navbtn.navbtn.navbtn.navbtn.navbtn[aria-selected="true"] svg{color:#fff!important}
 /* v1295: Midnight colours exactly as the mockup */
 html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body aside,html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body .shell>aside{background:#080d1a!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-right:1px solid rgba(255,255,255,.07)!important}
 html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body,html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body .shell,html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body .main,html.tpl-midnight:not(.phone):not(#z):not(#z):not(#z):not(#z) body #view{background-color:#0a1020!important;background-image:none!important}
@@ -6520,3 +6514,10 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#vie
 .dv-pop button:hover,.dv-pop button:active{background:rgba(255,255,255,.08)}.dv-pop small{color:var(--muted,#7f8aa6);font-size:12px}
 .dv-reqs .dv-secs.dv-sx{align-items:flex-start}
 @media (max-width:520px){.dv-sw{flex-wrap:wrap}.dv-swt{flex-basis:100%;order:3}.dv-swb{margin-left:auto}}
+
+/* v1319: challenge start / end dates */
+.dv-when{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:2px 0 8px;font-size:13px;color:var(--text,#dfe6f7)}
+.dv-when b{font-weight:650;color:var(--muted,#7f8aa6);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.dv-ar{color:var(--muted,#7f8aa6)}.dv-left{margin-left:auto;color:var(--muted,#7f8aa6);font-size:12px}
+.dv-when2{margin:6px 0 4px}
+.dv-in.dv-date{width:auto;min-width:150px;height:34px;color-scheme:dark}.dv-nh{margin:6px 0 0}
