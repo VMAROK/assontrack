@@ -6521,3 +6521,7 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#vie
 .dv-ar{color:var(--muted,#7f8aa6)}.dv-left{margin-left:auto;color:var(--muted,#7f8aa6);font-size:12px}
 .dv-when2{margin:6px 0 4px}
 .dv-in.dv-date{width:auto;min-width:150px;height:34px;color-scheme:dark}.dv-nh{margin:6px 0 0}
+/* v1320: hours / minutes / seconds inputs */
+.dv-dur{display:inline-flex;align-items:center;gap:5px}.dv-dur i{font-style:normal;color:var(--muted,#7f8aa6);font-size:12.5px;margin-right:6px}
+.dv-in.dv-d1{width:54px;height:32px;padding:0 6px;text-align:center}
+.dv-hr .dv-mn{gap:0}
