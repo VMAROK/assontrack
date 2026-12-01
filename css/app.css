@@ -6327,13 +6327,14 @@ aside .side-foot{order:999!important}
 /* v1293: hologram + passions column exactly as wide as the mockup (330px) */
 html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid{grid-template-columns:352px minmax(0,1fr)!important}/* 330 of 1106 in the mockup */
 /* v1293: side panel exactly as wide as the mockup (200px) */
-html:not(.phone):not(.nav-mini) body .shell{grid-template-columns:213.4px minmax(0,1fr)!important}/* 200 of 1106 in the mockup, in the app's 1180-wide units */
+@media (orientation:landscape){html:not(.phone):not(.nav-mini) body .shell{grid-template-columns:213.4px minmax(0,1fr)!important}}/* 200 of 1106 in the mockup, in the app's 1180-wide units */
 html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pleft,html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.holopanel{width:352px!important;max-width:352px!important;justify-self:stretch}
 /* v1293: the hologram column starts right at the side panel's edge, like the mockup */
 html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"]{padding-left:0!important}
 
 /* v1294 (mockup, Midnight theme): side panel + hologram/passions column exactly like the mockup, colours included */
 html.tpl-midnight:not(.phone) body,html.tpl-midnight:not(.phone) body .shell,html.tpl-midnight:not(.phone) body .main{background:#0a1020!important}
+@media (orientation:landscape){
 html.tpl-midnight:not(.phone) body .shell{grid-template-rows:auto minmax(0,1fr)!important}
 html.tpl-midnight:not(.phone) body aside{grid-column:1!important;grid-row:1/-1!important;background:#080d1a!important;border-right:1px solid rgba(255,255,255,.07)!important;padding:18px 12px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important}
 html.tpl-midnight:not(.phone) body .topbar{grid-column:2!important;background:transparent!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
@@ -6353,6 +6354,7 @@ html.tpl-midnight:not(.phone) aside .side-pass .sp-h2{margin-top:22px}
 html.tpl-midnight:not(.phone) aside .side-pass .sp-r{color:#c9d1e6;height:28px;font-size:13px}
 html.tpl-midnight:not(.phone) aside .side-pass .sp-r small{color:#7f8aa6}
 html.tpl-midnight:not(.phone) aside .side-pass .sp-l{height:280px;max-height:280px}
+}
 aside .side-pass .sp-w .sp-s{cursor:default}aside .side-pass .sp-w .sp-s:hover{background:none}
 aside .side-pass .sp-h2{margin-top:18px}
 /* column */
@@ -6423,8 +6425,8 @@ html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view
 
 /* the month calendar stays as it was; only the progress bar above it is gone */
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcal .pc-top{display:none!important}
-html.tpl-midnight:not(.phone) aside .sp-brand.sp-brand{margin-top:calc(env(safe-area-inset-top,0px) + 8px)}
-html.tpl-midnight:not(.phone) aside{padding-top:max(0px,env(safe-area-inset-top,0px))}
+@media (orientation:landscape){html.tpl-midnight:not(.phone) aside .sp-brand.sp-brand{margin-top:calc(env(safe-area-inset-top,0px) + 8px)}
+html.tpl-midnight:not(.phone) aside{padding-top:max(0px,env(safe-area-inset-top,0px))}}
 /* v1304: side panel edge to edge with the column on iPad too (tablet rules were out-weighing it) */
 html.tablet.tablet.tablet:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"]{padding-left:0!important;margin-left:0!important}
 html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop,html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop>.pg-fig,html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop>.pleft{margin-left:0!important;padding-left:0!important}
@@ -6442,3 +6444,6 @@ html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view
 html.tpl-midnight:not(.phone) body .shell aside .side-pass{flex:0 0 auto!important;min-height:0!important}
 html.tpl-midnight:not(.phone) body .shell aside .side-pass .sp-l{flex:0 0 auto!important;height:auto!important;min-height:min-content!important;max-height:340px!important}
 html.tpl-midnight:not(.phone) body .shell aside{overflow-y:auto!important}
+
+/* v1309: iPad portrait keeps its bottom tab bar — the side-panel extras (logo, passions list, this week) belong to landscape only */
+@media (orientation:portrait){html.tablet aside .side-pass,html.tablet aside .sp-brand{display:none!important}}
