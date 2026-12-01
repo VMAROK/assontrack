@@ -6604,3 +6604,5 @@ html.tpl-light body>.fmenu button{color:#1d1840}
 .dv-sw.st-f .dv-swt{color:#9aa6c4}
 .att-t.dv-vg .att-open{background:rgba(61,220,132,.16)!important;box-shadow:inset 0 0 0 2px #3ddc84;border-radius:10px}
 .att-t.dv-vy .att-open{background:rgba(255,200,40,.16)!important;box-shadow:inset 0 0 0 2px #ffc828;border-radius:10px}
+/* v1333: the Original viewer shows the yellow trim frame so you can see (and change) what you kept */
+.att-orig-tr{padding:6px 14px 0}.att-orig-tr .pt-strip{height:48px}.att-orig-tr .pt-info{min-height:32px}.att-orig-tr .pt-len{font-size:13px;color:#cfd8f0}

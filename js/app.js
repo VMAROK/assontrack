@@ -4465,7 +4465,7 @@ function cmpGalR(){let g=document.getElementById("cmpGal");if(!cmpGalSt){if(g)g.
   }else{body=(S.ro?"":`<button type="button" class="btn cg-new" data-cgnew>+ New comparison</button>`)+(C.length?`<div class="cg-list">${C.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(c=>{const L=attFind(c.L&&c.L.src),R=attFind(c.R&&c.R.src);
       return `<div class="cg-card" data-cgopen="${c.id}" role="button" tabindex="0"><div class="cg-pair">${cgThumb(L)}${cgThumb(R)}</div><div class="cg-meta">${S.ren===c.id?`<input class="cg-ren" data-cgren="${c.id}" value="${esc(c.name||"")}" aria-label="Name">`:`<b>${esc(c.name||"Comparison")}</b>`}<small>${new Date(c.at||Date.now()).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}${(c.L&&c.L.t1!=null)||(c.R&&c.R.t1!=null)?" · trimmed":""}</small></div>${S.ro?"":`<button type="button" class="cg-more" data-cgmore="${c.id}" aria-label="More"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg></button>`}</div>`}).join("")}</div>`:`<p class="cg-empty">No comparisons yet.${S.ro?"":" Tap New comparison and pick 2 videos from your playlist."}</p>`)}
   g.innerHTML=`<div class="cg-box"><div class="cg-h"><b>${S.pick?"New comparison":"Comparisons"}</b><small>${esc(t.title||"")}</small><button type="button" class="cg-x" data-cgclose aria-label="Close">×</button></div><div class="cg-body">${body}</div>${S.pick?`<div class="cg-foot"><button type="button" class="att-b" data-cgcancel>Cancel</button><button type="button" class="btn" data-cggo ${S.pick.length<2?"disabled":""}>Compare</button></div>`:""}</div>`;
-  attHydrate();const ri=g.querySelector(".cg-ren");if(ri){ri.focus();ri.select()}}
+  attHydrate();const ri=g.querySelector(".cg-ren");if(ri){ri.focus({preventScroll:true});ri.select()}}
 function cgRenDone(inp,keep){const t=cmpGalSt&&findTaskAny(cmpGalSt.tid),c=t&&(t.cmps||[]).find(x=>x.id===inp.dataset.cgren);if(c&&keep){const v=inp.value.trim();if(v&&v!==c.name){c.name=v;save()}}cmpGalSt.ren=null;cmpGalR()}
 document.addEventListener("keydown",e=>{const i=e.target.closest&&e.target.closest(".cg-ren");if(!i)return;if(e.key==="Enter"){e.preventDefault();cgRenDone(i,true)}else if(e.key==="Escape")cgRenDone(i,false)});
 document.addEventListener("focusout",e=>{const i=e.target.closest&&e.target.closest(".cg-ren");if(i&&cmpGalSt&&cmpGalSt.ren)setTimeout(()=>{if(cmpGalSt&&cmpGalSt.ren===i.dataset.cgren)cgRenDone(i,true)},0)});
@@ -4545,7 +4545,7 @@ function cdR(){if(!cdSt)return;const S=cdSt,t=findTaskAny(S.tid);if(!t){cdClose(
    +(C.length?`<div class="cd-list">${C.map(c=>{const L=attFind(c.L&&c.L.src),R=attFind(c.R&&c.R.src),tr=(c.L&&c.L.t1!=null)||(c.R&&c.R.t1!=null);
       return `<div class="cd-row${attCmp&&attCmp.cid===c.id?" cur":""}"><button type="button" class="cd-open" data-cdopen="${c.id}" role="menuitem"><span class="cd-pair">${th(L)}${th(R)}</span><span class="cd-t">${S.ren===c.id?`<input class="cd-ren" data-cdren="${c.id}" value="${esc(c.name||"")}" aria-label="Name">`:`<b>${esc(c.name||"Comparison")}</b>`}<small>${new Date(c.at||Date.now()).toLocaleDateString(undefined,{month:"short",day:"numeric"})}${tr?" · trimmed":""}</small></span></button>${S.ro?"":`<button type="button" class="cd-more" data-cdmore="${c.id}" aria-label="More"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg></button>`}</div>`}).join("")}</div>`
    :`<p class="cd-empty">No comparisons yet${S.ro?".":" · tap New comparison and pick 2 videos"}</p>`);
-  cdPlace();attHydrate();const ri=m.querySelector(".cd-ren");if(ri){ri.focus();ri.select()}}
+  cdPlace();attHydrate();const ri=m.querySelector(".cd-ren");if(ri){ri.focus({preventScroll:true});ri.select()}}
 function cdPlace(){const m=document.getElementById("cmpDrop");if(!m||!cdSt)return;let b=cdSt.btn;if(!b||!b.isConnected){b=document.querySelector(`[data-cmpopen="${cdSt.tid}"]`)||document.querySelector(`[data-tkdfull="${cdSt.tid}"]`);cdSt.btn=b}
   /* v1282: drops down over the whole player + Media area of this task (from right under the title row), as drawn */
   const th=b&&b.closest&&b.closest(".tk2-thr"),area=th&&(th.querySelector(".tk2-media")||th.querySelector(".att-theater"));
@@ -4573,7 +4573,7 @@ document.addEventListener("click",async e=>{const m=e.target.closest&&e.target.c
 
 /* v1278: section ⋮ → Rename puts the cursor in the section name */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-secrenm]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
-  const k=b.dataset.secrenm;window.secRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-secname="${k}"]`);if(i){i.focus();i.select()}},60)},true);
+  const k=b.dataset.secrenm;window.secRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-secname="${k}"]`);if(i){i.focus({preventScroll:true});i.select()}},60)},true);
 /* v1281: tap a section header to collapse / expand it; renaming ends when the name field loses focus */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sectog]");if(!b)return;e.preventDefault();e.stopPropagation();const [tid,sid]=b.dataset.sectog.split(":"),t=findTaskAny(tid);if(!t)return;
   const C=new Set(t.secClosed||[]);C.has(sid)?C.delete(sid):C.add(sid);t.secClosed=[...C];save();render()},true);
@@ -4611,7 +4611,7 @@ function cmpPlApply(){if(!window.cmpPlOn)return;
   document.querySelectorAll(".att-strip").forEach(st=>{const ad=st.querySelector("[data-secadd]"),tid=st.dataset.pctid||(ad&&ad.dataset.secadd),t=tid&&findTaskAny(tid);if(!t)return;st.dataset.pctid=tid;st.classList.add("att-cmpl");st.innerHTML=cmpPlHtml(t)});
   /* a task with no videos yet: its empty Media side shows the Comparisons panel too */
   document.querySelectorAll(".att-none-pl").forEach(el=>{const th=el.closest("[data-tkthr]"),t=th&&findTaskAny(th.dataset.tkthr);if(!t)return;el.classList.add("pc-empty");el.innerHTML=`<div class="pc-eh"><b>Comparisons</b><small>0</small><button type="button" class="att-plx" data-pcback="${t.id}" aria-label="Back to media" title="Back to media">×</button></div><p>Add 2 videos to this task, then tap + New to compare them.</p>`});
-  document.querySelectorAll("[data-cmpopen]").forEach(b=>b.classList.add("on"));const ri=document.querySelector(".pc-renin");if(ri&&document.activeElement!==ri){ri.focus();ri.select()}}
+  document.querySelectorAll("[data-cmpopen]").forEach(b=>b.classList.add("on"));const ri=document.querySelector(".pc-renin");if(ri&&document.activeElement!==ri){ri.focus({preventScroll:true});ri.select()}}
 {const _ah2=attHydrate;attHydrate=function(){try{cmpPlApply()}catch(_){}return _ah2.apply(this,arguments)}}
 const pcK=v=>{const [tid,cid]=v.split(":"),t=findTaskAny(tid);return {tid,cid,t,c:t&&(t.cmps||[]).find(x=>x.id===cid)}};
 function pcRenDone(i,keep){const {c}=pcK(i.dataset.pcrenin);if(c&&keep){const v=i.value.trim();if(v&&v!==c.name){c.name=v;save()}}window.pcRen=null;render()}
@@ -4721,7 +4721,7 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
 
 function attWarm(){document.querySelectorAll(".att-stage[data-atttid]").forEach(st=>{const tk=findTaskAny(st.dataset.atttid),A=(tk&&tk.att)||[];if(A.length<2)return;const ci=Math.max(0,A.findIndex(a=>a.id===(attSel[tk.id]||A[0].id))),n=A.length;
   [A[(ci+1)%n],A[(ci-1+n)%n]].forEach(a=>{if(a.kind==="vid")attPoster(a);else if(a.kind==="img")attURL(a);else{const im=new Image();im.src=`https://i.ytimg.com/vi/${ytId(a.url)}/hqdefault.jpg`}})})}
-function attStages(){setTimeout(attWarm,60);document.querySelectorAll(".att-strip").forEach(sp=>{const on=sp.querySelector(".att-t.on");if(!on)return;const l=on.offsetLeft-sp.offsetLeft,r=l+on.offsetWidth;if(l<sp.scrollLeft||r>sp.scrollLeft+sp.clientWidth)sp.scrollLeft=Math.max(0,l-(sp.clientWidth-on.offsetWidth)/2)});
+function attStages(){setTimeout(attWarm,60);/* no auto-scroll: picking a video never moves the Media list */
   document.querySelectorAll("[data-attstage]").forEach(st=>{const [tid,aid]=st.dataset.attstage.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);if(!a)return;
   const el=attStageEl(tid,a);if(el.parentNode!==st){st.innerHTML="";st.appendChild(el)}})}
 const findTaskAny=id=>{for(const p of data.passions||[]){const t=(p.tasks||[]).find(x=>x.id===id);if(t)return t}return null};
@@ -4886,13 +4886,13 @@ function trimUI(o){return new Promise(done=>{const max=o.max||ATT_VMAX;
 function mkTrimStrip(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX;
   const CH=d=>`<svg viewBox="0 0 10 20" width="8" height="16" aria-hidden="true"><path d="${d}" fill="none" stroke="#1a1400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   host.innerHTML=`<div class="pt-row"><div class="pt-strip"><div class="pt-frames"></div><i class="pt-sh l"></i><i class="pt-sh r"></i><div class="pt-sel"><span class="pt-h l" data-h="l">${CH("M7 3L3 10l4 7")}</span><span class="pt-h r" data-h="r">${CH("M3 3l4 7-4 7")}</span></div><i class="pt-ph"></i></div></div>
-    <div class="pt-info"><span class="pt-len"></span><span><button type="button" class="pt-txt" data-trx>Cancel</button><button type="button" class="pt-txt pt-done" data-trok>Done</button></span></div>`;
+    <div class="pt-info"><span class="pt-len"></span><span><button type="button" class="pt-txt" data-trx>${o.free?"Undo":"Cancel"}</button><button type="button" class="pt-txt pt-done" data-trok>${o.free?"Save trim":"Done"}</button></span></div>`;
   const strip=host.querySelector(".pt-strip"),sel=host.querySelector(".pt-sel"),shL=host.querySelector(".pt-sh.l"),shR=host.querySelector(".pt-sh.r"),ph=host.querySelector(".pt-ph"),len=host.querySelector(".pt-len");
   let dur=v.duration||0,t0=0,t1=0,drag=null,alive=true;const HW=18;
   const X=t=>HW+(strip.clientWidth-2*HW)*(t/dur),T=x=>Math.max(0,Math.min(dur,(x-HW)/(strip.clientWidth-2*HW)*dur));
   const paint=()=>{if(!dur)return;const a=X(t0)-HW,b=X(t1)+HW;sel.style.left=a+"px";sel.style.width=(b-a)+"px";shL.style.width=Math.max(0,a+HW)+"px";shR.style.left=(b-HW)+"px";len.textContent=attMS(t0)+" – "+attMS(t1)+" · "+(t1-t0).toFixed(1).replace(/\.0$/,"")+"s"};
   const head=()=>{if(!alive)return;if(dur)ph.style.left=X(v.currentTime)+"px";requestAnimationFrame(head)};
-  const loop=()=>{if(!dur||drag)return;if(v.currentTime>=t1-0.03||v.currentTime<t0-0.3)v.currentTime=t0};v.addEventListener("timeupdate",loop);
+  const loop=()=>{if(o.free||!dur||drag)return;if(v.currentTime>=t1-0.03||v.currentTime<t0-0.3)v.currentTime=t0};v.addEventListener("timeupdate",loop);
   const start=()=>{dur=v.duration;t0=Math.min(o.t0||0,dur);t1=o.t1!=null?Math.min(o.t1,dur):Math.min(dur,t0+max);paint();head();
     const box=host.querySelector(".pt-frames"),n=Math.max(6,Math.round(strip.clientWidth/30)),fv=document.createElement("video");fv.muted=true;fv.playsInline=true;fv.setAttribute("playsinline","");fv.preload="auto";
     fv.innerHTML=`<source src="${o.url}" type="${o.type||"video/mp4"}">`;const cv=[];for(let i=0;i<n;i++){const c=document.createElement("canvas");c.height=80;box.appendChild(c);cv.push(c)}let i=0;
@@ -4901,11 +4901,11 @@ function mkTrimStrip(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX;
     fv.addEventListener("loadeddata",next,{once:true});fv.load()};
   if(dur)start();else v.addEventListener("loadedmetadata",start,{once:true});
   strip.addEventListener("pointerdown",e=>{if(!dur)return;e.preventDefault();const h=e.target.closest(".pt-h"),r=strip.getBoundingClientRect(),x=e.clientX-r.left;v.pause();
-    drag={k:h?h.dataset.h:(e.target.closest(".pt-sel")?"m":"s"),x0:x,a:t0,b:t1};try{strip.setPointerCapture(e.pointerId)}catch(_){}if(drag.k==="s")v.currentTime=Math.max(t0,Math.min(t1,T(x)))});
+    drag={k:h?h.dataset.h:(e.target.closest(".pt-sel")?"m":"s"),x0:x,a:t0,b:t1};try{strip.setPointerCapture(e.pointerId)}catch(_){}if(drag.k==="s")v.currentTime=o.free?T(x):Math.max(t0,Math.min(t1,T(x)))});
   strip.addEventListener("pointermove",e=>{if(!drag)return;const r=strip.getBoundingClientRect(),x=e.clientX-r.left,t=T(x);
     if(drag.k==="l"){t0=Math.max(0,Math.min(t,t1-0.5));v.currentTime=t0}else if(drag.k==="r"){t1=Math.min(dur,Math.max(t,t0+0.5));v.currentTime=t1}
-    else if(drag.k==="m"){const L=drag.b-drag.a;t0=Math.max(0,Math.min(dur-L,drag.a+T(x)-T(drag.x0)));t1=t0+L;v.currentTime=t0}else v.currentTime=Math.max(t0,Math.min(t1,t));paint()});
-  const up=()=>{if(!drag)return;const k=drag.k;drag=null;if(k!=="s")v.currentTime=t0};strip.addEventListener("pointerup",up);strip.addEventListener("pointercancel",up);
+    else if(drag.k==="m"){const L=drag.b-drag.a;t0=Math.max(0,Math.min(dur-L,drag.a+T(x)-T(drag.x0)));t1=t0+L;v.currentTime=t0}else v.currentTime=o.free?t:Math.max(t0,Math.min(t1,t));paint()});
+  const up=()=>{if(!drag)return;const k=drag.k;drag=null;if(k!=="s"&&!o.free)v.currentTime=t0};strip.addEventListener("pointerup",up);strip.addEventListener("pointercancel",up);
   const fin=r=>{alive=false;v.removeEventListener("timeupdate",loop);host.innerHTML="";o.done(r)};
   host.querySelector("[data-trx]").onclick=e=>{e.stopPropagation();fin(null)};
   host.querySelector("[data-trok]").onclick=e=>{e.stopPropagation();fin(dur?(t0<=0.05&&t1>=dur-0.05?"all":[+t0.toFixed(1),+t1.toFixed(1)]):null)}}
@@ -5014,11 +5014,11 @@ document.addEventListener("submit",e=>{const f=e.target;if(!f.dataset||!f.datase
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attlink],[data-attdel],[data-attview],[data-attclose],[data-attpick],[data-attsel],[data-attrep],[data-atttrim]");
   if(!b){if(attView&&e.target.id==="attViewer"){attView=null;attHydrate()}return}
   e.preventDefault();e.stopPropagation();
-  if(b.dataset.attlink){attRepl=null;attLinkFor=attLinkFor===b.dataset.attlink?null:b.dataset.attlink;render();if(attLinkFor)setTimeout(()=>{const i=document.getElementById("attUrl");i&&i.focus()},30);return}
+  if(b.dataset.attlink){attRepl=null;attLinkFor=attLinkFor===b.dataset.attlink?null:b.dataset.attlink;render();if(attLinkFor)setTimeout(()=>{const i=document.getElementById("attUrl");i&&i.focus({preventScroll:true})},30);return}
   if(b.dataset.attpick){attRepl=null;attPickFor=b.dataset.attpick;attPickAt=Date.now();const i=attPicker();i.accept=b.dataset.attacc||"image/*,video/*";i.multiple=/image/.test(i.accept);i.click();return}
   if(b.dataset.atttrim){const [tid,aid]=b.dataset.atttrim.split(":");document.querySelectorAll(".att-stage video").forEach(v=>v.pause());attTrimEdit(tid,aid);return}
   if(b.dataset.attrep){const [tid,aid]=b.dataset.attrep.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);if(!a)return;attRepl={tid,aid};
-    if(a.kind==="yt"){attLinkFor=tid;render();setTimeout(()=>{const i=document.getElementById("attUrl");i&&i.focus()},30);return}
+    if(a.kind==="yt"){attLinkFor=tid;render();setTimeout(()=>{const i=document.getElementById("attUrl");i&&i.focus({preventScroll:true})},30);return}
     attPickFor=tid;attPickAt=Date.now();const i=attPicker();i.accept="image/*,video/*";i.multiple=false;i.click();return}
   if(b.dataset.attsel){const [tid,aid]=b.dataset.attsel.split(":");if(attSel[tid]!==aid){document.querySelectorAll(`[data-attstage^="${tid}:"] video`).forEach(v=>v.pause());attSel[tid]=aid;render()}return}
   if(b.dataset.attview){document.querySelectorAll(".att-stage video").forEach(v=>v.pause());attView=b.dataset.attview;attHydrate();return}
@@ -5261,12 +5261,18 @@ document.addEventListener("click",e=>{const T=e.target.closest&&e.target.closest
 function attOrigView(a,tid){const old=document.getElementById("attOrig");if(old)old.remove();const o=document.createElement("div");o.id="attOrig";o.className="att-orig";
   const f=x=>typeof attMS==="function"?attMS(x):Math.round(x)+"s";
   const t=tid?findTaskAny(tid):null,L=a.combo?a.combo.map(id=>(t&&t.att||[]).find(x=>x.id===id)||attFind(id)).filter(Boolean):[a];
-  o.innerHTML=`<div class="att-orig-in"><div class="att-orig-h"><b>${a.combo?"Original clips — before trimming":"Original — before trimming"}</b><button type="button" class="att-orig-x" aria-label="Close">×</button></div>${L.length>1?`<div class="att-orig-tabs">${L.map((c,k)=>`<button type="button" data-k="${k}"><b>Clip ${k+1}</b><small>${esc(c.name||"Video")}${c.made||c.at?" · "+attMadeTxt(c):""}</small></button>`).join("")}</div>`:""}<video controls playsinline preload="metadata"></video><div class="att-orig-f"><span class="att-orig-n"></span><span class="att-orig-i">Loading…</span></div></div>`;
+  o.innerHTML=`<div class="att-orig-in"><div class="att-orig-h"><b>${a.combo?"Original clips — before trimming":"Original — before trimming"}</b><button type="button" class="att-orig-x" aria-label="Close">×</button></div>${L.length>1?`<div class="att-orig-tabs">${L.map((c,k)=>`<button type="button" data-k="${k}"><b>Clip ${k+1}</b><small>${esc(c.name||"Video")}${c.made||c.at?" · "+attMadeTxt(c):""}</small></button>`).join("")}</div>`:""}<video controls playsinline preload="metadata"></video><div class="att-orig-tr"></div><div class="att-orig-f"><span class="att-orig-n"></span><span class="att-orig-i">Loading…</span></div></div>`;
   document.body.appendChild(o);const v=o.querySelector("video"),inf=o.querySelector(".att-orig-i"),nm=o.querySelector(".att-orig-n");
   const close=()=>{try{v.pause()}catch(_){}v.removeAttribute("src");v.load();o.remove()};
   o.querySelector(".att-orig-x").addEventListener("click",close);o.addEventListener("click",e=>{if(e.target===o)close()});
   const show=k=>{const c=L[k];o.querySelectorAll(".att-orig-tabs button").forEach((b,q)=>b.classList.toggle("on",q===k));nm.textContent=c.name||"Video";inf.textContent="Loading…";
-    attURL(c).then(u=>{if(!u){inf.textContent="The original file isn't on this device.";return}v.src=u;v.addEventListener("loadedmetadata",()=>{const d=v.duration||0,t0=c.t0||0,t1=c.t1!=null?Math.min(c.t1,d||c.t1):d,tr=c.t1!=null||t0>0;inf.textContent="Full length "+f(d)+(tr?" · kept part "+f(t0)+" – "+f(t1):" · not trimmed")+(c.made?" · filmed "+attMadeTxt(c):"")},{once:true});const pl=v.play();pl&&pl.catch(()=>{})})};
+    attURL(c).then(u=>{if(!u){inf.textContent="The original file isn't on this device.";return}v.src=u;v.addEventListener("loadedmetadata",()=>{const d=v.duration||0,host=o.querySelector(".att-orig-tr");
+      const info=()=>{const t0=c.t0||0,t1=c.t1!=null?Math.min(c.t1,d||c.t1):d,tr=c.t1!=null||t0>0;inf.textContent="Full length "+f(d)+(tr?" · kept part "+f(t0)+" – "+f(t1):" · not trimmed")+(c.made?" · filmed "+attMadeTxt(c):"")};info();
+      /* the yellow frame marks the part you kept; drag its ends to keep more or less, then Save trim */
+      const mount=()=>mkTrimStrip({host,v,url:u,type:c.type,t0:c.t0||0,t1:c.t1!=null?Math.min(c.t1,d):d,free:true,done:r=>{if(r){if(r==="all"){delete c.t0;delete c.t1}else{c.t0=r[0];c.t1=r[1]}
+          [...attStageEls.keys()].forEach(q=>{if(q.endsWith(":"+c.id))attStageEls.delete(q)});
+          if(t)(t.att||[]).forEach(x=>{if(x.combo&&x.combo.includes(c.id)){const P=x.combo.map(i=>(t.att||[]).find(y=>y.id===i)).filter(Boolean),ds=P.map(y=>typeof tkEff==="function"?tkEff(y):null);if(ds.every(q=>q!=null))x.dur=Math.round(ds.reduce((q,y)=>q+y,0)*10)/10;[...attStageEls.keys()].forEach(q=>{if(q.endsWith(":"+x.id))attStageEls.delete(q)})}});
+          save();render();info();toast("Trim saved")}mount()}});mount()},{once:true});const pl=v.play();pl&&pl.catch(()=>{})})};
   o.querySelectorAll(".att-orig-tabs button").forEach(b=>b.addEventListener("click",()=>show(+b.dataset.k)));show(0);
 }
 /* a clip with the same name and size already in this task is probably a duplicate */
@@ -6462,7 +6468,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1332",APPT="Dec 1, 9:10 PM";   /* APPT: when this update was made */
+const APPV="1333",APPT="Dec 1, 6:42 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

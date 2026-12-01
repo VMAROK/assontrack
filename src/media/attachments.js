@@ -62,7 +62,7 @@ function cmpGalR(){let g=document.getElementById("cmpGal");if(!cmpGalSt){if(g)g.
   }else{body=(S.ro?"":`<button type="button" class="btn cg-new" data-cgnew>+ New comparison</button>`)+(C.length?`<div class="cg-list">${C.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(c=>{const L=attFind(c.L&&c.L.src),R=attFind(c.R&&c.R.src);
       return `<div class="cg-card" data-cgopen="${c.id}" role="button" tabindex="0"><div class="cg-pair">${cgThumb(L)}${cgThumb(R)}</div><div class="cg-meta">${S.ren===c.id?`<input class="cg-ren" data-cgren="${c.id}" value="${esc(c.name||"")}" aria-label="Name">`:`<b>${esc(c.name||"Comparison")}</b>`}<small>${new Date(c.at||Date.now()).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}${(c.L&&c.L.t1!=null)||(c.R&&c.R.t1!=null)?" · trimmed":""}</small></div>${S.ro?"":`<button type="button" class="cg-more" data-cgmore="${c.id}" aria-label="More"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg></button>`}</div>`}).join("")}</div>`:`<p class="cg-empty">No comparisons yet.${S.ro?"":" Tap New comparison and pick 2 videos from your playlist."}</p>`)}
   g.innerHTML=`<div class="cg-box"><div class="cg-h"><b>${S.pick?"New comparison":"Comparisons"}</b><small>${esc(t.title||"")}</small><button type="button" class="cg-x" data-cgclose aria-label="Close">×</button></div><div class="cg-body">${body}</div>${S.pick?`<div class="cg-foot"><button type="button" class="att-b" data-cgcancel>Cancel</button><button type="button" class="btn" data-cggo ${S.pick.length<2?"disabled":""}>Compare</button></div>`:""}</div>`;
-  attHydrate();const ri=g.querySelector(".cg-ren");if(ri){ri.focus();ri.select()}}
+  attHydrate();const ri=g.querySelector(".cg-ren");if(ri){ri.focus({preventScroll:true});ri.select()}}
 function cgRenDone(inp,keep){const t=cmpGalSt&&findTaskAny(cmpGalSt.tid),c=t&&(t.cmps||[]).find(x=>x.id===inp.dataset.cgren);if(c&&keep){const v=inp.value.trim();if(v&&v!==c.name){c.name=v;save()}}cmpGalSt.ren=null;cmpGalR()}
 document.addEventListener("keydown",e=>{const i=e.target.closest&&e.target.closest(".cg-ren");if(!i)return;if(e.key==="Enter"){e.preventDefault();cgRenDone(i,true)}else if(e.key==="Escape")cgRenDone(i,false)});
 document.addEventListener("focusout",e=>{const i=e.target.closest&&e.target.closest(".cg-ren");if(i&&cmpGalSt&&cmpGalSt.ren)setTimeout(()=>{if(cmpGalSt&&cmpGalSt.ren===i.dataset.cgren)cgRenDone(i,true)},0)});
@@ -142,7 +142,7 @@ function cdR(){if(!cdSt)return;const S=cdSt,t=findTaskAny(S.tid);if(!t){cdClose(
    +(C.length?`<div class="cd-list">${C.map(c=>{const L=attFind(c.L&&c.L.src),R=attFind(c.R&&c.R.src),tr=(c.L&&c.L.t1!=null)||(c.R&&c.R.t1!=null);
       return `<div class="cd-row${attCmp&&attCmp.cid===c.id?" cur":""}"><button type="button" class="cd-open" data-cdopen="${c.id}" role="menuitem"><span class="cd-pair">${th(L)}${th(R)}</span><span class="cd-t">${S.ren===c.id?`<input class="cd-ren" data-cdren="${c.id}" value="${esc(c.name||"")}" aria-label="Name">`:`<b>${esc(c.name||"Comparison")}</b>`}<small>${new Date(c.at||Date.now()).toLocaleDateString(undefined,{month:"short",day:"numeric"})}${tr?" · trimmed":""}</small></span></button>${S.ro?"":`<button type="button" class="cd-more" data-cdmore="${c.id}" aria-label="More"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg></button>`}</div>`}).join("")}</div>`
    :`<p class="cd-empty">No comparisons yet${S.ro?".":" · tap New comparison and pick 2 videos"}</p>`);
-  cdPlace();attHydrate();const ri=m.querySelector(".cd-ren");if(ri){ri.focus();ri.select()}}
+  cdPlace();attHydrate();const ri=m.querySelector(".cd-ren");if(ri){ri.focus({preventScroll:true});ri.select()}}
 function cdPlace(){const m=document.getElementById("cmpDrop");if(!m||!cdSt)return;let b=cdSt.btn;if(!b||!b.isConnected){b=document.querySelector(`[data-cmpopen="${cdSt.tid}"]`)||document.querySelector(`[data-tkdfull="${cdSt.tid}"]`);cdSt.btn=b}
   /* v1282: drops down over the whole player + Media area of this task (from right under the title row), as drawn */
   const th=b&&b.closest&&b.closest(".tk2-thr"),area=th&&(th.querySelector(".tk2-media")||th.querySelector(".att-theater"));
@@ -170,7 +170,7 @@ document.addEventListener("click",async e=>{const m=e.target.closest&&e.target.c
 
 /* v1278: section ⋮ → Rename puts the cursor in the section name */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-secrenm]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
-  const k=b.dataset.secrenm;window.secRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-secname="${k}"]`);if(i){i.focus();i.select()}},60)},true);
+  const k=b.dataset.secrenm;window.secRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-secname="${k}"]`);if(i){i.focus({preventScroll:true});i.select()}},60)},true);
 /* v1281: tap a section header to collapse / expand it; renaming ends when the name field loses focus */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sectog]");if(!b)return;e.preventDefault();e.stopPropagation();const [tid,sid]=b.dataset.sectog.split(":"),t=findTaskAny(tid);if(!t)return;
   const C=new Set(t.secClosed||[]);C.has(sid)?C.delete(sid):C.add(sid);t.secClosed=[...C];save();render()},true);
@@ -208,7 +208,7 @@ function cmpPlApply(){if(!window.cmpPlOn)return;
   document.querySelectorAll(".att-strip").forEach(st=>{const ad=st.querySelector("[data-secadd]"),tid=st.dataset.pctid||(ad&&ad.dataset.secadd),t=tid&&findTaskAny(tid);if(!t)return;st.dataset.pctid=tid;st.classList.add("att-cmpl");st.innerHTML=cmpPlHtml(t)});
   /* a task with no videos yet: its empty Media side shows the Comparisons panel too */
   document.querySelectorAll(".att-none-pl").forEach(el=>{const th=el.closest("[data-tkthr]"),t=th&&findTaskAny(th.dataset.tkthr);if(!t)return;el.classList.add("pc-empty");el.innerHTML=`<div class="pc-eh"><b>Comparisons</b><small>0</small><button type="button" class="att-plx" data-pcback="${t.id}" aria-label="Back to media" title="Back to media">×</button></div><p>Add 2 videos to this task, then tap + New to compare them.</p>`});
-  document.querySelectorAll("[data-cmpopen]").forEach(b=>b.classList.add("on"));const ri=document.querySelector(".pc-renin");if(ri&&document.activeElement!==ri){ri.focus();ri.select()}}
+  document.querySelectorAll("[data-cmpopen]").forEach(b=>b.classList.add("on"));const ri=document.querySelector(".pc-renin");if(ri&&document.activeElement!==ri){ri.focus({preventScroll:true});ri.select()}}
 {const _ah2=attHydrate;attHydrate=function(){try{cmpPlApply()}catch(_){}return _ah2.apply(this,arguments)}}
 const pcK=v=>{const [tid,cid]=v.split(":"),t=findTaskAny(tid);return {tid,cid,t,c:t&&(t.cmps||[]).find(x=>x.id===cid)}};
 function pcRenDone(i,keep){const {c}=pcK(i.dataset.pcrenin);if(c&&keep){const v=i.value.trim();if(v&&v!==c.name){c.name=v;save()}}window.pcRen=null;render()}
@@ -318,7 +318,7 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
 
 function attWarm(){document.querySelectorAll(".att-stage[data-atttid]").forEach(st=>{const tk=findTaskAny(st.dataset.atttid),A=(tk&&tk.att)||[];if(A.length<2)return;const ci=Math.max(0,A.findIndex(a=>a.id===(attSel[tk.id]||A[0].id))),n=A.length;
   [A[(ci+1)%n],A[(ci-1+n)%n]].forEach(a=>{if(a.kind==="vid")attPoster(a);else if(a.kind==="img")attURL(a);else{const im=new Image();im.src=`https://i.ytimg.com/vi/${ytId(a.url)}/hqdefault.jpg`}})})}
-function attStages(){setTimeout(attWarm,60);document.querySelectorAll(".att-strip").forEach(sp=>{const on=sp.querySelector(".att-t.on");if(!on)return;const l=on.offsetLeft-sp.offsetLeft,r=l+on.offsetWidth;if(l<sp.scrollLeft||r>sp.scrollLeft+sp.clientWidth)sp.scrollLeft=Math.max(0,l-(sp.clientWidth-on.offsetWidth)/2)});
+function attStages(){setTimeout(attWarm,60);/* no auto-scroll: picking a video never moves the Media list */
   document.querySelectorAll("[data-attstage]").forEach(st=>{const [tid,aid]=st.dataset.attstage.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);if(!a)return;
   const el=attStageEl(tid,a);if(el.parentNode!==st){st.innerHTML="";st.appendChild(el)}})}
 const findTaskAny=id=>{for(const p of data.passions||[]){const t=(p.tasks||[]).find(x=>x.id===id);if(t)return t}return null};
