@@ -6426,7 +6426,6 @@ html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view
 html.tpl-midnight:not(.phone) aside .sp-brand.sp-brand{margin-top:calc(env(safe-area-inset-top,0px) + 8px)}
 html.tpl-midnight:not(.phone) aside{padding-top:max(0px,env(safe-area-inset-top,0px))}
 /* v1304: side panel edge to edge with the column on iPad too (tablet rules were out-weighing it) */
-html.tablet.tablet.tablet:not(.phone):not(.nav-mini) body .shell.shell{grid-template-columns:213.4px minmax(0,1fr)!important}
 html.tablet.tablet.tablet:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"]{padding-left:0!important;margin-left:0!important}
 html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop,html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop>.pg-fig,html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop>.pleft{margin-left:0!important;padding-left:0!important}
 /* v1305: weekly schedule gets its full height (it was squashed to the figure's row) */
