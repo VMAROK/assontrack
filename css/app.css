@@ -6560,3 +6560,8 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#vie
 .att-t.cmb-no{opacity:.4}
 .att-cmbbar{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
 .att-cmbbar .att-secadd{background:#5b8cff;color:#fff;border-color:#5b8cff}.att-cmbbar .att-secadd[disabled]{opacity:.45}
+/* v1324: phone — Media header (title, count, + Section, ×) fits the narrow playlist column */
+html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h{flex-wrap:nowrap!important;gap:6px!important;min-width:0;padding-left:8px!important;padding-right:6px!important}
+html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h small{display:none!important}
+html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h .att-secadd{font-size:13px!important;padding:0 8px!important;white-space:nowrap;flex:0 1 auto;min-width:0}
+html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h b{flex:0 0 auto}
