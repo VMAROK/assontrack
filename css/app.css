@@ -6438,3 +6438,7 @@ html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pg-right .psched{display:block!important;height:auto!important;flex:none!important;contain:none!important}
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .psched .week{height:auto!important;min-height:200px!important;overflow:visible!important}
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .psched .wday{min-height:200px!important;height:auto!important}
+/* v1308: the MY PASSIONS list was being squeezed by the iPad's short screen — it keeps its full length (scrolls only after ~10 rows) */
+html.tpl-midnight:not(.phone) body .shell aside .side-pass{flex:0 0 auto!important;min-height:0!important}
+html.tpl-midnight:not(.phone) body .shell aside .side-pass .sp-l{flex:0 0 auto!important;height:auto!important;min-height:min-content!important;max-height:340px!important}
+html.tpl-midnight:not(.phone) body .shell aside{overflow-y:auto!important}
