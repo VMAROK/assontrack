@@ -406,7 +406,7 @@ function taskView(d,p){
 /* v1323: combine videos — pick 2+ clips, they become one item that plays them in order and keeps every date */
 window.attCmb=null;
 document.addEventListener("click",e=>{const T=e.target.closest&&e.target.closest("[data-attorig],[data-attcmb],[data-atttrans],[data-attsplit],[data-attcmbgo],[data-attcmbno],[data-attsel]");if(!T)return;
-  if(T.dataset.attorig){e.preventDefault();e.stopPropagation();const [tid,aid]=T.dataset.attorig.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);if(a)attOrigView(a);return}
+  if(T.dataset.attorig){e.preventDefault();e.stopPropagation();const [tid,aid]=T.dataset.attorig.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);if(a)attOrigView(a,tid);return}
   if(T.dataset.attcmb){e.preventDefault();e.stopPropagation();const [tid,aid]=T.dataset.attcmb.split(":");window.attCmb={tid,ids:[aid]};toast("Tap the other clips to combine, then Combine");render();return}
   if(T.dataset.atttrans){e.preventDefault();e.stopPropagation();const [tid,aid]=T.dataset.atttrans.split(":"),t=findTaskAny(tid),c=t&&(t.att||[]).find(x=>x.id===aid);if(!c)return;const O=["cut","fade","black"];c.trans=O[(O.indexOf(c.trans||"fade")+1)%3];save();render();toast("Transition: "+({cut:"Cut",fade:"Fade",black:"Dip to black"})[c.trans]);return}
   if(T.dataset.attcmbno){e.preventDefault();e.stopPropagation();window.attCmb=null;render();return}
@@ -420,13 +420,16 @@ document.addEventListener("click",e=>{const T=e.target.closest&&e.target.closest
     const i=attCmb.ids.indexOf(aid);if(i>=0)attCmb.ids.splice(i,1);else attCmb.ids.push(aid);render()}},true);
 
 /* v1328: watch the original, untrimmed file (the trim only marks a start and end, the full video is still stored) */
-function attOrigView(a){const old=document.getElementById("attOrig");if(old)old.remove();const o=document.createElement("div");o.id="attOrig";o.className="att-orig";
+function attOrigView(a,tid){const old=document.getElementById("attOrig");if(old)old.remove();const o=document.createElement("div");o.id="attOrig";o.className="att-orig";
   const f=x=>typeof attMS==="function"?attMS(x):Math.round(x)+"s";
-  o.innerHTML=`<div class="att-orig-in"><div class="att-orig-h"><b>Original — before trimming</b><button type="button" class="att-orig-x" aria-label="Close">×</button></div><video controls playsinline preload="metadata"></video><div class="att-orig-f"><span class="att-orig-n">${esc(a.name||"Video")}</span><span class="att-orig-i">Loading…</span></div></div>`;
-  document.body.appendChild(o);const v=o.querySelector("video"),inf=o.querySelector(".att-orig-i");
+  const t=tid?findTaskAny(tid):null,L=a.combo?a.combo.map(id=>(t&&t.att||[]).find(x=>x.id===id)||attFind(id)).filter(Boolean):[a];
+  o.innerHTML=`<div class="att-orig-in"><div class="att-orig-h"><b>${a.combo?"Original clips — before trimming":"Original — before trimming"}</b><button type="button" class="att-orig-x" aria-label="Close">×</button></div>${L.length>1?`<div class="att-orig-tabs">${L.map((c,k)=>`<button type="button" data-k="${k}"><b>Clip ${k+1}</b><small>${esc(c.name||"Video")}${c.made||c.at?" · "+attMadeTxt(c):""}</small></button>`).join("")}</div>`:""}<video controls playsinline preload="metadata"></video><div class="att-orig-f"><span class="att-orig-n"></span><span class="att-orig-i">Loading…</span></div></div>`;
+  document.body.appendChild(o);const v=o.querySelector("video"),inf=o.querySelector(".att-orig-i"),nm=o.querySelector(".att-orig-n");
   const close=()=>{try{v.pause()}catch(_){}v.removeAttribute("src");v.load();o.remove()};
   o.querySelector(".att-orig-x").addEventListener("click",close);o.addEventListener("click",e=>{if(e.target===o)close()});
-  attURL(a).then(u=>{if(!u){inf.textContent="The original file isn't on this device.";return}v.src=u;v.addEventListener("loadedmetadata",()=>{const d=v.duration||0,t0=a.t0||0,t1=a.t1!=null?Math.min(a.t1,d||a.t1):d;inf.textContent="Full length "+f(d)+" · kept part "+f(t0)+" – "+f(t1)+(a.made?" · filmed "+attMadeTxt(a):"")},{once:true});const pl=v.play();pl&&pl.catch(()=>{})});
+  const show=k=>{const c=L[k];o.querySelectorAll(".att-orig-tabs button").forEach((b,q)=>b.classList.toggle("on",q===k));nm.textContent=c.name||"Video";inf.textContent="Loading…";
+    attURL(c).then(u=>{if(!u){inf.textContent="The original file isn't on this device.";return}v.src=u;v.addEventListener("loadedmetadata",()=>{const d=v.duration||0,t0=c.t0||0,t1=c.t1!=null?Math.min(c.t1,d||c.t1):d,tr=c.t1!=null||t0>0;inf.textContent="Full length "+f(d)+(tr?" · kept part "+f(t0)+" – "+f(t1):" · not trimmed")+(c.made?" · filmed "+attMadeTxt(c):"")},{once:true});const pl=v.play();pl&&pl.catch(()=>{})})};
+  o.querySelectorAll(".att-orig-tabs button").forEach(b=>b.addEventListener("click",()=>show(+b.dataset.k)));show(0);
 }
 /* a clip with the same name and size already in this task is probably a duplicate */
 window.attDupe=(t,f)=>(t.att||[]).find(x=>x.kind!=="yt"&&x.name&&x.name===(f.name||"")&&x.size===f.size);

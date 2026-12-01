@@ -6590,3 +6590,7 @@ html body>.fmenu button{position:static!important;inset:auto!important;top:auto!
 html body>.fmenu button:hover{background:rgba(255,255,255,.08)!important}
 html body>.fmenu button.del{color:#ff6b7a}html body>.fmenu button.del:hover{background:rgba(255,107,122,.12)!important}
 html.tpl-light body>.fmenu button{color:#1d1840}
+.att-orig-tabs{display:flex;gap:8px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none}.att-orig-tabs::-webkit-scrollbar{display:none}
+.att-orig-tabs button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#fff;cursor:pointer;text-align:left}
+.att-orig-tabs button b{font-size:13px}.att-orig-tabs button small{font-size:11.5px;color:#9aa6c4}
+.att-orig-tabs button.on{background:#5b8cff;border-color:#5b8cff}.att-orig-tabs button.on small{color:#e6edff}
