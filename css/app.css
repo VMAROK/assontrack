@@ -2945,7 +2945,7 @@ html:not(.phone) body #view#view[data-tab="fuel"]>.panel.bmi-fuel{max-width:980p
 /* iPad landscape: tabs on the left side (bottom bar stays for portrait). The ‹ at the top of the side bar slides it in to icons only, › slides it back out. */
 .navtog{display:none}
 @media (orientation:landscape){
-html.tablet.tablet .shell{grid-template-columns:168px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;transition:grid-template-columns .3s cubic-bezier(.25,.8,.3,1)}
+html.tablet.tablet .shell{grid-template-columns:236px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;transition:grid-template-columns .3s cubic-bezier(.25,.8,.3,1)}
 html.tablet.tablet.nav-mini .shell{grid-template-columns:64px minmax(0,1fr)!important}
 html.tablet.tablet .topbar{grid-column:1/-1!important;grid-row:1!important}
 html.tablet.tablet #view{grid-column:2!important;grid-row:2!important}
