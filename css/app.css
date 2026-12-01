@@ -6423,3 +6423,5 @@ html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view
 
 /* the month calendar stays as it was; only the progress bar above it is gone */
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcal .pc-top{display:none!important}
+html.tpl-midnight:not(.phone) aside .sp-brand.sp-brand{margin-top:calc(env(safe-area-inset-top,0px) + 8px)}
+html.tpl-midnight:not(.phone) aside{padding-top:max(0px,env(safe-area-inset-top,0px))}
