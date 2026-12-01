@@ -6324,3 +6324,10 @@ html.nav-mini aside .side-pass,html.phone aside .side-pass{display:none!importan
 html.tpl-light aside .side-pass .sp-r{color:#2a2550}
 aside .side-pass{order:998!important}
 aside .side-foot{order:999!important}
+/* v1293: hologram + passions column exactly as wide as the mockup (330px) */
+html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid{grid-template-columns:352px minmax(0,1fr)!important}/* 330 of 1106 in the mockup */
+/* v1293: side panel exactly as wide as the mockup (200px) */
+html:not(.phone):not(.nav-mini) body .shell{grid-template-columns:213.4px minmax(0,1fr)!important}/* 200 of 1106 in the mockup, in the app's 1180-wide units */
+html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pleft,html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.holopanel{width:352px!important;max-width:352px!important;justify-self:stretch}
+/* v1293: the hologram column starts right at the side panel's edge, like the mockup */
+html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"]{padding-left:0!important}
