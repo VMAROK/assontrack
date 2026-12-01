@@ -6585,3 +6585,8 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .at
 .att-orig-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}
 .att-orig video{width:100%;max-height:68vh;background:#000;display:block}
 .att-orig-f{display:flex;flex-direction:column;gap:2px;padding:10px 14px 14px;font-size:13px}.att-orig-n{font-weight:600}.att-orig-i{color:#9aa6c4}
+/* v1329: the stage ⋮ menu (Replace / Trim / Full screen) is cloned into the page-level menu and kept its overlay-button positioning, so the rows piled on top of each other */
+html body>.fmenu button{position:static!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:38px!important;margin:0!important;z-index:auto!important;border-radius:8px!important;border:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;color:#e8ecf6;flex:none}
+html body>.fmenu button:hover{background:rgba(255,255,255,.08)!important}
+html body>.fmenu button.del{color:#ff6b7a}html body>.fmenu button.del:hover{background:rgba(255,107,122,.12)!important}
+html.tpl-light body>.fmenu button{color:#1d1840}
