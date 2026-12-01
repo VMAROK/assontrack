@@ -1,0 +1,183 @@
+
+/* ===== Passions → Tasks / Projects (redesign) =====
+   Tasks = the action list for the picked passion: standalone and project tasks together, grouped by urgency.
+   Text-only tasks open inline (note, reminder, due, plan, timer, mark done). Tasks with media open in a wide theater.
+   Projects = a project / sub-project tree on the left, progress and tasks on the right.
+   Both tabs open the same task record. Old views (taskView / projView) are kept above. */
+let tkSel=null,tkOrg="status",pjSel=null,pjRT="progress",pjTL="open";const pjFold=new Set(),tkGrpOpen=new Set();
+const WK=()=>weekKey(today());
+const tkMedia=t=>(t.att||[]).length>0;
+const tkPlanned=t=>!!t.wk&&t.wk===WK();
+function tkBucket(t){if(t.doneAt)return "done";if(t.remOnly)return "rem";const n=Date.now();if(t.due&&n>t.due)return "overdue";if(taskRunning(t)||(t.runs||[]).length)return "prog";
+  if(t.due&&ymd(new Date(t.due))===today())return "today";if(t.due||(t.startOn&&t.startOn>today()))return "up";return "todo"}
+const TKG=[["todo","To do"],["overdue","Overdue"],["prog","In progress"],["today","Today"],["up","Upcoming"],["rem","Reminders"],["done","Completed"]];   /* To do first (was after Upcoming) */
+/* the three measures, kept apart:
+   project bar  = done / all tasks in the project tree (backlog and sub-projects included)   → prjStats
+   passion week = done / tasks planned for this passion this week                            → wkStats
+   dashboard    = weighted average of passions that have a plan this week (Priority ×3, Moderate ×2, Bonus ×1) → commitWeekly
+   reminder-only items count in none of them */
+function wkStats(p){const P=(p.tasks||[]).filter(t=>!t.remOnly&&tkPlanned(t)),done=P.filter(t=>t.doneAt).length;return {done,total:P.length,pct:P.length?done/P.length:null}}
+function commitWeekly(){const W={Priority:3,Moderate:2,Bonus:1};let sw=0,ss=0;(data.passions||[]).forEach(p=>{const s=wkStats(p);if(s.pct==null)return;const w=W[p.lvl]||1;sw+=w;ss+=w*s.pct});return sw?ss/sw:null}
+const prjParts=t=>{const pj=t.proj&&prjById(t.proj);if(!pj)return [];return prjChain(pj).map(q=>q.title)};
+const dtLocal=ms=>{const x=new Date(ms);return new Date(ms-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const remTxt=ms=>{const ds=ymd(new Date(ms)),tm=new Date(Date.now()+864e5);return (ds===today()?"Today":ds===ymd(tm)?"Tomorrow":fmtDate(ds))+" · "+clock(ms)};
+const I2={
+  circ:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/></svg>',
+  prog:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" stroke="rgba(255,255,255,.18)"/><path d="M12 3.5a8.5 8.5 0 1 1-8.1 5.9" stroke="var(--pacc)"/></svg>',
+  done:'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="#3ddc84"/><path d="M7.5 12.3l3 3 6-6.4" fill="none" stroke="#06140b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  over:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ff6b78" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5M12 15.8v.4" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  clk:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2.5h4"/></svg>',
+  fold:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  cmp:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4.5" width="8" height="15" rx="1.5"/><rect x="13" y="4.5" width="8" height="15" rx="1.5"/></svg>',
+  play:'<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg>',
+  check:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  undo:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  dup:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>',
+  del:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  sub:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M12 11v6M9 14h6"/></svg>',
+  x:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+
+/* timer + start/pause, the same buttons the old cards used */
+function tk2Timer(p,t){if(t.remOnly)return "";const st=taskState(t),run=st==="running",ms=taskMs(t);
+  const btn=t.doneAt?"":st==="planned"?`<span class="tk2-wait">Starts ${fmtDate(t.startOn)}</span>`:run?`<button type="button" class="tk2-btn" data-tkpause="${t.id}">${I2.pause}<span>Pause</span></button>`:`<button type="button" class="tk2-btn acc" data-tkstart="${t.id}">${I2.play}<span>${(t.runs||[]).length?"Resume timer":"Start timer"}</span></button>`;
+  return `<span class="tk2-clk">${I2.clk}<b ${run?`data-timer="${p.id}:${t.id}"`:""}>${t.untimed&&!ms&&!run?"Not timed":fmtClock(ms)}</b></span>${btn}`}
+function tk2Menu(t){return `<span class="tk2-more"><button type="button" class="tk2-ic tk2-dots" data-tk2more aria-haspopup="menu" aria-expanded="false" aria-label="More" title="More"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><div class="tk2-menu" role="menu">${t.doneAt?"":`<button type="button" role="menuitem" data-rn="task:${t.id}">${I2.pen}<span>Edit</span></button>`}<button type="button" role="menuitem" data-tkdup="${t.id}">${I2.dup}<span>Duplicate</span></button><button type="button" role="menuitem" class="del" data-tkdel="${t.id}">${I2.del}<span>Delete</span></button></div></span>`}/* v1246: task header ⋯ menu */
+/* v1251: task notes are a comment feed — post notes like YouTube comments, *bold* with asterisks or the B button, edit or delete each one */
+const tnDraft={},tnEdit={v:null};
+function tnList(t){if(!Array.isArray(t.notes)){t.notes=[];if((t.note||"").trim())t.notes.push({id:"n0"+t.id,text:t.note,at:t.created||Date.now()})}return t.notes}
+function tnFmt(x){return esc(x).replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*\w])\*([^*\n]+)\*(?![*\w])/g,"$1<b>$2</b>").replace(/\n/g,"<br>")}
+function tnPlain(h){const d=document.createElement("div");d.innerHTML=h;return d.innerText||d.textContent||""}
+/* v1256: notes keep real formatting — bold / italic / underline from the B button, ⌘B or the iPad's own text menu — and nothing else */
+function tnClean(h){const src=new DOMParser().parseFromString("<div>"+h+"</div>","text/html").body.firstChild,ok={B:"b",STRONG:"b",I:"i",EM:"i",U:"u",S:"s",STRIKE:"s",DEL:"s",UL:"ul",OL:"ol",LI:"li"};
+  const walk=n=>{let o="";n.childNodes.forEach(c=>{if(c.nodeType===3)o+=esc(c.nodeValue);else if(c.nodeType===1){const t=c.tagName,st=c.getAttribute("style")||"";let inner=walk(c);
+      if(/font-weight:\s*(bold|[6-9]00)/.test(st))inner="<b>"+inner+"</b>";if(/font-style:\s*italic/.test(st))inner="<i>"+inner+"</i>";if(/text-decoration[^;]*underline/.test(st))inner="<u>"+inner+"</u>";if(/text-decoration[^;]*line-through/.test(st))inner="<s>"+inner+"</s>";
+      if(t==="BR")o+="<br>";else if(ok[t])o+=`<${ok[t]}>${inner}</${ok[t]}>`;else if(t==="DIV"||t==="P")o+=(o&&!o.endsWith("<br>")?"<br>":"")+inner;else o+=inner}});return o};
+  return walk(src).replace(/(<br>)+$/,"")}
+function tnAgo(ms){const d=(Date.now()-ms)/1000;if(d<60)return "just now";if(d<3600)return Math.floor(d/60)+"m ago";if(d<86400)return Math.floor(d/3600)+"h ago";if(d<86400*7)return Math.floor(d/86400)+"d ago";return new Date(ms).toLocaleDateString(undefined,{month:"short",day:"numeric",year:new Date(ms).getFullYear()===new Date().getFullYear()?undefined:"numeric"})}
+function tnAv(){const n=((typeof sbUser!=="undefined"&&sbUser&&sbUser.email)||"You").trim();return `<span class="tn-av">${esc(n[0].toUpperCase())}</span>`}
+function tkNotes(t){const N=tnList(t),ro=!!t.doneAt,bb=`<button type="button" class="tn-fmtt${window.tnFmtOpen?" on":""}" data-tnfmtt aria-expanded="${!!window.tnFmtOpen}" aria-label="Formatting options" title="Formatting"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><span class="tn-fmt${window.tnFmtOpen?" open":""}" role="toolbar" aria-label="Formatting"><button type="button" class="tn-b" data-tnfmt="bold" title="Bold (⌘B)" aria-label="Bold"><b>B</b></button><button type="button" class="tn-b" data-tnfmt="italic" title="Italic (⌘I)" aria-label="Italic"><i style=\"font-family:Georgia,serif\">I</i></button><button type="button" class="tn-b" data-tnfmt="underline" title="Underline (⌘U)" aria-label="Underline"><u>U</u></button><button type="button" class="tn-b" data-tnfmt="strikeThrough" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button><i class="tn-sep"></i><button type="button" class="tn-b" data-tnfmt="insertUnorderedList" title="Bullet list" aria-label="Bullet list"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg></button><button type="button" class="tn-b" data-tnfmt="insertOrderedList" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5h1v3M3.5 8h2.5M3.5 12.5c.6-.8 2.5-.8 2.5.4 0 .9-2.5 1.6-2.5 2.6h2.6M3.6 17.2h2.2l-1.2 1.4c.9 0 1.4.4 1.4 1s-.6 1-1.4 1c-.6 0-1-.3-1.2-.6" stroke-width="1.3"/></svg></button><button type="button" class="tn-b" data-tnfmt="removeFormat" title="Clear formatting" aria-label="Clear formatting"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 5h12M12 5l-3 14M4 20l16-16"/></svg></button></span>`;
+  const comp=ro?"":`<div class="tn-comp${tnPlain(tnDraft[t.id]||"").trim()?" on":""}">${tnAv()}<div class="tn-cw"><div class="tn-in" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Add a note…" data-tnin="${t.id}">${tnDraft[t.id]||""}</div><div class="tn-bar">${bb}<span class="tn-sp"></span><button type="button" class="tn-cancel" data-tncancel="${t.id}">Cancel</button><button type="button" class="tn-post" data-tnpost="${t.id}"${tnPlain(tnDraft[t.id]||"").trim()?"":" disabled"}>Post</button></div></div></div>`;
+  const items=N.slice().sort((a,b)=>b.at-a.at).map(n=>{const ed=tnEdit.v===t.id+":"+n.id;return `<div class="tn-it" data-tnid="${n.id}">${tnAv()}<div class="tn-body"><div class="tn-meta"><b>You</b><span>${tnAgo(n.at)}${n.ed?" (edited)":""}</span></div>${ed?`<div class="tn-cw"><div class="tn-in" contenteditable="true" role="textbox" aria-multiline="true" data-tnedin="${t.id}:${n.id}">${n.html||tnFmt(n.text)}</div><div class="tn-bar">${bb}<span class="tn-sp"></span><button type="button" class="tn-cancel" data-tnedx="1">Cancel</button><button type="button" class="tn-post" data-tnsave="${t.id}:${n.id}">Save</button></div></div>`:`<div class="tn-txt">${n.html||tnFmt(n.text)}</div>`}</div>${ro||ed?"":`<span class="tk2-more tn-more"><button type="button" class="tn-dots" data-tk2more aria-haspopup="menu" aria-expanded="false" aria-label="Note options"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button><div class="tk2-menu" role="menu"><button type="button" role="menuitem" data-tned="${t.id}:${n.id}">${I2.pen}<span>Edit</span></button><button type="button" role="menuitem" class="del" data-tndel="${t.id}:${n.id}">${I2.del}<span>Delete</span></button></div></span>`}</div>`}).join("");
+  return `<div class="tn"><div class="tn-h">Notes${N.length?` <i>${N.length}</i>`:""}</div>${comp}${items}</div>`}
+function tk2Tools(t){return `<span class="tk2-tools">${t.doneAt?"":`<button type="button" class="tk2-ic" data-rn="task:${t.id}" aria-label="Rename" title="Rename or move">${I2.pen}</button>`}<button type="button" class="tk2-ic" data-tkdup="${t.id}" aria-label="Duplicate" title="Duplicate">${I2.dup}</button><button type="button" class="tk2-ic del" data-tkdel="${t.id}" aria-label="Delete" title="Delete">${I2.del}</button></span>`}
+function tk2Plan(t){return t.remOnly||t.doneAt?"":`<button type="button" class="tk2-chip${tkPlanned(t)?" on":""}" data-tkwk="${t.id}" aria-pressed="${tkPlanned(t)}">${I2.cal}<span>${tkPlanned(t)?"Planned this week":"Plan this week"}</span></button>`}
+function tk2Done(t){return t.doneAt?`<button type="button" class="tk2-btn" data-tkundo="${t.id}">${I2.undo}<span>Undo</span></button>`:`<button type="button" class="tk2-btn done" data-tkdone="${t.id}">${I2.check}Mark done</button>`}
+function tk2Title(p,t,tag){if(isRn("task",t.id)){const PR=prjOrdered(data,p);return rnForm("task",t.id,t.title,PR.length?`<select id="rnP" class="rn-proj" aria-label="Project or sub-project">${["",...PR.map(x=>x.id)].map(id=>`<option value="${id}" ${(t.proj||"")===id?"selected":""}>${id?esc(prjLabel(PR.find(x=>x.id===id))):"No project"}</option>`).join("")}</select>`:"")}return `<${tag}>${esc(t.title)}</${tag}>`}
+
+/* text-only task: everything opens inline, right under its row */
+function tk2Inline(p,t){return `<div class="tk2-in">
+    ${tkChecks(t)}${tkNotes(t)}
+    <div class="tk2-facts"><label class="tk2-f">${I2.bell}<span>Reminder</span><input type="datetime-local" data-tkrem="${t.id}" value="${t.remAt?dtLocal(t.remAt):""}" aria-label="Reminder"></label>
+      ${t.due?`<span class="tk2-f${!t.doneAt&&Date.now()>t.due?" red":""}">${LOCK}<span>Due ${fmtDate(ymd(new Date(t.due)))}, ${clock(t.due)}</span></span>`:""}${tk2Plan(t)}</div>
+    <div class="tk2-acts">${tk2Timer(p,t)}<span class="tk2-sp"></span>${tk2Tools(t)}${tk2Done(t)}</div></div>`}
+
+/* task with media: the wide theater (attachment switching, compare, timer, mark done) */
+function tk2Theater(p,t){const parts=prjParts(t),MV=((data.prefs||{}).mview===2)?2:1;/* v1230: the add-photo/video and YouTube buttons sit in the header, right of the title (view 1) */const MT=(()=>{/* v1284: finished tasks use the same layout as every other task (was: a separate view-only screen without the player / playlist) */const h=attHtml(t),i=h.lastIndexOf('<div class="att-tools">');if(i<0||!h.endsWith("</div></div>"))return {tools:"",body:h};const emp=(t.att||[]).length?"":`<div class="att-none"><div class="att-none-st"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg><b>No videos or photos yet</b><span><button type="button" class="att-none-b" data-attpick="${t.id}" data-attacc="image/*,video/*">Add photo or video</button><button type="button" class="att-none-b" data-attlink="${t.id}">Add YouTube link</button></span></div><div class="att-none-pl"><b>Media</b><small>Empty</small></div></div>`;return {tools:h.slice(i,-6),body:h.slice(0,i)+emp+"</div>"}})();
+  return `<div class="tk2-thr mv${MV}" data-tkthr="${t.id}">
+    <div class="tk2-thr-h"><div class="tk2-thr-t"><small>${esc([p.name,...parts].join("  /  "))}</small>${tk2Title(p,t,"h3")}</div><div class="tk2-thr-hb"><span class="mv-sw" role="group" aria-label="Media layout"><button type="button" data-mview="1" aria-pressed="${MV===1}" title="View 1: playlist">1</button><button type="button" data-mview="2" aria-pressed="${MV===2}" title="View 2: classic">2</button></span>${MT.tools}${tk2Menu(t)}<button type="button" class="tk2-ic" data-tk2close aria-label="Close theater" title="Close">${I2.x}</button></div></div>
+    <div class="tk2-media">${MT.body}</div>
+    ${!t.doneAt&&(t.att||[]).length>=2?`<button type="button" class="tk2-cmp" data-cmpopen="${t.id}">${I2.cmp}<span>Compare side by side</span></button>`:""}
+    <div class="tk2-acts">${tk2Timer(p,t)}<span class="tk2-sp"></span>${tk2Done(t)}</div>
+    ${tkChecks(t)}${tkNotes(t)}</div>`}
+
+/* one row, used by both tabs */
+function tk2Row(p,t){const b=tkBucket(t),m=tkMedia(t),sd=m||!document.documentElement.classList.contains("phone")/* v1227: on iPad / computer every task opens on the right */,open=!sd&&tkOpen.has(t.id),sel=sd&&tkSel===t.id,parts=prjParts(t);
+  const ic=b==="done"?I2.done:b==="prog"?I2.prog:b==="overdue"?I2.over:b==="rem"?`<span class="tk2-bell">${I2.bell}</span>`:I2.circ;
+  const due=t.doneAt?"":t.due?`<span class="tk2-due${b==="overdue"?" red":b==="today"?" acc":""}">${b==="today"?"Due today":"Due "+fmtDate(ymd(new Date(t.due)))}</span>`:t.remOnly&&t.remAt?`<span class="tk2-due">${remTxt(t.remAt)}</span>`:"";
+  const ck=tkCk(t),tags=(ck.n?`<span class="tk2-ckn${ck.d===ck.n?" all":""}">${ck.d}/${ck.n}</span>`:"")+(b==="overdue"?`<span class="tk2-tag red">Overdue</span>`:"")+(tkPlanned(t)&&!t.doneAt?`<span class="tk2-tag wk">This week</span>`:"")+(m?`<span class="tk2-att">${CLIP}${t.att.length}</span>`:"");
+  return `<div class="tk2-row b-${b}${open?" open":""}${sel?" sel":""}">
+    <button type="button" class="tk2-main" data-tk2="${t.id}" aria-expanded="${m?sel:open}" aria-label="${esc(t.title)}">
+      <span class="tk2-ic">${b==="rem"?ic:tkRing(t,b)}</span><span class="tk2-tx">${isRn("task",t.id)?"":`<b>${esc(t.title)}</b>`}${parts.length||t.remOnly?`<small>${t.remOnly?"Reminder only":""}${parts.length&&t.remOnly?" · ":""}${esc(parts.join(" › "))}</small>`:""}</span>
+      <span class="tk2-meta">${tags}${due}</span><span class="tk2-go">${m?I2.chev:open?I2.down:I2.chev}</span></button>
+    ${isRn("task",t.id)?`<div class="tk2-rn">${tk2Title(p,t,"b")}</div>`:""}${open?tk2Inline(p,t):""}</div>`}
+
+function tk2Week(p){const w=wkStats(p);
+  return `<div class="tk2-week"><span class="tk2-wl">This week</span>${w.total?`<b>${w.done} of ${w.total} planned task${w.total>1?"s":""} done</b><span class="tk2-bar"><i style="width:${Math.round(w.pct*100)}%"></i></span><em>${Math.round(w.pct*100)}%</em>`:`<b class="mut">No tasks planned this week</b><small>Open a task and tap Plan this week</small>`}</div>`}
+
+function taskView2(d,p){
+  const T=(p.tasks||[]),by={};T.forEach(t=>{const k=tkBucket(t);(by[k]=by[k]||[]).push(t)});
+  const srt={overdue:(a,b)=>a.due-b.due,today:(a,b)=>a.due-b.due,up:(a,b)=>(a.due||+new Date(a.startOn||0))-(b.due||+new Date(b.startOn||0)),done:(a,b)=>b.doneAt-a.doneAt};
+  Object.keys(by).forEach(k=>by[k].sort(srt[k]||((a,b)=>(a.created||0)-(b.created||0))));
+  const show={status:TKG.map(g=>g[0]),today:["overdue","prog","today"],upcoming:["up"],completed:["done"]}[tkOrg]||TKG.map(g=>g[0]);
+  const media=T.filter(t=>tkMedia(t)&&!t.doneAt);
+  if(tkSel&&!T.some(t=>t.id===tkSel&&(tkMedia(t)||!document.documentElement.classList.contains("phone"))))tkSel=null;   /* tkSel false = theater closed by hand */
+  const cur=tkSel===false?null:tkSel?T.find(t=>t.id===tkSel):(by.prog||[]).concat(by.overdue||[],by.today||[],by.up||[],by.todo||[]).find(tkMedia)||null;
+  const two=!!cur;
+  const groups=TKG.filter(([k])=>show.includes(k)&&(by[k]||[]).length).map(([k,l])=>{const L=by[k],fold=k==="done"&&tkOrg==="status"&&!tkGrpOpen.has("done")||k!=="done"&&tkGrpOpen.has("x"+k);
+    return `<div class="tk2-grp g-${k}"><button type="button" class="tk2-gh" data-tkgrp="${k==="done"?"done":"x"+k}" aria-expanded="${!fold}">${fold?I2.chev:I2.down}<span>${l}</span><i>${L.length}</i></button>${fold?"":L.map(t=>tk2Row(p,t)).join("")}</div>`}).join("");
+  return `<div class="tk2${two?" two":""}">
+    <div class="tk2-top">${tk2Week(p)}<div class="tk2-org"><span>Organize by</span>${[["status","Status"],["today","Today"],["upcoming","Upcoming"],["completed","Completed"]].map(([k,l])=>`<button type="button" data-tkorg="${k}" aria-pressed="${tkOrg===k}">${l}</button>`).join("")}</div></div>
+    <div class="tk2-body"><div class="tk2-list"><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${groups||`<div class="tk2-empty">${T.length?"Nothing here":"No tasks yet. Tap New task to add one."}</div>`}</div>
+    ${two?`<div class="tk2-side">${tk2Theater(p,cur)}</div>`:""}</div></div>`}
+
+/* ---------- Projects ---------- */
+function pj2Cnt(p,x){const s=prjStats(p,x);return s.total?`<i>${s.done}/${s.total}</i>`:""}
+function projView2(d,p){
+  const TOPS=topsOf(d,p);if(pjSel&&(!prjById(pjSel)||prjById(pjSel).pid!==p.id))pjSel=null;if(!pjSel&&TOPS[0])pjSel=TOPS[0].id;const x=pjSel&&prjById(pjSel);
+  const node=(tp,dp)=>{const K=dp>12?[]:kidsOf(tp),open=!pjFold.has(tp.id);
+    return `<div class="pj2-r ${dp?"kid":"top"}${pjSel===tp.id?" on":""}" style="--dep:${dp}">${K.length?`<button type="button" class="pj2-fold" data-pjfold="${tp.id}" aria-expanded="${open}" aria-label="${open?"Collapse":"Expand"}">${open?I2.down:I2.chev}</button>`:`<span class="pj2-fold"></span>`}<button type="button" class="pj2-sel" data-pjsel="${tp.id}">${I2.fold}<span>${esc(tp.title)}</span>${pj2Cnt(p,tp)}</button></div>
+      ${open?K.map(k=>node(k,dp+1)).join(""):""}`};
+  const tree=TOPS.map(tp=>`<div class="pj2-node">${node(tp,0)}</div>`).join("");
+  const left=`<div class="pj2-l"><div class="pj2-lh">Projects</div>${TOPS.length?`<div class="pj2-tree">${tree}</div>`:`<p class="pj2-empty">No projects yet</p>`}
+    ${addingPrj?`<form class="prjform pj2-form" id="prjForm"><label>Project name<input id="pjT" required placeholder="e.g. Showcase routine" autocomplete="off"></label><label>Due date (optional)<input id="pjD" type="date" min="${today()}"></label><button class="btn">Create project</button></form>`:""}
+    <button type="button" class="pj2-new" data-addprj>${addingPrj?"Close":`${I2.plus}New project`}</button></div>`;
+  if(!x)return `<div class="pj2">${left}<div class="pj2-rt"><div class="tk2-empty">Create a project to group related tasks under one goal.</div></div></div>`;
+  const st=prjStats(p,x),par=null,K=kidsOf(x),pc=st.total?st.done/st.total:0,ids=treeIds(x);
+  const own=(p.tasks||[]).filter(t=>ids.includes(t.proj)),rem=own.filter(t=>t.remOnly&&!t.doneAt),open=st.T.filter(t=>!t.doneAt).sort((a,b)=>(a.due||9e15)-(b.due||9e15)||(a.created||0)-(b.created||0)),fin=st.T.filter(t=>t.doneAt).sort((a,b)=>b.doneAt-a.doneAt);
+  const selT=tkSel&&own.find(t=>t.id===tkSel&&tkMedia(t));
+  const cont=open.filter(tkMedia).sort((a,b)=>(b.runs||[]).length-(a.runs||[]).length)[0];
+  const subs=K.length?`<div class="pj2-sec"><h4>Sub-projects</h4><div class="pj2-tbl"><div class="pj2-th"><span>Name</span><span>Tasks done</span><span>Progress</span><span></span></div>${K.map(k=>{const s=prjStats(p,k),q=s.total?s.done/s.total:0;
+      return `<button type="button" class="pj2-tr" data-pjsel="${k.id}"><span class="pj2-tn">${I2.fold}${esc(k.title)}</span><span>${s.total?`${s.done} / ${s.total}`:"No tasks"}</span><span>${s.total?`<span class="tk2-bar${q>=1?" ok":""}"><i style="width:${q*100}%"></i></span>`:"—"}</span><span class="tk2-go">${I2.chev}</span></button>`}).join("")}</div></div>`:"";
+  const list=L=>L.length?`<div class="pj2-list">${L.map(t=>tk2Row(p,t)).join("")}</div>`:`<div class="tk2-empty">Nothing here</div>`;
+  const body=pjRT==="progress"
+    ?`${subs}${open.length?`<div class="pj2-sec"><h4>Next tasks</h4>${list(open.slice(0,4))}</div>`:""}${rem.length?`<div class="pj2-sec"><h4>Reminders</h4>${list(rem)}</div>`:""}
+      ${cont&&!selT?`<div class="pj2-sec"><h4>Continue practicing</h4><div class="pj2-cont"><span class="pj2-cth">${attThumb(cont.att[0])}</span><span class="pj2-ctx"><b>${esc(cont.title)}</b><small>${esc(prjParts(cont).slice(-1)[0]||"")} · ${({running:"In progress",paused:"Paused",new:"Not started"})[taskState(cont)]||"Open"}</small></span><button type="button" class="tk2-btn" data-tk2="${cont.id}">${I2.cmp}<span>Open theater</span></button></div></div>`:""}`
+    :`<div class="pj2-sec"><div class="pj2-tl"><h4>Tasks</h4><span class="tk2-seg">${[["open",`Open (${open.length})`],["done",`Completed (${fin.length})`]].map(([k,l])=>`<button type="button" data-pjtl="${k}" aria-pressed="${pjTL===k}">${l}</button>`).join("")}</span></div>${list(pjTL==="open"?open.concat(rem):fin)}</div>`;
+  return `<div class="pj2">${left}<div class="pj2-rt">
+    <div class="pj2-h"><div><small class="pj2-crumb">${esc(p.name)}  /  Projects${prjChain(x).slice(0,-1).map(q=>"  /  "+esc(q.title)).join("")}</small>${isRn("prj",x.id)?rnForm("prj",x.id,x.title):`<h2>${esc(x.title)}</h2>`}</div>
+      <div class="pj2-hb"><button type="button" class="tk2-ic" data-rn="prj:${x.id}" aria-label="Rename project" title="Rename">${I2.pen}</button><button type="button" class="tk2-ic del" data-delprj="${x.id}" aria-label="Delete project" title="Delete">${I2.del}</button>${`<button type="button" class="tk2-btn" data-addsub="${x.id}">${I2.sub}<span>${addingSub===x.id?"Cancel":"Sub-project"}</span></button>`}<button type="button" class="tk2-btn acc" data-prjadd="${x.id}">${I2.plus}<span>Task</span></button></div></div>
+    ${addingSub===x.id?`<form class="pj-subform pj2-subf" id="subForm" data-parent="${x.id}"><input id="sbT" required placeholder="Sub-project name" autocomplete="off" aria-label="Sub-project name"><input id="sbD" type="date" min="${today()}" aria-label="Due date (optional)"><button class="btn">Add</button></form>`:""}
+    <div class="pj2-prog"><div class="pj2-pm"><b>${st.total?`${st.done} of ${st.total} task${st.total>1?"s":""} complete`:"No tasks yet"}</b><span class="pj2-pb"><span class="tk2-bar big${pc>=1?" ok":""}"><i style="width:${pc*100}%"></i></span><em>${Math.round(pc*100)}%</em></span></div><div class="pj2-pt"><small>All time</small><b>${fmtH(Math.round(st.ms/6e4))} logged to this project</b></div></div>
+    ${selT?`<div class="pj2-thr">${tk2Theater(p,selT)}</div>`:""}
+    <div class="pj2-rtt"><span class="tk2-seg">${[["progress","Progress"],["tasks","Tasks"]].map(([k,l])=>`<button type="button" data-pjrt="${k}" aria-pressed="${pjRT===k}">${l}</button>`).join("")}</span></div>
+    ${body}</div></div>`}
+
+/* clicks for the new views (the old handlers still run timer, done, undo, delete, duplicate, rename, project forms) */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tk2],[data-tk2close],[data-tkorg],[data-tkgrp],[data-tkwk],[data-pjsel],[data-pjfold],[data-pjrt],[data-pjtl]");if(!b)return;e.preventDefault();e.stopPropagation();const ds=b.dataset;
+  if(ds.tk2){const t=findTaskAny(ds.tk2);if(!t)return;if(tkMedia(t)||!document.documentElement.classList.contains("phone")){tkSel=tkSel===t.id&&!b.classList.contains("tk2-btn")?false:t.id;render();requestAnimationFrame(()=>{const w=document.querySelector(`[data-tkthr="${t.id}"]`);void w})}else{tkOpen.has(t.id)?tkOpen.delete(t.id):tkOpen.add(t.id);render()}return}
+  if(ds.tk2close!==undefined){document.querySelectorAll(".tk2-thr video").forEach(v=>v.pause());tkSel=false;render();return}
+  if(ds.tkorg){tkOrg=ds.tkorg;render();return}
+  if(ds.tkgrp){tkGrpOpen.has(ds.tkgrp)?tkGrpOpen.delete(ds.tkgrp):tkGrpOpen.add(ds.tkgrp);render();return}
+  if(ds.tkwk){const t=findTaskAny(ds.tkwk);if(!t)return;if(tkPlanned(t)){delete t.wk;toast("Moved to backlog")}else{t.wk=WK();toast("Planned for this week")}save();render();return}
+  if(ds.pjsel){pjSel=ds.pjsel;const x=prjById(pjSel);if(x&&x.parent)pjFold.delete(x.parent);addingSub=null;render();return}
+  if(ds.pjfold){pjFold.has(ds.pjfold)?pjFold.delete(ds.pjfold):pjFold.add(ds.pjfold);render();return}
+  if(ds.pjrt){pjRT=ds.pjrt;render();return}
+  if(ds.pjtl){pjTL=ds.pjtl;render();return}},true);
+document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-tkrem]");if(!i)return;const t=findTaskAny(i.dataset.tkrem);if(!t)return;if(i.value)t.remAt=+new Date(i.value);else delete t.remAt;save();toast(i.value?"Reminder set · "+remTxt(t.remAt):"Reminder cleared")});
+
+/* v1290: task checklists. t.checks=[{id,text,done}]. The task's donut fills with how much of its checklist is checked off (media doesn't count). */
+function tkCk(t){const C=(t.checks||[]).filter(x=>x&&x.id);return {n:C.length,d:C.filter(x=>x.done).length}}
+function tkRing(t,b){const {n,d}=tkCk(t),f=t.doneAt?1:n?d/n:0,R=9,C=2*Math.PI*R,col=t.doneAt||(n&&d===n)?"#3ddc84":b==="overdue"?"#ff5e6c":"#3ddc84";
+  return `<svg class="tk2-ring" viewBox="0 0 24 24" width="22" height="22" aria-label="${t.doneAt?"Done":n?d+" of "+n+" checked":"No checklist"}"><circle cx="12" cy="12" r="${R}" fill="none" stroke="${b==="overdue"&&!t.doneAt?"rgba(255,94,108,.35)":"rgba(255,255,255,.16)"}" stroke-width="3"/>${f>0?`<circle cx="12" cy="12" r="${R}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="${f>=1?"butt":"round"}" stroke-dasharray="${(C*f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 12 12)"/>`:""}${t.doneAt?`<path d="M8.2 12.3l2.5 2.5 5-5.2" fill="none" stroke="#3ddc84" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:""}</svg>`}
+function tkChecks(t){const C=(t.checks||[]).filter(x=>x&&x.id),{n,d}=tkCk(t),DOTS='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  return `<div class="tc" data-tctid="${t.id}"><div class="tc-h"><span class="tc-t">Checklist</span>${n?`<span class="tc-n">${d} of ${n} done</span><span class="tc-bar"><i style="width:${Math.round(d/n*100)}%"></i></span>`:""}</div>
+    <div class="tc-list">${C.map(x=>{const k=t.id+":"+x.id,ren=window.tcRen===k;return `<div class="tc-i${x.done?" on":""}"><button type="button" class="tc-box" data-tcchk="${k}" role="checkbox" aria-checked="${!!x.done}" aria-label="${x.done?"Uncheck":"Check"} ${esc(x.text)}">${x.done?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':""}</button>${ren?`<input class="tc-ren" data-tcren="${k}" value="${esc(x.text)}" maxlength="200" enterkeyhint="done" aria-label="Edit item">`:`<span class="tc-x">${esc(x.text)}</span>`}<span class="tk2-more tc-more"><button type="button" class="att-idots" data-tk2more aria-haspopup="menu" aria-expanded="false" aria-label="Options for this item">${DOTS}</button><div class="tk2-menu" role="menu"><button type="button" role="menuitem" data-tcedit="${k}">${I2.pen}<span>Edit</span></button><button type="button" role="menuitem" class="del" data-tcdel="${k}">${I2.del}<span>Delete</span></button></div></span></div>`}).join("")}</div>
+    <div class="tc-add"><span class="tc-plus">+</span><input class="tc-in" data-tcadd="${t.id}" placeholder="Add a checklist item" maxlength="200" enterkeyhint="done" aria-label="Add a checklist item"></div></div>`}
+(()=>{const T=id=>findTaskAny(id),K=k=>{const [tid,cid]=k.split(":"),t=T(tid);return {t,x:t&&(t.checks||[]).find(q=>q.id===cid)}};
+  const refocus=tid=>setTimeout(()=>{const i=document.querySelector(`[data-tcadd="${tid}"]`);if(i){i.focus()}},30);
+  document.addEventListener("keydown",e=>{const a=e.target.closest&&e.target.closest("[data-tcadd]");if(a&&e.key==="Enter"){e.preventDefault();const v=a.value.trim();if(!v)return;const t=T(a.dataset.tcadd);if(!t)return;
+      t.checks=(t.checks||[]).concat([{id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:v,done:false}]);a.value="";save();render();refocus(t.id);return}
+    const r=e.target.closest&&e.target.closest("[data-tcren]");if(r){if(e.key==="Enter"){e.preventDefault();r.blur()}else if(e.key==="Escape"){e.preventDefault();window.tcRen=null;render()}}},true);
+  document.addEventListener("focusout",e=>{const r=e.target.closest&&e.target.closest("[data-tcren]");if(!r)return;const {x}=K(r.dataset.tcren);if(x){const v=r.value.trim();if(v&&v!==x.text){x.text=v;save()}}if(window.tcRen===r.dataset.tcren){window.tcRen=null;setTimeout(render,0)}});
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tcchk],[data-tcedit],[data-tcdel]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
+    const k=b.dataset.tcchk||b.dataset.tcedit||b.dataset.tcdel,{t,x}=K(k);if(!x)return;
+    if(b.dataset.tcchk){x.done=!x.done;save();render();return}
+    if(b.dataset.tcedit){window.tcRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-tcren="${k}"]`);if(i){i.focus();i.select()}},40);return}
+    if(b.dataset.tcdel){t.checks=(t.checks||[]).filter(q=>q.id!==x.id);save();render()}},true)})();

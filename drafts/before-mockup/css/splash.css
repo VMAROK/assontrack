@@ -1,0 +1,22 @@
+
+#aotSplash{position:fixed;inset:0;bottom:auto;height:var(--apph,100%);height:max(var(--apph,100%),100lvh);box-shadow:0 0 0 100vmax #0a0f1e;/* always reaches the very bottom (home bar area) — the measured height can come up short at launch on iPhone */z-index:2147483000;overflow:hidden;background:#0a0f1e;transition:opacity .9s cubic-bezier(.4,0,.2,1),visibility 0s linear .9s;-webkit-user-select:none;user-select:none}
+#aotSplash.out{opacity:0;visibility:hidden;pointer-events:none}
+#aotSplash canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aotSplash .sp-grain{position:absolute;inset:-50%;opacity:.06;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(../%23n)'/%3E%3C/svg%3E");animation:spGr 1s steps(4) infinite}
+@keyframes spGr{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+#aotSplash .sp-mid{position:absolute;left:0;right:0;margin-top:-40px;display:grid;justify-items:center;gap:18px;opacity:0;transform:translateY(8px);transition:opacity 1.4s cubic-bezier(.2,.7,.2,1),transform 1.4s cubic-bezier(.2,.7,.2,1)}
+#aotSplash .sp-mid.on{opacity:1;transform:none}
+#aotSplash .sp-word{font:300 15px/1 -apple-system,"SF Pro Display","Inter",system-ui,sans-serif;letter-spacing:.48em;margin-right:-.48em;text-transform:uppercase;color:rgba(232,238,250,.9);-webkit-font-smoothing:antialiased}
+#aotSplash .sp-word b{font-weight:500;color:#9cc2ff}
+#aotSplash .sp-sub{font:400 10.5px/1 -apple-system,"SF Pro Text","Inter",system-ui,sans-serif;letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase;color:rgba(170,184,210,.5);-webkit-font-smoothing:antialiased}
+#aotSplash .sp-line{width:120px;height:1px;background:rgba(160,190,255,.14);overflow:hidden}
+#aotSplash .sp-line i{display:block;height:100%;width:0;background:linear-gradient(90deg,transparent,#9cc2ff)}
+#aotSplash.sp-mono .sp-word b{color:#c9c5ee}#aotSplash.sp-mono .sp-line{background:rgba(220,218,240,.12)}#aotSplash.sp-mono .sp-line i{background:linear-gradient(90deg,transparent,#d8d5f2)}#aotSplash.sp-mono .sp-sub{color:rgba(200,198,220,.45)}
+#aotSplash .sp-tap{position:absolute;left:0;right:0;bottom:max(34px,calc(env(safe-area-inset-bottom) + 22px));text-align:center;font:400 10px/1 -apple-system,"SF Pro Text","Inter",system-ui,sans-serif;letter-spacing:.34em;margin-right:-.34em;text-transform:uppercase;color:rgba(200,210,230,.5);opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+#aotSplash.sp-ready .sp-tap{opacity:1;animation:spTap 3.6s 1.6s ease-in-out infinite}
+@keyframes spTap{0%,100%{opacity:1}50%{opacity:.35}}
+/* scene stays visible behind "Tap to begin" (was: hidden until the tap) */
+#aotSplash .sp-begin{position:absolute;left:0;right:0;bottom:max(34px,calc(env(safe-area-inset-bottom) + 22px));text-align:center;font:300 12px/1 -apple-system,"SF Pro Text","Inter",system-ui,sans-serif;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase;color:rgba(220,225,240,.7);transition:opacity .8s ease;animation:spTap 3.2s ease-in-out infinite;pointer-events:none}
+#aotSplash:not(.sp-gate) .sp-begin{opacity:0;animation:none}
+#aotSplash .sp-mid.on .sp-line i{width:100%;transition:width 1.6s .1s cubic-bezier(.6,0,.2,1)}
+@media (prefers-reduced-motion:reduce){#aotSplash .sp-grain{animation:none}}

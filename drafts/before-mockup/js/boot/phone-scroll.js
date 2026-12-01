@@ -1,0 +1,2 @@
+/* phones: mark the page while it's scrolling so animations can pause */
+(function(){var de=document.documentElement;if(!de.classList.contains('phone'))return;var t=0;document.addEventListener('scroll',function(){if(!t)de.classList.add('scrolling');clearTimeout(t);t=setTimeout(function(){de.classList.remove('scrolling');t=0},200)},{capture:true,passive:true})})();

@@ -6276,3 +6276,37 @@ html body #view#view#view#view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk
 html body #view#view#view#view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic::before{content:none!important;display:none!important}
 html body #view#view#view#view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic>svg.tk2-ring{display:block!important;width:22px!important;height:22px!important}
 html body #view .tkw .tk2-row .tk2-ckn{display:none!important}
+/* v1291 (mockup): passions panel — clean rows grouped under small headers; % as a small pill; no per-row donut, no planned donut; no boxes */
+html body #view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.pmine{border:0!important;box-shadow:none!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.pmine::before,html body #view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.pmine::after{display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .pm-plan{display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .plist .pie{display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .plist .plvl{display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .pl-gh{display:flex;align-items:center;gap:8px;padding:14px 18px 6px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .pl-gh::before{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid currentColor;opacity:.8}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .pl-gh b{margin-left:auto;color:var(--fg,#e8ecf6);font-weight:650;letter-spacing:0;text-transform:none;font-size:13px}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .plrow{border:0!important;background:none!important;box-shadow:none!important;padding:10px 18px!important;gap:12px!important;min-height:0!important}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .plrow.on{background:rgba(91,140,255,.12)!important;box-shadow:inset 3px 0 0 #5b8cff!important}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .plrow .pl-pic{width:40px!important;height:40px!important;border-radius:10px!important;flex:none}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .plrow .pl-nm{font-size:15px;font-weight:600}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .plrow .m small{color:var(--muted)!important;font-size:12.5px}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .plrow .hrs{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .plrow .hrs b{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .pl-pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px!important;font-weight:650;background:rgba(255,255,255,.07);color:var(--muted)}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .pl-pill.y{background:rgba(242,193,78,.16);color:#f2c14e!important}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .pl-pill.g{background:rgba(61,220,132,.15);color:#3ddc84!important}
+html body #view#view#view#view#view#view#view#view#view#view .pmine .pl-pill.r{background:rgba(255,107,122,.15);color:#ff6b7a!important}
+/* v1291 (mockup): hologram panel — no box; the Disturbed / Ghost / Alive switch sits on the bottom of the figure as a small pill */
+html body #view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.holopanel{border:0!important;box-shadow:none!important;position:relative}
+html body #view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .hstage{position:absolute!important;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:flex!important;gap:0!important;padding:3px!important;border:0!important;border-radius:99px!important;background:rgba(8,13,26,.72)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);margin:0!important;width:auto!important}
+html body #view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .hstage button{border:0!important;border-radius:99px!important;padding:5px 12px!important;background:none!important;font-size:12px!important;color:#9aa4bd!important}
+html body #view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .hstage button[aria-pressed="true"]{background:rgba(255,255,255,.14)!important;color:#fff!important}
+html body #view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .hcap{display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.holopanel{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.holopanel::before,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.holopanel::after{display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.holopanel>.ph{border:0!important;box-shadow:none!important;background:transparent!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .holo{border-radius:14px;overflow:hidden}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .pmine .cat-new{border:0!important;background:none!important;box-shadow:none!important;padding-left:0!important;color:#7fa2ff!important}
+/* v1291 (mockup): shorter hologram on Passions */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .holo{height:290px!important;min-height:0!important;max-height:290px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .holopanel .holo canvas{max-height:290px!important}

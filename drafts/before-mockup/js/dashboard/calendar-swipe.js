@@ -1,0 +1,8 @@
+/* Dashboard calendar: slide a day's list with a finger (the iPad, scaled in portrait, would not scroll it by itself); a slide is not a tap */
+(()=>{let s=null,moved=0;
+  document.addEventListener("touchstart",e=>{const c=e.target.closest&&e.target.closest("#view .mcal .mc .chips");if(!c||e.touches.length!==1){s=null;return}s={c,y:e.touches[0].clientY,t:c.scrollTop,k:(c.getBoundingClientRect().height/(c.offsetHeight||1))||1};moved=0},{capture:true,passive:true});
+  document.addEventListener("touchmove",e=>{if(!s)return;const c=s.c,dy=e.touches[0].clientY-s.y;if(Math.abs(dy)>5)moved=1;const max=c.scrollHeight-c.clientHeight;if(max<=0)return;const nt=Math.max(0,Math.min(max,s.t-dy/s.k));if(nt!==c.scrollTop||(nt>0&&nt<max)){c.scrollTop=nt;if(e.cancelable)e.preventDefault()}},{capture:true,passive:false});
+  document.addEventListener("touchend",()=>{if(s&&moved){const until=Date.now()+350;const stop=ev=>{if(Date.now()<until&&ev.target.closest&&ev.target.closest("#view .mcal")){ev.stopPropagation();ev.preventDefault()}document.removeEventListener("click",stop,true)};document.addEventListener("click",stop,true)}s=null},true)})();
+/* Dashboard: after turning the iPad (or resizing), draw the tab again so the calendar days line up with their boxes */
+(()=>{let t=0,w=innerWidth,h=innerHeight;const go=()=>{t=0;if(innerWidth===w&&innerHeight===h)return;w=innerWidth;h=innerHeight;const v=document.getElementById("view");if(!v||v.dataset.tab!=="dash"||typeof render!=="function")return;const st=v.scrollTop;render();requestAnimationFrame(()=>{v.scrollTop=st})};
+  const q=()=>{clearTimeout(t);t=setTimeout(go,300)};addEventListener("resize",q);addEventListener("orientationchange",q)})();

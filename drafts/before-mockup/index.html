@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><head><base href="../../"><script>/* DRAFT COPY (read-only): shows what's on this device, never saves, never syncs */window.AOT_DRAFT=1;(function(){try{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===window.localStorage&&/^aot/.test(k)&&!/^aot-(auth|splash|sound|navmini|walltab|tstab)/.test(k))return;return o.call(this,k,v)}}catch(_){}})();</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="drafts/before-mockup/css/boot.css">
+<script src="drafts/before-mockup/js/boot/phone-scale.js"></script>
+<!-- phone height script removed (not needed with the scaled shell) -->
+<script src="drafts/before-mockup/js/boot/phone-scroll.js"></script>
+<title>AssOnTrack</title>
+<meta name="description" content="Progress, diet and passion tracker">
+<meta name="theme-color" content="#060b17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AssOnTrack">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="stylesheet" href="drafts/before-mockup/css/base.css">
+</head><body>
+<!-- opening screen: five styles (Settings → Opening screen); drawn at the screen's full pixel density so it stays sharp -->
+<!-- was: a single "Specks" opening screen (v784) — its look is style 1 below -->
+<link rel="stylesheet" href="drafts/before-mockup/css/splash.css">
+<script src="drafts/before-mockup/js/boot/app-height.js"></script>
+<script src="drafts/before-mockup/js/boot/sounds.js"></script>
+<script src="drafts/before-mockup/js/boot/splash.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<link rel="stylesheet" href="drafts/before-mockup/css/app.css">
+
+<div id="bgimg" class="on" aria-hidden="true"></div><div id="bgimg2" aria-hidden="true"></div><canvas id="bglive" aria-hidden="true"></canvas><div id="bgspin" aria-hidden="true"></div>
+<div class="bgshade" aria-hidden="true"></div><div id="tplbg" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div><canvas id="tplfx" aria-hidden="true"></canvas><canvas id="stipbg" aria-hidden="true"></canvas><canvas id="vtbg" aria-hidden="true"></canvas><canvas id="chromebg" aria-hidden="true"></canvas><canvas id="vtimg" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="gCyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cc9ff" stop-opacity=".3"/><stop offset="1" stop-color="#4cc9ff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c6b3a"/><stop offset=".28" stop-color="#3fd98a"/><stop offset=".45" stop-color="#c9ffe2"/><stop offset=".62" stop-color="#2bbf6f"/><stop offset="1" stop-color="#0a5a31"/></linearGradient>
+  <linearGradient id="gSheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+  <linearGradient id="gRedMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a0f1c"/><stop offset=".3" stop-color="#ff4d5e"/><stop offset=".46" stop-color="#ffc2c8"/><stop offset=".62" stop-color="#e2384a"/><stop offset="1" stop-color="#5e0a15"/></linearGradient>
+  <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2028"/><stop offset=".3" stop-color="#4a515e"/><stop offset=".46" stop-color="#8d95a3"/><stop offset=".62" stop-color="#3b414c"/><stop offset="1" stop-color="#14171d"/></linearGradient>
+  <linearGradient id="gMag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd8ff"/><stop offset="1" stop-color="#2f7bff"/></linearGradient>
+</defs></svg>
+
+<div class="shell">
+  <aside role="tablist" aria-label="Sections">
+    <button type="button" class="navtog" data-navside aria-label="Hide or show the tabs" title="Hide / show tabs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="navbtn" data-tab="dash" style="--c:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>Dashboard</button>
+    <button class="navbtn" data-tab="rem" style="--c:#ffd166"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 003.4 0"/></svg>Reminders</button>
+    <button class="navbtn" data-wasdone="1" data-tab="fuel" style="--c:#2f7bff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 1.2-2.5 3.3-2.5 6v3H17V3zM17 12v9"/></svg>Nutrition</button>
+    <div class="navgrp open"><div class="navgrp-in">    <button class="navbtn navsub open" data-tab="kitchen" style="--c:#ffb468"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v2a7 7 0 01-7 7h-2a7 7 0 01-7-7v-2z"/><path d="M9 7c0-1.5 1-1.5 1-3M13 7c0-1.5 1-1.5 1-3"/><path d="M2 11h20"/></svg>Kitchen</button></div></div>
+    <button class="navbtn" data-tab="train" style="--c:var(--lime)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training<span class="navcar" role="button" tabindex="0" data-navtog aria-label="Show or hide Body" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <div class="navgrp open" id="navGrp"><div class="navgrp-in">    <button class="navbtn navsub open" data-tab="body" style="--c:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Body</button></div></div>
+    <button class="navbtn" data-tab="pass" style="--c:#b99cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Passions</button>
+    <button class="navbtn" data-tab="budget" style="--c:#3ddc84"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Budget</button>
+    <button class="navbtn" data-tab="set" style="--c:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+    <div class="side-foot" id="sysfoot">Saved to <span id="uplink">this device</span></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="6" fill="#4cc9ff" filter="url(#glow)"/><ellipse cx="20" cy="20" rx="17" ry="7" fill="none" stroke="#8fd8ff" stroke-width="1.6" transform="rotate(-25 20 20)"/><ellipse cx="20" cy="20" rx="17" ry="7" fill="none" stroke="#2f7bff" stroke-width="1.2" opacity=".7" transform="rotate(35 20 20)"/><circle cx="35" cy="13" r="2" fill="#ffb648"/></svg>
+      <div><b>Ass<span>On</span>Track</b><small>Progress &amp; diet tracker</small></div>
+      </div>
+      <h1 id="ttl">Dashboard<small>Mission overview</small></h1>
+      <button class="addp-top" data-addp type="button" aria-label="Add a passion" title="Add a passion"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Passion</button>
+      <button class="upd-red upd-top" data-forceupd id="updTop" title="Tap to get the newest version">…</button>
+      <button class="pill" data-go="fuel">+ Log meal</button>
+      <button class="pill mag" data-go="pass">+ Log passion</button>
+      <div class="clock"><b id="clk">--:--</b><br><span id="sd"></span></div>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="pvBar" role="status"><span><b>Preview</b><i> · sample data</i> · nothing saved</span><button type="button" data-pvx>Sign up</button><button type="button" class="pv-x" data-pvhide aria-label="Hide this bar" title="Hide">×</button></div>
+<div id="auth" hidden data-mode="in" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="auth-card">
+  <div class="auth-logo"><svg viewBox="0 0 40 40" width="56" height="56" aria-hidden="true"><circle cx="20" cy="20" r="6" fill="#4cc9ff" filter="url(#glow)"/><ellipse cx="20" cy="20" rx="17" ry="7" fill="none" stroke="#8fd8ff" stroke-width="1.6" transform="rotate(-25 20 20)"/><ellipse cx="20" cy="20" rx="17" ry="7" fill="none" stroke="#2f7bff" stroke-width="1.2" opacity=".7" transform="rotate(35 20 20)"/><circle cx="35" cy="13" r="2" fill="#ffb648"/></svg><b>Ass<span>On</span>Track</b></div>
+  <h2 id="authTitle">Welcome back</h2><p id="authSub" class="auth-sub"></p>
+  <form id="authForm" novalidate><label id="authEmailL">Email<input id="authEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required></label>
+  <label id="authPwL">Password<input id="authPw" type="password" autocomplete="current-password" required minlength="6"></label>
+  <button type="button" class="auth-forgot" id="authForgot" data-auth="forgot">Forgot password?</button>
+  <label id="authPw2L" hidden>Confirm password<input id="authPw2" type="password" autocomplete="new-password" minlength="6"></label>
+  <p id="pwMatch" class="pw-match" aria-live="polite"></p>
+  <p id="authMsg" class="auth-msg" role="alert"></p>
+  <button class="btn" id="authGo">Sign in</button></form>
+  <button type="button" class="auth-link" id="authSwap" data-auth="swap">Create an account</button>
+  <button type="button" class="auth-link auth-pv" data-auth="preview">Just looking? Preview the app</button>
+  <button type="button" class="auth-link dim" data-auth="skip">Use on this device only</button>
+</div></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script src="drafts/before-mockup/js/app.js"></script>
+
+<script src="drafts/before-mockup/js/ui/ring-animate.js"></script>
+<script src="drafts/before-mockup/js/ui/title-strip.js"></script>
+<script src="drafts/before-mockup/js/ui/side-tabs.js"></script>
+<script src="drafts/before-mockup/js/budget/portrait-scale.js"></script>
+<script src="drafts/before-mockup/js/ui/tabbar-reorder.js"></script>
+<script src="drafts/before-mockup/js/dashboard/calendar-swipe.js"></script>
+<script src="drafts/before-mockup/js/themes/stipple.js"></script>
+<script src="drafts/before-mockup/js/themes/silk.js"></script>
+<script src="drafts/before-mockup/js/themes/settings-art.js"></script>
+<script src="drafts/before-mockup/js/themes/chrome.js"></script>
+<script src="drafts/before-mockup/js/themes/wallpaper-motion.js"></script>
+<script src="drafts/before-mockup/js/ui/side-grip.js"></script>
+<button id="bPriv" type="button" aria-label="Hide names and amounts" title="Hide names and amounts"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="bp-x" d="M4 4l16 16"/></svg></button>
+<script src="drafts/before-mockup/js/budget/privacy.js"></script>
+<script src="drafts/before-mockup/js/nutrition/calorie-calc.js"></script>
+<script src="drafts/before-mockup/js/budget/tiles-roll.js"></script>
+<script src="drafts/before-mockup/js/passions/tasks-projects.js"></script>
+
+<script src="drafts/before-mockup/js/phone/header.js"></script>
+<script src="drafts/before-mockup/js/budget/phone-card.js"></script>
+<script src="drafts/before-mockup/js/phone/dashboard.js"></script>
+<script src="drafts/before-mockup/js/ui/page-canvas.js"></script>
+<script src="drafts/before-mockup/js/nutrition/phone-history-swipe.js"></script>
+<script src="drafts/before-mockup/js/nutrition/phone-body-first.js"></script>
+<script src="drafts/before-mockup/js/nutrition/meals-usuals.js"></script>
+<script src="drafts/before-mockup/js/nutrition/hologram-settings.js"></script>
+<script src="drafts/before-mockup/js/themes/light.js"></script>
+<script src="drafts/before-mockup/js/passions/panel-strip.js"></script>
+<script src="drafts/before-mockup/js/passions/tasks-gradient.js"></script>
+<script src="drafts/before-mockup/js/passions/project-drag.js"></script>
+<script src="drafts/before-mockup/js/passions/repair-isolations.js"></script>
+<script src="drafts/before-mockup/js/passions/no-autoscroll.js"></script>
+<script src="drafts/before-mockup/js/passions/tree.js"></script>
+<script src="drafts/before-mockup/js/passions/folder-swipe.js"></script>
+<script src="drafts/before-mockup/js/passions/folder-menu.js"></script>
+<script src="drafts/before-mockup/js/passions/folder-toggle.js"></script>
+<script src="drafts/before-mockup/js/passions/passion-menu.js"></script>
+<div style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99999;background:#ffd23f;color:#111;font:700 12px/1 system-ui;padding:7px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.4)">DRAFT · before the mockup (v1290) · read-only</div></body></html>
