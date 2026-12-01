@@ -148,9 +148,9 @@ function attTrimEditOld(tid,aid,isNew){return new Promise(done=>{const t=findTas
 const attWait=(p,ms)=>Promise.race([p,new Promise(ok=>setTimeout(ok,ms))]);
 async function attAddFiles(tid,files){const t=findTaskAny(tid);if(!t)return;attBusy=tid;render();
   try{for(const f of files){const vid=/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name||"");if(!vid&&!/^image\//.test(f.type))continue;
-    let cut=null;if(vid){const d=await attDur(f);if(!d||d>ATT_VMAX+0.5){cut=await attTrimAsk(f,d);if(!cut)continue;if(cut==="all")cut=null}}
+    let cut=null,dlen=0;if(vid){const d=await attDur(f);dlen=d||0;if(!d||d>ATT_VMAX+0.5){cut=await attTrimAsk(f,d);if(!cut)continue;if(cut==="all")cut=null}}
     const vt=f.type||(/\.mov$/i.test(f.name||"")?"video/quicktime":"video/mp4");
-    const blob=vid?(f.type?f:new Blob([f],{type:vt})):await attShrink(f),id=uid(),a={id,kind:vid?"vid":"img",name:f.name||"",type:vid?vt:"image/jpeg",at:Date.now(),size:blob.size};if(cut){a.t0=cut[0];a.t1=cut[1]}if(vid){const md=await attMade(f);if(md){a.made=md.at;a.madeSrc=md.src}}
+    const blob=vid?(f.type?f:new Blob([f],{type:vt})):await attShrink(f),id=uid(),a={id,kind:vid?"vid":"img",name:f.name||"",type:vid?vt:"image/jpeg",at:Date.now(),size:blob.size};if(cut){a.t0=cut[0];a.t1=cut[1]}if(vid&&dlen>0)a.dur=Math.round(dlen*10)/10;if(vid){const md=await attMade(f);if(md){a.made=md.at;a.madeSrc=md.src}}
     try{attURLs.set(id,URL.createObjectURL(blob))}catch(_){}   /* v1263: plays right away on this device, even before it is stored */
     const stored=await attWait(MDB.put(id,blob),20000);if(stored===false)toast("This video is too big to keep offline on this device · it will play from your account once backed up");
     attPut(t,a);

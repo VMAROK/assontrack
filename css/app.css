@@ -6502,3 +6502,21 @@ html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view
 .dv-sec input[type=radio]:checked{border-color:#5b8cff!important}.dv-sec input[type=radio]:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:#5b8cff}
 .dv-reqs .dv-secs{align-items:center}
 html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#view .ptp .tkw .tk2-list>.g-none>.g-none-b:has(.tk2-row.open){height:auto!important;max-height:none!important;overflow:visible!important}
+
+/* v1318: per-section minimum length + stopwatch rows */
+.dv-sx{flex-direction:column;align-items:flex-start;gap:6px}
+.dv-sr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dv-mn{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted,#7f8aa6)}.dv-in.dv-min{width:66px;height:30px}
+.dv-hint2{margin:2px 0 8px 26px}
+.dv-sws{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.dv-sw{display:flex;align-items:center;gap:12px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:13.5px}
+.dv-sw.ok{background:rgba(61,220,132,.12)}.dv-sw.ok .dv-swt{color:#3ddc84}
+.dv-swn{font-weight:650;min-width:0}.dv-swt{flex:1;min-width:0;color:var(--muted,#7f8aa6);font-variant-numeric:tabular-nums;font-size:12.5px}
+.dv-swb{flex:none;font:inherit;font-size:12.5px;font-weight:650;padding:6px 14px;border-radius:99px;border:1px solid rgba(185,166,255,.5);background:rgba(185,166,255,.14);color:#e6dcff;cursor:pointer}
+.dv-swb.stop{border-color:rgba(255,107,122,.55);background:rgba(255,107,122,.14);color:#ffc4cb}.dv-swb.off{opacity:.45}
+.dv-pop{position:fixed;z-index:99999;min-width:230px;max-width:calc(100vw - 16px);padding:8px;border-radius:14px;background:#252b3d;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:4px}
+.dv-pop-h{font-size:12px;color:var(--muted,#7f8aa6);padding:4px 8px 6px}
+.dv-pop button{display:flex;align-items:baseline;justify-content:space-between;gap:14px;font:inherit;font-size:14px;color:inherit;background:none;border:0;border-radius:9px;padding:10px 10px;cursor:pointer;text-align:left}
+.dv-pop button:hover,.dv-pop button:active{background:rgba(255,255,255,.08)}.dv-pop small{color:var(--muted,#7f8aa6);font-size:12px}
+.dv-reqs .dv-secs.dv-sx{align-items:flex-start}
+@media (max-width:520px){.dv-sw{flex-wrap:wrap}.dv-swt{flex-basis:100%;order:3}.dv-swb{margin-left:auto}}
