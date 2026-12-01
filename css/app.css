@@ -6567,3 +6567,13 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .at
 html.phone body #view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h b{flex:0 0 auto}
 /* v1326: combined video — split markers on the seek bar */
 .tvb-host>.tvb .tvb-split{position:absolute;top:50%;width:3px;height:14px;margin:-7px 0 0 -1px;border-radius:2px;background:#ffb020;pointer-events:none;z-index:2}
+/* v1327: transition picker on the split marker */
+.tvb-host>.tvb button.tvb-split{position:absolute;min-width:0;width:26px;height:28px;margin:-14px 0 0 -12px;padding:0;background:transparent!important;border:0;border-radius:6px;pointer-events:auto;cursor:pointer;z-index:3;display:block}
+.tvb-host>.tvb button.tvb-split::before{content:"";position:absolute;left:11px;top:6px;width:3px;height:16px;border-radius:2px;background:#ffb020}
+.tvb-host>.tvb button.tvb-split::after{content:"";position:absolute;left:5px;top:-1px;width:0;height:0;border:4px solid transparent;border-top-color:#ffb020}
+.tvb-tpop{position:absolute;bottom:62px;z-index:6;background:rgba(18,22,34,.97);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 10px;box-shadow:0 8px 28px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px;color:#fff}
+.tvb-tpop b{font-size:12px;font-weight:600;color:#c9d2ea}.tvb-tpop div{display:flex;flex-wrap:wrap;gap:6px}
+.tvb-tpop button{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#fff;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.tvb-tpop button.on{background:#ffb020;border-color:#ffb020;color:#1a1300;font-weight:700}
+.tvb-host>.tvb-tpop{top:auto!important;right:auto!important;bottom:64px!important;height:auto!important;max-height:none!important}
+.tvb-host>.tvb-tpop>div{position:static!important;height:auto!important;inset:auto!important;background:none!important}
