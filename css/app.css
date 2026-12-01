@@ -6594,3 +6594,13 @@ html.tpl-light body>.fmenu button{color:#1d1840}
 .att-orig-tabs button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#fff;cursor:pointer;text-align:left}
 .att-orig-tabs button b{font-size:13px}.att-orig-tabs button small{font-size:11.5px;color:#9aa6c4}
 .att-orig-tabs button.on{background:#5b8cff;border-color:#5b8cff}.att-orig-tabs button.on small{color:#e6edff}
+/* v1332: challenge day picker + colours */
+.dv-c{cursor:pointer;border-radius:50%}.dv-c.sel .dv-d{box-shadow:0 0 0 2px #fff;transform:scale(1.08)}
+.dv-day{margin-top:10px}.dv-dayh{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13.5px}.dv-dayh span{color:#9aa6c4}
+.dv-today{margin-left:auto;height:28px;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;font-size:12.5px;cursor:pointer}
+.dv-sw.st-g{background:rgba(61,220,132,.14)}.dv-sw.st-g .dv-swt{color:#3ddc84}
+.dv-sw.st-y{background:rgba(255,200,40,.14)}.dv-sw.st-y .dv-swt{color:#ffc828}
+.dv-sw.st-r{background:rgba(255,92,108,.14)}.dv-sw.st-r .dv-swt{color:#ff6b7a}
+.dv-sw.st-f .dv-swt{color:#9aa6c4}
+.att-t.dv-vg .att-open{background:rgba(61,220,132,.16)!important;box-shadow:inset 0 0 0 2px #3ddc84;border-radius:10px}
+.att-t.dv-vy .att-open{background:rgba(255,200,40,.16)!important;box-shadow:inset 0 0 0 2px #ffc828;border-radius:10px}

@@ -218,7 +218,7 @@ function tkStreak(t){const s=t&&t.streak;if(!s||!s.days||!s.start)return null;
     endBad=[];if(s.ck==="end"&&!(ckn.n>0&&ckn.d===ckn.n))endBad.push("Checklist");if(tm&&tm.mode==="total"&&tmTot<tm.mins)endBad.push("Timer");
   const td=tm&&tm.mode!=="total"?tkRunsDay(t,tod):null,
     rows=vid?U.filter(u=>u.m>0).map(u=>{const kk=tod+"|"+u.k;return {k:u.k,lab:u.lab,m:u.m,v:keys.has(kk),bestV:best[kk]||0,unk:unk[kk]||0,sw:tkSwMax(t,u.k,tod),run:(t.runs||[]).find(r=>r&&!r.e&&r.sec===u.k),ok:u.ok(tod)}}):[];
-  return {rows,mins,tk,cells,got,days:s.days,missed:endOnly?0:s.days-got,over,last:dates[dates.length-1],keys,dates,need,old,after,vid,U,endOnly,idx,tm,tmTot,td,ck:s.ck||"",ckn,endBad,
+  return {best,unk,rows,mins,tk,cells,got,days:s.days,missed:endOnly?0:s.days-got,over,last:dates[dates.length-1],keys,dates,need,old,after,vid,U,endOnly,idx,tm,tmTot,td,ck:s.ck||"",ckn,endBad,
     frac:endOnly?(s.ck==="end"&&ckn.n?ckn.d/ckn.n:tm&&tm.mins?Math.min(1,tmTot/tm.mins):0):got/s.days}}
 /* video lengths: new uploads store a.dur; older ones are measured here once (the file is read on this device) */
 const tkMeasuring=new Map();
@@ -248,8 +248,22 @@ function tkRowText(r,live){const el=r.run?(Date.now()-r.run.s)/1000:0,sw=Math.ma
   if(r.v&&r.unk===1)return "video link: length unknown · stopwatch "+tkSs(sw)+" / "+tkSs(r.m);
   if(r.v)return "video "+(r.unk===2?"measuring…":tkSs(r.bestV))+" · needs "+tkSs(r.m)+(sw?" · stopwatch "+tkSs(sw):"");
   return "0:00 / "+tkSs(r.m)}
+/* v1332: pick any day of the challenge to see what was done that day. green = done, yellow = something done but short, red = nothing (days not reached yet stay plain) */
+window.tsDay=window.tsDay||{};
+function tkSelDay(t,S){let i=window.tsDay[t.id];if(i==null||i<0||i>=S.days)i=S.over?S.days-1:S.idx;return i}
+function tkDayRows(t,S,i){const d=S.dates[i],tod=today(),fut=d>tod,sc=(ok,part)=>fut?"f":ok?"g":part?"y":"r",R=[];
+  S.U.forEach(u=>{if(u.k!==undefined){const kk=d+"|"+u.k,v=S.keys.has(kk),bv=S.best[kk]||0,un=S.unk[kk]||0,sw=tkSwMax(t,u.k,d),sh=Math.max(bv,sw),ok=u.ok(d);
+      let tx;if(fut)tx=u.m?"needs "+tkSs(u.m):"needs a video";else if(u.m){tx=un&&!sh?(un===2?"video measuring…":"video link · length unknown"):tkSs(sh)+" / "+tkSs(u.m)+(ok&&bv<u.m-.05&&sw>=u.m-.1?" · stopwatch":"")}else tx=v?"video posted":"no video";
+      R.push([u.lab,tx,sc(ok,v||sh>0)])}
+    else if(u.lab==="Checklist"){const q=d===tod?[S.ckn.d,S.ckn.n]:((t.streak.ckd||{})[d]||null),a=q?q[0]:0,n=q&&q[1]?q[1]:S.ckn.n;R.push(["Checklist",fut?"every day":a+" / "+n+" done",sc(u.ok(d),a>0)])}
+    else if(u.lab==="Timer"){const m=tkRunsDay(t,d),val=S.tm.mode==="run"?m.run:m.tot;R.push(["Timer",fut?"needs "+tkSs(S.tm.mins*60):tkSs(val*60)+" / "+tkSs(S.tm.mins*60)+(S.tm.mode==="run"?" in one run":""),sc(u.ok(d),val>0)])}});
+  return `<div class="dv-day"><div class="dv-dayh"><b>Day ${i+1}</b><span>${tkD(d)}${d===tod?" · today":""}</span>${i!==(S.over?S.days-1:S.idx)?`<button type="button" class="dv-today" data-tsday="${t.id}|${S.over?S.days-1:S.idx}">${S.over?"Last day":"Back to today"}</button>`:""}</div><div class="dv-sws">${R.map(r=>`<div class="dv-sw st-${r[2]}"><span class="dv-swn">${esc(r[0])}</span><span class="dv-swt">${r[1]}</span></div>`).join("")}</div></div>`}
+/* colour for a video in the media list: only green or yellow (never red) */
+window.tkVidMark=(t,a)=>{try{const S=t&&t.streak&&!S0(t)?tkStreak(t):null;if(!S||S.endOnly||!S.vid||a.inCombo||a.kind!=="vid")return"";const i=tkSelDay(t,S),d=S.dates[i],w=a.made||a.at;if(!w||ymd(new Date(w))!==d)return"";
+    const need=S.need.length?S.need:["*"],k=S.need.length?(S.need.includes(a.sec)?a.sec:null):"*";if(!k)return"";const u=S.U.find(q=>q.k===k),L=tkEff(a),m=u?u.m:0;if(L==null)return"";return L>=m-.05?" dv-vg":" dv-vy"}catch(_){return""}};
+function S0(t){return !t.streak||!t.streak.days}
 function tkSwRows(t,S){const busy=(t.runs||[]).some(r=>r&&!r.e);
-  return `<div class="dv-sws">${S.rows.map(r=>`<div class="dv-sw${r.ok?" ok":""}"><span class="dv-swn">${esc(r.lab)}</span><span class="dv-swt" data-dvsw="${t.id}|${r.k}">${tkRowText(r)}</span>${r.ok?"":r.run?`<button type="button" class="dv-swb stop" data-tswx="${t.id}|${r.k}">■ Stop</button>`:`<button type="button" class="dv-swb${busy?" off":""}" data-tsw="${t.id}|${r.k}">▶ Start</button>`}</div>`).join("")}</div>`}
+  return `<div class="dv-sws">${S.rows.map(r=>`<div class="dv-sw${r.ok?" ok":""} st-${r.ok?"g":(r.v||r.sw>0||r.bestV>0)?"y":"r"}"><span class="dv-swn">${esc(r.lab)}</span><span class="dv-swt" data-dvsw="${t.id}|${r.k}">${tkRowText(r)}</span>${r.ok?"":r.run?`<button type="button" class="dv-swb stop" data-tswx="${t.id}|${r.k}">■ Stop</button>`:`<button type="button" class="dv-swb${busy?" off":""}" data-tsw="${t.id}|${r.k}">▶ Start</button>`}</div>`).join("")}</div>`}
 function tkBeep(){try{const A=window.__dvAC;if(A){[0,.28,.56].forEach(o=>{const x=A.createOscillator(),g=A.createGain();x.frequency.value=880;g.gain.value=.2;x.connect(g);g.connect(A.destination);x.start(A.currentTime+o);x.stop(A.currentTime+o+.18)})}if(navigator.vibrate)navigator.vibrate([200,100,200,100,200])}catch(_){}}
 function tkBeepInit(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;window.__dvAC=window.__dvAC||new C();if(window.__dvAC.state==="suspended")window.__dvAC.resume()}catch(_){}}
 function tkOwner(id){let r=null;((data&&data.passions)||[]).forEach(p=>(p.tasks||[]).forEach(t=>{if(t.id===id)r={p,t}}));return r}
@@ -284,8 +298,8 @@ function tkStreakHtml(t){const S=tkStreak(t),open=window.tsOpen===t.id;
   return `<div class="dv" data-tstid="${t.id}"><div class="dv-h"><span class="dv-t">Daily challenge</span><span class="dv-n">${S.endOnly?(S.over?"Finished":"Day "+Math.min(S.idx+1,S.days)+" of "+S.days):S.got+" of "+S.days+" days"}</span>${res}</div>
     <div class="dv-when"><span><b>Starts</b> ${tkD(S.dates[0])}</span><span class="dv-ar">→</span><span><b>Ends</b> ${tkD(S.last)}</span><span class="dv-left">${S.over?"finished":S.idx>=S.days-1?"last day today":(S.days-1-S.idx)+" more "+((S.days-1-S.idx)===1?"day":"days")+" after today"}</span></div>
     <div class="dv-need">${tkStreakReq(t,S).map(x=>`<span class="dv-rq">${x}</span>`).join("")}</div>
-    ${S.endOnly?"":`<div class="dv-dots" role="list">${S.cells.map((c,i)=>`<span class="dv-c" role="listitem" title="${c.d}${c.st==="got"?" · done":c.miss.length?" · missing: "+c.miss.join(", "):""}"><span class="dv-d ${c.st}"><i>${i+1}</i></span>${c.of>1?`<span class="dv-pips">${c.pips.map(g=>`<b class="${g?"on":""}"></b>`).join("")}</span>`:""}</span>`).join("")}</div>`}
-    ${S.rows.length&&!S.over&&!t.doneAt?tkSwRows(t,S):""}${lines.length?`<div class="dv-line">${lines.join('<span class="dv-sp">·</span>')}</div>`:""}
+    ${S.endOnly?"":`<div class="dv-dots" role="list">${S.cells.map((c,i)=>`<span class="dv-c${i===tkSelDay(t,S)?" sel":""}" role="listitem" tabindex="0" data-tsday="${t.id}|${i}" title="${c.d}${c.st==="got"?" · done":c.miss.length?" · missing: "+c.miss.join(", "):""}"><span class="dv-d ${c.st}"><i>${i+1}</i></span>${c.of>1?`<span class="dv-pips">${c.pips.map(g=>`<b class="${g?"on":""}"></b>`).join("")}</span>`:""}</span>`).join("")}</div>`}
+    ${S.endOnly?(S.rows.length&&!S.over&&!t.doneAt?tkSwRows(t,S):""):(tkSelDay(t,S)===S.idx&&!S.over&&!t.doneAt?(S.rows.length?tkSwRows(t,S):""):tkDayRows(t,S,tkSelDay(t,S)))}${lines.length?`<div class="dv-line">${lines.join('<span class="dv-sp">·</span>')}</div>`:""}
     ${S.vid?`<div class="dv-hint">${S.need.length?"One video per section per day. ":"One video a day is enough. "}${S.rows.length?"A section counts when its video is long enough, or the stopwatch ran the full time and the video is posted. ":""}A video counts for the day it was filmed (its metadata), not the day you upload it.${note?" · "+note:""}</div>`:""}</div>`}
 (()=>{const FS=(tid)=>{window.tsF=window.tsF||{};return window.tsF[tid]};
   document.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-tsdays],[data-tsstart]");if(!i)return;const box=i.closest("[data-tstid]"),w=box&&box.querySelector("[data-tsend]"),di=box&&box.querySelector("[data-tsdays]"),si=box&&box.querySelector("[data-tsstart]"),n=Math.max(2,Math.min(365,parseInt(di&&di.value,10)||0)),sd=si&&si.value&&si.value<=today()?si.value:today();if(w&&n>=2)w.innerHTML=`<span><b>Starts</b> ${tkD(sd)}</span><span class="dv-ar">→</span><span><b>Ends</b> ${tkD(tkEndOf(sd,n))}</span>`},true);
@@ -299,7 +313,7 @@ function tkStreakHtml(t){const S=tkStreak(t),open=window.tsOpen===t.id;
     if(c.dataset.tssec){F.secs=[...box.querySelectorAll("[data-tssec]")].filter(x=>x.checked).map(x=>x.dataset.tssec.split(":")[1]);render();return}
     const k=c.dataset.tsf;if(!k)return;
     if(k==="vid")F.vid=c.checked;else if(k==="ckon")F.ck=c.checked?"day":"";else if(k==="tmon")F.tm=c.checked?"day":"";else if(k==="ck")F.ck=c.value;else if(k==="tm")F.tm=c.value;render()},true);
-  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tsopen],[data-tsno],[data-tsgo],[data-tsdel]");if(!b)return;e.preventDefault();e.stopPropagation();
+  document.addEventListener("click",e=>{const dd=e.target.closest&&e.target.closest("[data-tsday]");if(dd){e.preventDefault();e.stopPropagation();const [id,i]=dd.dataset.tsday.split("|");window.tsDay[id]=+i;render();return}const b=e.target.closest&&e.target.closest("[data-tsopen],[data-tsno],[data-tsgo],[data-tsdel]");if(!b)return;e.preventDefault();e.stopPropagation();
     const id=b.dataset.tsopen||b.dataset.tsno||b.dataset.tsgo||b.dataset.tsdel,t=findTaskAny(id);if(!t)return;
     if(b.dataset.tsopen){window.tsOpen=id;render();setTimeout(()=>{const i=document.querySelector(`[data-tsdays="${id}"]`);i&&i.focus()},40);return}
     if(b.dataset.tsno){window.tsOpen=null;if(window.tsF)delete window.tsF[id];render();return}
