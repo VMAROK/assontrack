@@ -6653,3 +6653,7 @@ html body #view .tk2-thr.mv1 .att-theater.has-pl .att-pl-grip:hover i,html body 
 html body #view .tk2-thr.mv1 .att-theater.pl-off.has-pl .att-pl-grip{margin-left:-16px}
 html body #view .tk2-thr.mv1 .att-theater.has-pl .att-stage{grid-column:1;grid-row:1}
 html body #view .tk2-thr.mv1 .att-theater.has-pl .att-strip{grid-column:2;grid-row:1}
+
+/* v1340: the playlist's "+ Section" text button is now a small + (where the old × used to be) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h .att-secplus{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;width:26px!important;height:26px!important;min-width:0!important;margin:0 0 0 auto!important;padding:0!important;border:0!important;border-radius:7px!important;background:none!important;color:var(--muted)!important;cursor:pointer}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h .att-secplus:hover{color:#fff!important;background:rgba(255,255,255,.1)!important}
