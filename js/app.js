@@ -4761,6 +4761,25 @@ function attGroups(t,A,row){attSecRepair(t);const S=(t.secs||[]).filter(x=>x&&x.
 const attVis=t=>(t.att||[]).filter(a=>!a.inCombo);/* v1323: clips folded into a combined video stay stored but are hidden from the list */
 /* the playlist (also used inside the full-screen viewer) */
 /* v1353: the full-screen viewer's playlist is the page's own playlist (same markup, same 2 view types) */
+/* v1355: switching videos in the viewer is seamless: the next video loads on top, the old picture stays until the new one has a frame, then it fades in */
+function attvInHtml(a){const y=a.kind==="yt"?ytId(a.url):null;return a.kind==="yt"?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe>`:a.kind==="vid"?`<video playsinline preload="auto" data-attfull data-attid="${a.id}"></video>`:`<img data-attfull alt="${esc(a.name||"Photo")}">`}
+function attvWire(host,a){
+  if(a.combo){const m=host.querySelector("[data-attfull]");if(m){tvBar(attComboPlay(m,a,true),m.parentNode)}}else if(a.kind!=="yt")attURL(a).then(u=>{const m=host.querySelector("[data-attfull]");if(!m)return;
+    if(!u){m.replaceWith(Object.assign(document.createElement("p"),{className:"attv-miss",textContent:"This file isn't on this device yet."}));return}
+    if(a.kind!=="vid"){m.src=u;return}
+    /* iPhone needs the video's type spelled out to play it from the phone's storage */
+    const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";m.appendChild(so);tvBar(m,m.parentNode);
+    if(a.t1!=null){m.addEventListener("loadedmetadata",()=>{try{m.currentTime=a.t0||0}catch(_){}},{once:true});m.addEventListener("timeupdate",()=>{if(m.currentTime>=a.t1){m.pause();m.currentTime=a.t0||0}})}
+    m.load();const pl=m.play();pl&&pl.catch(()=>{})})}
+function attvSwap(v,t,a){v.dataset.k=attView;
+  const A=attVis(t),i=A.findIndex(x=>x.id===a.id),pl=v.querySelector(".attv-pl");
+  if(pl){pl.querySelectorAll(".att-t.on").forEach(e=>e.classList.remove("on"));pl.querySelectorAll(".att-open[data-attsel]").forEach(b=>{const on=b.dataset.attsel===t.id+":"+a.id;b.setAttribute("aria-pressed",on);if(on&&b.closest(".att-t"))b.closest(".att-t").classList.add("on")});const sm=pl.querySelector(".att-pl-h small");if(sm)sm.textContent=(i+1)+" / "+A.length}
+  const all=[...v.querySelectorAll(".attv-in")];all.slice(0,-1).forEach(e=>e.remove());const cur=all[all.length-1];
+  const nx=document.createElement("div");nx.className="attv-in attv-nx";nx.innerHTML=attvInHtml(a);cur.after(nx);attvWire(nx,a);
+  let fin=0;const done=()=>{if(fin)return;fin=1;nx.classList.add("rdy");setTimeout(()=>{cur.remove();nx.classList.remove("attv-nx","rdy")},260)};
+  const m=nx.querySelector("video,img,iframe");
+  if(m){const ev=m.tagName==="VIDEO"?"loadeddata":"load";m.addEventListener(ev,done,{once:true});m.addEventListener("error",done,{once:true})}
+  setTimeout(done,a.kind==="yt"?900:1800)}
 function attvPanelHtml(t,a){const A=attVis(t),i=Math.max(0,A.findIndex(x=>x.id===a.id));return `<div class="attv-pl"><div class="tk2-thr mv1"><div class="att-theater has-pl">${attStripHtml(t,A,a,i)}</div></div></div>`}
 function attvScroll(root){const g=[];root&&root.querySelectorAll(".att-strip,.att-cols,.att-col-b").forEach(e=>g.push([e.className,e.scrollTop,e.scrollLeft]));return g}
 function attvRestore(root,g){const els=root.querySelectorAll(".att-strip,.att-cols,.att-col-b");g.forEach((x,k)=>{const e=els[k];if(e&&e.className===x[0]){e.scrollTop=x[1];e.scrollLeft=x[2]}})}
@@ -4822,18 +4841,14 @@ function attHydrate(){barsSync();if(document.querySelector(".att"))setTimeout(at
   if(attView){const [tid,aid]=attView.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);let v=document.getElementById("attViewer");
     if(!a){attView=null;v&&v.remove();return}
     if(!v){v=document.createElement("div");v.id="attViewer";v.className="attv";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");document.body.appendChild(v)}
-    if(v.dataset.k===attView){attvPanel(v);return}v.dataset.k=attView;
-    const y=a.kind==="yt"?ytId(a.url):null;
+    if(v.dataset.k===attView){attvPanel(v);return}
+    const same=v.dataset.k&&v.dataset.k.split(":")[0]===tid&&v.querySelector(".attv-in")&&((attVis(t).length>1)===v.classList.contains("has-pl"))&&(!v.classList.contains("has-pl")||v.querySelector(".attv-pl"));
+    if(same){attvSwap(v,t,a);return}
+    v.dataset.k=attView;
     const hasPl=attVis(t).length>1,oldPl=v.querySelector(".attv-pl"),sv=attvScroll(oldPl),first=!oldPl;v.classList.toggle("has-pl",hasPl);
-    v.innerHTML=`<button type="button" class="attv-x" data-attclose aria-label="Close">×</button><div class="attv-in">${a.kind==="yt"?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe>`:a.kind==="vid"?`<video playsinline preload="auto" data-attfull data-attid="${a.id}"></video>`:`<img data-attfull alt="${esc(a.name||"Photo")}">`}</div>${hasPl?attvPanelHtml(t,a):""}`;
+    v.innerHTML=`<button type="button" class="attv-x" data-attclose aria-label="Close">×</button><div class="attv-in">${attvInHtml(a)}</div>${hasPl?attvPanelHtml(t,a):""}`;
     {const pl=v.querySelector(".attv-pl");if(pl){attvRestore(pl,sv);attvPosters(v);if(first){const on=pl.querySelector(".att-t.on");on&&on.scrollIntoView({block:"center",inline:"nearest"})}}}
-    if(a.combo){const m=v.querySelector("[data-attfull]");if(m){tvBar(attComboPlay(m,a,true),m.parentNode)}}else if(a.kind!=="yt")attURL(a).then(u=>{const m=v.querySelector("[data-attfull]");if(!m)return;
-      if(!u){m.replaceWith(Object.assign(document.createElement("p"),{className:"attv-miss",textContent:"This file isn't on this device yet."}));return}
-      if(a.kind!=="vid"){m.src=u;return}
-      /* iPhone needs the video's type spelled out to play it from the phone's storage */
-      const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";m.appendChild(so);tvBar(m,m.parentNode);
-      if(a.t1!=null){m.addEventListener("loadedmetadata",()=>{try{m.currentTime=a.t0||0}catch(_){}},{once:true});m.addEventListener("timeupdate",()=>{if(m.currentTime>=a.t1){m.pause();m.currentTime=a.t0||0}})}
-      m.load();const pl=m.play();pl&&pl.catch(()=>{})})}
+    attvWire(v.querySelector(".attv-in"),a)}
   else{const v=document.getElementById("attViewer");if(v){v.remove();if(window.attFsSync){window.attFsSync=null;setTimeout(()=>render(),0)}}}}
 /* shrink photos before saving so they don't fill the phone */
 function attShrink(f){return new Promise(ok=>{if(!/^image\/(jpe?g|png|webp|heic|heif)/i.test(f.type)){ok(f);return}const u=URL.createObjectURL(f),im=new Image();
@@ -6622,7 +6637,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1354",APPT="Dec 2, 1:17 AM";   /* APPT: when this update was made */
+const APPV="1355",APPT="Dec 2, 1:20 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

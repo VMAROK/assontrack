@@ -11,3 +11,8 @@
 .attv.has-pl .attv-in{padding:0 12px 10px}
 .attv .attv-pl{border-left:0;border-top:1px solid rgba(255,255,255,.1)}
 }
+.attv .attv-in{grid-column:1;grid-row:1}
+.attv .attv-nx{opacity:0;transition:opacity .22s ease;position:relative;z-index:1}
+.attv .attv-nx.rdy{opacity:1}
+.attv.has-pl .attv-pl{grid-column:2;grid-row:1}
+@media (max-width:760px),(orientation:portrait){.attv.has-pl .attv-pl{grid-column:1;grid-row:2}}
