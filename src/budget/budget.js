@@ -122,9 +122,14 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.hasAttribute("data-besg")){bRead();bEdit.v.sg=t.dataset.besg;bSheet();return}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&(e.target.id==="bsNewG"||e.target.id==="beNewSg")){e.preventDefault();const b=document.querySelector(e.target.id==="bsNewG"?"[data-bsgadd]":"[data-besgadd]");b&&b.click()}},true);
 /* tap a day in the budget calendar: a window with everything that day */
-document.addEventListener("click",e=>{const pb=e.target.closest&&e.target.closest(".bdw-in [data-bpaid]");if(!pb)return;e.preventDefault();e.stopImmediatePropagation();const b=B();b.paid=b.paid||{};const k=pb.dataset.bpaid;if(b.paid[k])delete b.paid[k];else b.paid[k]=Date.now();save();render()},true);
+/* v1359: ticking a postponed bill from a day that has already passed asks which day it was really paid (paid late shows on the day it was paid) */
+function bTick(k,ds){const b=B();b.paid=b.paid||{};if(b.paid[k]){delete b.paid[k];save();render();return}
+  const [id,occ]=k.split("|"),it=(b.items||[]).find(x=>x.id===id),T=today(),L=d=>bDate(d).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  if(it&&ds&&ds<T&&bGraceEnd(it,occ)){aotChoose({title:"When did you pay this?",text:"You're checking it off from "+L(ds)+", and today is "+L(T)+". A bill paid late shows on the day it was paid.",opts:[["on","Paid on "+L(ds)],["now","Paid today ("+L(T)+"), late"]]}).then(v=>{if(!v)return;b.paid[k]=v==="on"?new Date(ds+"T12:00:00").getTime():Date.now();save();render()});return}
+  b.paid[k]=Date.now();save();render()}
+document.addEventListener("click",e=>{const pb=e.target.closest&&e.target.closest(".bdw-in [data-bpaid]");if(!pb)return;e.preventDefault();e.stopImmediatePropagation();bTick(pb.dataset.bpaid,bDayWin)},true);
 document.addEventListener("click",e=>{if(!bDayWin||!e.target.closest)return;if(e.target.closest("[data-bdwx]")||(e.target.matches&&e.target.matches("[data-bdwbg]"))){e.preventDefault();e.stopImmediatePropagation();bDayWin=null;bNoSel=true;render();return}
-  {const pb=e.target.closest(".bdw [data-bpaid],.bdw-in [data-bpaid]");if(pb){e.preventDefault();e.stopImmediatePropagation();const b=B();b.paid=b.paid||{};const k=pb.dataset.bpaid;if(b.paid[k])delete b.paid[k];else b.paid[k]=Date.now();save();render();return}}
+  {const pb=e.target.closest(".bdw [data-bpaid],.bdw-in [data-bpaid]");if(pb){e.preventDefault();e.stopImmediatePropagation();bTick(pb.dataset.bpaid,bDayWin);return}}
   if(e.target.closest(".bdw [data-bedit],.bdw [data-bsedit],.navbtn,[data-tab]")){bDayWin=null;setTimeout(bDayPaint,0)}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bDayWin){bDayWin=null;bNoSel=true;render()}});
 function bDayPop(b,ds,SE,SS,T,inl){const H=bHome(),inc=SE.filter(i=>i.kind==="inc"),out=SE.filter(i=>i.kind!=="inc"),

@@ -225,7 +225,7 @@ function cmpRender(){let w=document.getElementById("attCmp");
   if(!attCmp){if(w)w.remove();return}
   const P=cmpPool(attCmp.tid);const get=id=>P.find(x=>x.a.id===id);if(!get(attCmp.L)||!get(attCmp.R)){attCmp=null;w&&w.remove();return}
   const key=attCmp.L+"|"+attCmp.R;
-  if(!w){w=document.createElement("div");w.id="attCmp";w.className="attv acmp";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Compare side by side");document.body.appendChild(w)}
+  if(!w){w=document.createElement("div");w.id="attCmp";w.className="attv acmp";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Compare side by side");const vw=document.getElementById("attViewer");if(vw)vw.querySelectorAll("video").forEach(x=>{try{x.pause()}catch(_){}});/* v1359: opened from the full-screen viewer, it lives inside it (a full-screen element hides everything outside it) */(vw||document.body).appendChild(w)}
   if(w.dataset.k===key){cmpStyle();return}w.dataset.k=key;w.classList.toggle("ro",!!attCmp.ro);
   const pane=side=>{const it=get(attCmp[side]),a=it.a,y=a.kind==="yt"?ytId(a.url):null;
     const m=a.kind==="yt"?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe>`:a.kind==="vid"?`<video data-cmpv="${side}" playsinline webkit-playsinline preload="auto" ${side==="R"?"muted":""}></video>`:`<img data-cmpi="${side}" alt="${esc(a.name||"Photo")}">`;

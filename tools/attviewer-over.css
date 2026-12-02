@@ -41,3 +41,10 @@
 .acmp-cb .acmp-mode{flex:0 0 auto}
 .attv-in .attv-toast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);max-width:calc(100% - 24px);z-index:6;padding:9px 16px;border-radius:12px;background:rgba(10,14,28,.82);color:#fff;font:600 14px/1.25 inherit;font-family:inherit;text-align:center;pointer-events:none;opacity:1;transition:opacity .35s ease;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .attv-in .attv-toast.out{opacity:0}
+/* v1359: Comparisons button in the full-screen playlist header */
+#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vcmp{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;width:26px!important;height:26px!important;margin:0 0 0 auto!important;padding:0!important;border:0!important;border-radius:7px!important;background:none!important;color:var(--muted,#9aa6c4)!important;cursor:pointer}
+#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vcmp.on{color:var(--accent,#8b6cf0)!important;background:rgba(139,108,240,.16)!important}
+#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vcmp.dim{opacity:.55}
+#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-seccols+.att-vcmp,#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vcmp+.att-secplus{margin-left:2px!important}
+/* the Compare window opened from the full-screen viewer lives inside it: keep its own close button on the right */
+#attViewer #attCmp .attv-x{left:auto!important}
