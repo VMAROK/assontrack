@@ -6606,3 +6606,13 @@ html.tpl-light body>.fmenu button{color:#1d1840}
 .att-t.dv-vy .att-open{background:rgba(255,200,40,.16)!important;box-shadow:inset 0 0 0 2px #ffc828;border-radius:10px}
 /* v1333: the Original viewer shows the yellow trim frame so you can see (and change) what you kept */
 .att-orig-tr{padding:6px 14px 0}.att-orig-tr .pt-strip{height:48px}.att-orig-tr .pt-info{min-height:32px}.att-orig-tr .pt-len{font-size:13px;color:#cfd8f0}
+/* v1334: second layer under the trim strip — a position slider that never touches the trim, plus Replay / Loop for the kept part */
+.pt-scrub{display:grid;gap:3px;padding:6px 0 2px}.pt-scl{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.pt-scr{display:flex;align-items:center;gap:8px}
+.pt-sb{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;font:600 13px inherit;font-family:inherit;cursor:pointer}.pt-sb.on{background:#ffd23f;border-color:#ffd23f;color:#1a1400}
+.pt-sl{flex:1;min-width:0;height:34px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+.pt-sl::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:rgba(255,255,255,.28)}.pt-sl::-moz-range-track{height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+.pt-sl::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.55)}.pt-sl::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0}
+.pt-now{flex:none;min-width:92px;text-align:right;font:600 12.5px ui-monospace,Menlo,monospace;color:#cfd8f0}
+.pt-rp{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}
+.acmp-tr .pt-scl{display:none}.acmp-tr .pt-sb{min-height:28px;padding:0 9px;font-size:12px}.acmp-tr .pt-now{min-width:80px;font-size:11px}

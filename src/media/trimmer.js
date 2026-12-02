@@ -1,4 +1,13 @@
 /* ===== trimmer like the iPhone Photos app: a strip of frames, a yellow frame with a handle on each end, the rest dimmed, a white playhead ===== */
+/* second layer under the trim strip: a plain position slider (+/-1s) that only moves the playhead, so you can look around without touching the trim */
+function mkScrub(root,v,getDur){const sl=root.querySelector(".pt-sl"),now=root.querySelector(".pt-now"),box=root.querySelector("[data-scrub]");let on=false;
+  const fm=t=>attMS(t)+"."+Math.floor((t%1)*10);
+  const sync=()=>{const d=getDur();if(!d)return;sl.max=d;if(!on)sl.value=v.currentTime;now.textContent=fm(v.currentTime)+" / "+attMS(d)};
+  box.addEventListener("pointerdown",e=>e.stopPropagation());box.addEventListener("click",e=>e.stopPropagation());
+  sl.addEventListener("input",()=>{on=true;v.pause();try{v.currentTime=+sl.value}catch(_){}now.textContent=fm(+sl.value)+" / "+attMS(getDur())});
+  ["change","pointerup","pointercancel","blur"].forEach(ev=>sl.addEventListener(ev,()=>{on=false;sync()}));
+  box.querySelectorAll("[data-sb]").forEach(b=>b.addEventListener("click",()=>{v.pause();try{v.currentTime=Math.max(0,Math.min(getDur(),v.currentTime+ +b.dataset.sb))}catch(_){}sync()}));
+  v.addEventListener("seeked",sync);return sync}
 function trimUI(o){return new Promise(done=>{const max=o.max||ATT_VMAX;
   const w=document.createElement("div");w.className="attv ptrim";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");
   const CH=d=>`<svg viewBox="0 0 10 20" width="8" height="16" aria-hidden="true"><path d="${d}" fill="none" stroke="#1a1400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -7,6 +16,7 @@ function trimUI(o){return new Promise(done=>{const max=o.max||ATT_VMAX;
     <div class="pt-row"><button type="button" class="pt-pp" aria-label="Play"><svg viewBox="0 0 24 24" width="22" height="22"><path class="pt-ico" d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
       <div class="pt-strip"><div class="pt-frames"></div><i class="pt-sh l"></i><i class="pt-sh r"></i>
         <div class="pt-sel"><span class="pt-h l" data-h="l">${CH("M7 3L3 10l4 7")}</span><span class="pt-h r" data-h="r">${CH("M3 3l4 7-4 7")}</span></div><i class="pt-ph"></i></div></div>
+    <div class="pt-scrub" data-scrub><span class="pt-scl">Position · moving this never changes the trim</span><div class="pt-scr"><button type="button" class="pt-sb" data-sb="-1" aria-label="Back 1 second">−1s</button><input type="range" class="pt-sl" min="0" max="1" step="0.05" value="0" aria-label="Move through the video"><button type="button" class="pt-sb" data-sb="1" aria-label="Forward 1 second">+1s</button><span class="pt-now">0:00.0</span></div></div>
     <div class="pt-info"><span class="pt-len"></span><span class="pt-rec">Recommended: ${max>=60?Math.round(max/60)+" min":max+" s"} or less so the app stays fast · drag the handles to keep more</span>${o.isNew||o.canReset?`<button type="button" class="pt-txt pt-all" data-all>${o.isNew?"Use whole video":"Full video"}</button>`:""}</div></div>`;
   document.body.appendChild(w);
   const v=w.querySelector("video"),strip=w.querySelector(".pt-strip"),sel=w.querySelector(".pt-sel"),shL=w.querySelector(".pt-sh.l"),shR=w.querySelector(".pt-sh.r"),ph=w.querySelector(".pt-ph"),len=w.querySelector(".pt-len"),pp=w.querySelector(".pt-pp");
@@ -15,10 +25,10 @@ function trimUI(o){return new Promise(done=>{const max=o.max||ATT_VMAX;
   const T=x=>Math.max(0,Math.min(dur,(x-HW)/(strip.clientWidth-2*HW)*dur));
   const paint=()=>{if(!dur)return;const a=X(t0)-HW,b=X(t1)+HW;sel.style.left=a+"px";sel.style.width=(b-a)+"px";shL.style.width=Math.max(0,a+HW)+"px";shR.style.left=(b-HW)+"px";
     len.textContent=attMS(t0)+" – "+attMS(t1)+" · "+(t1-t0).toFixed(1).replace(/\.0$/,"")+"s"+(t1-t0>max+0.05?" · longer than recommended":"");len.classList.toggle("pt-over",t1-t0>max+0.05)};
-  const head=()=>{if(dur)ph.style.left=X(v.currentTime)+"px";requestAnimationFrame(()=>{if(w.isConnected)head()})};
+  const sync=mkScrub(w,v,()=>dur);const head=()=>{if(dur){ph.style.left=X(v.currentTime)+"px";sync()}requestAnimationFrame(()=>{if(w.isConnected)head()})};
   const setPP=()=>{w.querySelector(".pt-ico").setAttribute("d",v.paused?"M7 5l12 7-12 7z":"M7 5h3.5v14H7zM13.5 5H17v14h-3.5z")};
   v.addEventListener("play",setPP);v.addEventListener("pause",setPP);
-  v.addEventListener("timeupdate",()=>{if(!dur||drag)return;if(v.currentTime>=t1-0.03||v.currentTime<t0-0.3)v.currentTime=t0});
+  v.addEventListener("timeupdate",()=>{if(!dur||drag||v.paused)return;if(v.currentTime>=t1-0.03||v.currentTime<t0-0.3)v.currentTime=t0});
   const meta=()=>{if(dur||!isFinite(v.duration)||!(v.duration>0))return;dur=v.duration;
     t0=Math.min(o.t0||0,dur);t1=o.t1!=null?Math.min(o.t1,dur):Math.min(dur,t0+max);paint();try{v.currentTime=t0}catch(_){}head();frames()};
   v.addEventListener("loadedmetadata",meta);v.addEventListener("durationchange",meta);v.load();
@@ -48,13 +58,16 @@ function trimUI(o){return new Promise(done=>{const max=o.max||ATT_VMAX;
 function mkTrimStrip(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX;
   const CH=d=>`<svg viewBox="0 0 10 20" width="8" height="16" aria-hidden="true"><path d="${d}" fill="none" stroke="#1a1400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   host.innerHTML=`<div class="pt-row"><div class="pt-strip"><div class="pt-frames"></div><i class="pt-sh l"></i><i class="pt-sh r"></i><div class="pt-sel"><span class="pt-h l" data-h="l">${CH("M7 3L3 10l4 7")}</span><span class="pt-h r" data-h="r">${CH("M3 3l4 7-4 7")}</span></div><i class="pt-ph"></i></div></div>
+    <div class="pt-scrub" data-scrub><span class="pt-scl">Position · moving this never changes the trim</span><div class="pt-scr"><button type="button" class="pt-sb" data-sb="-1" aria-label="Back 1 second">−1s</button><input type="range" class="pt-sl" min="0" max="1" step="0.05" value="0" aria-label="Move through the video"><button type="button" class="pt-sb" data-sb="1" aria-label="Forward 1 second">+1s</button><span class="pt-now">0:00.0</span></div></div>${o.free?`<div class="pt-rp"><button type="button" class="pt-sb" data-rp>↻ Replay kept part</button><button type="button" class="pt-sb" data-lp aria-pressed="false">Loop kept part</button></div>`:""}
     <div class="pt-info"><span class="pt-len"></span><span><button type="button" class="pt-txt" data-trx>${o.free?"Undo":"Cancel"}</button><button type="button" class="pt-txt pt-done" data-trok>${o.free?"Save trim":"Done"}</button></span></div>`;
   const strip=host.querySelector(".pt-strip"),sel=host.querySelector(".pt-sel"),shL=host.querySelector(".pt-sh.l"),shR=host.querySelector(".pt-sh.r"),ph=host.querySelector(".pt-ph"),len=host.querySelector(".pt-len");
   let dur=v.duration||0,t0=0,t1=0,drag=null,alive=true;const HW=18;
   const X=t=>HW+(strip.clientWidth-2*HW)*(t/dur),T=x=>Math.max(0,Math.min(dur,(x-HW)/(strip.clientWidth-2*HW)*dur));
   const paint=()=>{if(!dur)return;const a=X(t0)-HW,b=X(t1)+HW;sel.style.left=a+"px";sel.style.width=(b-a)+"px";shL.style.width=Math.max(0,a+HW)+"px";shR.style.left=(b-HW)+"px";len.textContent=attMS(t0)+" – "+attMS(t1)+" · "+(t1-t0).toFixed(1).replace(/\.0$/,"")+"s"};
-  const head=()=>{if(!alive)return;if(dur)ph.style.left=X(v.currentTime)+"px";requestAnimationFrame(head)};
-  const loop=()=>{if(o.free||!dur||drag)return;if(v.currentTime>=t1-0.03||v.currentTime<t0-0.3)v.currentTime=t0};v.addEventListener("timeupdate",loop);
+  const sync=mkScrub(host,v,()=>dur);let loopOn=false,part=false;
+  const head=()=>{if(!alive)return;if(dur){ph.style.left=X(v.currentTime)+"px";sync();
+    if(o.free&&!drag&&!v.paused){const c=v.currentTime;if(loopOn){if(c>=t1-0.03||c<t0-0.3)v.currentTime=t0}else if(part&&c>=t1-0.03){part=false;v.pause();try{v.currentTime=t1}catch(_){}}}}requestAnimationFrame(head)};
+  const loop=()=>{if(o.free||!dur||drag||v.paused)return;if(v.currentTime>=t1-0.03||v.currentTime<t0-0.3)v.currentTime=t0};v.addEventListener("timeupdate",loop);
   const start=()=>{dur=v.duration;t0=Math.min(o.t0||0,dur);t1=o.t1!=null?Math.min(o.t1,dur):Math.min(dur,t0+max);paint();head();
     const box=host.querySelector(".pt-frames"),n=Math.max(6,Math.round(strip.clientWidth/30)),fv=document.createElement("video");fv.muted=true;fv.playsInline=true;fv.setAttribute("playsinline","");fv.preload="auto";
     fv.innerHTML=`<source src="${o.url}" type="${o.type||"video/mp4"}">`;const cv=[];for(let i=0;i<n;i++){const c=document.createElement("canvas");c.height=80;box.appendChild(c);cv.push(c)}let i=0;
@@ -62,12 +75,15 @@ function mkTrimStrip(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX;
     fv.addEventListener("seeked",()=>{const c=cv[i];if(c&&fv.videoWidth){c.width=Math.round(c.height*Math.max(.5,Math.min(2,fv.videoWidth/fv.videoHeight)));const g=c.getContext("2d"),k=Math.max(c.width/fv.videoWidth,c.height/fv.videoHeight);g.drawImage(fv,(c.width-fv.videoWidth*k)/2,(c.height-fv.videoHeight*k)/2,fv.videoWidth*k,fv.videoHeight*k)}i++;next()});
     fv.addEventListener("loadeddata",next,{once:true});fv.load()};
   if(dur)start();else v.addEventListener("loadedmetadata",start,{once:true});
-  strip.addEventListener("pointerdown",e=>{if(!dur)return;e.preventDefault();const h=e.target.closest(".pt-h"),r=strip.getBoundingClientRect(),x=e.clientX-r.left;v.pause();
+  strip.addEventListener("pointerdown",e=>{if(!dur)return;e.preventDefault();const h=e.target.closest(".pt-h"),r=strip.getBoundingClientRect(),x=e.clientX-r.left;v.pause();part=false;
     drag={k:h?h.dataset.h:(e.target.closest(".pt-sel")?"m":"s"),x0:x,a:t0,b:t1};try{strip.setPointerCapture(e.pointerId)}catch(_){}if(drag.k==="s")v.currentTime=o.free?T(x):Math.max(t0,Math.min(t1,T(x)))});
   strip.addEventListener("pointermove",e=>{if(!drag)return;const r=strip.getBoundingClientRect(),x=e.clientX-r.left,t=T(x);
     if(drag.k==="l"){t0=Math.max(0,Math.min(t,t1-0.5));v.currentTime=t0}else if(drag.k==="r"){t1=Math.min(dur,Math.max(t,t0+0.5));v.currentTime=t1}
     else if(drag.k==="m"){const L=drag.b-drag.a;t0=Math.max(0,Math.min(dur-L,drag.a+T(x)-T(drag.x0)));t1=t0+L;v.currentTime=t0}else v.currentTime=o.free?t:Math.max(t0,Math.min(t1,t));paint()});
-  const up=()=>{if(!drag)return;const k=drag.k;drag=null;if(k!=="s"&&!o.free)v.currentTime=t0};strip.addEventListener("pointerup",up);strip.addEventListener("pointercancel",up);
+  const up=()=>{if(!drag)return;const k=drag.k;drag=null;if(o.free){if(k!=="s"&&loopOn){v.currentTime=t0;const p=v.play();p&&p.catch(()=>{})}}else if(k!=="s")v.currentTime=t0};strip.addEventListener("pointerup",up);strip.addEventListener("pointercancel",up);
+  const rp=host.querySelector("[data-rp]"),lp=host.querySelector("[data-lp]");
+  if(rp)rp.onclick=e=>{e.stopPropagation();if(!dur)return;part=true;v.currentTime=t0;const p=v.play();p&&p.catch(()=>{})};
+  if(lp)lp.onclick=e=>{e.stopPropagation();loopOn=!loopOn;lp.classList.toggle("on",loopOn);lp.setAttribute("aria-pressed",loopOn);if(loopOn&&dur){part=false;v.currentTime=t0;const p=v.play();p&&p.catch(()=>{})}};
   const fin=r=>{alive=false;v.removeEventListener("timeupdate",loop);host.innerHTML="";o.done(r)};
   host.querySelector("[data-trx]").onclick=e=>{e.stopPropagation();fin(null)};
   host.querySelector("[data-trok]").onclick=e=>{e.stopPropagation();fin(dur?(t0<=0.05&&t1>=dur-0.05?"all":[+t0.toFixed(1),+t1.toFixed(1)]):null)}}
