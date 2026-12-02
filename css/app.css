@@ -6711,3 +6711,18 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-strip.cols>.att-pl-h{min-height:38px!important;padding-top:4px!important;padding-bottom:4px!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col>.att-sec-h{padding:4px 12px 3px!important;min-height:0!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col-b{padding-top:3px!important;padding-bottom:8px!important}
+
+/* v1346: thumbnails in the sideways rows are the same size as in the list view (130px wide) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-theater.has-pl .att-strip.cols .att-col-b>.att-t{flex:0 0 130px!important;width:130px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col-b{margin:0 0 0 11px!important;width:136px;max-width:calc(100% - 11px);box-sizing:border-box}
+@container (min-width:290px){
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-theater.has-pl .att-strip.cols .att-col-b>.att-t{flex:0 0 130px!important;width:130px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col-b{width:274px}
+}
+@container (min-width:430px){
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col-b{width:412px}
+}
+
+/* v1346b: same thumbnail size as the list view: 38% of the playlist width, max 130px */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col-b{--w:min(130px,35cqw);width:calc(var(--w)*2 + 14px);max-width:calc(100% - 11px)}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-theater.has-pl .att-strip.cols .att-col-b>.att-t{flex:0 0 var(--w)!important;width:var(--w)!important}
