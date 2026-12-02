@@ -7086,4 +7086,31 @@ html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer
 /* v1363: no × while the video bar (with its Full screen button) is on screen; × stays for images/YouTube that have no bar */
 #attViewer:has(.attv-in .acmp-fs)>.attv-x{display:none!important}
 
+/* v1364: playlist location — the choice (side / below) wins over the screen turn */
+.attv.has-pl.lay-side{grid-template-columns:minmax(0,1fr) clamp(260px,29vw,380px);grid-template-rows:none;padding:0}
+.attv.has-pl.lay-side .attv-in{padding:14px;grid-column:1;grid-row:1}
+.attv.has-pl.lay-side .attv-in video,.attv.has-pl.lay-side .attv-in img{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+.attv.has-pl.lay-side .attv-pl{grid-column:2;grid-row:1;border-top:0;border-left:1px solid rgba(255,255,255,.1)}
+.attv.lay-side .attv-grip{grid-column:2;grid-row:1;justify-self:start;align-self:center;margin:0 0 0 -8px;width:16px;height:64px}
+.attv.lay-side .attv-grip i{left:6.5px;right:auto;top:12px;bottom:12px;width:3px;height:auto}
+.attv.lay-side .attv-grip:hover i,.attv.lay-side .attv-grip:active i{transform:scaleX(1.25)}
+.attv.pl-off.has-pl.lay-side{grid-template-columns:minmax(0,1fr) 0px;grid-template-rows:none;padding:0}
+.attv.pl-off.lay-side .attv-grip{margin:0 0 0 -16px}
+.attv.pl-off.lay-side .attv-pl{border-left-width:0;border-top-width:0}
+.attv.pl-off.has-pl.lay-side .attv-in{padding:0;align-self:stretch}
+.attv.has-pl.lay-below{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,auto) minmax(0,1fr);padding:56px 0 0}
+.attv.has-pl.lay-below .attv-in{padding:0 12px 10px;grid-column:1;grid-row:1}
+.attv.has-pl.lay-below .attv-in video,.attv.has-pl.lay-below .attv-in img{max-height:46vh;max-height:46dvh}
+.attv.has-pl.lay-below .attv-pl{grid-column:1;grid-row:2;border-left:0;border-top:1px solid rgba(255,255,255,.1)}
+.attv.lay-below .attv-grip{grid-column:1;grid-row:2;justify-self:center;align-self:start;margin:-8px 0 0;width:64px;height:16px}
+.attv.lay-below .attv-grip i{left:12px;right:12px;top:6.5px;bottom:auto;width:auto;height:3px}
+.attv.lay-below .attv-grip:hover i,.attv.lay-below .attv-grip:active i{transform:scaleY(1.25)}
+.attv.pl-off.has-pl.lay-below{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 0px;padding:0}
+.attv.pl-off.lay-below .attv-grip{margin:-16px 0 0}
+.attv.pl-off.lay-below .attv-pl{border-top-width:0;border-left-width:0}
+.attv.pl-off.has-pl.lay-below .attv-in{padding:0;align-self:stretch}
+/* location button in the playlist header (same look as the Comparisons one) */
+#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vpos{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;width:26px!important;height:26px!important;margin:0 0 0 2px!important;padding:0!important;border:0!important;border-radius:7px!important;background:none!important;color:var(--muted,#9aa6c4)!important;cursor:pointer}
+.attv.pl-off.has-pl.lay-side .attv-in video,.attv.pl-off.has-pl.lay-side .attv-in img,.attv.pl-off.has-pl.lay-below .attv-in video,.attv.pl-off.has-pl.lay-below .attv-in img{max-height:100%}
+
 /* ==== END AUTO ==== */

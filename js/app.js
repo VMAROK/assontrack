@@ -4812,7 +4812,7 @@ function attvSwap(v,t,a){v.dataset.k=attView;
   setTimeout(done,a.kind==="yt"?900:1800)}
 function attvPanelHtml(t,a){const A=attVis(t),i=Math.max(0,A.findIndex(x=>x.id===a.id));let h=attStripHtml(t,A,a,i);
   /* v1359: the Comparisons button, same icon as the page's, so the full-screen playlist can switch to Comparisons too */
-  h=h.replace('<button type="button" class="att-secadd att-secplus"',`<button type="button" class="att-ic att-ic-cmp att-vcmp${cmpPool(t.id).length<2?" dim":""}" data-cmpopen="${t.id}" aria-label="Comparisons" title="Comparisons"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16"/><rect x="13" y="4" width="8" height="16"/></svg></button><button type="button" class="att-secadd att-secplus"`);
+  h=h.replace('<button type="button" class="att-secadd att-secplus"',`<button type="button" class="att-ic att-ic-cmp att-vcmp${cmpPool(t.id).length<2?" dim":""}" data-cmpopen="${t.id}" aria-label="Comparisons" title="Comparisons"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16"/><rect x="13" y="4" width="8" height="16"/></svg></button><button type="button" class="att-ic att-vpos" data-attvpos aria-label="${attvBelow()?"Playlist to the side":"Playlist below"}" title="${attvBelow()?"Playlist to the side":"Playlist below"}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/>${attvBelow()?'<path d="M15 4v16"/>':'<path d="M3 13h18"/>'}</svg></button><button type="button" class="att-secadd att-secplus"`);
   return `<div class="attv-pl"><div class="tk2-thr mv1"><div class="att-theater has-pl">${h}</div></div></div>`}
 function attvScroll(root){const g=[];root&&root.querySelectorAll(".att-strip,.att-cols,.att-col-b").forEach(e=>g.push([e.className,e.scrollTop,e.scrollLeft]));return g}
 function attvRestore(root,g){const els=root.querySelectorAll(".att-strip,.att-cols,.att-col-b");g.forEach((x,k)=>{const e=els[k];if(e&&e.className===x[0]){e.scrollTop=x[1];e.scrollLeft=x[2]}})}
@@ -4878,7 +4878,7 @@ function attHydrate(){barsSync();if(document.querySelector(".att"))setTimeout(at
     const same=v.dataset.k&&v.dataset.k.split(":")[0]===tid&&v.querySelector(".attv-in")&&((attVis(t).length>1)===v.classList.contains("has-pl"))&&(!v.classList.contains("has-pl")||v.querySelector(".attv-pl"));
     if(same){attvSwap(v,t,a);return}
     v.dataset.k=attView;
-    const hasPl=attVis(t).length>1,oldPl=v.querySelector(".attv-pl"),sv=attvScroll(oldPl),first=!oldPl;v.classList.toggle("has-pl",hasPl);v.classList.toggle("pl-off",hasPl&&!!(data.prefs||{}).vPlHide);
+    const hasPl=attVis(t).length>1,oldPl=v.querySelector(".attv-pl"),sv=attvScroll(oldPl),first=!oldPl;v.classList.toggle("has-pl",hasPl);v.classList.toggle("pl-off",hasPl&&!!(data.prefs||{}).vPlHide);attvLay(v);
     v.innerHTML=`<button type="button" class="attv-x" data-attclose aria-label="Close">×</button><div class="attv-in">${attvInHtml(a)}</div>${hasPl?attvPanelHtml(t,a)+`<button type="button" class="attv-grip" data-attvgrip aria-label="${(data.prefs||{}).vPlHide?"Show playlist":"Hide playlist"}"><i></i></button>`:""}`;
     {const pl=v.querySelector(".attv-pl");if(pl){attvRestore(pl,sv);try{cmpPlApply()}catch(_){}attvPosters(v);if(first){const on=pl.querySelector(".att-t.on");on&&on.scrollIntoView({block:"center",inline:"nearest"})}}}
     attvWire(v.querySelector(".attv-in"),a)}
@@ -4896,6 +4896,11 @@ function attDur(f){return new Promise(ok=>{const u=URL.createObjectURL(f),v=docu
 /* trim window: a video longer than 1 minute opens this — slide the 1-minute window to the part you want */
 const attMS=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
 
+/* v1364: playlist location in the full-screen viewer — side or below, whichever the screen turn; the button in the playlist header flips it and the choice is remembered (data.prefs.vPlPos) */
+function attvBelow(){const v=document.getElementById("attViewer"),P=(data.prefs||{}).vPlPos;if(P==="below")return true;if(P==="side")return false;try{return matchMedia("(max-width:760px),(orientation:portrait)").matches}catch(_){return false}}
+function attvLay(v){v=v||document.getElementById("attViewer");if(!v)return;const P=(data.prefs||{}).vPlPos;v.classList.toggle("lay-below",P==="below");v.classList.toggle("lay-side",P==="side")}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attvpos]");if(!b)return;e.preventDefault();e.stopPropagation();const v=document.getElementById("attViewer");if(!v)return;data.prefs=Object.assign({},data.prefs,{vPlPos:attvBelow()?"side":"below"});attvLay(v);try{attvPanel(v)}catch(_){}setTimeout(()=>{try{save()}catch(_){}},200)},true);
+addEventListener("resize",()=>{const v=document.getElementById("attViewer");if(v&&!(data.prefs||{}).vPlPos){try{attvPanel(v)}catch(_){}}});
 /* v1356: grab bar in the full-screen viewer — hides/shows the playlist (landscape: pure full screen; portrait: black above and below) */
 document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("[data-attvgrip]");if(!g)return;e.preventDefault();e.stopPropagation();const v=document.getElementById("attViewer");if(!v)return;attvPlOff(!v.classList.contains("pl-off"))},true);
 function attvPlOff(off){const v=document.getElementById("attViewer");if(!v)return;v.classList.toggle("pl-off",off);data.prefs=Object.assign({},data.prefs,{vPlHide:off});const g=v.querySelector(".attv-grip");if(g)g.setAttribute("aria-label",off?"Show playlist":"Hide playlist");setTimeout(()=>{try{save()}catch(_){}},420)}
@@ -6677,7 +6682,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1363",APPT="Dec 2, 12:07 PM";   /* APPT: when this update was made */
+const APPV="1364",APPT="Dec 2, 12:26 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
