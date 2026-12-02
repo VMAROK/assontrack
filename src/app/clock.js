@@ -104,7 +104,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 /* v1238: playlist sections — add, rename, remove, move items */
 (function(){const T=id=>findTaskAny(id),uidS=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  const addSec=(t,focus)=>{t.secs=t.secs||[];const x={id:uidS(),name:"New section"};t.secs.push(x);save();render();if(focus)setTimeout(()=>{const i=document.querySelector(`[data-secname="${t.id}:${x.id}"]`);if(i){i.focus();i.select()}},60);return x};
+  const addSec=(t,focus)=>{t.secs=t.secs||[];const x={id:uidS(),name:"New section"};t.secs.unshift(x);save();render();if(focus)setTimeout(()=>{const i=document.querySelector(`[data-secname="${t.id}:${x.id}"]`);if(i){i.focus();i.select()}},60);return x};
   document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-secadd],[data-secdel]");if(!a)return;e.preventDefault();e.stopPropagation();
     if(a.dataset.secadd){const t=T(a.dataset.secadd);if(t)addSec(t,true);return}
     const [tid,sid]=a.dataset.secdel.split(":"),t=T(tid);if(!t)return;const x=(t.secs||[]).find(q=>q.id===sid),n=(t.att||[]).filter(m=>m.sec===sid).length;
