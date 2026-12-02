@@ -4442,7 +4442,10 @@ function tvBar(m,host){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.remove
   sk.addEventListener("input",()=>{pr();const [s0,len]=rng();if(m.__cmb&&len){m.__cmb.seek(sk.value/1000*len);upd();return}if(len)m.currentTime=s0+sk.value/1000*len;upd()});
   ["pointerdown","touchstart","mousedown"].forEach(k=>b.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
   mu.addEventListener("click",e=>{e.stopPropagation();m.muted=!m.muted;upd()});
-  fs.addEventListener("click",e=>{e.stopPropagation();const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}/* v1352: full screen = the full-screen viewer, with the playlist on the side */
+  fs.addEventListener("click",e=>{e.stopPropagation();const d=document;
+    /* v1362: inside the viewer, the full-screen button = pure full screen: the playlist slides away (and comes back), plus the browser's own full screen where the device has one (the home-screen app on iPad has none) */
+    const iv=host.closest&&host.closest("#attViewer");if(iv&&iv.classList.contains("has-pl")){const off=!iv.classList.contains("pl-off"),F=d.fullscreenElement||d.webkitFullscreenElement;attvPlOff(off);try{if(off&&!F){const r=iv.requestFullscreen||iv.webkitRequestFullscreen;if(r){const q=r.call(iv);q&&q.catch&&q.catch(()=>{})}}else if(!off&&F){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}}catch(_){}return}
+    if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}/* v1352: full screen = the full-screen viewer, with the playlist on the side */
     let vw=document.getElementById("attViewer");if(!vw){const st=host.closest("[data-attstage]");if(st&&st.dataset.attstage&&!st.querySelector(".acmp-p")){try{m.pause()}catch(_){}attView=st.dataset.attstage;attHydrate();vw=document.getElementById("attViewer")}}
     const tgt=vw||host,r=tgt.requestFullscreen||tgt.webkitRequestFullscreen;if(r){try{const q=r.call(tgt);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(!vw&&m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
   upd()}
@@ -4894,7 +4897,8 @@ function attDur(f){return new Promise(ok=>{const u=URL.createObjectURL(f),v=docu
 const attMS=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
 
 /* v1356: grab bar in the full-screen viewer — hides/shows the playlist (landscape: pure full screen; portrait: black above and below) */
-document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("[data-attvgrip]");if(!g)return;e.preventDefault();e.stopPropagation();const v=document.getElementById("attViewer");if(!v)return;const off=!v.classList.contains("pl-off");v.classList.toggle("pl-off",off);data.prefs=Object.assign({},data.prefs,{vPlHide:off});g.setAttribute("aria-label",off?"Show playlist":"Hide playlist");setTimeout(()=>{try{save()}catch(_){}},420)},true);
+document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("[data-attvgrip]");if(!g)return;e.preventDefault();e.stopPropagation();const v=document.getElementById("attViewer");if(!v)return;attvPlOff(!v.classList.contains("pl-off"))},true);
+function attvPlOff(off){const v=document.getElementById("attViewer");if(!v)return;v.classList.toggle("pl-off",off);data.prefs=Object.assign({},data.prefs,{vPlHide:off});const g=v.querySelector(".attv-grip");if(g)g.setAttribute("aria-label",off?"Show playlist":"Hide playlist");setTimeout(()=>{try{save()}catch(_){}},420)}
 
 /* v1361: tapping the video bar's Comparisons button while the playlist is minimized brings the playlist back (in Comparisons); it only switches the mode off again when the playlist is already showing */
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#attViewer .acmp-vcmp");if(!c)return;const v=document.getElementById("attViewer");if(!v)return;if(v.classList.contains("pl-off")){v.classList.remove("pl-off");data.prefs=Object.assign({},data.prefs,{vPlHide:false});const g=v.querySelector(".attv-grip");if(g)g.setAttribute("aria-label","Hide playlist");try{save()}catch(_){}if(window.cmpPlOn){e.stopImmediatePropagation();e.preventDefault()}}},true);
@@ -6673,7 +6677,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1361",APPT="Dec 2, 11:50 AM";   /* APPT: when this update was made */
+const APPV="1362",APPT="Dec 2, 12:02 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
