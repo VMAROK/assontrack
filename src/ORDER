@@ -25,6 +25,7 @@ passions/tasks.js
 passions/missed.js
 media/attachments.js
 media/trimmer.js
+media/export.js
 passions/projects.js
 audio/ambient.js
 audio/ui-sounds.js

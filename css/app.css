@@ -6630,3 +6630,15 @@ html.tpl-light body>.fmenu button{color:#1d1840}
 .attv.ptrim .pt-box{grid-template-columns:minmax(0,1fr)}.attv.ptrim .pt-box>*{min-width:0}.attv.ptrim .pt-row{min-width:0}.attv.ptrim .pt-row .pt-pp{align-self:center}
 .ig{padding-top:26px}.ig-ph{top:20px}.ig.trim .ig-sel{pointer-events:auto;cursor:grab;touch-action:none}.ig.trim.dragging .ig-sel{cursor:grabbing}
 .ig{padding-top:20px}.ig-ph{top:14px}
+/* v1338: a ring around each day circle (one arc per section) instead of the dots underneath */
+.dv-dots{gap:2px}.dv-c{position:relative;padding:7px;flex-direction:row}.dv-c .dv-ring{position:absolute;left:0;top:0;width:44px;height:44px;pointer-events:none}.dv-c .dv-pips{display:none}
+/* v1338: export a task as a zip */
+.tkx{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.tkx-in{width:min(460px,100%);max-height:100%;overflow:auto;background:#10131c;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px 16px;color:#e8ecf6;display:grid;gap:10px}
+.tkx-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px}.tkx-h b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkx-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}
+.tkx-p{margin:0;font-size:13.5px;line-height:1.45;color:#b9c3dd}.tkx-s{color:#8f9ab6;font-size:12.5px}
+.tkx-c{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}.tkx-c input{margin-top:3px;width:18px;height:18px;flex:none}.tkx-c small{display:block;color:#8f9ab6;font-size:12px}
+.tkx-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.tkx-bar i{display:block;height:100%;width:0;background:#3ddc84;transition:width .25s}
+.tkx-t{margin-top:6px;font-size:13px;color:#cfd8f0}.tkx-prog[hidden]{display:none}
+.tkx-b{display:flex;gap:10px;justify-content:flex-end}.tkx-save{display:block;text-align:center;text-decoration:none;margin-top:4px}.tkx-warn{font-size:12.5px;color:#f2c14e;margin:6px 0 0}
