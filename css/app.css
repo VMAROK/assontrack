@@ -7114,5 +7114,13 @@ html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer
 #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vpos button{width:28px!important;height:26px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--muted,#9aa6c4)!important;font:700 12px/1 inherit!important;font-family:inherit!important;cursor:pointer}
 #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vpos button[aria-pressed=true]{background:var(--accent,#8b6cf0)!important;color:#fff!important}
 .attv.pl-off.has-pl.lay-side .attv-in video,.attv.pl-off.has-pl.lay-side .attv-in img,.attv.pl-off.has-pl.lay-below .attv-in video,.attv.pl-off.has-pl.lay-below .attv-in img{max-height:100%}
+/* v1366: on the iPad home-screen app the clock / battery bar floats over the top of the page — keep the playlist header (Media, 1 | 2, +) clear of it */
+@media (display-mode:standalone){
+.attv.has-pl .attv-pl{padding-top:max(env(safe-area-inset-top,0px),24px)!important;box-sizing:border-box}
+.attv.has-pl.lay-below .attv-pl{padding-top:0!important}
+}
+@media (display-mode:standalone) and (max-width:760px),(display-mode:standalone) and (orientation:portrait){
+.attv.has-pl:not(.lay-side) .attv-pl{padding-top:0!important}
+}
 
 /* ==== END AUTO ==== */
