@@ -3,7 +3,7 @@
    Rolling it only moves the video position. Tap the strip and the yellow trim frame pops up (drag its ends); tap outside the frame to hide it again. */
 function mkIG(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX,FH=58;let PPS=36;
   const CH=d=>`<svg viewBox="0 0 10 20" width="8" height="16" aria-hidden="true"><path d="${d}" fill="none" stroke="#1a1400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  host.innerHTML=`<div class="ig"><i class="ig-now">0:00.0</i><div class="ig-zm"><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Show the whole video">Fit</button><button type="button" data-z="in" aria-label="Zoom in">+</button></div><div class="ig-track"><div class="ig-in"><div class="ig-rul"></div><div class="ig-fr"></div><i class="ig-sh l"></i><i class="ig-sh r"></i><i class="ig-kept"></i><div class="ig-sel"><span class="ig-h l" data-h="l">${CH("M7 3L3 10l4 7")}</span><span class="ig-h r" data-h="r">${CH("M3 3l4 7-4 7")}</span></div></div></div><i class="ig-ph"></i></div>`;
+  host.innerHTML=`<div class="ig"><i class="ig-now">0:00.0</i><div class="ig-track"><div class="ig-in"><div class="ig-rul"></div><div class="ig-fr"></div><i class="ig-sh l"></i><i class="ig-sh r"></i><i class="ig-kept"></i><div class="ig-sel"><span class="ig-h l" data-h="l">${CH("M7 3L3 10l4 7")}</span><span class="ig-h r" data-h="r">${CH("M3 3l4 7-4 7")}</span></div></div></div><i class="ig-ph"></i></div>`;
   const root=host.firstElementChild,tr=root.querySelector(".ig-track"),inn=root.querySelector(".ig-in"),rul=root.querySelector(".ig-rul"),fr=root.querySelector(".ig-fr"),shL=root.querySelector(".ig-sh.l"),shR=root.querySelector(".ig-sh.r"),kept=root.querySelector(".ig-kept"),sel=root.querySelector(".ig-sel"),now=root.querySelector(".ig-now");
   let dur=0,t0=0,t1=0,PAD=0,trim=!!o.trim,drag=null,alive=true,last=0,usr=false,ut=0,md=null;
   const api={get dur(){return dur},get t0(){return t0},get t1(){return t1},get trim(){return trim},get dragging(){return !!drag},destroy(){alive=false;removeEventListener("resize",lay)}};
@@ -32,12 +32,10 @@ function mkIG(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX,FH=58;let PPS=36;
     h.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();v.pause();drag={k:h.dataset.h,x0:e.clientX,a:t0,b:t1};root.classList.add("dragging");try{h.setPointerCapture(e.pointerId)}catch(_){}o.onDragStart&&o.onDragStart(drag.k)});
     h.addEventListener("pointermove",e=>{if(!drag||drag.k!==h.dataset.h)return;const dt=(e.clientX-drag.x0)/PPS;if(drag.k==="l"){t0=Math.max(0,Math.min(drag.a+dt,t1-.5));try{v.currentTime=t0}catch(_){}}else{t1=Math.min(dur,Math.max(drag.b+dt,t0+.5));try{v.currentTime=t1}catch(_){}}paint()});
     const up=()=>{if(!drag)return;const k=drag.k;drag=null;root.classList.remove("dragging");o.onDragEnd&&o.onDragEnd(k)};h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)});
-  /* zoom: Fit shows the whole video; pinch, ctrl+wheel or the − / + buttons work too */
+  /* zoom: pinch with two fingers, or scroll the wheel / trackpad up and down over the strip (sideways scroll still rolls it) */
   const fitP=()=>Math.max(1,((tr.clientWidth||host.clientWidth||300)-28)/dur);
   function setZoom(p){if(!dur)return;p=Math.max(Math.min(fitP(),36),Math.min(p,Math.max(240,fitP())));if(Math.abs(p-PPS)<.01)return;PPS=p;lay()}
-  root.querySelector(".ig-zm").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;e.stopPropagation();const k=b.dataset.z;setZoom(k==="fit"?fitP():k==="in"?PPS*1.5:PPS/1.5)});
-  root.querySelector(".ig-zm").addEventListener("pointerdown",e=>e.stopPropagation());
-  tr.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey)||!dur)return;e.preventDefault();setZoom(PPS*Math.exp(-e.deltaY*.01))},{passive:false});
+  tr.addEventListener("wheel",e=>{if(!dur||(!e.ctrlKey&&Math.abs(e.deltaY)<=Math.abs(e.deltaX)))return;e.preventDefault();setZoom(PPS*Math.exp(-e.deltaY*.0025*(e.ctrlKey?4:1)))},{passive:false});
   let pz=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   tr.addEventListener("touchstart",e=>{if(e.touches.length===2){pz={d:dist(e.touches)||1,p:PPS};md=null}},{passive:true});
   tr.addEventListener("touchmove",e=>{if(pz&&e.touches.length===2){e.preventDefault();setZoom(pz.p*dist(e.touches)/pz.d)}},{passive:false});
