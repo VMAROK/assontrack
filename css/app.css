@@ -6694,3 +6694,14 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h .att-seccols{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;width:26px!important;height:26px!important;margin:0 0 0 auto!important;padding:0!important;border:0!important;border-radius:7px!important;background:none!important;color:var(--muted)!important;cursor:pointer}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h .att-seccols.on{color:var(--accent,#8b6cf0)!important;background:rgba(139,108,240,.16)!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h .att-seccols+.att-secplus{margin-left:2px!important}
+
+/* v1344: nothing cut off in a section's sideways row: whole tiles snap with a margin, 2 per view on iPad, 1 on narrow */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col{container-type:inline-size}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col-b{scroll-padding-inline:14px;scroll-snap-type:x mandatory}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-theater.has-pl .att-strip.cols .att-col-b>.att-t{flex:0 0 calc(100cqw - 28px)!important;width:calc(100cqw - 28px)!important;scroll-snap-stop:always}
+@container (min-width:290px){
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-theater.has-pl .att-strip.cols .att-col-b>.att-t{flex:0 0 calc((100cqw - 36px)/2)!important;width:calc((100cqw - 36px)/2)!important}
+}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col-b::after{content:"";flex:0 0 6px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col-b{margin:0 11px;padding:8px 3px 12px;scroll-padding-inline:3px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col-b::after{display:none}
