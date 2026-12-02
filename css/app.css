@@ -6774,6 +6774,9 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 @media (min-width:1100px){html:not(.phone) body #view#view#view#view#view[data-tab="pass"]>.ptp-below{max-width:none!important;margin-left:0!important;margin-right:-15px!important;width:auto!important}}
 html:not(.phone) body #view#view#view#view#view[data-tab="pass"]>.ptp-below{margin-right:-15px!important}
 
+/* v1367: while the full-screen viewer is open the version/date stamp moves to the top-left corner (it sat on the bottom-right controls) */
+html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),24px) + 6px)!important;left:10px!important;right:auto!important;bottom:auto!important}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
