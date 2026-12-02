@@ -79,6 +79,8 @@
 .attv.pl-off.lay-below .attv-grip{margin:-16px 0 0}
 .attv.pl-off.lay-below .attv-pl{border-top-width:0;border-left-width:0}
 .attv.pl-off.has-pl.lay-below .attv-in{padding:0;align-self:stretch}
-/* location button in the playlist header (same look as the Comparisons one) */
-#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vpos{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;width:26px!important;height:26px!important;margin:0 0 0 2px!important;padding:0!important;border:0!important;border-radius:7px!important;background:none!important;color:var(--muted,#9aa6c4)!important;cursor:pointer}
+/* location switch in the playlist header: the page's 1 | 2 look */
+#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vpos{display:inline-flex!important;flex:none!important;margin:0 4px 0 2px!important;padding:0!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:8px!important;overflow:hidden;background:none!important}
+#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vpos button{width:28px!important;height:26px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;color:var(--muted,#9aa6c4)!important;font:700 12px/1 inherit!important;font-family:inherit!important;cursor:pointer}
+#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .att-strip>.att-pl-h .att-vpos button[aria-pressed=true]{background:var(--accent,#8b6cf0)!important;color:#fff!important}
 .attv.pl-off.has-pl.lay-side .attv-in video,.attv.pl-off.has-pl.lay-side .attv-in img,.attv.pl-off.has-pl.lay-below .attv-in video,.attv.pl-off.has-pl.lay-below .attv-in img{max-height:100%}
