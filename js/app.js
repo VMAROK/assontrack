@@ -4839,9 +4839,9 @@ const attMS=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
 /* ===== trimmer like the iPhone Photos app: a strip of frames, a yellow frame with a handle on each end, the rest dimmed, a white playhead ===== */
 /* Instagram-style timeline: seconds ruler on top, a strip of frames you roll sideways under a white playhead in the middle.
    Rolling it only moves the video position. Tap the strip and the yellow trim frame pops up (drag its ends); tap outside the frame to hide it again. */
-function mkIG(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX,PPS=36,FH=58;
+function mkIG(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX,FH=58;let PPS=36;
   const CH=d=>`<svg viewBox="0 0 10 20" width="8" height="16" aria-hidden="true"><path d="${d}" fill="none" stroke="#1a1400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  host.innerHTML=`<div class="ig"><i class="ig-now">0:00.0</i><div class="ig-track"><div class="ig-in"><div class="ig-rul"></div><div class="ig-fr"></div><i class="ig-sh l"></i><i class="ig-sh r"></i><i class="ig-kept"></i><div class="ig-sel"><span class="ig-h l" data-h="l">${CH("M7 3L3 10l4 7")}</span><span class="ig-h r" data-h="r">${CH("M3 3l4 7-4 7")}</span></div></div></div><i class="ig-ph"></i></div>`;
+  host.innerHTML=`<div class="ig"><i class="ig-now">0:00.0</i><div class="ig-zm"><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Show the whole video">Fit</button><button type="button" data-z="in" aria-label="Zoom in">+</button></div><div class="ig-track"><div class="ig-in"><div class="ig-rul"></div><div class="ig-fr"></div><i class="ig-sh l"></i><i class="ig-sh r"></i><i class="ig-kept"></i><div class="ig-sel"><span class="ig-h l" data-h="l">${CH("M7 3L3 10l4 7")}</span><span class="ig-h r" data-h="r">${CH("M3 3l4 7-4 7")}</span></div></div></div><i class="ig-ph"></i></div>`;
   const root=host.firstElementChild,tr=root.querySelector(".ig-track"),inn=root.querySelector(".ig-in"),rul=root.querySelector(".ig-rul"),fr=root.querySelector(".ig-fr"),shL=root.querySelector(".ig-sh.l"),shR=root.querySelector(".ig-sh.r"),kept=root.querySelector(".ig-kept"),sel=root.querySelector(".ig-sel"),now=root.querySelector(".ig-now");
   let dur=0,t0=0,t1=0,PAD=0,trim=!!o.trim,drag=null,alive=true,last=0,usr=false,ut=0,md=null;
   const api={get dur(){return dur},get t0(){return t0},get t1(){return t1},get trim(){return trim},get dragging(){return !!drag},destroy(){alive=false;removeEventListener("resize",lay)}};
@@ -4850,7 +4850,7 @@ function mkIG(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX,PPS=36,FH=58;
     root.classList.toggle("trim",trim);o.onChange&&o.onChange(api)}
   function build(){const st=[1,2,5,10,15,30,60,120,300].find(x=>x*PPS>=70)||300;let h="";for(let q=0;q<=dur+1e-6;q+=st){h+=`<b style="left:${px(q)}px">${q<60?q+"s":Math.floor(q/60)+":"+String(q%60).padStart(2,"0")}</b>`;if(q+st/2<dur)h+=`<i style="left:${px(q+st/2)}px"></i>`}rul.innerHTML=h}
   function lay(){if(!dur||!host.isConnected)return;PAD=(tr.clientWidth||host.clientWidth||300)/2;inn.style.width=(PAD*2+dur*PPS)+"px";fr.style.left=PAD+"px";fr.style.width=(dur*PPS)+"px";build();paint();tr.scrollLeft=v.currentTime*PPS;last=tr.scrollLeft}
-  function frames(){const n=Math.max(6,Math.min(90,Math.round(dur*PPS/(FH*.9)))),fv=document.createElement("video");fv.muted=true;fv.playsInline=true;fv.setAttribute("playsinline","");fv.preload="auto";
+  function frames(){const n=Math.max(6,Math.min(90,Math.round(dur*36/(FH*.9)))),fv=document.createElement("video");fv.muted=true;fv.playsInline=true;fv.setAttribute("playsinline","");fv.preload="auto";
     fv.innerHTML=`<source src="${o.url}" type="${o.type||"video/mp4"}">`;const cv=[];for(let i=0;i<n;i++){const c=document.createElement("canvas");c.height=FH*2;fr.appendChild(c);cv.push(c)}let i=0;
     const next=()=>{if(i>=n||!alive||!host.isConnected){fv.removeAttribute("src");return}try{fv.currentTime=Math.min(dur-0.05,(i+0.5)/n*dur)}catch(_){}};
     fv.addEventListener("seeked",()=>{const c=cv[i];if(c&&fv.videoWidth){c.width=Math.round(c.height*Math.max(.5,Math.min(2,fv.videoWidth/fv.videoHeight)));const g=c.getContext("2d"),k=Math.max(c.width/fv.videoWidth,c.height/fv.videoHeight);g.drawImage(fv,(c.width-fv.videoWidth*k)/2,(c.height-fv.videoHeight*k)/2,fv.videoWidth*k,fv.videoHeight*k)}i++;next()});
@@ -4860,7 +4860,7 @@ function mkIG(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX,PPS=36,FH=58;
   /* rolling the strip = moving the video position, nothing else */
   tr.addEventListener("scroll",()=>{if(!dur||Math.abs(tr.scrollLeft-last)<1.5)return;usr=true;clearTimeout(ut);ut=setTimeout(()=>{usr=false},220);v.pause();const t=Math.max(0,Math.min(dur,tr.scrollLeft/PPS));try{v.currentTime=t}catch(_){}o.onScrub&&o.onScrub(t)});
   /* mouse: drag the strip sideways (touch uses the browser's own scrolling) */
-  tr.addEventListener("pointerdown",e=>{if(!dur||e.target.closest(".ig-h"))return;md={x:e.clientX,sl:tr.scrollLeft,moved:false,touch:e.pointerType!=="mouse"};if(!md.touch){try{tr.setPointerCapture(e.pointerId)}catch(_){}}});
+  tr.addEventListener("pointerdown",e=>{if(!dur||e.target.closest(".ig-h,.ig-sel"))return;md={x:e.clientX,sl:tr.scrollLeft,moved:false,touch:e.pointerType!=="mouse"};if(!md.touch){try{tr.setPointerCapture(e.pointerId)}catch(_){}}});
   tr.addEventListener("pointermove",e=>{if(!md||md.touch)return;const dx=e.clientX-md.x;if(Math.abs(dx)>4)md.moved=true;if(md.moved)tr.scrollLeft=md.sl-dx});
   const tapped=e=>{const r=tr.getBoundingClientRect(),cx=e.clientX-r.left+tr.scrollLeft;if(e.clientY-r.top<22||cx<PAD||cx>PAD+dur*PPS)return;const inside=trim&&cx>=px(t0)&&cx<=px(t1);if(!trim)trim=true;else if(!inside)trim=false;paint()};
   const mu=e=>{const m=md;md=null;if(m&&!m.moved&&Math.abs(e.clientX-m.x)<6)tapped(e)};
@@ -4870,7 +4870,21 @@ function mkIG(o){const host=o.host,v=o.v,max=o.max||ATT_VMAX,PPS=36,FH=58;
     h.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();v.pause();drag={k:h.dataset.h,x0:e.clientX,a:t0,b:t1};root.classList.add("dragging");try{h.setPointerCapture(e.pointerId)}catch(_){}o.onDragStart&&o.onDragStart(drag.k)});
     h.addEventListener("pointermove",e=>{if(!drag||drag.k!==h.dataset.h)return;const dt=(e.clientX-drag.x0)/PPS;if(drag.k==="l"){t0=Math.max(0,Math.min(drag.a+dt,t1-.5));try{v.currentTime=t0}catch(_){}}else{t1=Math.min(dur,Math.max(drag.b+dt,t0+.5));try{v.currentTime=t1}catch(_){}}paint()});
     const up=()=>{if(!drag)return;const k=drag.k;drag=null;root.classList.remove("dragging");o.onDragEnd&&o.onDragEnd(k)};h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)});
-  const start=()=>{if(dur||!isFinite(v.duration)||!(v.duration>0))return;dur=v.duration;t0=Math.min(o.t0||0,dur);t1=o.t1!=null?Math.min(o.t1,dur):Math.min(dur,t0+max);lay();frames();requestAnimationFrame(head);o.onReady&&o.onReady(api)};
+  /* zoom: Fit shows the whole video; pinch, ctrl+wheel or the − / + buttons work too */
+  const fitP=()=>Math.max(1,((tr.clientWidth||host.clientWidth||300)-28)/dur);
+  function setZoom(p){if(!dur)return;p=Math.max(Math.min(fitP(),36),Math.min(p,Math.max(240,fitP())));if(Math.abs(p-PPS)<.01)return;PPS=p;lay()}
+  root.querySelector(".ig-zm").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;e.stopPropagation();const k=b.dataset.z;setZoom(k==="fit"?fitP():k==="in"?PPS*1.5:PPS/1.5)});
+  root.querySelector(".ig-zm").addEventListener("pointerdown",e=>e.stopPropagation());
+  tr.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey)||!dur)return;e.preventDefault();setZoom(PPS*Math.exp(-e.deltaY*.01))},{passive:false});
+  let pz=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  tr.addEventListener("touchstart",e=>{if(e.touches.length===2){pz={d:dist(e.touches)||1,p:PPS};md=null}},{passive:true});
+  tr.addEventListener("touchmove",e=>{if(pz&&e.touches.length===2){e.preventDefault();setZoom(pz.p*dist(e.touches)/pz.d)}},{passive:false});
+  tr.addEventListener("touchend",e=>{if(e.touches.length<2)pz=null});
+  /* drag the yellow frame itself to slide the whole kept part along the video (same length) */
+  sel.addEventListener("pointerdown",e=>{if(!dur||!trim||e.target.closest(".ig-h"))return;e.preventDefault();e.stopPropagation();v.pause();drag={k:"m",x0:e.clientX,a:t0,b:t1};root.classList.add("dragging");try{sel.setPointerCapture(e.pointerId)}catch(_){}o.onDragStart&&o.onDragStart("m")});
+  sel.addEventListener("pointermove",e=>{if(!drag||drag.k!=="m")return;const L=drag.b-drag.a;t0=Math.max(0,Math.min(dur-L,drag.a+(e.clientX-drag.x0)/PPS));t1=t0+L;try{v.currentTime=t0}catch(_){}paint()});
+  const mup=()=>{if(!drag||drag.k!=="m")return;drag=null;root.classList.remove("dragging");o.onDragEnd&&o.onDragEnd("m")};sel.addEventListener("pointerup",mup);sel.addEventListener("pointercancel",mup);
+  const start=()=>{if(dur||!isFinite(v.duration)||!(v.duration>0))return;dur=v.duration;t0=Math.min(o.t0||0,dur);t1=o.t1!=null?Math.min(o.t1,dur):Math.min(dur,t0+max);PPS=Math.min(36,fitP());lay();frames();requestAnimationFrame(head);o.onReady&&o.onReady(api)};
   addEventListener("resize",lay);
   if(v.readyState>=1)start();else{v.addEventListener("loadedmetadata",start);v.addEventListener("durationchange",start)}
   return api}
@@ -4882,7 +4896,7 @@ function trimUI(o){return new Promise(done=>{const max=o.max||ATT_VMAX;
     <div class="pt-info"><span class="pt-len"></span><span class="pt-rec"></span>${o.isNew||o.canReset?`<button type="button" class="pt-txt pt-all" data-all>${o.isNew?"Use whole video":"Full video"}</button>`:""}</div></div>`;
   document.body.appendChild(w);
   const v=w.querySelector("video"),len=w.querySelector(".pt-len"),rec=w.querySelector(".pt-rec"),pp=w.querySelector(".pt-pp");let G=null;
-  const recTxt=g=>(g&&g.trim?"Drag the yellow ends · tap outside the frame to hide it":"Roll the strip to look around · tap it to trim")+" · Recommended: "+(max>=60?Math.round(max/60)+" min":max+" s")+" or less";
+  const recTxt=g=>(g&&g.trim?"Drag the frame to slide it, or its ends to resize · tap outside to hide":"Roll the strip to look around · tap it to trim")+" · Recommended: "+(max>=60?Math.round(max/60)+" min":max+" s")+" or less";
   const paintLen=g=>{g=g||G;if(!g||!g.dur)return;const t0=g.t0,t1=g.t1;len.textContent=attMS(t0)+" – "+attMS(t1)+" · "+(t1-t0).toFixed(1).replace(/\.0$/,"")+"s"+(t1-t0>max+0.05?" · longer than recommended":"");len.classList.toggle("pt-over",t1-t0>max+0.05);rec.textContent=recTxt(g)};
   const setPP=()=>{w.querySelector(".pt-ico").setAttribute("d",v.paused?"M7 5l12 7-12 7z":"M7 5h3.5v14H7zM13.5 5H17v14h-3.5z")};
   v.addEventListener("play",setPP);v.addEventListener("pause",setPP);
@@ -6473,7 +6487,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1335",APPT="Dec 1, 7:53 PM";   /* APPT: when this update was made */
+const APPV="1336",APPT="Dec 1, 8:05 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

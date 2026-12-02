@@ -6628,3 +6628,6 @@ html.tpl-light body>.fmenu button{color:#1d1840}
 .pt-rp{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 2px}
 .acmp-tr .ig{--fh:44px}.acmp-tr .pt-sb{min-height:28px;padding:0 9px;font-size:12px}
 .attv.ptrim .pt-box{grid-template-columns:minmax(0,1fr)}.attv.ptrim .pt-box>*{min-width:0}.attv.ptrim .pt-row{min-width:0}.attv.ptrim .pt-row .pt-pp{align-self:center}
+.ig{padding-top:26px}.ig-ph{top:20px}.ig-zm{position:absolute;right:0;top:0;display:flex;gap:4px}
+.ig-zm button{height:22px;min-width:30px;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:600 12.5px/20px inherit;font-family:inherit;cursor:pointer}
+.ig.trim .ig-sel{pointer-events:auto;cursor:grab;touch-action:none}.ig.trim.dragging .ig-sel{cursor:grabbing}
