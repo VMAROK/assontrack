@@ -4434,7 +4434,9 @@ function tvBar(m,host){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.remove
   sk.addEventListener("input",()=>{pr();const [s0,len]=rng();if(m.__cmb&&len){m.__cmb.seek(sk.value/1000*len);upd();return}if(len)m.currentTime=s0+sk.value/1000*len;upd()});
   ["pointerdown","touchstart","mousedown"].forEach(k=>b.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
   mu.addEventListener("click",e=>{e.stopPropagation();m.muted=!m.muted;upd()});
-  fs.addEventListener("click",e=>{e.stopPropagation();const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const r=host.requestFullscreen||host.webkitRequestFullscreen;if(r){try{const q=r.call(host);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
+  fs.addEventListener("click",e=>{e.stopPropagation();const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}/* v1352: full screen = the full-screen viewer, with the playlist on the side */
+    let vw=document.getElementById("attViewer");if(!vw){const st=host.closest("[data-attstage]");if(st&&st.dataset.attstage&&!st.querySelector(".acmp-p")){try{m.pause()}catch(_){}attView=st.dataset.attstage;attHydrate();vw=document.getElementById("attViewer")}}
+    const tgt=vw||host,r=tgt.requestFullscreen||tgt.webkitRequestFullscreen;if(r){try{const q=r.call(tgt);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(!vw&&m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
   upd()}
 
 /* v1274: saved comparisons. Each one picks 2 items from the playlist (any section) and keeps its OWN trim, position, zoom, mirror and speed.
@@ -6618,7 +6620,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1351",APPT="Dec 2, 12:54 AM";   /* APPT: when this update was made */
+const APPV="1352",APPT="Dec 2, 12:56 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

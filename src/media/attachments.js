@@ -31,7 +31,9 @@ function tvBar(m,host){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.remove
   sk.addEventListener("input",()=>{pr();const [s0,len]=rng();if(m.__cmb&&len){m.__cmb.seek(sk.value/1000*len);upd();return}if(len)m.currentTime=s0+sk.value/1000*len;upd()});
   ["pointerdown","touchstart","mousedown"].forEach(k=>b.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
   mu.addEventListener("click",e=>{e.stopPropagation();m.muted=!m.muted;upd()});
-  fs.addEventListener("click",e=>{e.stopPropagation();const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const r=host.requestFullscreen||host.webkitRequestFullscreen;if(r){try{const q=r.call(host);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
+  fs.addEventListener("click",e=>{e.stopPropagation();const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}/* v1352: full screen = the full-screen viewer, with the playlist on the side */
+    let vw=document.getElementById("attViewer");if(!vw){const st=host.closest("[data-attstage]");if(st&&st.dataset.attstage&&!st.querySelector(".acmp-p")){try{m.pause()}catch(_){}attView=st.dataset.attstage;attHydrate();vw=document.getElementById("attViewer")}}
+    const tgt=vw||host,r=tgt.requestFullscreen||tgt.webkitRequestFullscreen;if(r){try{const q=r.call(tgt);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(!vw&&m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
   upd()}
 
 /* v1274: saved comparisons. Each one picks 2 items from the playlist (any section) and keeps its OWN trim, position, zoom, mirror and speed.
