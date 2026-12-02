@@ -52,3 +52,6 @@
 .acmp-cb .acmp-vcmp.on{color:var(--accent,#8b6cf0)}
 /* iPad Safari: make every tappable thing in the full-screen viewer an explicit click target */
 #attViewer button,#attViewer [data-attsel],#attViewer [data-seccols],#attViewer [data-cmpopen],#attViewer [data-pcopen],#attViewer [data-pcback],#attViewer [data-pcnew]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* v1363: no × while the video bar (with its Full screen button) is on screen; × stays for images/YouTube that have no bar */
+#attViewer:has(.attv-in .acmp-fs)>.attv-x{display:none!important}

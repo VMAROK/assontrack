@@ -35,8 +35,8 @@ function tvBar(m,host){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.remove
   ["pointerdown","touchstart","mousedown"].forEach(k=>b.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
   mu.addEventListener("click",e=>{e.stopPropagation();m.muted=!m.muted;upd()});
   fs.addEventListener("click",e=>{e.stopPropagation();const d=document;
-    /* v1362: inside the viewer, the full-screen button = pure full screen: the playlist slides away (and comes back), plus the browser's own full screen where the device has one (the home-screen app on iPad has none) */
-    const iv=host.closest&&host.closest("#attViewer");if(iv&&iv.classList.contains("has-pl")){const off=!iv.classList.contains("pl-off"),F=d.fullscreenElement||d.webkitFullscreenElement;attvPlOff(off);try{if(off&&!F){const r=iv.requestFullscreen||iv.webkitRequestFullscreen;if(r){const q=r.call(iv);q&&q.catch&&q.catch(()=>{})}}else if(!off&&F){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}}catch(_){}return}
+    /* v1363: inside the viewer the full-screen button is the way out (the × is gone while a video bar is showing): it leaves full screen and closes the viewer, like the × did */
+    if(host.closest&&host.closest("#attViewer")){try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}attView=null;attHydrate();return}
     if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}/* v1352: full screen = the full-screen viewer, with the playlist on the side */
     let vw=document.getElementById("attViewer");if(!vw){const st=host.closest("[data-attstage]");if(st&&st.dataset.attstage&&!st.querySelector(".acmp-p")){try{m.pause()}catch(_){}attView=st.dataset.attstage;attHydrate();vw=document.getElementById("attViewer")}}
     const tgt=vw||host,r=tgt.requestFullscreen||tgt.webkitRequestFullscreen;if(r){try{const q=r.call(tgt);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(!vw&&m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
