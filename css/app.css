@@ -6606,13 +6606,25 @@ html.tpl-light body>.fmenu button{color:#1d1840}
 .att-t.dv-vy .att-open{background:rgba(255,200,40,.16)!important;box-shadow:inset 0 0 0 2px #ffc828;border-radius:10px}
 /* v1333: the Original viewer shows the yellow trim frame so you can see (and change) what you kept */
 .att-orig-tr{padding:6px 14px 0}.att-orig-tr .pt-strip{height:48px}.att-orig-tr .pt-info{min-height:32px}.att-orig-tr .pt-len{font-size:13px;color:#cfd8f0}
-/* v1334: second layer under the trim strip — a position slider that never touches the trim, plus Replay / Loop for the kept part */
-.pt-scrub{display:grid;gap:3px;padding:6px 0 2px}.pt-scl{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.5)}
-.pt-scr{display:flex;align-items:center;gap:8px}
+/* v1335: Instagram-style timeline — roll the frame strip under a white playhead; tap it and the yellow trim frame pops up */
+.pt-igh{flex:1;min-width:0}.pt-row .pt-igh{align-self:stretch}.attv .pt-igh,.att-orig-tr .pt-igh{display:block}
+.ig{--fh:58px;--rt:22px;position:relative;padding-top:20px}
+.ig-track{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;background:#000;border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}.ig-track::-webkit-scrollbar{display:none}
+.ig-in{position:relative;height:calc(var(--rt) + var(--fh) + 10px)}
+.ig-rul{position:absolute;left:0;right:0;top:0;height:var(--rt);pointer-events:none}
+.ig-rul b{position:absolute;top:3px;transform:translateX(-50%);font:500 11.5px/14px ui-monospace,Menlo,monospace;color:#9aa0ac;white-space:nowrap}
+.ig-rul i{position:absolute;top:9px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#6c7280}
+.ig-fr{position:absolute;top:var(--rt);height:var(--fh);display:flex;background:#1c1c1e;border-radius:3px;overflow:hidden;pointer-events:none}
+.ig-fr canvas{height:100%;flex:1 1 0;min-width:0;object-fit:cover;width:auto}
+.ig-sh{position:absolute;top:var(--rt);height:var(--fh);background:rgba(0,0,0,.62);pointer-events:none;display:none}
+.ig-kept{position:absolute;top:calc(var(--rt) + var(--fh) + 3px);height:4px;border-radius:2px;background:#ffd23f;pointer-events:none}
+.ig-sel{position:absolute;top:var(--rt);height:var(--fh);box-sizing:border-box;border:3px solid #ffd23f;border-left:0;border-right:0;border-radius:6px;pointer-events:none;display:none}
+.ig.trim .ig-sel,.ig.trim .ig-sh{display:block}.ig.trim .ig-kept{display:none}
+.ig-h{position:absolute;top:-3px;bottom:-3px;width:18px;background:#ffd23f;display:grid;place-items:center;cursor:ew-resize;touch-action:none;pointer-events:auto}
+.ig-h.l{left:0;border-radius:6px 0 0 6px}.ig-h.r{right:0;border-radius:0 6px 6px 0}.ig-h::before{content:"";position:absolute;inset:-6px -14px}
+.ig-ph{position:absolute;left:50%;top:14px;bottom:0;width:3px;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 3px rgba(0,0,0,.6);pointer-events:none}.ig.dragging .ig-ph{opacity:.3}
+.ig-now{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:1px 8px;border-radius:999px;background:#fff;color:#111;font:600 11.5px/16px ui-monospace,Menlo,monospace;font-style:normal;pointer-events:none}
 .pt-sb{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;font:600 13px inherit;font-family:inherit;cursor:pointer}.pt-sb.on{background:#ffd23f;border-color:#ffd23f;color:#1a1400}
-.pt-sl{flex:1;min-width:0;height:34px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-y}
-.pt-sl::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:rgba(255,255,255,.28)}.pt-sl::-moz-range-track{height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
-.pt-sl::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.55)}.pt-sl::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0}
-.pt-now{flex:none;min-width:92px;text-align:right;font:600 12.5px ui-monospace,Menlo,monospace;color:#cfd8f0}
-.pt-rp{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}
-.acmp-tr .pt-scl{display:none}.acmp-tr .pt-sb{min-height:28px;padding:0 9px;font-size:12px}.acmp-tr .pt-now{min-width:80px;font-size:11px}
+.pt-rp{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 2px}
+.acmp-tr .ig{--fh:44px}.acmp-tr .pt-sb{min-height:28px;padding:0 9px;font-size:12px}
+.attv.ptrim .pt-box{grid-template-columns:minmax(0,1fr)}.attv.ptrim .pt-box>*{min-width:0}.attv.ptrim .pt-row{min-width:0}.attv.ptrim .pt-row .pt-pp{align-self:center}
