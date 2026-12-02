@@ -4845,8 +4845,8 @@ function attHydrate(){barsSync();if(document.querySelector(".att"))setTimeout(at
     const same=v.dataset.k&&v.dataset.k.split(":")[0]===tid&&v.querySelector(".attv-in")&&((attVis(t).length>1)===v.classList.contains("has-pl"))&&(!v.classList.contains("has-pl")||v.querySelector(".attv-pl"));
     if(same){attvSwap(v,t,a);return}
     v.dataset.k=attView;
-    const hasPl=attVis(t).length>1,oldPl=v.querySelector(".attv-pl"),sv=attvScroll(oldPl),first=!oldPl;v.classList.toggle("has-pl",hasPl);
-    v.innerHTML=`<button type="button" class="attv-x" data-attclose aria-label="Close">×</button><div class="attv-in">${attvInHtml(a)}</div>${hasPl?attvPanelHtml(t,a):""}`;
+    const hasPl=attVis(t).length>1,oldPl=v.querySelector(".attv-pl"),sv=attvScroll(oldPl),first=!oldPl;v.classList.toggle("has-pl",hasPl);v.classList.toggle("pl-off",hasPl&&!!(data.prefs||{}).vPlHide);
+    v.innerHTML=`<button type="button" class="attv-x" data-attclose aria-label="Close">×</button><div class="attv-in">${attvInHtml(a)}</div>${hasPl?attvPanelHtml(t,a)+`<button type="button" class="attv-grip" data-attvgrip aria-label="${(data.prefs||{}).vPlHide?"Show playlist":"Hide playlist"}"><i></i></button>`:""}`;
     {const pl=v.querySelector(".attv-pl");if(pl){attvRestore(pl,sv);attvPosters(v);if(first){const on=pl.querySelector(".att-t.on");on&&on.scrollIntoView({block:"center",inline:"nearest"})}}}
     attvWire(v.querySelector(".attv-in"),a)}
   else{const v=document.getElementById("attViewer");if(v){v.remove();if(window.attFsSync){window.attFsSync=null;setTimeout(()=>render(),0)}}}}
@@ -4862,6 +4862,9 @@ function attDur(f){return new Promise(ok=>{const u=URL.createObjectURL(f),v=docu
   document.body.appendChild(v);v.src=u;try{v.load()}catch(e){}})}
 /* trim window: a video longer than 1 minute opens this — slide the 1-minute window to the part you want */
 const attMS=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
+
+/* v1356: grab bar in the full-screen viewer — hides/shows the playlist (landscape: pure full screen; portrait: black above and below) */
+document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("[data-attvgrip]");if(!g)return;e.preventDefault();e.stopPropagation();const v=document.getElementById("attViewer");if(!v)return;const off=!v.classList.contains("pl-off");v.classList.toggle("pl-off",off);data.prefs=Object.assign({},data.prefs,{vPlHide:off});g.setAttribute("aria-label",off?"Show playlist":"Hide playlist");setTimeout(()=>{try{save()}catch(_){}},420)},true);
 
 /* ===== src/media/trimmer.js ===== */
 /* ===== trimmer like the iPhone Photos app: a strip of frames, a yellow frame with a handle on each end, the rest dimmed, a white playhead ===== */
@@ -6637,7 +6640,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1355",APPT="Dec 2, 1:20 AM";   /* APPT: when this update was made */
+const APPV="1357",APPT="Dec 2, 1:43 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
