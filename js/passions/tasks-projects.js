@@ -252,11 +252,11 @@ function tkRowText(r,live){const el=r.run?(Date.now()-r.run.s)/1000:0,sw=Math.ma
 window.tsDay=window.tsDay||{};
 function tkSelDay(t,S){let i=window.tsDay[t.id];if(i==null||i<0||i>=S.days)i=S.over?S.days-1:S.idx;return i}
 /* ring around a day circle: one arc per section, coloured like the rows (green done · yellow short · red none · grey still to come) */
-function tkRing(t,S,i){let R;try{R=tkDayR(t,S,i)}catch(_){R=[]}const n=R.length;if(!n)return"";const C=2*Math.PI*18,gap=n>1?5:0,len=C/n-gap,col={g:"#3ddc84",y:"#f2c14e",r:"#ff6b7a",f:"rgba(255,255,255,.2)"};
+function tkRing(t,S,i){let R;try{R=tkDayR(t,S,i)}catch(_){R=[]}const n=R.length;if(!n)return"";const C=2*Math.PI*18,gap=n>1?5:0,len=C/n-gap,col={g:"#3ddc84",y:"#f2c14e",r:"#ff6b7a",b:"#5b8cff",f:"rgba(255,255,255,.2)"};
   const arc=(r,k,w,extra)=>`<circle cx="22" cy="22" r="18" fill="none" stroke="${col[r[2]]||col.f}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(-90+k*360/n+(gap?gap/C*180:0)).toFixed(2)} 22 22)"${extra||""}/>`;
   /* glow: the same arcs again, blurred, underneath (not for days still to come) */
   return `<svg class="dv-ring" viewBox="0 0 44 44" aria-hidden="true"><defs><filter id="dvglow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter></defs><g filter="url(#dvglow)" opacity=".95">${R.map((r,k)=>r[2]==="f"?"":arc(r,k,7)).join("")}</g>${R.map((r,k)=>arc(r,k,3.2)).join("")}</svg>`}
-function tkDayR(t,S,i){const d=S.dates[i],tod=today(),fut=d>tod,sc=(ok,part)=>fut?"f":ok?"g":part?"y":"r",R=[];
+function tkDayR(t,S,i){const d=S.dates[i],tod=today(),fut=d>tod,sc=(ok,part)=>fut?"f":ok?"g":part?"y":d===tod?"b":"r",R=[];
   S.U.forEach(u=>{if(u.k!==undefined){const kk=d+"|"+u.k,v=S.keys.has(kk),bv=S.best[kk]||0,un=S.unk[kk]||0,sw=tkSwMax(t,u.k,d),sh=Math.max(bv,sw),ok=u.ok(d);
       let tx;if(fut)tx=u.m?"needs "+tkSs(u.m):"needs a video";else if(u.m){tx=un&&!sh?(un===2?"video measuring…":"video link · length unknown"):tkSs(sh)+" / "+tkSs(u.m)+(ok&&bv<u.m-.05&&sw>=u.m-.1?" · stopwatch":"")}else tx=v?"video posted":"no video";
       R.push([u.lab,tx,sc(ok,v||sh>0)])}
@@ -270,7 +270,7 @@ window.tkVidMark=(t,a)=>{try{const S=t&&t.streak&&!S0(t)?tkStreak(t):null;if(!S|
     const need=S.need.length?S.need:["*"],k=S.need.length?(S.need.includes(a.sec)?a.sec:null):"*";if(!k)return"";const u=S.U.find(q=>q.k===k),L=tkEff(a),m=u?u.m:0;if(L==null)return"";return L>=m-.05?" dv-vg":" dv-vy"}catch(_){return""}};
 function S0(t){return !t.streak||!t.streak.days}
 function tkSwRows(t,S){const busy=(t.runs||[]).some(r=>r&&!r.e);
-  return `<div class="dv-sws">${S.rows.map(r=>`<div class="dv-sw${r.ok?" ok":""} st-${r.ok?"g":(r.v||r.sw>0||r.bestV>0)?"y":"r"}"><span class="dv-swn">${esc(r.lab)}</span><span class="dv-swt" data-dvsw="${t.id}|${r.k}">${tkRowText(r)}</span>${r.ok?"":r.run?`<button type="button" class="dv-swb stop" data-tswx="${t.id}|${r.k}">■ Stop</button>`:`<button type="button" class="dv-swb${busy?" off":""}" data-tsw="${t.id}|${r.k}">▶ Start</button>`}</div>`).join("")}</div>`}
+  return `<div class="dv-sws">${S.rows.map(r=>`<div class="dv-sw${r.ok?" ok":""} st-${r.ok?"g":(r.v||r.sw>0||r.bestV>0)?"y":"b"}"><span class="dv-swn">${esc(r.lab)}</span><span class="dv-swt" data-dvsw="${t.id}|${r.k}">${tkRowText(r)}</span>${r.ok?"":r.run?`<button type="button" class="dv-swb stop" data-tswx="${t.id}|${r.k}">■ Stop</button>`:`<button type="button" class="dv-swb${busy?" off":""}" data-tsw="${t.id}|${r.k}">▶ Start</button>`}</div>`).join("")}</div>`}
 function tkBeep(){try{const A=window.__dvAC;if(A){[0,.28,.56].forEach(o=>{const x=A.createOscillator(),g=A.createGain();x.frequency.value=880;g.gain.value=.2;x.connect(g);g.connect(A.destination);x.start(A.currentTime+o);x.stop(A.currentTime+o+.18)})}if(navigator.vibrate)navigator.vibrate([200,100,200,100,200])}catch(_){}}
 function tkBeepInit(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;window.__dvAC=window.__dvAC||new C();if(window.__dvAC.state==="suspended")window.__dvAC.resume()}catch(_){}}
 function tkOwner(id){let r=null;((data&&data.passions)||[]).forEach(p=>(p.tasks||[]).forEach(t=>{if(t.id===id)r={p,t}}));return r}

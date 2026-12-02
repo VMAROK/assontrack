@@ -6771,3 +6771,6 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .p
 html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.g{color:#3ddc84}
 html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.y{color:#f2c14e}
 html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.r{color:#ff6b7a}
+
+/* v1348: today's unfinished parts of the daily challenge are blue (still in progress), never red */
+.dv-sw.st-b{background:rgba(91,140,255,.14)}.dv-sw.st-b .dv-swt{color:#7fa6ff}
