@@ -206,6 +206,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
     if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Remove?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="×";b.classList.remove("armed")}},2500);return}
     const a=(t.att||[]).find(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
     save();render()}},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attvsel]");if(!b)return;e.preventDefault();e.stopPropagation();const [tid,aid]=b.dataset.attvsel.split(":");if(attView===tid+":"+aid)return;document.querySelectorAll("#attViewer video").forEach(v=>v.pause());attSel[tid]=aid;window.attFsSync=1;attView=tid+":"+aid;attHydrate()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&attView){attView=null;attHydrate()}});
 
 /* compare: two media side by side (e.g. your dance next to the original) */

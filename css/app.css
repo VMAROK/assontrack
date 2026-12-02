@@ -6726,3 +6726,48 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1346b: same thumbnail size as the list view: 38% of the playlist width, max 130px */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip.cols .att-col-b{--w:min(130px,35cqw);width:calc(var(--w)*2 + 14px);max-width:calc(100% - 11px)}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-theater.has-pl .att-strip.cols .att-col-b>.att-t{flex:0 0 var(--w)!important;width:var(--w)!important}
+
+/* v1347: full screen with the playlist on the side (YouTube style) */
+.attv.has-pl{grid-template-columns:minmax(0,1fr) clamp(250px,27vw,360px);gap:16px;place-items:stretch;padding:16px 16px 16px 16px}
+.attv.has-pl .attv-in{width:100%;height:100%;min-height:0;place-items:center}
+.attv.has-pl .attv-in video,.attv.has-pl .attv-in img{max-width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+.attv-pl{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:12px;background:rgba(18,24,44,.92);border:1px solid rgba(255,255,255,.1);padding:0 0 8px;margin-top:48px}
+.attv-plh{position:sticky;top:0;z-index:2;display:flex;align-items:baseline;gap:8px;padding:12px 14px 8px;background:rgba(18,24,44,.98);color:#fff;font-size:15px}
+.attv-plh small{color:rgba(255,255,255,.55);font-size:12px}
+.attv-sec{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.attv-sec i{font-style:normal;opacity:.8}
+.attv-it{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px 6px 12px;border:0;background:none;color:#fff;text-align:left;font:inherit;cursor:pointer;border-left:3px solid transparent}
+.attv-it:hover{background:rgba(255,255,255,.06)}
+.attv-it.on{background:rgba(255,255,255,.1);border-left-color:var(--accent,#8b6cf0)}
+.attv-th{position:relative;flex:none;width:min(112px,38%);aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#0b0f1d;display:block}
+.attv-th img{width:100%;height:100%;object-fit:cover;display:block}
+.attv-nm{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.attv-nm b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attv-nm small{font-size:11px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px),(orientation:portrait){
+.attv.has-pl{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,auto) minmax(0,1fr);gap:10px;padding:56px 12px 12px}
+.attv.has-pl .attv-in video,.attv.has-pl .attv-in img{max-height:46vh;max-height:46dvh}
+.attv-pl{margin-top:0;max-height:none}
+}
+
+/* v1347: passion list rows: a ring with the percent in the middle replaces the hours + pill */
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .hrs.hrs-ring{min-width:0;display:flex;align-items:center;justify-content:flex-end;flex:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring{width:46px;height:46px;display:block;overflow:visible}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring circle{fill:none;stroke-width:4;stroke-linecap:round}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring .pl-rt{stroke:rgba(255,255,255,.1)}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring text{font:700 11.5px var(--font,system-ui);font-variant-numeric:tabular-nums;fill:currentColor}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring.g{color:#3ddc84}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring.y{color:#f2c14e}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring.r{color:#ff6b7a}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring .pl-rp{stroke:currentColor}
+
+/* v1347: sideways-row selection = grey, like the list view (no blue frame) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-theater.has-pl .att-strip.cols .att-col-b>.att-t.on{box-shadow:none!important;background:rgba(255,255,255,.09)!important}
+.attv-th img:not([src]),.attv-th.noposter img{visibility:hidden}
+.attv-plh{background:#121828!important;z-index:3!important}
+.attv-it,.attv-it.on{border-left-color:transparent!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar{display:block;height:5px;margin:6px 0 4px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;max-width:100%}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar i{display:block;height:100%;border-radius:99px;background:currentColor}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.g{color:#3ddc84}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.y{color:#f2c14e}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.r{color:#ff6b7a}
