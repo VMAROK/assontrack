@@ -116,7 +116,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 })();
 
 /* v1241: View 1 — close / reopen the playlist beside the player */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-plhide]");if(!b)return;e.preventDefault();e.stopPropagation();const off=b.dataset.plhide==="1";data.prefs=Object.assign({},data.prefs,{plHide:off});document.querySelectorAll(".tk2-thr .att-theater").forEach(x=>x.classList.toggle("pl-off",off));/* v1267: slide in place, no redraw */setTimeout(()=>{try{save()}catch(_){}},420)},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-plhide]");if(!b)return;e.preventDefault();e.stopPropagation();const off=b.dataset.plhide==="1";data.prefs=Object.assign({},data.prefs,{plHide:off});document.querySelectorAll(".tk2-thr .att-theater").forEach(x=>x.classList.toggle("pl-off",off));document.querySelectorAll(".att-pl-grip").forEach(g=>{g.dataset.plhide=off?"0":"1";const t=off?"Show playlist":"Hide playlist";g.title=t;g.setAttribute("aria-label",t)});/* v1267: slide in place, no redraw */setTimeout(()=>{try{save()}catch(_){}},420)},true);
 
 /* v1243: no lost edits — section names and plan hours save as you type, and if anything redraws the screen while a box is still being edited (a tap on another button, a sync), that box is saved first */
 (function(){let secT=null;

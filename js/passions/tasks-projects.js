@@ -253,7 +253,9 @@ window.tsDay=window.tsDay||{};
 function tkSelDay(t,S){let i=window.tsDay[t.id];if(i==null||i<0||i>=S.days)i=S.over?S.days-1:S.idx;return i}
 /* ring around a day circle: one arc per section, coloured like the rows (green done · yellow short · red none · grey still to come) */
 function tkRing(t,S,i){let R;try{R=tkDayR(t,S,i)}catch(_){R=[]}const n=R.length;if(!n)return"";const C=2*Math.PI*18,gap=n>1?5:0,len=C/n-gap,col={g:"#3ddc84",y:"#f2c14e",r:"#ff6b7a",f:"rgba(255,255,255,.2)"};
-  return `<svg class="dv-ring" viewBox="0 0 44 44" aria-hidden="true">${R.map((r,k)=>`<circle cx="22" cy="22" r="18" fill="none" stroke="${col[r[2]]||col.f}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(-90+k*360/n+(gap?gap/C*180:0)).toFixed(2)} 22 22)"/>`).join("")}</svg>`}
+  const arc=(r,k,w,extra)=>`<circle cx="22" cy="22" r="18" fill="none" stroke="${col[r[2]]||col.f}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(-90+k*360/n+(gap?gap/C*180:0)).toFixed(2)} 22 22)"${extra||""}/>`;
+  /* glow: the same arcs again, blurred, underneath (not for days still to come) */
+  return `<svg class="dv-ring" viewBox="0 0 44 44" aria-hidden="true"><defs><filter id="dvglow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter></defs><g filter="url(#dvglow)" opacity=".95">${R.map((r,k)=>r[2]==="f"?"":arc(r,k,7)).join("")}</g>${R.map((r,k)=>arc(r,k,3.2)).join("")}</svg>`}
 function tkDayR(t,S,i){const d=S.dates[i],tod=today(),fut=d>tod,sc=(ok,part)=>fut?"f":ok?"g":part?"y":"r",R=[];
   S.U.forEach(u=>{if(u.k!==undefined){const kk=d+"|"+u.k,v=S.keys.has(kk),bv=S.best[kk]||0,un=S.unk[kk]||0,sw=tkSwMax(t,u.k,d),sh=Math.max(bv,sw),ok=u.ok(d);
       let tx;if(fut)tx=u.m?"needs "+tkSs(u.m):"needs a video";else if(u.m){tx=un&&!sh?(un===2?"video measuring…":"video link · length unknown"):tkSs(sh)+" / "+tkSs(u.m)+(ok&&bv<u.m-.05&&sw>=u.m-.1?" · stopwatch":"")}else tx=v?"video posted":"no video";
