@@ -190,6 +190,7 @@ function attPicker(){if(attPickEl)return attPickEl;const i=document.createElemen
 document.addEventListener("submit",e=>{const f=e.target;if(!f.dataset||!f.dataset.attlinkform)return;e.preventDefault();e.stopImmediatePropagation();
   const u=(f.querySelector("#attUrl").value||"").trim(),y=ytId(u);if(!y){toast("That doesn't look like a YouTube link");return}
   const t=findTaskAny(f.dataset.attlinkform);if(!t)return;attPut(t,{id:uid(),kind:"yt",url:"https://youtu.be/"+y,at:Date.now()});attLinkFor=null;save();render()},true);
+document.addEventListener("click",e=>{if(!document.getElementById("attViewer"))return;const b=e.target.closest&&e.target.closest("#attViewer [data-attsel]");if(!b)return;e.preventDefault();e.stopPropagation();const [tid,aid]=b.dataset.attsel.split(":");if(attView===tid+":"+aid)return;document.querySelectorAll("#attViewer video").forEach(v=>v.pause());attSel[tid]=aid;window.attFsSync=1;attView=tid+":"+aid;attHydrate()},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attlink],[data-attdel],[data-attview],[data-attclose],[data-attpick],[data-attsel],[data-attrep],[data-atttrim]");
   if(!b){if(attView&&e.target.id==="attViewer"){attView=null;attHydrate()}return}
   e.preventDefault();e.stopPropagation();
@@ -206,7 +207,6 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
     if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Remove?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="×";b.classList.remove("armed")}},2500);return}
     const a=(t.att||[]).find(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
     save();render()}},true);
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attvsel]");if(!b)return;e.preventDefault();e.stopPropagation();const [tid,aid]=b.dataset.attvsel.split(":");if(attView===tid+":"+aid)return;document.querySelectorAll("#attViewer video").forEach(v=>v.pause());attSel[tid]=aid;window.attFsSync=1;attView=tid+":"+aid;attHydrate()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&attView){attView=null;attHydrate()}});
 
 /* compare: two media side by side (e.g. your dance next to the original) */

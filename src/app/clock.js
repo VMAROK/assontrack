@@ -99,7 +99,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener(
   addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(typeof tkNew!=="undefined"&&tkNew){tkNew=false;render()}else if(typeof addingPrj!=="undefined"&&addingPrj){addingPrj=false;render()}})})();
 
 /* v1234: media layout switch — View 1 (playlist) / View 2 (classic), remembered with the account */
-document.addEventListener("click",e=>{const q=e.target.closest&&e.target.closest("[data-seccols]");if(!q)return;e.preventDefault();e.stopPropagation();data.prefs=Object.assign({},data.prefs,{secCols:+q.dataset.seccols===1});save();render()},true);
+document.addEventListener("click",e=>{const q=e.target.closest&&e.target.closest("[data-seccols]");if(!q)return;e.preventDefault();e.stopPropagation();data.prefs=Object.assign({},data.prefs,{secCols:+q.dataset.seccols===1});save();render();try{attvPanel()}catch(_){}},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mview]");if(!b)return;e.preventDefault();e.stopPropagation();data.prefs=Object.assign({},data.prefs,{mview:+b.dataset.mview});save();render()},true);
 
 /* v1238: playlist sections — add, rename, remove, move items */

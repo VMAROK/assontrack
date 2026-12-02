@@ -11,3 +11,6 @@ for f in order:
     parts.append("\n/* ===== src/%s ===== */\n"%f+open(os.path.join(root,"src",f)).read())
 open(os.path.join(root,"js","app.js"),"w").write("".join(parts))
 print("js/app.js built from",len(order),"files")
+
+import subprocess,sys
+subprocess.run([sys.executable,os.path.join(root,"tools","clone_viewer_css.py")],check=True)
