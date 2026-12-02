@@ -6648,7 +6648,7 @@ html.tpl-light body>.fmenu button{color:#1d1840}
 .att-pl-grip{display:none}
 html body #view .tk2-thr.mv1 .att-theater.has-pl .att-pl-grip{display:block;grid-column:2;grid-row:1;justify-self:start;align-self:center;margin-left:-8px;width:16px;height:64px;padding:0;border:0;background:none;z-index:7;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
 html body #view .tk2-thr.mv1 .att-theater.has-pl .att-pl-grip::before{content:"";position:absolute;inset:-14px -14px}
-html body #view .tk2-thr.mv1 .att-theater.has-pl .att-pl-grip i{position:absolute;left:5px;top:12px;bottom:12px;width:6px;border-radius:3px;background:rgba(255,255,255,.62);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 1px 6px rgba(0,0,0,.45);transition:background .15s,transform .15s}
+html body #view .tk2-thr.mv1 .att-theater.has-pl .att-pl-grip i{position:absolute;left:6.5px;top:12px;bottom:12px;width:3px;border-radius:2px;background:rgba(255,255,255,.62);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 1px 6px rgba(0,0,0,.45);transition:background .15s,transform .15s}
 html body #view .tk2-thr.mv1 .att-theater.has-pl .att-pl-grip:hover i,html body #view .tk2-thr.mv1 .att-theater.has-pl .att-pl-grip:active i{background:#fff;transform:scaleX(1.25)}
 html body #view .tk2-thr.mv1 .att-theater.pl-off.has-pl .att-pl-grip{margin-left:-16px}
 html body #view .tk2-thr.mv1 .att-theater.has-pl .att-stage{grid-column:1;grid-row:1}
