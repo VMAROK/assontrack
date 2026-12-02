@@ -37,3 +37,7 @@
 .attv.pl-off .attv-pl{border-top-width:0}
 .attv.pl-off.has-pl .attv-in{align-self:stretch}
 }
+/* v1358: play-mode button in the viewer's control bar */
+.acmp-cb .acmp-mode{flex:0 0 auto}
+.attv-in .attv-toast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);max-width:calc(100% - 24px);z-index:6;padding:9px 16px;border-radius:12px;background:rgba(10,14,28,.82);color:#fff;font:600 14px/1.25 inherit;font-family:inherit;text-align:center;pointer-events:none;opacity:1;transition:opacity .35s ease;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.attv-in .attv-toast.out{opacity:0}
