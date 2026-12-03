@@ -4584,8 +4584,8 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`},{passive:false,capture:true});
   document.addEventListener("touchmove",e=>{if(d)e.preventDefault()},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
-    if(!d||(e&&e.pointerId!==d.id))return;const D=d;d=null;cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
-    if(e&&e.type==="pointercancel")return;if(D.to===undefined||Math.hypot(D.px-D.x0,D.py-D.y0)<16)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
+    if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
+    if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){/* v1400: press and hold without moving shows what the 3-dot menu does (tile view has no dots) */const bt=D.tile&&D.tile.isConnected&&D.tile.closest(".att-theater.tiles")&&D.tile.querySelector(".att-idots");if(bt){window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}return}if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
     const was=a.sec||"";if(was===D.to)return;if(D.to)a.sec=D.to;else delete a.sec;save();render();const nm=D.to?((t.secs||[]).find(x=>x.id===D.to)||{}).name:"No section";toast("Moved to "+(nm||"section"))};
   /* touch screens: follow the finger with touch events on the tile itself (iPad Safari cancels pointer events as soon as it thinks you are scrolling) */
   document.addEventListener("touchstart",e=>{if(d||e.touches.length!==1||window.attCmb)return;const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b)return;
@@ -4597,7 +4597,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     pend={tid,aid,tile,st,x:f.clientX,y:f.clientY,id:"t",tm:setTimeout(begin,280)};
     tile.addEventListener("touchmove",mv,{passive:false});tile.addEventListener("touchend",up);tile.addEventListener("touchcancel",up)},{passive:true,capture:true});
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
-  document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopPropagation();window.__attNoClick=0}},true);
+  document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopImmediatePropagation();window.__attNoClick=0}},true);
   document.addEventListener("contextmenu",e=>{if(d||pend)e.preventDefault()},true);
   document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip"))e.preventDefault()},true);
   document.addEventListener("selectstart",e=>{if((d||pend)&&e.target.closest)e.preventDefault()},true)})();
@@ -6763,7 +6763,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1399",APPT="Dec 3, 2:15 AM";   /* APPT: when this update was made */
+const APPV="1400",APPT="Dec 3, 2:40 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
