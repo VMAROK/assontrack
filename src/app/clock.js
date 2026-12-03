@@ -193,6 +193,10 @@ window.attRen=null;
     (async()=>{const n=Object.assign(JSON.parse(JSON.stringify(a)),{id:uid(),at:Date.now(),src:a.src||a.id});delete n.path;if(a.name)n.name=a.name.replace(/(\.[a-z0-9]+)?$/i,m=>" (copy)"+m);
       if(a.kind!=="yt"){const bl=await MDB.get(a.id);if(bl){await MDB.put(n.id,bl);try{attURLs.set(n.id,URL.createObjectURL(bl))}catch(_){}if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error)attSetPath(n.id,pth)}).catch(()=>{})}}else if(a.path)n.path=a.path;else{toast("This file isn't on this device, so it can't be copied here");return}}
       const live=findTaskAny(tid),L=live&&live.att||[];const j=L.findIndex(x=>x.id===aid);L.splice(j<0?L.length:j+1,0,n);try{save()}catch(_){}render();toast("Duplicated")})()},true);
+  /* v1410: "Move to <section>" in the item menu: the same move as dragging, for when a drag is awkward */
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attmove]");if(!b)return;e.preventDefault();e.stopPropagation();document.querySelectorAll(".tk2-more.open").forEach(m=>m.classList.remove("open"));
+    const [tid,aid,sid]=b.dataset.attmove.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);if(!a)return;
+    if(sid)a.sec=sid;else delete a.sec;try{save()}catch(_){}render();const nm=sid?((t.secs||[]).find(x=>x.id===sid)||{}).name:"No section";toast("Moved to "+(nm||"section"));setTimeout(()=>{try{fmClose()}catch(_){}},0)},true);
   document.addEventListener("keydown",e=>{const i=e.target;if(i.matches&&i.matches("[data-attrenin]")&&(e.key==="Enter"||e.key==="Escape")){e.preventDefault();i.__d=1;done(i)}},true);
   document.addEventListener("focusout",e=>{const i=e.target;if(i.matches&&i.matches("[data-attrenin]")&&!i.__d&&i.isConnected){i.__d=1;setTimeout(()=>done(i),0)}},true);
   document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("[data-attrenin]"))e.stopPropagation()},true);

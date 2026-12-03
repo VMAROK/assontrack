@@ -6895,6 +6895,8 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 
 .att-strip .att-t img{-webkit-user-drag:none;user-drag:none}
 
+body.att-dragging .att-strip,body.att-dragging .att-strip .att-cols{touch-action:none;overscroll-behavior:none}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
