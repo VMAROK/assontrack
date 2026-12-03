@@ -4431,8 +4431,12 @@ const CMP_SKIP=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" s
 const CMP_NV=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><g${d<0?' transform="translate(24 0) scale(-1 1)"':""}><path d="M6 5l9 7-9 7z"/><rect x="17" y="5" width="2.4" height="14" rx="1"/></g></svg>`;
 function tvNav(b,m,d){const st=b.closest("[data-attstage]"),key=document.getElementById("attViewer")&&b.closest("#attViewer")?attView:(st&&st.dataset.attstage);if(!key)return;const [tid,aid]=key.split(":"),t=findTaskAny(tid);if(!t)return;const q=attvSeq(t,false),i=q.findIndex(x=>x.id===aid),n=i<0?null:q[i+d];if(!n){try{if(b.closest("#attViewer"))attvToast(d>0?"This is the last video":"This is the first video");else toast(d>0?"This is the last video":"This is the first video")}catch(_){}return}try{m.pause()}catch(_){}
   if(b.closest("#attViewer")){window.__attvAuto=1;attView=tid+":"+n.id;attSel[tid]=n.id;window.attFsSync=1;attHydrate()}else{window.__attpAuto=n.id;document.querySelectorAll(`[data-attstage^="${tid}:"] video`).forEach(v=>v.pause());attSel[tid]=n.id;render();attpPlay(tid,n.id)}}
+/* v1421: get the NEXT video ready while this one plays (its address resolved and its first seconds downloaded), so moving on has no wait */
+const attWarmed=new Set();
+function attWarm(a){try{if(!a||a.kind!=="vid"||a.combo||attWarmed.has(a.id))return;attWarmed.add(a.id);attURL(a).then(u=>{if(!u||/^blob:/.test(u))return;const v=document.createElement("video");v.preload="auto";v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.style.cssText="position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none";v.src=u;document.body.appendChild(v);setTimeout(()=>{try{v.removeAttribute("src");v.load()}catch(_){}v.remove();attWarmed.delete(a.id)},25000)}).catch(()=>{})}catch(_){}}
+function attWarmNext(t,a){try{if(!t||!a)return;const mode=attvMode();if(mode==="repeat"||mode==="shuffle")return;const q=attvSeq(t,mode==="round"),i=q.findIndex(x=>x.id===a.id);if(i<0)return;attWarm(q[i+1]);attWarm(q[i+2])}catch(_){}}
 /* start the page player on the video that was just picked (its player may already exist, so this cannot wait for it to be built) */
-function attpPlay(tid,id){let k=0;const t=setInterval(()=>{const v=document.querySelector(`[data-attstage="${tid}:${id}"] video`);if(v&&v.readyState>=2||++k>20){clearInterval(t);if(v&&window.__attpAuto===id){window.__attpAuto=null;const q=v.play();q&&q.catch(()=>{v.muted=true;const r=v.play();r&&r.catch(()=>{});toast("Playing without sound · tap the speaker")})}}},150)}
+function attpPlay(tid,id){let k=0;const t=setInterval(()=>{const v=document.querySelector(`[data-attstage="${tid}:${id}"] video`);if(v&&v.readyState>=2||++k>60){clearInterval(t);if(v&&window.__attpAuto===id){window.__attpAuto=null;const q=v.play();q&&q.catch(()=>{v.muted=true;const r=v.play();r&&r.catch(()=>{});toast("Playing without sound · tap the speaker")})}}},50)}
 function tvBar(m,host,pg){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.removeAttribute("controls");host=host||m.parentNode;host.classList.add("tvb-host");
   const b=document.createElement("div");b.className="acmp-cb tvb";b.innerHTML=`<button type="button" class="acmp-skip acmp-pv" aria-label="Previous video" title="Previous video">${CMP_NV(-1)}</button><button type="button" class="acmp-skip acmp-rw" aria-label="Back 10 seconds" title="Back 10 seconds">${CMP_SKIP(-1)}</button><button type="button" class="acmp-pp" aria-label="Play">${CMP_PLAY}</button><button type="button" class="acmp-skip acmp-fw" aria-label="Forward 10 seconds" title="Forward 10 seconds">${CMP_SKIP(1)}</button><button type="button" class="acmp-skip acmp-nx" aria-label="Next video" title="Next video">${CMP_NV(1)}</button><span class="acmp-tm">0:00</span><input type="range" class="acmp-seek" min="0" max="1000" value="0" aria-label="Seek"><span class="acmp-tm acmp-dur">0:00</span><button type="button" class="acmp-mute" aria-label="Sound">${CMP_SND}</button><button type="button" class="acmp-fs" aria-label="Full screen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`;
   host.appendChild(b);if(pg||host.closest&&host.closest("#attViewer")){const md=document.createElement("button");md.type="button";md.className="acmp-mode";md.innerHTML=attvModeIco(attvMode());md.title=md.ariaLabel=attvModeLbl(attvMode());md.dataset.lb=attvModeShort(attvMode());b.insertBefore(md,b.querySelector(".acmp-fs"));md.addEventListener("click",e=>{e.stopPropagation();attvModeCycle()});
@@ -4677,6 +4681,8 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
  {const _r=render;render=function(){const x=_r.apply(this,arguments);if(M)resync();return x}}
 })();
 
+/* v1421: a redraw pulls the player out of the page and puts it back; if a video was playing, make sure it is still playing afterwards (iOS pauses it on the way) */
+{const _r=render;render=function(){const pl=[...document.querySelectorAll("video")].filter(v=>!v.paused&&!v.ended);const x=_r.apply(this,arguments);if(pl.length)setTimeout(()=>pl.forEach(v=>{if(v.paused&&!v.ended&&v.isConnected){const q=v.play();q&&q.catch(()=>{})}}),80);return x}}
 /* v1277: the compare button opens a dropdown of this task's saved comparisons. Only "New comparison" opens a window (to pick the 2 videos) */
 let cdSt=null;
 function cdClose(){const m=document.getElementById("cmpDrop");cdSt=null;if(m){m.classList.add("out");setTimeout(()=>m.remove(),160)}}
@@ -4824,7 +4830,7 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
     attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?"Sign in to load this video from your account.":!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video isn't stored on this device and was never backed up to your account. Open it on the device you added it from.")+'</p>';attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
       if(a.kind!=="vid"){m.src=u;return}/* same as the full-screen player (which plays on iPhone): plain file address, no "#t=" on it — iPhone won't play a saved video addressed that way */
       attPoster(a).then(pu=>{if(pu)m.poster=pu});
-      const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";m.appendChild(so);tvBar(m,m.parentNode,true);
+      const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";m.appendChild(so);tvBar(m,m.parentNode,true);attWarmNext(findTaskAny(tid),a);
       m.addEventListener("loadedmetadata",()=>{try{m.currentTime=a.t0||0.01}catch(_){}},{once:true});
       m.addEventListener("ended",()=>attvOnEnd(tid,a,m));m.addEventListener("play",()=>{m.__ae=0});/* the page keeps this player between visits, so it must be able to hand over again */
       if(a.t1!=null){m.addEventListener("loadedmetadata",()=>{try{m.currentTime=a.t0||0}catch(_){}},{once:true});m.addEventListener("timeupdate",()=>{if(m.currentTime>=a.t1){m.pause();m.currentTime=a.t0||0;attvOnEnd(tid,a,m)}})}
@@ -4911,7 +4917,7 @@ function attvWire(host,a){
     if(!u){m.replaceWith(Object.assign(document.createElement("p"),{className:"attv-miss",textContent:"This file isn't on this device yet."}));return}
     if(a.kind!=="vid"){m.src=u;return}
     /* iPhone needs the video's type spelled out to play it from the phone's storage */
-    const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";m.appendChild(so);tvBar(m,m.parentNode);
+    const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";m.appendChild(so);tvBar(m,m.parentNode);attWarmNext(findTaskAny(tid),a);
     m.addEventListener("ended",()=>attvOnEnd(tid,a,m));
     if(a.t1!=null){m.addEventListener("loadedmetadata",()=>{try{m.currentTime=a.t0||0}catch(_){}},{once:true});m.addEventListener("timeupdate",()=>{if(m.currentTime>=a.t1){m.pause();m.currentTime=a.t0||0;attvOnEnd(tid,a,m)}})}
     m.load();const pl=m.play();pl&&pl.catch(()=>{if(auto){/* the phone blocks sound on a video it starts by itself: start it muted rather than stall */m.muted=true;const q=m.play();q&&q.catch(()=>{});attvToast("Playing without sound · tap the speaker")}})})}
@@ -6843,7 +6849,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1420",APPT="Dec 3, 6:45 PM";   /* APPT: when this update was made */
+const APPV="1421",APPT="Dec 3, 7:05 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -6928,7 +6934,7 @@ function tick(){const d=new Date();$("#clk").textContent=d.toLocaleTimeString(un
   $("#sd").textContent=d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}
 tick();setInterval(tick,15000);
 setInterval(()=>{document.querySelectorAll("[data-timer]").forEach(el=>{const[pid,tid]=el.dataset.timer.split(":");const p=data.passions.find(x=>x.id===pid);const t=p&&(p.tasks||[]).find(x=>x.id===tid);if(t)el.textContent=fmtClock(taskMs(t))})},1000);
-setInterval(()=>{if(typing())return;if(tab==="dash"||(tab==="pass"&&selP))render()},60000);
+setInterval(()=>{if(typing())return;if([...document.querySelectorAll("video")].some(v=>!v.paused&&!v.ended))return;/* v1421: no minute-redraw while a video plays (iPad blinks/pauses the player when it is pulled out and put back) */if(tab==="dash"||(tab==="pass"&&selP))render()},60000);
 
 
 /* phones: the page is drawn 1180px wide and shrunk, so make the CSS behave as if the screen were 1180px wide

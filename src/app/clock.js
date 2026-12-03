@@ -3,7 +3,7 @@ function tick(){const d=new Date();$("#clk").textContent=d.toLocaleTimeString(un
   $("#sd").textContent=d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}
 tick();setInterval(tick,15000);
 setInterval(()=>{document.querySelectorAll("[data-timer]").forEach(el=>{const[pid,tid]=el.dataset.timer.split(":");const p=data.passions.find(x=>x.id===pid);const t=p&&(p.tasks||[]).find(x=>x.id===tid);if(t)el.textContent=fmtClock(taskMs(t))})},1000);
-setInterval(()=>{if(typing())return;if(tab==="dash"||(tab==="pass"&&selP))render()},60000);
+setInterval(()=>{if(typing())return;if([...document.querySelectorAll("video")].some(v=>!v.paused&&!v.ended))return;/* v1421: no minute-redraw while a video plays (iPad blinks/pauses the player when it is pulled out and put back) */if(tab==="dash"||(tab==="pass"&&selP))render()},60000);
 
 
 /* phones: the page is drawn 1180px wide and shrunk, so make the CSS behave as if the screen were 1180px wide
