@@ -199,10 +199,11 @@ function tkEff(a){if(!a||!(a.dur>0))return null;const t0=a.t0||0,t1=a.t1!=null?M
 function tkSwMax(t,k,d){const A=new Date(d+"T00:00:00"),B=new Date(A);B.setDate(B.getDate()+1);let m=0;(t.runs||[]).forEach(r=>{if(r&&r.sec===k&&r.s>=+A&&r.s<+B)m=Math.max(m,((r.e||Date.now())-r.s)/1000)});return m}
 function tkRunsDay(t,d){const a=new Date(d+"T00:00:00"),b=new Date(a);b.setDate(b.getDate()+1);const A=+a,B=+b,now=Date.now();let tot=0,run=0;
   (t.runs||[]).forEach(r=>{if(!r||!r.s)return;const e=r.e||now,o=Math.min(e,B)-Math.max(r.s,A);if(o>0)tot+=o;if(r.s>=A&&r.s<B)run=Math.max(run,e-r.s)});return {tot:tot/6e4,run:run/6e4}}
+/* v1392: a day counts only while its video really sits in the required section (day found from the video's filmed date counted from the challenge start), so moving or removing the video un-ticks that day's ring by itself */
 function tkStreak(t){const s=t&&t.streak;if(!s||!s.days||!s.start)return null;
   const dates=[];for(let i=0;i<s.days;i++){const d=new Date(s.start+"T12:00:00");d.setDate(d.getDate()+i);dates.push(ymd(d))}
   const vid=s.vid!==false,SX=t.secs||[],nm=id=>{const x=SX.find(q=>q&&q.id===id);return x?x.name||"Section":"Section"},
-    need=vid?(s.secs||[]).filter(id=>SX.some(x=>x&&x.id===id)):[],keys=new Set(s.have||[]),mins=s.mins||{},best={},unk={},tk=new Set(s.tdone||[]);let old=0,after=0;
+    need=vid?(s.secs||[]).filter(id=>SX.some(x=>x&&x.id===id)):[],keys=new Set(),mins=s.mins||{},best={},unk={},tk=new Set(s.tdone||[]);let old=0,after=0;
   if(vid)(t.att||[]).forEach(a=>{if(!a||a.inCombo||!(a.kind==="vid"||a.kind==="yt"))return;const w=a.made||a.at;if(!w)return;const d=ymd(new Date(w)),sec=need.length?(need.includes(a.sec)?a.sec:null):"*";if(!sec)return;
     if(d<dates[0])old++;else if(d>dates[dates.length-1])after++;else{const kk=d+"|"+sec;keys.add(kk);const L=tkEff(a);if(a.kind==="yt")unk[kk]=1;else if(L==null)unk[kk]=2;else best[kk]=Math.max(best[kk]||0,L)}});
   const tod=today(),ckn=tkCk(t),tm=s.tm&&s.tm.mins>0?s.tm:null,U=[];
