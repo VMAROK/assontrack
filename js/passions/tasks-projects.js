@@ -257,7 +257,7 @@ function tkSelDay(t,S){let i=window.tsDay[t.id];if(i==null||i<0||i>=S.days)i=S.o
 /* v1391: what sits inside a day ring: a check when every section is done, x/y when some are, an x when a past day was missed, otherwise the day number */
 function tkDayLbl(t,S,i){let R;try{R=tkDayR(t,S,i)}catch(_){R=[]}const n=R.length;if(!n)return i+1;const g=R.filter(r=>r[2]==="g").length;
   if(g===n)return "✓";if(g>0||R.some(r=>r[2]==="y"))return g+"/"+n;if(R.every(r=>r[2]==="r"))return "✗";return i+1}
-function tkRing(t,S,i){let R;try{R=tkDayR(t,S,i)}catch(_){R=[]}const n=R.length;if(!n)return"";const col={g:"#3ddc84",y:"#f2c14e",r:"#ff6b7a",b:"#5b8cff",f:"rgba(255,255,255,.2)"},k=R.map(r=>r[2]),all=k.every(x=>x==="g"),some=k.some(x=>x==="g"||x==="y"),c=all?"g":some?"y":k.includes("b")?"b":k.every(x=>x==="f")?"f":"r";
+function tkDayRing(t,S,i){let R;try{R=tkDayR(t,S,i)}catch(_){R=[]}const n=R.length;if(!n)return"";const col={g:"#3ddc84",y:"#f2c14e",r:"#ff6b7a",b:"#5b8cff",f:"rgba(255,255,255,.2)"},k=R.map(r=>r[2]),all=k.every(x=>x==="g"),some=k.some(x=>x==="g"||x==="y"),c=all?"g":some?"y":k.includes("b")?"b":k.every(x=>x==="f")?"f":"r";
   /* v1389: one plain ring per day, no glow, no gaps between sections */
   return `<svg class="dv-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="${col[c]}" stroke-width="3.2"/></svg>`}
 function tkDayR(t,S,i){const d=S.dates[i],tod=today(),fut=d>tod,sc=(ok,part)=>fut?"f":ok?"g":part?"y":d===tod?"b":"r",R=[];
@@ -306,7 +306,7 @@ function tkStreakHtml(t,part){const S=tkStreak(t),open=window.tsOpen===t.id;
     res=r?(bad.length?`<span class="dv-res bad">${bad.join(" · ")}</span>`:`<span class="dv-res ok">${S.endOnly?"Goal reached":"All "+S.days+" days done"}</span>`):"";
   const note=[S.old?`${S.old} older ${S.old===1?"video was":"videos were"} filmed before the start and ${S.old===1?"doesn't":"don't"} count`:"",S.after?`${S.after} filmed after the last day`:""].filter(Boolean).join(" · "),
     lines=[];if(S.tm)lines.push(`<span data-dvt="${t.id}">${tkTmText(t,S)}</span>`);if(S.ck==="end")lines.push(`Checklist ${S.ckn.d}/${S.ckn.n} · by day ${S.days}`);
-  const DOTS=(S.endOnly?"":`<div class="dv-dots" role="list">${S.cells.map((c,i)=>`<span class="dv-c${i===tkSelDay(t,S)?" sel":""}" role="listitem" tabindex="0" data-tsday="${t.id}|${i}" title="${c.d}${c.st==="got"?" · done":c.miss.length?" · missing: "+c.miss.join(", "):""}">${tkRing(t,S,i)}<span class="dv-d ${c.st}"><i>${tkDayLbl(t,S,i)}</i></span></span>`).join("")}</div>`);
+  const DOTS=(S.endOnly?"":`<div class="dv-dots" role="list">${S.cells.map((c,i)=>`<span class="dv-c${i===tkSelDay(t,S)?" sel":""}" role="listitem" tabindex="0" data-tsday="${t.id}|${i}" title="${c.d}${c.st==="got"?" · done":c.miss.length?" · missing: "+c.miss.join(", "):""}">${tkDayRing(t,S,i)}<span class="dv-d ${c.st}"><i>${tkDayLbl(t,S,i)}</i></span></span>`).join("")}</div>`);
   if(part==="dots")return DOTS?`<div class="dv dv-top" data-tstid="${t.id}">${DOTS}</div>`:"";
   const HEAD=`<div class="dv-h"><span class="dv-t">Daily challenge</span><span class="dv-n">${S.endOnly?(S.over?"Finished":"Day "+Math.min(S.idx+1,S.days)+" of "+S.days):S.got+" of "+S.days+" days"}</span>${res}</div>
     <div class="dv-when"><span><b>Starts</b> ${tkD(S.dates[0])}</span><span class="dv-ar">→</span><span><b>Ends</b> ${tkD(S.last)}</span><span class="dv-left">${S.over?"finished":S.idx>=S.days-1?"last day today":(S.days-1-S.idx)+" more "+((S.days-1-S.idx)===1?"day":"days")+" after today"}</span></div>
