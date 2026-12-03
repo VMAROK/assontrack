@@ -6845,6 +6845,12 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 .tk-2r .tc-in{height:30px;box-sizing:border-box;padding:0 10px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.04);font-size:12.5px}
 .tk-2r .tc-in:focus{border-color:rgba(185,156,255,.7);background:rgba(255,255,255,.07)}
 
+/* v1388: the + in the add row drawn as two bars so it sits exactly in the middle of its box */
+.tk-2r .tc-plus{position:relative;font-size:0!important;line-height:0!important;display:block!important;flex:none}
+.tk-2r .tc-plus::before,.tk-2r .tc-plus::after{content:"";position:absolute;left:50%;top:50%;background:#b99cff;border-radius:1px;transform:translate(-50%,-50%)}
+.tk-2r .tc-plus::before{width:10px;height:2px}
+.tk-2r .tc-plus::after{width:2px;height:10px}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
