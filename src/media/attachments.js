@@ -151,6 +151,36 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   /* a tap on the grip shouldn't do anything else */
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-secgrip]")){e.preventDefault();e.stopPropagation()}},true)})();
 
+/* v1390: press and hold a video tile, then drag it up/down across the sections and let go on a section to move it there */
+(()=>{let d=null,pend=null;
+  const secOf=(x,y)=>{const el=document.elementFromPoint(x,y);if(!el)return null;
+    let h=el.closest&&el.closest(".att-sec-h");if(h&&h.closest(".att-strip"))return h;
+    const g=el.closest&&el.closest(".att-col,.att-sgrp");if(g&&g.closest(".att-strip"))return g.querySelector(".att-sec-h");
+    let tl=el.closest&&el.closest(".att-strip>.att-t");if(tl){let n=tl;while((n=n.previousElementSibling)){if(n.matches&&n.matches(".att-sec-h"))return n}}return null};
+  const clear=()=>document.querySelectorAll(".sec-drop").forEach(e=>e.classList.remove("sec-drop"));
+  const begin=()=>{if(!pend)return;const P=pend;pend=null;const tile=P.tile,r=tile.getBoundingClientRect(),gh=tile.cloneNode(true);gh.classList.add("att-t-ghost");gh.classList.remove("on");
+    Object.assign(gh.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:"auto"});document.body.appendChild(gh);tile.classList.add("dragging");document.body.classList.add("att-dragging");
+    try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+    d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,to:undefined,t:null};
+    const tick=()=>{if(!d)return;const sr=d.sc.getBoundingClientRect(),y=d.py;if(y<sr.top+52)d.sc.scrollTop-=Math.min(18,(sr.top+52-y)/3+4);else if(y>sr.bottom-52)d.sc.scrollTop+=Math.min(18,(y-(sr.bottom-52))/3+4);hit();d.t=requestAnimationFrame(tick)};d.t=requestAnimationFrame(tick)};
+  const hit=()=>{if(!d)return;const h=secOf(d.px,d.py);clear();if(h){h.classList.add("sec-drop");const g=h.closest(".att-col,.att-sgrp");g&&g.classList.add("sec-drop");d.to=h.dataset.secid||""}};
+  document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b||e.button>0||d)return;
+    if(window.attCmb)return;const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;
+    const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t||!(t.secs||[]).length)return;
+    pend={tid,aid,tile,st,x:e.clientX,y:e.clientY,id:e.pointerId,tm:setTimeout(begin,280)}},true);
+  document.addEventListener("pointermove",e=>{if(pend&&e.pointerId===pend.id){if(Math.abs(e.clientX-pend.x)>9||Math.abs(e.clientY-pend.y)>9){clearTimeout(pend.tm);pend=null}return}
+    if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`},{passive:false,capture:true});
+  document.addEventListener("touchmove",e=>{if(d)e.preventDefault()},{passive:false,capture:true});
+  const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
+    if(!d||(e&&e.pointerId!==d.id))return;const D=d;d=null;cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
+    if(e&&e.type==="pointercancel")return;if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
+    const was=a.sec||"";if(was===D.to)return;if(D.to)a.sec=D.to;else delete a.sec;save();render();const nm=D.to?((t.secs||[]).find(x=>x.id===D.to)||{}).name:"No section";toast("Moved to "+(nm||"section"))};
+  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+  document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopPropagation();window.__attNoClick=0}},true);
+  document.addEventListener("contextmenu",e=>{if(d||pend)e.preventDefault()},true);
+  document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip"))e.preventDefault()},true);
+  document.addEventListener("selectstart",e=>{if((d||pend)&&e.target.closest)e.preventDefault()},true)})();
+
 /* v1277: the compare button opens a dropdown of this task's saved comparisons. Only "New comparison" opens a window (to pick the 2 videos) */
 let cdSt=null;
 function cdClose(){const m=document.getElementById("cmpDrop");cdSt=null;if(m){m.classList.add("out");setTimeout(()=>m.remove(),160)}}
