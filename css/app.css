@@ -6939,15 +6939,15 @@ html body .att-strip .att-pl-h:not(:has(.att-tilev,[data-seccols],.att-vpos)) .a
 html body .tvb-ht>.tvb.acmp-cb>.acmp-pp{display:none!important}
 html body .tvb-ht>.tvb.acmp-cb.acmp-cb{grid-template-rows:auto}
 .tvb-ht{position:relative}
-.tvb-ht>.tvb-top{align-self:start;justify-self:stretch;margin:0;width:auto;height:auto!important;bottom:auto!important;max-height:none;position:absolute;left:0;right:0;top:0;box-sizing:border-box;z-index:30;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:10px 56px 24px 12px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0));pointer-events:none}
+.tvb-ht>.tvb-top{-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;align-self:start;justify-self:stretch;margin:0;width:auto;height:auto!important;bottom:auto!important;max-height:none;position:absolute;left:0;right:0;top:0;box-sizing:border-box;z-index:40;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:10px 56px 24px 12px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0));pointer-events:none}
 .tvb-ht>.tvb-top>button{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;min-width:34px;width:auto;padding:0 12px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;font:600 14px/1 inherit;cursor:pointer}
 .tvb-ht>.tvb-top>button::after{content:attr(data-lb);white-space:nowrap}
 .tvb-ht>.tvb-top>button.on{background:rgba(120,140,255,.35)}
 .tvb-ht>.tvb-top.ico>button::after{display:none}
 .tvb-ht>.tvb-top.ico{justify-content:flex-end}
-.tvb-ht>.attv-cp{align-self:start;justify-self:start;margin:0;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:25;width:76px;height:76px;padding:0;border-radius:50%;border:0;background:rgba(10,14,28,.62);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tvb-ht>.attv-cp{-webkit-backface-visibility:hidden;backface-visibility:hidden;align-self:start;justify-self:start;margin:0;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateZ(0) scale(.9);z-index:25;width:76px;height:76px;padding:0;border-radius:50%;border:0;background:rgba(10,14,28,.62);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .tvb-ht>.attv-cp svg{width:34px;height:34px}
-.tvb-ht>.attv-cp.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.tvb-ht>.attv-cp.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) translateZ(0) scale(1)}
 
 #attViewer .tvb-ht>.tvb-top{padding-left:78px}
 #attViewer .tvb-ht>.tvb-top.ico{padding-left:70px}

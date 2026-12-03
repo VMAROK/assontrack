@@ -239,31 +239,36 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   document.addEventListener("touchmove",mv,{passive:true,capture:true});document.addEventListener("pointermove",mv,true);
   document.addEventListener("touchend",stop,true);document.addEventListener("pointerup",stop,true)})();
 
-/* v1416: one "View" button in the Media tab header; the tile / panel-location / scroll-sideways buttons it replaces stay in the DOM (hidden) and the menu items press them */
-(()=>{let M=null,B=null;
- const close=()=>{if(M){M.remove();M=null}if(B){B.setAttribute("aria-expanded","false");B=null}};
+/* v1416: one "View" button in the Media tab header; the tile / panel-location / scroll-sideways buttons it replaces stay in the DOM (hidden) and the menu items press them.
+   v1420: the menu now SURVIVES a redraw of the page (it used to close on every render, which made it blink shut), and finds the live button again when an item is chosen */
+(()=>{let M=null,B=null,VW=false;
+ const close=()=>{if(M){M.remove();M=null}if(B){try{B.setAttribute("aria-expanded","false")}catch(_){}B=null}};
+ const hdr=vw=>vw?document.querySelector("#attViewer .att-pl-h"):[...document.querySelectorAll(".att-pl-h")].find(h=>!h.closest("#attViewer"));
+ const SEL={tile:".att-tilev",side:'[data-attvpos="side"]',below:'[data-attvpos="below"]',cols:"[data-seccols]"};
  const sv=(h,sel,w,hh)=>{const e=h.querySelector(sel+" svg");return e?e.outerHTML.replace(/width="\d+"/,'width="'+w+'"').replace(/height="\d+"/,'height="'+hh+'"'):""};
- const open=b=>{close();const h=b.closest(".att-pl-h");if(!h)return;const side=h.querySelector('[data-attvpos="side"]'),bel=h.querySelector('[data-attvpos="below"]'),til=h.querySelector(".att-tilev"),col=h.querySelector("[data-seccols]");
+ const open=b=>{close();const h=b.closest(".att-pl-h");if(!h)return;VW=!!b.closest("#attViewer");const q=k=>h.querySelector(SEL[k]);
   const R=[];
-  if(til)R.push({ic:sv(h,".att-tilev",22,22),t:"Tile view",s:"Videos as a grid of tiles",on:til.classList.contains("on"),el:til});
-  if(side)R.push({ic:sv(h,'[data-attvpos="side"]',28,19),t:"Side panel",s:"Playlist beside the video",on:side.getAttribute("aria-pressed")==="true",el:side});
-  if(bel)R.push({ic:sv(h,'[data-attvpos="below"]',28,19),t:"Bottom panel",s:"Playlist under the video",on:bel.getAttribute("aria-pressed")==="true",el:bel});
-  if(col)R.push({ic:sv(h,"[data-seccols]",22,22),t:"Scroll sideways",s:"Sections scroll left and right",on:col.classList.contains("on"),el:col});
+  if(q("tile"))R.push({k:"tile",ic:sv(h,SEL.tile,22,22),t:"Tile view",s:"Videos as a grid of tiles",on:q("tile").classList.contains("on")});
+  if(q("side"))R.push({k:"side",ic:sv(h,SEL.side,28,19),t:"Side panel",s:"Playlist beside the video",on:q("side").getAttribute("aria-pressed")==="true"});
+  if(q("below"))R.push({k:"below",ic:sv(h,SEL.below,28,19),t:"Bottom panel",s:"Playlist under the video",on:q("below").getAttribute("aria-pressed")==="true"});
+  if(q("cols"))R.push({k:"cols",ic:sv(h,SEL.cols,22,22),t:"Scroll sideways",s:"Sections scroll left and right",on:q("cols").classList.contains("on")});
   if(!R.length)return;
   M=document.createElement("div");M.className="att-vmenu";M.setAttribute("role","menu");
-  M.innerHTML=R.map((r,k)=>`<button type="button" role="menuitem" data-k="${k}" class="${r.on?"on":""}"><i>${r.ic}</i><span><b>${r.t}</b><small>${r.s}</small></span>${r.on?'<em>\u2713</em>':""}</button>`).join("");
+  M.innerHTML=R.map((r,i)=>`<button type="button" role="menuitem" data-k="${i}" class="${r.on?"on":""}"><i>${r.ic}</i><span><b>${r.t}</b><small>${r.s}</small></span>${r.on?'<em>\u2713</em>':""}</button>`).join("");
   M.__R=R;document.body.appendChild(M);B=b;b.setAttribute("aria-expanded","true");
-  const r=b.getBoundingClientRect(),w=Math.min(300,innerWidth-16);M.style.width=w+"px";M.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";M.style.top=(r.bottom+6)+"px";
-  const z=getComputedStyle(b.closest("#attViewer")||document.body).zIndex;M.style.zIndex="2147483000"};
+  const r=b.getBoundingClientRect(),w=Math.min(300,innerWidth-16);M.style.width=w+"px";M.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";M.style.top=(r.bottom+6)+"px";M.style.zIndex="2147483000"};
+ /* after a redraw the header is a new element: keep the menu, re-point it, and mark the new View button as open */
+ const resync=()=>{if(!M)return;const h=hdr(VW);const nb=h&&h.querySelector("[data-attviewmenu]");if(!nb){close();return}if(nb!==B){B=nb;nb.setAttribute("aria-expanded","true")}};
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attviewmenu]");
-  if(b){e.preventDefault();e.stopPropagation();if(B===b)close();else open(b);return}
+  if(b){e.preventDefault();e.stopPropagation();if(M)close();else open(b);return}
   const it=e.target.closest&&e.target.closest(".att-vmenu [data-k]");
-  if(it&&M){e.preventDefault();e.stopPropagation();const r=M.__R[+it.dataset.k];close();if(r&&r.el&&r.el.isConnected)r.el.click();return}
+  if(it&&M){e.preventDefault();e.stopPropagation();const r=M.__R[+it.dataset.k],vw=VW;close();const h=hdr(vw),el=h&&r&&h.querySelector(SEL[r.k]);if(el)el.click();return}
   if(M&&!(e.target.closest&&e.target.closest(".att-vmenu")))close()},true);
  document.addEventListener("keydown",e=>{if(M&&e.key==="Escape"){e.stopPropagation();close()}},true);
  window.addEventListener("resize",close);
- {const _r=render;render=function(){close();return _r.apply(this,arguments)}}
+ {const _r=render;render=function(){const x=_r.apply(this,arguments);if(M)resync();return x}}
 })();
+
 /* v1277: the compare button opens a dropdown of this task's saved comparisons. Only "New comparison" opens a window (to pick the 2 videos) */
 let cdSt=null;
 function cdClose(){const m=document.getElementById("cmpDrop");cdSt=null;if(m){m.classList.add("out");setTimeout(()=>m.remove(),160)}}
