@@ -6814,6 +6814,9 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 .tk-2c>.tk-2r>.tc{padding:14px 10px 6px 12px;border-top:0;border-left:1px solid rgba(255,255,255,.06);margin-top:12px}
 @media (max-width:640px){.tk-2c{display:block;padding:0}.tk-2c>.tk-2r>.tc{padding:14px 24px 6px;border-left:0;border-top:1px solid rgba(255,255,255,.06);margin-top:0}}
 
+/* v1382: bigger day circles (7 day challenge) */
+@media (min-width:521px){.dv-d{width:46px!important;height:46px!important;font-size:16px!important}.dv-c{padding:11px!important}.dv-c .dv-ring{width:68px!important;height:68px!important}.dv-dots{gap:4px!important}}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
