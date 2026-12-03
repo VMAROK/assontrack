@@ -401,7 +401,7 @@ function attPinCols(st){const hd=st.querySelector(":scope>.att-pl-h"),sc=st.quer
   if(pin.__h!==head||pin.__n!==head.innerHTML){pin.__h=head;pin.__n=head.innerHTML;const c=head.cloneNode(true);[c,...c.querySelectorAll("*")].forEach(e=>{[...e.attributes].forEach(a=>{if(/^(data-|id$|draggable)/.test(a.name)&&a.name!=="data-secid")e.removeAttribute(a.name)})});c.classList.remove("closed");const w=document.createElement("div");w.className="att-col";w.appendChild(c);pin.replaceChildren(w)}
   const h0=head.offsetHeight||36,nx=cols[k+1],gap=nx?t0+h0-nx.getBoundingClientRect().top:0;
   pin.style.display="block";pin.style.top=sc.offsetTop+"px";pin.style.height=h0+"px";pin.style.background=getComputedStyle(hd).backgroundColor;pin.style.transform=gap>0?"translateY("+(-Math.min(gap,h0))+"px)":""}
-function attPin(st){if(!st||!st.classList||!st.classList.contains("att-strip"))return;if(st.classList.contains("cols")){attPinCols(st);return}const hd=st.querySelector(":scope>.att-pl-h");let pin=st.querySelector(":scope>.att-pin");
+function attPin(st){if(!st||!st.classList||!st.classList.contains("att-strip"))return;if(st.classList.contains("cols")){const o=st.querySelector(":scope>.att-pinc");if(o)o.remove();return}const hd=st.querySelector(":scope>.att-pl-h");let pin=st.querySelector(":scope>.att-pin");
   const off=()=>{if(pin){pin.style.display="none";pin.style.marginBottom="0"}};
   if(!hd||st.classList.contains("cols")){off();return}
   const heads=[...st.querySelectorAll(":scope>.att-sec-h")];if(!heads.length){off();return}
