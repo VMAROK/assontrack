@@ -164,7 +164,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,to:undefined,t:null};
     const tick=()=>{if(!d)return;const sr=d.sc.getBoundingClientRect(),y=d.py;if(y<sr.top+52)d.sc.scrollTop-=Math.min(18,(sr.top+52-y)/3+4);else if(y>sr.bottom-52)d.sc.scrollTop+=Math.min(18,(y-(sr.bottom-52))/3+4);hit();d.t=requestAnimationFrame(tick)};d.t=requestAnimationFrame(tick)};
   const hit=()=>{if(!d)return;const h=secOf(d.px,d.py);clear();if(h){h.classList.add("sec-drop");const g=h.closest(".att-col,.att-sgrp");g&&g.classList.add("sec-drop");d.to=h.dataset.secid||""}};
-  document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b||e.button>0||d)return;
+  document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b||e.button>0||d)return;
     if(window.attCmb)return;const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;
     const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t||!(t.secs||[]).length)return;
     pend={tid,aid,tile,st,x:e.clientX,y:e.clientY,id:e.pointerId,tm:setTimeout(begin,280)}},true);
@@ -175,6 +175,15 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     if(!d||(e&&e.pointerId!==d.id))return;const D=d;d=null;cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
     if(e&&e.type==="pointercancel")return;if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
     const was=a.sec||"";if(was===D.to)return;if(D.to)a.sec=D.to;else delete a.sec;save();render();const nm=D.to?((t.secs||[]).find(x=>x.id===D.to)||{}).name:"No section";toast("Moved to "+(nm||"section"))};
+  /* touch screens: follow the finger with touch events on the tile itself (iPad Safari cancels pointer events as soon as it thinks you are scrolling) */
+  document.addEventListener("touchstart",e=>{if(d||e.touches.length!==1||window.attCmb)return;const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b)return;
+    const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t||!(t.secs||[]).length)return;
+    const f=e.touches[0],off=()=>{tile.removeEventListener("touchmove",mv);tile.removeEventListener("touchend",up);tile.removeEventListener("touchcancel",up)};
+    const mv=ev=>{const q=ev.touches[0];if(!q)return;if(pend&&pend.id==="t"){if(Math.abs(q.clientX-pend.x)>9||Math.abs(q.clientY-pend.y)>9){clearTimeout(pend.tm);pend=null;off()}return}
+      if(d&&d.id==="t"){ev.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`}};
+    const up=ev=>{off();if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}if(d&&d.id==="t"){ev.preventDefault();end({pointerId:"t",type:"touchend"})}};
+    pend={tid,aid,tile,st,x:f.clientX,y:f.clientY,id:"t",tm:setTimeout(begin,280)};
+    tile.addEventListener("touchmove",mv,{passive:false});tile.addEventListener("touchend",up);tile.addEventListener("touchcancel",up)},{passive:true,capture:true});
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopPropagation();window.__attNoClick=0}},true);
   document.addEventListener("contextmenu",e=>{if(d||pend)e.preventDefault()},true);
