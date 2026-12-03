@@ -4576,7 +4576,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
     d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null,mt:null};
     /* v1404: keep holding without moving and the menu (same as the 3 dots) opens by itself, no need to let go */
-    d.mt=setTimeout(()=>{if(!d||d.id!==P.id)return;if(Math.hypot(d.px-d.x0,d.py-d.y0)>=16)return;openMenu(d)},340);
+    d.mt=setTimeout(()=>{if(!d||d.id!==P.id)return;if(Math.hypot(d.px-d.x0,d.py-d.y0)>=16)return;openMenu(d)},600);
     const tick=()=>{if(!d)return;const sr=d.sc.getBoundingClientRect(),y=d.py,Z=34,moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16,now=performance.now();
       /* only scroll once the finger has really travelled and then lingers in the edge band, slowly, so it can never fling the video to the far end by itself */
       const zone=!moved?0:y<sr.top+Z?-1:y>sr.bottom-Z?1:0;if(zone!==d.zone){d.zone=zone;d.zt=now}
@@ -4621,7 +4621,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     tile=b.closest(".att-t");if(!tile||tile.classList.contains("cmb-no"))return;x0=q.clientX;y0=q.clientY;
     w=setTimeout(()=>{w=null;if(document.querySelector("body>.fmenu")||!tile||!tile.isConnected)return;const bt=tile.querySelector(".att-idots");if(!bt)return;
       document.querySelectorAll(".att-t-ghost").forEach(g=>g.remove());document.body.classList.remove("att-dragging");tile.classList.remove("dragging");
-      window.__attNoClick=0;bt.click();window.__attNoClick=Date.now();try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},750)};
+      window.__attNoClick=0;bt.click();window.__attNoClick=Date.now();try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},1000)};
   const mv=e=>{if(!w)return;const q=e.touches?e.touches[0]:e;if(q&&Math.hypot(q.clientX-x0,q.clientY-y0)>12)stop()};
   document.addEventListener("touchstart",start,{passive:true,capture:true});document.addEventListener("pointerdown",start,true);
   document.addEventListener("touchmove",mv,{passive:true,capture:true});document.addEventListener("pointermove",mv,true);
@@ -6791,7 +6791,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1408",APPT="Dec 3, 4:30 AM";   /* APPT: when this update was made */
+const APPV="1409",APPT="Dec 3, 4:40 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
