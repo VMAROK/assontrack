@@ -100,6 +100,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener(
 
 /* v1234: media layout switch — View 1 (playlist) / View 2 (classic), remembered with the account */
 document.addEventListener("click",e=>{const q=e.target.closest&&e.target.closest("[data-seccols]");if(!q)return;e.preventDefault();e.stopPropagation();data.prefs=Object.assign({},data.prefs,{secCols:+q.dataset.seccols===1});save();render();try{attvPanel()}catch(_){}},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tilev]");if(!b)return;e.preventDefault();e.stopPropagation();data.prefs=Object.assign({},data.prefs,{tileV:b.dataset.tilev==="1"});save();render()},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mview]");if(!b)return;e.preventDefault();e.stopPropagation();data.prefs=Object.assign({},data.prefs,{mview:+b.dataset.mview});save();render()},true);
 
 /* v1238: playlist sections — add, rename, remove, move items */
@@ -215,6 +216,8 @@ window.attRen=null;
   document.addEventListener("keydown",e=>{const i=e.target;if(i.matches&&i.matches("[data-attrenin]")&&(e.key==="Enter"||e.key==="Escape")){e.preventDefault();i.__d=1;done(i)}},true);
   document.addEventListener("focusout",e=>{const i=e.target;if(i.matches&&i.matches("[data-attrenin]")&&!i.__d&&i.isConnected){i.__d=1;setTimeout(()=>done(i),0)}},true);
   document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("[data-attrenin]"))e.stopPropagation()},true);
+  /* v1394: double tap / double click a video's name to rename it (keyboard comes up on a device) */
+  let L={k:"",t:0};document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest(".att-strip .att-lbl[data-attsel]");if(!l||l.closest("#attViewer"))return;const k=l.dataset.attsel,n=Date.now();if(L.k===k&&n-L.t<450){L={k:"",t:0};e.preventDefault();e.stopImmediatePropagation();window.attRen=k;render();const f=()=>{const i=document.querySelector(`[data-attrenin="${k}"]`);if(i){i.focus();i.select&&i.select();return 1}};if(!f())setTimeout(f,40);return}L={k,t:n}},true);
 })();
 
 /* v1271: a trimmed video stays trimmed everywhere — the big player, compare and full screen all keep playback between its trim points (read live, so a trim made a moment ago counts right away) */
