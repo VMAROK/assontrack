@@ -6906,6 +6906,21 @@ body.att-dragging .att-strip,body.att-dragging .att-strip .att-cols{touch-action
 #attViewer.lay-below.pl-off .attv-grip i svg{transform:rotate(-90deg)}
 #attViewer .attv-grip:hover i,#attViewer .attv-grip:active i{transform:none;background:rgba(70,84,150,.95)}
 
+/* v1415: player bar: Previous | Back 10 | timeline | Forward 10 | Next on the top row (Previous far left, Next far right), Play in the middle of the row below and sound / compare / play-all / full screen at its right end */
+html body .tvb-host>.tvb.acmp-cb.acmp-cb{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto auto auto auto;grid-template-rows:auto auto;column-gap:8px;row-gap:6px;align-items:center}
+html body .tvb-host>.tvb.acmp-cb>.acmp-pv{grid-area:1/1}
+html body .tvb-host>.tvb.acmp-cb>.acmp-rw{grid-area:1/2}
+html body .tvb-host>.tvb.acmp-cb>.acmp-tm:not(.acmp-dur){grid-area:1/3}
+html body .tvb-host>.tvb.acmp-cb>.acmp-seek{grid-area:1/4/2/6;min-width:0;width:100%}
+html body .tvb-host>.tvb.acmp-cb>.acmp-dur{grid-area:1/6}
+html body .tvb-host>.tvb.acmp-cb>.acmp-fw{grid-area:1/7}
+html body .tvb-host>.tvb.acmp-cb>.acmp-nx{grid-area:1/8}
+html body .tvb-host>.tvb.acmp-cb>.acmp-pp{grid-area:2/4;justify-self:center}
+html body .tvb-host>.tvb.acmp-cb>.acmp-mute{grid-area:2/5}
+html body .tvb-host>.tvb.acmp-cb>.acmp-vcmp{grid-area:2/6}
+html body .tvb-host>.tvb.acmp-cb>.acmp-mode{grid-area:2/7}
+html body .tvb-host>.tvb.acmp-cb>.acmp-fs{grid-area:2/8}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
