@@ -4798,7 +4798,18 @@ function attvWire(host,a){
     if(a.t1!=null){m.addEventListener("loadedmetadata",()=>{try{m.currentTime=a.t0||0}catch(_){}},{once:true});m.addEventListener("timeupdate",()=>{if(m.currentTime>=a.t1){m.pause();m.currentTime=a.t0||0;attvOnEnd(tid,a,m)}})}
     m.load();const pl=m.play();pl&&pl.catch(()=>{if(auto){/* the phone blocks sound on a video it starts by itself: start it muted rather than stall */m.muted=true;const q=m.play();q&&q.catch(()=>{});attvToast("Playing without sound · tap the speaker")}})})}
 /* v1371: the section you are in stays pinned right under the "Media" header while the list scrolls, so no video row ever shows in a gap between the two */
-function attPin(st){if(!st||!st.classList||!st.classList.contains("att-strip"))return;const hd=st.querySelector(":scope>.att-pl-h");let pin=st.querySelector(":scope>.att-pin");
+/* v1373: sideways-rows view: the section you are in is shown by a copy laid over the top of the list, under the Media header, so the phone cannot draw video thumbnails over or around it */
+function attPinCols(st){const hd=st.querySelector(":scope>.att-pl-h"),sc=st.querySelector(":scope>.att-cols");let pin=st.querySelector(":scope>.att-pinc");
+  const off=()=>{if(pin)pin.style.display="none"};
+  if(!hd||!sc){off();return}
+  const cols=[...sc.querySelectorAll(":scope>.att-col")];if(!cols.length||sc.scrollTop<=0){off();return}
+  const t0=sc.getBoundingClientRect().top;let k=-1;cols.forEach((c,i)=>{if(c.getBoundingClientRect().top<=t0+1)k=i});if(k<0){off();return}
+  const head=cols[k].querySelector(":scope>.att-sec-h");if(!head){off();return}
+  if(!pin){pin=document.createElement("div");pin.className="att-pinc";st.appendChild(pin)}
+  if(pin.__h!==head||pin.__n!==head.innerHTML){pin.__h=head;pin.__n=head.innerHTML;const c=head.cloneNode(true);[c,...c.querySelectorAll("*")].forEach(e=>{[...e.attributes].forEach(a=>{if(/^(data-|id$|draggable)/.test(a.name)&&a.name!=="data-secid")e.removeAttribute(a.name)})});c.classList.remove("closed");const w=document.createElement("div");w.className="att-col";w.appendChild(c);pin.replaceChildren(w)}
+  const h0=head.offsetHeight||36,nx=cols[k+1],gap=nx?t0+h0-nx.getBoundingClientRect().top:0;
+  pin.style.display="block";pin.style.top=sc.offsetTop+"px";pin.style.height=h0+"px";pin.style.background=getComputedStyle(hd).backgroundColor;pin.style.transform=gap>0?"translateY("+(-Math.min(gap,h0))+"px)":""}
+function attPin(st){if(!st||!st.classList||!st.classList.contains("att-strip"))return;if(st.classList.contains("cols")){attPinCols(st);return}const hd=st.querySelector(":scope>.att-pl-h");let pin=st.querySelector(":scope>.att-pin");
   const off=()=>{if(pin){pin.style.display="none";pin.style.marginBottom="0"}};
   if(!hd||st.classList.contains("cols")){off();return}
   const heads=[...st.querySelectorAll(":scope>.att-sec-h")];if(!heads.length){off();return}
@@ -4807,7 +4818,7 @@ function attPin(st){if(!st||!st.classList||!st.classList.contains("att-strip"))r
   if(!pin){pin=document.createElement("div");pin.className="att-pin";hd.after(pin);pin.addEventListener("click",()=>{const c=pin.__h;if(c)st.scrollTo({top:Math.max(0,c.offsetTop-hd.offsetHeight),behavior:"smooth"})})}
   if(pin.__h!==cur||pin.__n!==cur.innerHTML){pin.__h=cur;pin.__n=cur.innerHTML;const c=cur.cloneNode(true);[c,...c.querySelectorAll("*")].forEach(e=>{[...e.attributes].forEach(a=>{if(/^(data-|id$|draggable)/.test(a.name)&&a.name!=="data-secid")e.removeAttribute(a.name)})});c.classList.remove("closed");pin.replaceChildren(c)}
   pin.style.display="block";pin.style.top=hd.offsetHeight+"px";{const nx=heads[heads.indexOf(cur)+1],h0=cur.offsetHeight||36,gap=nx?hb+h0-nx.getBoundingClientRect().top:0;pin.style.transform=gap>0?"translateY("+(-Math.min(gap,h0))+"px)":""}pin.style.background=getComputedStyle(hd).backgroundColor;const h=cur.offsetHeight||36;pin.style.height=h+"px";pin.style.marginBottom=(-h)+"px"}
-document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("att-strip"))attPin(t)},true);
+document.addEventListener("scroll",e=>{const t=e.target;if(!t||!t.classList)return;if(t.classList.contains("att-strip"))attPin(t);else if(t.classList.contains("att-cols")&&t.parentNode)attPin(t.parentNode)},true);
 /* v1358: play modes in the full-screen viewer: in order (section by section) · shuffle · repeat · one per section, then the next round */
 function attvMode(){const m=(data.prefs||{}).plMode;return m==="shuffle"||m==="repeat"||m==="round"?m:"order"}
 function attvModeLbl(m){return m==="shuffle"?"Shuffle":m==="repeat"?"Repeat this video":m==="round"?"One from each section, then the next round":"Play everything in order, section by section"}
@@ -6707,7 +6718,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1372",APPT="Dec 2, 8:04 PM";   /* APPT: when this update was made */
+const APPV="1373",APPT="Dec 2, 8:30 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

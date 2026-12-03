@@ -6790,8 +6790,12 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 .att-strip>.att-pin{display:none;position:sticky;z-index:5;flex:none;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.07);cursor:pointer}
 .att-strip>.att-pin>.att-sec-h{display:flex!important;align-items:center;gap:8px;position:static!important;pointer-events:none;margin:0!important;height:100%;padding:0 12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 
-/* v1372: sideways-rows view: the section name sits above the video badges (camera / scissors) that used to poke through it while scrolling */
+/* v1372/v1373: sideways-rows view: the section name copy laid over the top of the list (see attPinCols); the real, sticky name stays underneath for taps */
+.att-strip.cols{position:relative}
 .att-strip.cols .att-col>.att-sec-h{z-index:5!important;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.att-strip>.att-pinc{display:none;position:absolute;left:0;right:0;z-index:5;overflow:hidden;pointer-events:none;box-shadow:0 1px 0 rgba(255,255,255,.07);-webkit-transform:translateZ(0)}
+.att-strip>.att-pinc>.att-col{display:block!important;padding:0!important;margin:0!important;height:100%;overflow:visible}
+.att-strip>.att-pinc .att-sec-h{position:static!important;margin:0!important}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
