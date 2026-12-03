@@ -6939,7 +6939,7 @@ html body .att-strip .att-pl-h:not(:has(.att-tilev,[data-seccols],.att-vpos)) .a
 html body .tvb-ht>.tvb.acmp-cb>.acmp-pp{display:none!important}
 html body .tvb-ht>.tvb.acmp-cb.acmp-cb{grid-template-rows:auto}
 .tvb-ht{position:relative}
-.tvb-ht>.tvb-top{align-self:start;justify-self:stretch;margin:0;width:auto;height:auto!important;bottom:auto!important;max-height:none;position:absolute;left:0;right:0;top:0;box-sizing:border-box;z-index:30;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:10px 12px 24px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0));pointer-events:none}
+.tvb-ht>.tvb-top{align-self:start;justify-self:stretch;margin:0;width:auto;height:auto!important;bottom:auto!important;max-height:none;position:absolute;left:0;right:0;top:0;box-sizing:border-box;z-index:30;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:10px 56px 24px 12px;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0));pointer-events:none}
 .tvb-ht>.tvb-top>button{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;min-width:34px;width:auto;padding:0 12px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;font:600 14px/1 inherit;cursor:pointer}
 .tvb-ht>.tvb-top>button::after{content:attr(data-lb);white-space:nowrap}
 .tvb-ht>.tvb-top>button.on{background:rgba(120,140,255,.35)}
@@ -6951,6 +6951,9 @@ html body .tvb-ht>.tvb.acmp-cb.acmp-cb{grid-template-rows:auto}
 
 #attViewer .tvb-ht>.tvb-top{padding-left:78px}
 #attViewer .tvb-ht>.tvb-top.ico{padding-left:70px}
+
+/* v1419: the little position line at the top right of the video is gone (the ⋮ options button stays) */
+html body .att-stage .att-dots,html body #attViewer .att-stage .att-dots{display:none!important}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
