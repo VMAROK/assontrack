@@ -6832,6 +6832,10 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 .tk-2r .tc-in{font-size:12.5px;padding:4px 0}
 }
 
+/* v1385: top of the daily challenge: just the title, the dates (centered) and the circles */
+.tk-top .dv-need,.tk-top .dv-left{display:none!important}
+.tk-top .dv-when{display:flex;justify-content:center;align-items:center;gap:8px;text-align:center}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
