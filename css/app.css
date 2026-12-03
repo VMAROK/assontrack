@@ -6817,6 +6817,21 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 /* v1382: bigger day circles (7 day challenge) */
 @media (min-width:521px){.dv-d{width:46px!important;height:46px!important;font-size:16px!important}.dv-c{padding:11px!important}.dv-c .dv-ring{width:68px!important;height:68px!important}.dv-dots{gap:4px!important}}
 
+/* v1383: checklist in the right-hand column: tighter rows, taller, scrolls inside */
+@media (min-width:641px){
+.tk-2c>.tk-2r>.tc{display:flex;flex-direction:column;height:380px;box-sizing:border-box;padding-bottom:10px}
+.tk-2r .tc-h{flex:none;margin-bottom:4px}
+.tk-2r .tc-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.tk-2r .tc-i{min-height:26px;gap:7px;padding:0}
+.tk-2r .tc-box{width:16px;height:16px;border-radius:5px;border-width:2px}
+.tk-2r .tc-x{font-size:12.5px;line-height:1.25}
+.tk-2r .tc-ren{font-size:12.5px;padding:3px 6px}
+.tk-2r .tc-more .att-idots{width:22px;height:22px}
+.tk-2r .tc-add{flex:none;min-height:28px;gap:7px;margin-top:2px}
+.tk-2r .tc-plus{width:16px;height:16px;font-size:12px}
+.tk-2r .tc-in{font-size:12.5px;padding:4px 0}
+}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
