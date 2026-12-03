@@ -152,7 +152,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-secgrip]")){e.preventDefault();e.stopPropagation()}},true)})();
 
 /* v1390: press and hold a video tile, then drag it up/down across the sections and let go on a section to move it there */
-(()=>{let d=null,pend=null;
+(()=>{let d=null,pend=null,heldTouch=false;
   const secOf=(x,y)=>{const el=document.elementFromPoint(x,y);if(!el)return null;
     let h=el.closest&&el.closest(".att-sec-h");if(h&&h.closest(".att-strip"))return h;
     const g=el.closest&&el.closest(".att-col,.att-sgrp");if(g&&g.closest(".att-strip"))return g.querySelector(".att-sec-h");
@@ -161,7 +161,11 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   const begin=()=>{if(!pend)return;const P=pend;pend=null;const tile=P.tile,r=tile.getBoundingClientRect(),gh=tile.cloneNode(true);gh.classList.add("att-t-ghost");gh.classList.remove("on");
     Object.assign(gh.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:"auto"});document.body.appendChild(gh);tile.classList.add("dragging");document.body.classList.add("att-dragging");
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
-    d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null};
+    d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null,mt:null};
+    /* v1404: keep holding without moving and the menu (same as the 3 dots) opens by itself, no need to let go */
+    d.mt=setTimeout(()=>{if(!d||d.id!==P.id)return;if(Math.hypot(d.px-d.x0,d.py-d.y0)>=16)return;const D=d,bt=D.tile.isConnected&&!D.tile.closest("#attViewer")&&D.tile.querySelector(".att-idots");if(!bt)return;
+      d=null;cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();heldTouch=D.id==="t";
+      try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}window.__attNoClick=0;bt.click();window.__attHoldUp=true},340);
     const tick=()=>{if(!d)return;const sr=d.sc.getBoundingClientRect(),y=d.py,Z=34,moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16,now=performance.now();
       /* only scroll once the finger has really travelled and then lingers in the edge band, slowly, so it can never fling the video to the far end by itself */
       const zone=!moved?0:y<sr.top+Z?-1:y>sr.bottom-Z?1:0;if(zone!==d.zone){d.zone=zone;d.zt=now}
@@ -176,7 +180,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`},{passive:false,capture:true});
   document.addEventListener("touchmove",e=>{if(d)e.preventDefault()},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
-    if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
+    if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
     if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){/* v1400: press and hold without moving shows what the 3-dot menu does (tile view has no dots) */const bt=D.tile&&D.tile.isConnected&&!D.tile.closest("#attViewer")&&D.tile.querySelector(".att-idots");if(bt){window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}return}if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
     const was=a.sec||"";if(was===D.to)return;if(D.to)a.sec=D.to;else delete a.sec;save();render();const nm=D.to?((t.secs||[]).find(x=>x.id===D.to)||{}).name:"No section";toast("Moved to "+(nm||"section"))};
   /* touch screens: follow the finger with touch events on the tile itself (iPad Safari cancels pointer events as soon as it thinks you are scrolling) */
@@ -185,9 +189,10 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     const f=e.touches[0],off=()=>{tile.removeEventListener("touchmove",mv);tile.removeEventListener("touchend",up);tile.removeEventListener("touchcancel",up)};
     const mv=ev=>{const q=ev.touches[0];if(!q)return;if(pend&&pend.id==="t"){if(Math.abs(q.clientX-pend.x)>9||Math.abs(q.clientY-pend.y)>9){clearTimeout(pend.tm);pend=null;off()}return}
       if(d&&d.id==="t"){ev.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`}};
-    const up=ev=>{off();if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}if(d&&d.id==="t"){ev.preventDefault();end({pointerId:"t",type:"touchend"})}};
+    const up=ev=>{off();if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}if(heldTouch){heldTouch=false;ev.preventDefault();window.__attHoldUp=false;return}if(d&&d.id==="t"){ev.preventDefault();end({pointerId:"t",type:"touchend"})}};
     pend={tid,aid,tile,st,x:f.clientX,y:f.clientY,id:"t",tm:setTimeout(begin,280)};
     tile.addEventListener("touchmove",mv,{passive:false});tile.addEventListener("touchend",up);tile.addEventListener("touchcancel",up)},{passive:true,capture:true});
+  document.addEventListener("pointerup",e=>{if(window.__attHoldUp&&e.pointerType!=="touch"){window.__attHoldUp=false;window.__attNoClick=Date.now()}},true);
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopImmediatePropagation();window.__attNoClick=0}},true);
   document.addEventListener("contextmenu",e=>{if(d||pend){e.preventDefault();return}const tl=e.target.closest&&e.target.closest(".att-strip .att-t");const bt=tl&&tl.querySelector(".att-idots");if(bt&&!e.target.closest("#attViewer")){e.preventDefault();window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}},true);

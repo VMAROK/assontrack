@@ -139,7 +139,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* v1270: every ⋮ menu opens in a layer above everything, right under its ⋮ (right edges lined up), flipping up if there's no room below — never cut off or hidden behind the media */
 const fmClose=()=>{const f=document.querySelector("body>.fmenu");if(f){f.classList.add("out");setTimeout(()=>f.remove(),150)}document.querySelectorAll("[data-tk2more][aria-expanded=true]").forEach(x=>x.setAttribute("aria-expanded","false"));document.querySelectorAll(".tk2-more.open").forEach(m=>m.classList.remove("open"))};
 document.addEventListener("click",e=>{const inMenu=e.target.closest&&e.target.closest("body>.fmenu");const b=e.target.closest&&e.target.closest("[data-tk2more]");
-  if(inMenu){if(e.target.closest("button"))setTimeout(fmClose,0);return}
+  if(inMenu){const bb=e.target.closest("button");if(bb){/* v1404: Delete asks to tap again, so keep the menu open right after the first tap */if(bb.dataset.armedAt&&Date.now()-(+bb.dataset.armedAt)<250)return;setTimeout(fmClose,0)}return}
   const was=b&&b.getAttribute("aria-expanded")==="true";fmClose();if(!b||was){return}e.preventDefault();e.stopPropagation();
   const src=b.parentElement.querySelector(".tk2-menu");if(!src)return;const f=document.createElement("div");f.className="fmenu tk2-menu";f.setAttribute("role","menu");f.innerHTML=src.innerHTML;document.body.appendChild(f);
   b.setAttribute("aria-expanded","true");b.parentElement.classList.add("open");

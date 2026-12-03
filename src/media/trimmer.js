@@ -138,6 +138,10 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* replace: the new item takes the old one's place */
 let attRepl=null;
 function attDrop(a){if(!a)return;MDB.del(a.id);MDB.del(a.id+":p"+(a.t0||0));if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}[...attStageEls.keys()].forEach(k=>{if(k.endsWith(":"+a.id))attStageEls.delete(k)})}
+/* v1404: Delete in the item menu is instant; an Undo bar keeps the video for 8 seconds before its file is really removed */
+function attUndoDel(t,a,idx){const old=document.getElementById("undoBar");if(old&&old._fin)old._fin();const bar=document.createElement("div");bar.id="undoBar";bar.setAttribute("role","status");bar.innerHTML='<span>Deleted</span><button type="button">Undo</button>';document.body.appendChild(bar);
+  const fin=()=>{clearTimeout(bar._t);bar._fin=null;bar.remove();attDrop(a)};bar._fin=fin;bar._t=setTimeout(fin,8000);
+  bar.querySelector("button").onclick=()=>{clearTimeout(bar._t);bar._fin=null;bar.remove();const A=t.att||(t.att=[]);A.splice(Math.min(Math.max(idx,0),A.length),0,a);save();render()}}
 function attPut(t,a){const r=attRepl&&attRepl.tid===t.id?attRepl.aid:null;t.att=t.att||[];const i=r?t.att.findIndex(x=>x.id===r):-1;
   /* replacing keeps what you did to the old one: trim, alignment (move / zoom / mirror), speed and saved spot */
   if(i>=0){const old=t.att[i];if(old.kind==="vid"&&a.kind==="vid"){["t0","t1","view"].forEach(k=>{if(old[k]!=null&&a[k]==null)a[k]=JSON.parse(JSON.stringify(old[k]))})}t.att[i]=a;attDrop(old);attRepl=null}else t.att.push(a);attSel[t.id]=a.id}
@@ -204,8 +208,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.attview){document.querySelectorAll(".att-stage video").forEach(v=>v.pause());attView=b.dataset.attview;attHydrate();return}
   if(b.dataset.attclose!==undefined){attView=null;attHydrate();return}
   if(b.dataset.attdel){const [tid,aid]=b.dataset.attdel.split(":"),t=findTaskAny(tid);if(!t)return;
-    if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Remove?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="×";b.classList.remove("armed")}},2500);return}
-    const a=(t.att||[]).find(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
+    const inMenuDel=!!b.closest(".fmenu,.tk2-menu");if(b.dataset.armed!=="1"&&!inMenuDel){const inM=false;b.dataset.orig=b.innerHTML;b.dataset.armed="1";b.dataset.armedAt=Date.now();b.textContent=inM?"Tap again to delete":"Remove?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.innerHTML=b.dataset.orig||"×";b.classList.remove("armed")}},3500);return}
+    const a=(t.att||[]).find(x=>x.id===aid),idx0=(t.att||[]).findIndex(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&!a.combo&&inMenuDel){save();render();attUndoDel(t,a,idx0);return}if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
     save();render()}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&attView){attView=null;attHydrate()}});
 

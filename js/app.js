@@ -4560,7 +4560,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-secgrip]")){e.preventDefault();e.stopPropagation()}},true)})();
 
 /* v1390: press and hold a video tile, then drag it up/down across the sections and let go on a section to move it there */
-(()=>{let d=null,pend=null;
+(()=>{let d=null,pend=null,heldTouch=false;
   const secOf=(x,y)=>{const el=document.elementFromPoint(x,y);if(!el)return null;
     let h=el.closest&&el.closest(".att-sec-h");if(h&&h.closest(".att-strip"))return h;
     const g=el.closest&&el.closest(".att-col,.att-sgrp");if(g&&g.closest(".att-strip"))return g.querySelector(".att-sec-h");
@@ -4569,7 +4569,11 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   const begin=()=>{if(!pend)return;const P=pend;pend=null;const tile=P.tile,r=tile.getBoundingClientRect(),gh=tile.cloneNode(true);gh.classList.add("att-t-ghost");gh.classList.remove("on");
     Object.assign(gh.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:"auto"});document.body.appendChild(gh);tile.classList.add("dragging");document.body.classList.add("att-dragging");
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
-    d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null};
+    d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null,mt:null};
+    /* v1404: keep holding without moving and the menu (same as the 3 dots) opens by itself, no need to let go */
+    d.mt=setTimeout(()=>{if(!d||d.id!==P.id)return;if(Math.hypot(d.px-d.x0,d.py-d.y0)>=16)return;const D=d,bt=D.tile.isConnected&&!D.tile.closest("#attViewer")&&D.tile.querySelector(".att-idots");if(!bt)return;
+      d=null;cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();heldTouch=D.id==="t";
+      try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}window.__attNoClick=0;bt.click();window.__attHoldUp=true},340);
     const tick=()=>{if(!d)return;const sr=d.sc.getBoundingClientRect(),y=d.py,Z=34,moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16,now=performance.now();
       /* only scroll once the finger has really travelled and then lingers in the edge band, slowly, so it can never fling the video to the far end by itself */
       const zone=!moved?0:y<sr.top+Z?-1:y>sr.bottom-Z?1:0;if(zone!==d.zone){d.zone=zone;d.zt=now}
@@ -4584,7 +4588,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`},{passive:false,capture:true});
   document.addEventListener("touchmove",e=>{if(d)e.preventDefault()},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
-    if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
+    if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
     if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){/* v1400: press and hold without moving shows what the 3-dot menu does (tile view has no dots) */const bt=D.tile&&D.tile.isConnected&&!D.tile.closest("#attViewer")&&D.tile.querySelector(".att-idots");if(bt){window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}return}if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
     const was=a.sec||"";if(was===D.to)return;if(D.to)a.sec=D.to;else delete a.sec;save();render();const nm=D.to?((t.secs||[]).find(x=>x.id===D.to)||{}).name:"No section";toast("Moved to "+(nm||"section"))};
   /* touch screens: follow the finger with touch events on the tile itself (iPad Safari cancels pointer events as soon as it thinks you are scrolling) */
@@ -4593,9 +4597,10 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     const f=e.touches[0],off=()=>{tile.removeEventListener("touchmove",mv);tile.removeEventListener("touchend",up);tile.removeEventListener("touchcancel",up)};
     const mv=ev=>{const q=ev.touches[0];if(!q)return;if(pend&&pend.id==="t"){if(Math.abs(q.clientX-pend.x)>9||Math.abs(q.clientY-pend.y)>9){clearTimeout(pend.tm);pend=null;off()}return}
       if(d&&d.id==="t"){ev.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`}};
-    const up=ev=>{off();if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}if(d&&d.id==="t"){ev.preventDefault();end({pointerId:"t",type:"touchend"})}};
+    const up=ev=>{off();if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}if(heldTouch){heldTouch=false;ev.preventDefault();window.__attHoldUp=false;return}if(d&&d.id==="t"){ev.preventDefault();end({pointerId:"t",type:"touchend"})}};
     pend={tid,aid,tile,st,x:f.clientX,y:f.clientY,id:"t",tm:setTimeout(begin,280)};
     tile.addEventListener("touchmove",mv,{passive:false});tile.addEventListener("touchend",up);tile.addEventListener("touchcancel",up)},{passive:true,capture:true});
+  document.addEventListener("pointerup",e=>{if(window.__attHoldUp&&e.pointerType!=="touch"){window.__attHoldUp=false;window.__attNoClick=Date.now()}},true);
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopImmediatePropagation();window.__attNoClick=0}},true);
   document.addEventListener("contextmenu",e=>{if(d||pend){e.preventDefault();return}const tl=e.target.closest&&e.target.closest(".att-strip .att-t");const bt=tl&&tl.querySelector(".att-idots");if(bt&&!e.target.closest("#attViewer")){e.preventDefault();window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}},true);
@@ -5130,6 +5135,10 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* replace: the new item takes the old one's place */
 let attRepl=null;
 function attDrop(a){if(!a)return;MDB.del(a.id);MDB.del(a.id+":p"+(a.t0||0));if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}[...attStageEls.keys()].forEach(k=>{if(k.endsWith(":"+a.id))attStageEls.delete(k)})}
+/* v1404: Delete in the item menu is instant; an Undo bar keeps the video for 8 seconds before its file is really removed */
+function attUndoDel(t,a,idx){const old=document.getElementById("undoBar");if(old&&old._fin)old._fin();const bar=document.createElement("div");bar.id="undoBar";bar.setAttribute("role","status");bar.innerHTML='<span>Deleted</span><button type="button">Undo</button>';document.body.appendChild(bar);
+  const fin=()=>{clearTimeout(bar._t);bar._fin=null;bar.remove();attDrop(a)};bar._fin=fin;bar._t=setTimeout(fin,8000);
+  bar.querySelector("button").onclick=()=>{clearTimeout(bar._t);bar._fin=null;bar.remove();const A=t.att||(t.att=[]);A.splice(Math.min(Math.max(idx,0),A.length),0,a);save();render()}}
 function attPut(t,a){const r=attRepl&&attRepl.tid===t.id?attRepl.aid:null;t.att=t.att||[];const i=r?t.att.findIndex(x=>x.id===r):-1;
   /* replacing keeps what you did to the old one: trim, alignment (move / zoom / mirror), speed and saved spot */
   if(i>=0){const old=t.att[i];if(old.kind==="vid"&&a.kind==="vid"){["t0","t1","view"].forEach(k=>{if(old[k]!=null&&a[k]==null)a[k]=JSON.parse(JSON.stringify(old[k]))})}t.att[i]=a;attDrop(old);attRepl=null}else t.att.push(a);attSel[t.id]=a.id}
@@ -5196,8 +5205,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.attview){document.querySelectorAll(".att-stage video").forEach(v=>v.pause());attView=b.dataset.attview;attHydrate();return}
   if(b.dataset.attclose!==undefined){attView=null;attHydrate();return}
   if(b.dataset.attdel){const [tid,aid]=b.dataset.attdel.split(":"),t=findTaskAny(tid);if(!t)return;
-    if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Remove?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="×";b.classList.remove("armed")}},2500);return}
-    const a=(t.att||[]).find(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
+    const inMenuDel=!!b.closest(".fmenu,.tk2-menu");if(b.dataset.armed!=="1"&&!inMenuDel){const inM=false;b.dataset.orig=b.innerHTML;b.dataset.armed="1";b.dataset.armedAt=Date.now();b.textContent=inM?"Tap again to delete":"Remove?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.innerHTML=b.dataset.orig||"×";b.classList.remove("armed")}},3500);return}
+    const a=(t.att||[]).find(x=>x.id===aid),idx0=(t.att||[]).findIndex(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&!a.combo&&inMenuDel){save();render();attUndoDel(t,a,idx0);return}if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
     save();render()}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&attView){attView=null;attHydrate()}});
 
@@ -6763,7 +6772,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1403",APPT="Dec 3, 3:50 AM";   /* APPT: when this update was made */
+const APPV="1405",APPT="Dec 3, 4:05 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -6984,7 +6993,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* v1270: every ⋮ menu opens in a layer above everything, right under its ⋮ (right edges lined up), flipping up if there's no room below — never cut off or hidden behind the media */
 const fmClose=()=>{const f=document.querySelector("body>.fmenu");if(f){f.classList.add("out");setTimeout(()=>f.remove(),150)}document.querySelectorAll("[data-tk2more][aria-expanded=true]").forEach(x=>x.setAttribute("aria-expanded","false"));document.querySelectorAll(".tk2-more.open").forEach(m=>m.classList.remove("open"))};
 document.addEventListener("click",e=>{const inMenu=e.target.closest&&e.target.closest("body>.fmenu");const b=e.target.closest&&e.target.closest("[data-tk2more]");
-  if(inMenu){if(e.target.closest("button"))setTimeout(fmClose,0);return}
+  if(inMenu){const bb=e.target.closest("button");if(bb){/* v1404: Delete asks to tap again, so keep the menu open right after the first tap */if(bb.dataset.armedAt&&Date.now()-(+bb.dataset.armedAt)<250)return;setTimeout(fmClose,0)}return}
   const was=b&&b.getAttribute("aria-expanded")==="true";fmClose();if(!b||was){return}e.preventDefault();e.stopPropagation();
   const src=b.parentElement.querySelector(".tk2-menu");if(!src)return;const f=document.createElement("div");f.className="fmenu tk2-menu";f.setAttribute("role","menu");f.innerHTML=src.innerHTML;document.body.appendChild(f);
   b.setAttribute("aria-expanded","true");b.parentElement.classList.add("open");
