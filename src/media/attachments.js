@@ -53,7 +53,7 @@ function tvBar(m,host,pg){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.rem
     let vw=document.getElementById("attViewer");if(!vw){const st=host.closest("[data-attstage]");if(st&&st.dataset.attstage&&!st.querySelector(".acmp-p")){try{m.pause()}catch(_){}attView=st.dataset.attstage;attHydrate();vw=document.getElementById("attViewer")}}
     const tgt=vw||host,r=tgt.requestFullscreen||tgt.webkitRequestFullscreen;if(r){try{const q=r.call(tgt);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(!vw&&m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
   /* v1417: viewer only: sound / compare / play-all / full screen sit in a bar across the TOP (same look as the timeline: no solid fill, just a fade), and Play/Pause is one big button in the middle of the video that fades out while it plays, like YouTube */
-  if(host.closest&&host.closest("#attViewer")){const top=document.createElement("div");top.className="tvb-top";
+  if(pg||(host.closest&&host.closest("#attViewer"))){host.classList.add("tvb-ht");const top=document.createElement("div");top.className="tvb-top";
     [[".acmp-mute","Sound"],[".acmp-vcmp","Compare"],[".acmp-mode",null],[".acmp-fs","Full screen"]].forEach(([c,l])=>{const e=b.querySelector(c);if(!e)return;if(l)e.dataset.lb=l;top.appendChild(e)});
     host.appendChild(top);["pointerdown","touchstart","mousedown"].forEach(k=>top.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
     try{new ResizeObserver(()=>{top.classList.toggle("ico",top.clientWidth>0&&top.clientWidth<560)}).observe(top)}catch(_){}
