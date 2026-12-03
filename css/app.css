@@ -6786,6 +6786,10 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 .tvb-host>.tvb.narrow .acmp-seek{min-width:16px}
 .tvb-host>.tvb.tight .acmp-skip{min-width:26px}
 
+/* v1371: pinned current section under the Media header */
+.att-strip>.att-pin{display:none;position:sticky;z-index:5;flex:none;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.07);cursor:pointer}
+.att-strip>.att-pin>.att-sec-h{display:flex!important;align-items:center;gap:8px;position:static!important;pointer-events:none;margin:0!important;height:100%;padding:0 12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
