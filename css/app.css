@@ -6796,6 +6796,10 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 .att-strip>.att-pinc{display:none;position:absolute;left:0;right:0;z-index:5;overflow:hidden;pointer-events:none;box-shadow:0 1px 0 rgba(255,255,255,.07);-webkit-transform:translateZ(0)}
 .att-strip>.att-pinc>.att-col{display:block!important;padding:0!important;margin:0!important;height:100%;overflow:visible}
 .att-strip>.att-pinc .att-sec-h{position:static!important;margin:0!important}
+.att-strip.cols>.att-pl-h{border-bottom:0!important;box-shadow:none!important}
+.att-strip.cols .att-cols>.att-col:first-child>.att-sec-h,.att-strip>.att-pinc .att-sec-h{border-top:0!important}
+#attViewer .att-strip.cols>.att-pl-h{border-bottom:0!important}
+#attViewer .att-strip.cols .att-cols>.att-col:first-child>.att-sec-h,#attViewer .att-strip>.att-pinc .att-sec-h{border-top:0!important}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
