@@ -6805,11 +6805,10 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 #attViewer .att-strip.cols>.att-pl-h{border-bottom:0!important}
 #attViewer .att-strip.cols .att-cols>.att-col:first-child>.att-sec-h,#attViewer .att-strip>.att-pinc .att-sec-h{border-top:0!important}
 
-/* v1378: active daily challenge: day circles on top; below them the challenge on the left and the checklist in a column on the right */
-.tk-2c{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,36%);column-gap:14px;align-items:start}
-.tk-2c>.tk-2l,.tk-2c>.tk-2r{min-width:0}
-.tk-2c>.tk-2r>.tc{padding:14px 12px 6px 6px;border-top:0;border-left:1px solid rgba(255,255,255,.06)}
-@media (max-width:640px){.tk-2c{display:block}.tk-2c>.tk-2r>.tc{padding:14px 24px 6px;border-left:0;border-top:1px solid rgba(255,255,255,.06)}}
+/* v1379: active daily challenge sits right under the timer, centered; checklist follows below it */
+.tk-top{max-width:640px;margin:0 auto;padding:0 12px}
+.tk-top .dv-h,.tk-top .dv-when,.tk-top .dv-need,.tk-top .dv-dots{justify-content:center;text-align:center}
+.tk-top .dv-line,.tk-top .dv-hint{text-align:center}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
