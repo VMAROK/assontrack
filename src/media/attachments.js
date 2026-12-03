@@ -158,14 +158,17 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     const g=el.closest&&el.closest(".att-col,.att-sgrp");if(g&&g.closest(".att-strip"))return g.querySelector(".att-sec-h");
     let tl=el.closest&&el.closest(".att-strip>.att-t");if(tl){let n=tl;while((n=n.previousElementSibling)){if(n.matches&&n.matches(".att-sec-h"))return n}}return null};
   const clear=()=>document.querySelectorAll(".sec-drop").forEach(e=>e.classList.remove("sec-drop"));
+  /* v1406: one place that shows the 3-dot menu for a held tile (timer, iPad touchcancel, contextmenu and iPad native drag all end up here) */
+  const openMenu=D=>{const bt=D&&D.tile&&D.tile.isConnected&&!D.tile.closest("#attViewer")&&D.tile.querySelector(".att-idots");if(!bt)return false;
+    if(d){const X=d;d=null;clearTimeout(X.mt);cancelAnimationFrame(X.t);X.gh.remove();X.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear()}
+    if(pend){clearTimeout(pend.tm);pend=null}
+    heldTouch=D.id==="t";try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}window.__attNoClick=0;bt.click();window.__attHoldUp=D.id!=="t";return true};
   const begin=()=>{if(!pend)return;const P=pend;pend=null;const tile=P.tile,r=tile.getBoundingClientRect(),gh=tile.cloneNode(true);gh.classList.add("att-t-ghost");gh.classList.remove("on");
     Object.assign(gh.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:"auto"});document.body.appendChild(gh);tile.classList.add("dragging");document.body.classList.add("att-dragging");
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
     d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null,mt:null};
     /* v1404: keep holding without moving and the menu (same as the 3 dots) opens by itself, no need to let go */
-    d.mt=setTimeout(()=>{if(!d||d.id!==P.id)return;if(Math.hypot(d.px-d.x0,d.py-d.y0)>=16)return;const D=d,bt=D.tile.isConnected&&!D.tile.closest("#attViewer")&&D.tile.querySelector(".att-idots");if(!bt)return;
-      d=null;cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();heldTouch=D.id==="t";
-      try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}window.__attNoClick=0;bt.click();window.__attHoldUp=true},340);
+    d.mt=setTimeout(()=>{if(!d||d.id!==P.id)return;if(Math.hypot(d.px-d.x0,d.py-d.y0)>=16)return;openMenu(d)},340);
     const tick=()=>{if(!d)return;const sr=d.sc.getBoundingClientRect(),y=d.py,Z=34,moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16,now=performance.now();
       /* only scroll once the finger has really travelled and then lingers in the edge band, slowly, so it can never fling the video to the far end by itself */
       const zone=!moved?0:y<sr.top+Z?-1:y>sr.bottom-Z?1:0;if(zone!==d.zone){d.zone=zone;d.zt=now}
@@ -178,25 +181,29 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     pend={tid,aid,tile,st,x:e.clientX,y:e.clientY,id:e.pointerId,tm:setTimeout(begin,280)}},true);
   document.addEventListener("pointermove",e=>{if(pend&&e.pointerId===pend.id){if(Math.abs(e.clientX-pend.x)>9||Math.abs(e.clientY-pend.y)>9){clearTimeout(pend.tm);pend=null}return}
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`},{passive:false,capture:true});
-  document.addEventListener("touchmove",e=>{if(d)e.preventDefault()},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
     if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
     if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){/* v1400: press and hold without moving shows what the 3-dot menu does (tile view has no dots) */const bt=D.tile&&D.tile.isConnected&&!D.tile.closest("#attViewer")&&D.tile.querySelector(".att-idots");if(bt){window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}return}if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
     const was=a.sec||"";if(was===D.to)return;if(D.to)a.sec=D.to;else delete a.sec;save();render();const nm=D.to?((t.secs||[]).find(x=>x.id===D.to)||{}).name:"No section";toast("Moved to "+(nm||"section"))};
   /* touch screens: follow the finger with touch events on the tile itself (iPad Safari cancels pointer events as soon as it thinks you are scrolling) */
-  document.addEventListener("touchstart",e=>{if(d||e.touches.length!==1||window.attCmb)return;const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b)return;
+  /* v1406: touch handling lives on the document from page load (iPad Safari ignores listeners added mid-touch), and a touchcancel while holding still = the iPad took over the hold, so show the menu */
+  document.addEventListener("touchstart",e=>{heldTouch=false;if(d||e.touches.length!==1||window.attCmb)return;const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b)return;
     const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t)return;
-    const f=e.touches[0],off=()=>{tile.removeEventListener("touchmove",mv);tile.removeEventListener("touchend",up);tile.removeEventListener("touchcancel",up)};
-    const mv=ev=>{const q=ev.touches[0];if(!q)return;if(pend&&pend.id==="t"){if(Math.abs(q.clientX-pend.x)>9||Math.abs(q.clientY-pend.y)>9){clearTimeout(pend.tm);pend=null;off()}return}
-      if(d&&d.id==="t"){ev.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`}};
-    const up=ev=>{off();if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}if(heldTouch){heldTouch=false;ev.preventDefault();window.__attHoldUp=false;return}if(d&&d.id==="t"){ev.preventDefault();end({pointerId:"t",type:"touchend"})}};
-    pend={tid,aid,tile,st,x:f.clientX,y:f.clientY,id:"t",tm:setTimeout(begin,280)};
-    tile.addEventListener("touchmove",mv,{passive:false});tile.addEventListener("touchend",up);tile.addEventListener("touchcancel",up)},{passive:true,capture:true});
+    const f=e.touches[0];if(pend)clearTimeout(pend.tm);pend={tid,aid,tile,st,x:f.clientX,y:f.clientY,id:"t",t0:Date.now(),tm:setTimeout(begin,280)}},{passive:true,capture:true});
+  document.addEventListener("touchmove",e=>{const q=e.touches[0];if(!q)return;
+    if(pend&&pend.id==="t"){if(Math.abs(q.clientX-pend.x)>12||Math.abs(q.clientY-pend.y)>12){clearTimeout(pend.tm);pend=null}return}
+    if(d&&d.id==="t"){e.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`}},{passive:false,capture:true});
+  document.addEventListener("touchend",ev=>{if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}
+    if(heldTouch){heldTouch=false;ev.preventDefault();window.__attHoldUp=false;return}
+    if(d&&d.id==="t"){ev.preventDefault();end({pointerId:"t",type:"touchend"})}},{passive:false,capture:true});
+  document.addEventListener("touchcancel",ev=>{heldTouch=false;
+    if(d&&d.id==="t"){if(Math.hypot(d.px-d.x0,d.py-d.y0)<16)openMenu(d);else end({pointerId:"t",type:"pointercancel"});return}
+    if(pend&&pend.id==="t"){const P=pend;clearTimeout(P.tm);pend=null;if(Date.now()-(P.t0||0)>150)openMenu(P)}},{capture:true});
   document.addEventListener("pointerup",e=>{if(window.__attHoldUp&&e.pointerType!=="touch"){window.__attHoldUp=false;window.__attNoClick=Date.now()}},true);
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopImmediatePropagation();window.__attNoClick=0}},true);
-  document.addEventListener("contextmenu",e=>{if(d||pend){e.preventDefault();return}const tl=e.target.closest&&e.target.closest(".att-strip .att-t");const bt=tl&&tl.querySelector(".att-idots");if(bt&&!e.target.closest("#attViewer")){e.preventDefault();window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}},true);
-  document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip"))e.preventDefault()},true);
+  document.addEventListener("contextmenu",e=>{if(d||pend){e.preventDefault();const X=d||pend;openMenu(X);window.__attNoClick=Date.now();return}const tl=e.target.closest&&e.target.closest(".att-strip .att-t");const bt=tl&&tl.querySelector(".att-idots");if(bt&&!e.target.closest("#attViewer")){e.preventDefault();window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}},true);
+  document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip")){e.preventDefault();if(d||pend){openMenu(d||pend);window.__attNoClick=Date.now()}}},true);
   document.addEventListener("selectstart",e=>{if((d||pend)&&e.target.closest)e.preventDefault()},true)})();
 
 /* v1277: the compare button opens a dropdown of this task's saved comparisons. Only "New comparison" opens a window (to pick the 2 videos) */
@@ -411,7 +418,7 @@ function attMadeTxt(a){if(!a||!a.made)return "";const d=new Date(a.made),y=d.get
 function attDates(a){const D=(a&&Array.isArray(a.dates)?a.dates:[]).filter(Boolean);return D.length>1?D.slice().sort((x,y)=>x-y):null}
 function attMadeSm(a){const D=attDates(a);return D?`<small class="att-dates" aria-label="Filmed on ${D.length} days">${D.map(d=>`<i>${attMadeTxt({made:d})}</i>`).join("")}</small>`:(a.made?`<small>${attMadeTxt(a)}</small>`:"")}
 function attThumb(a){const y=a.kind==="yt"?ytId(a.url):null;
-  return a.kind==="img"?`<img data-attsrc="${a.id}" alt="${esc(a.name||"Photo")}"><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></i>`:a.kind==="vid"?`<img data-attposter="${a.id}" alt="Video"><i class="att-play">${ATT_PLAY}</i><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i>`:`<img src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="YouTube video" loading="lazy"><i class="att-play att-yt">${ATT_PLAY}</i><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i>`}
+  return a.kind==="img"?`<img draggable="false" data-attsrc="${a.id}" alt="${esc(a.name||"Photo")}"><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></i>`:a.kind==="vid"?`<img data-attposter="${a.id}" alt="Video"><i class="att-play">${ATT_PLAY}</i><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i>`:`<img src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="YouTube video" loading="lazy"><i class="att-play att-yt">${ATT_PLAY}</i><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i>`}
 /* v1238: media playlist sections — items grouped under named sections (t.secs = [{id,name}], each item's a.sec) */
 /* v1322: videos inside a section go newest (top) to oldest (bottom) by the date they were filmed (upload date if the file has none) */
 const attNew=(a,b)=>((b.made||b.at||0)-(a.made||a.at||0));

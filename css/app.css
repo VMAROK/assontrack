@@ -6893,6 +6893,8 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #undoBar{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border-radius:14px;background:#1b2236;color:#e8ecf8;border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px}
 #undoBar button{border:0;border-radius:9px;padding:7px 14px;background:#8b6cf0;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 
+.att-strip .att-t img{-webkit-user-drag:none;user-drag:none}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
