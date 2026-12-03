@@ -6780,7 +6780,11 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 /* v1369: back / forward 10 s buttons in the video bar */
 .acmp-cb .acmp-skip{min-width:28px;padding:0}
 .tvb-host>.tvb.acmp-cb{gap:4px}
-.tvb-host>.tvb.narrow .acmp-skip{display:none}
+.tvb-host>.tvb.narrow .acmp-rw,.tvb-host>.tvb.narrow .acmp-fw,.tvb-host>.tvb.narrow .acmp-tm{display:none}
+.tvb-host>.tvb.tight .acmp-dur{display:none}
+.tvb-host>.tvb.tight,.tvb-host>.tvb.narrow{gap:2px}
+.tvb-host>.tvb.narrow .acmp-seek{min-width:16px}
+.tvb-host>.tvb.tight .acmp-skip{min-width:26px}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
