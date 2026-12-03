@@ -6819,7 +6819,7 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 
 /* v1383: checklist in the right-hand column: tighter rows, taller, scrolls inside */
 @media (min-width:641px){
-.tk-2c>.tk-2r>.tc{display:flex;flex-direction:column;height:380px;box-sizing:border-box;padding-bottom:10px}
+.tk-2c>.tk-2r>.tc{display:flex;flex-direction:column;height:560px;box-sizing:border-box;padding-bottom:10px}
 .tk-2r .tc-h{flex:none;margin-bottom:4px}
 .tk-2r .tc-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
 .tk-2r .tc-i{min-height:26px;gap:7px;padding:0}
