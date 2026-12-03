@@ -4578,18 +4578,18 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   const hit=()=>{if(!d)return;const h=secOf(d.px,d.py);clear();if(h){h.classList.add("sec-drop");const g=h.closest(".att-col,.att-sgrp");g&&g.classList.add("sec-drop");d.to=h.dataset.secid||""}};
   document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b||e.button>0||d)return;
     if(window.attCmb)return;const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;
-    const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t||!(t.secs||[]).length)return;
+    const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t)return;
     pend={tid,aid,tile,st,x:e.clientX,y:e.clientY,id:e.pointerId,tm:setTimeout(begin,280)}},true);
   document.addEventListener("pointermove",e=>{if(pend&&e.pointerId===pend.id){if(Math.abs(e.clientX-pend.x)>9||Math.abs(e.clientY-pend.y)>9){clearTimeout(pend.tm);pend=null}return}
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`},{passive:false,capture:true});
   document.addEventListener("touchmove",e=>{if(d)e.preventDefault()},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
     if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
-    if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){/* v1400: press and hold without moving shows what the 3-dot menu does (tile view has no dots) */const bt=D.tile&&D.tile.isConnected&&D.tile.closest(".att-theater.tiles")&&D.tile.querySelector(".att-idots");if(bt){window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}return}if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
+    if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){/* v1400: press and hold without moving shows what the 3-dot menu does (tile view has no dots) */const bt=D.tile&&D.tile.isConnected&&!D.tile.closest("#attViewer")&&D.tile.querySelector(".att-idots");if(bt){window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}return}if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
     const was=a.sec||"";if(was===D.to)return;if(D.to)a.sec=D.to;else delete a.sec;save();render();const nm=D.to?((t.secs||[]).find(x=>x.id===D.to)||{}).name:"No section";toast("Moved to "+(nm||"section"))};
   /* touch screens: follow the finger with touch events on the tile itself (iPad Safari cancels pointer events as soon as it thinks you are scrolling) */
   document.addEventListener("touchstart",e=>{if(d||e.touches.length!==1||window.attCmb)return;const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b)return;
-    const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t||!(t.secs||[]).length)return;
+    const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t)return;
     const f=e.touches[0],off=()=>{tile.removeEventListener("touchmove",mv);tile.removeEventListener("touchend",up);tile.removeEventListener("touchcancel",up)};
     const mv=ev=>{const q=ev.touches[0];if(!q)return;if(pend&&pend.id==="t"){if(Math.abs(q.clientX-pend.x)>9||Math.abs(q.clientY-pend.y)>9){clearTimeout(pend.tm);pend=null;off()}return}
       if(d&&d.id==="t"){ev.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`}};
@@ -4598,7 +4598,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     tile.addEventListener("touchmove",mv,{passive:false});tile.addEventListener("touchend",up);tile.addEventListener("touchcancel",up)},{passive:true,capture:true});
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopImmediatePropagation();window.__attNoClick=0}},true);
-  document.addEventListener("contextmenu",e=>{if(d||pend)e.preventDefault()},true);
+  document.addEventListener("contextmenu",e=>{if(d||pend){e.preventDefault();return}const tl=e.target.closest&&e.target.closest(".att-strip .att-t");const bt=tl&&tl.querySelector(".att-idots");if(bt&&!e.target.closest("#attViewer")){e.preventDefault();window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}},true);
   document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip"))e.preventDefault()},true);
   document.addEventListener("selectstart",e=>{if((d||pend)&&e.target.closest)e.preventDefault()},true)})();
 
@@ -6763,7 +6763,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1401",APPT="Dec 3, 3:15 AM";   /* APPT: when this update was made */
+const APPV="1403",APPT="Dec 3, 3:50 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -7027,27 +7027,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")fmClose()});
   const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go,200);new MutationObserver(lift).observe(v,{childList:true,subtree:true});lift()};go();
   addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector("body>.ytwin")){attLinkFor=null;render()}})})();
 
-/* v1265: drag a video in the playlist onto a section (or between videos) to move it there */
-(function(){let d=null;const TH=8;
-  const rowOf=el=>el&&el.closest&&el.closest(".att-strip .att-t");
-  const secAt=el=>{if(!el)return null;const z=el.closest("[data-secdrop]");if(z)return z.dataset.secdrop;const h=el.closest(".att-sec-h");if(h)return h.dataset.secid||"";const g=el.closest(".att-sgrp");if(g){const hh=g.querySelector(".att-sec-h");return hh?(hh.dataset.secid||""):null}
-    const r=rowOf(el);if(r){let p=r.previousElementSibling;while(p&&!p.classList.contains("att-sec-h"))p=p.previousElementSibling;return p?(p.dataset.secid||""):""}return null};
-  const ids=r=>{const b=r&&r.querySelector("[data-attsel]");return b?b.dataset.attsel.split(":"):null};
-  document.addEventListener("pointerdown",e=>{const r=rowOf(e.target);if(!r||e.button>0||e.target.closest(".att-x,.tk2-more"))return;const k=ids(r);if(!k)return;const t=findTaskAny(k[0]);if(!t||!(t.secs||[]).length)return;
-    d={r,k,x:e.clientX,y:e.clientY,on:false,id:e.pointerId,touch:e.pointerType!=="mouse",timer:null};if(d.touch)d.timer=setTimeout(()=>{if(d&&!d.on)start()},320)},true);
-  const start=()=>{d.on=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}const g=d.r.cloneNode(true),b=d.r.getBoundingClientRect();g.className+=" att-ghost";g.style.width=b.width+"px";g.style.height=b.height+"px";document.body.appendChild(g);d.g=g;d.ox=d.x-b.left;d.oy=d.y-b.top;d.r.classList.add("att-dragsrc");document.body.classList.add("att-dragging");mv(d.x,d.y)};
-  const mv=(x,y)=>{d.g.style.transform=`translate(${x-d.ox}px,${y-d.oy}px)`;d.g.style.visibility="hidden";const el=document.elementFromPoint(x,y);d.g.style.visibility="";document.querySelectorAll(".att-drop-on,.att-drop-before").forEach(q=>q.classList.remove("att-drop-on","att-drop-before"));
-    const sid=secAt(el);d.sid=sid;d.before=null;if(sid==null)return;const r=rowOf(el);if(r&&r!==d.r){r.classList.add("att-drop-before");d.before=ids(r)[1]}else{const tgt=el.closest("[data-secdrop],.att-sgrp,.att-sec-h");tgt&&tgt.classList.add("att-drop-on")}
-    const sc=el&&el.closest(".att-strip");if(sc){const R=sc.getBoundingClientRect();if(y<R.top+40)sc.scrollTop-=12;else if(y>R.bottom-40)sc.scrollTop+=12;if(x<R.left+40)sc.scrollLeft-=12;else if(x>R.right-40)sc.scrollLeft+=12}};
-  document.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;const far=Math.hypot(e.clientX-d.x,e.clientY-d.y)>TH;
-    if(!d.on){if(d.touch){if(far){clearTimeout(d.timer);d=null}return}if(!far)return;start()}e.preventDefault();mv(e.clientX,e.clientY)},{capture:true,passive:false});
-  document.addEventListener("touchmove",e=>{if(d&&d.on)e.preventDefault()},{passive:false,capture:true});
-  const end=e=>{if(!d)return;clearTimeout(d.timer);const D=d;d=null;if(!D.on)return;e&&e.preventDefault&&e.preventDefault();D.g.remove();D.r.classList.remove("att-dragsrc");document.body.classList.remove("att-dragging");document.querySelectorAll(".att-drop-on,.att-drop-before").forEach(q=>q.classList.remove("att-drop-on","att-drop-before"));
-    const block=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener("click",block,{capture:true,once:true});setTimeout(()=>removeEventListener("click",block,{capture:true}),300);
-    if(D.sid==null)return;const t=findTaskAny(D.k[0]),A=t&&t.att||[],a=A.find(x=>x.id===D.k[1]);if(!a)return;if(D.sid)a.sec=D.sid;else delete a.sec;
-    if(D.before){const i=A.indexOf(a);A.splice(i,1);const j=A.findIndex(x=>x.id===D.before);A.splice(j<0?A.length:j,0,a)}save();render()};
-  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",()=>{if(d){clearTimeout(d.timer);if(d.on)end();else d=null}},true);
-})();
+/* v1393: the old v1265 drag was removed: it treated every drop in the column layout as "No section" (the new hold-and-drag in media/attachments.js replaces it) */
 
 /* v1269: playlist item ⋮ — Edit name (typed in place), Duplicate, Delete */
 window.attRen=null;

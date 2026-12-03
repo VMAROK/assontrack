@@ -182,27 +182,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")fmClose()});
   const go=()=>{const v=document.getElementById("view");if(!v)return setTimeout(go,200);new MutationObserver(lift).observe(v,{childList:true,subtree:true});lift()};go();
   addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector("body>.ytwin")){attLinkFor=null;render()}})})();
 
-/* v1265: drag a video in the playlist onto a section (or between videos) to move it there */
-(function(){let d=null;const TH=8;
-  const rowOf=el=>el&&el.closest&&el.closest(".att-strip .att-t");
-  const secAt=el=>{if(!el)return null;const z=el.closest("[data-secdrop]");if(z)return z.dataset.secdrop;const h=el.closest(".att-sec-h");if(h)return h.dataset.secid||"";const g=el.closest(".att-sgrp");if(g){const hh=g.querySelector(".att-sec-h");return hh?(hh.dataset.secid||""):null}
-    const r=rowOf(el);if(r){let p=r.previousElementSibling;while(p&&!p.classList.contains("att-sec-h"))p=p.previousElementSibling;return p?(p.dataset.secid||""):""}return null};
-  const ids=r=>{const b=r&&r.querySelector("[data-attsel]");return b?b.dataset.attsel.split(":"):null};
-  document.addEventListener("pointerdown",e=>{const r=rowOf(e.target);if(!r||e.button>0||e.target.closest(".att-x,.tk2-more"))return;const k=ids(r);if(!k)return;const t=findTaskAny(k[0]);if(!t||!(t.secs||[]).length)return;
-    d={r,k,x:e.clientX,y:e.clientY,on:false,id:e.pointerId,touch:e.pointerType!=="mouse",timer:null};if(d.touch)d.timer=setTimeout(()=>{if(d&&!d.on)start()},320)},true);
-  const start=()=>{d.on=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}const g=d.r.cloneNode(true),b=d.r.getBoundingClientRect();g.className+=" att-ghost";g.style.width=b.width+"px";g.style.height=b.height+"px";document.body.appendChild(g);d.g=g;d.ox=d.x-b.left;d.oy=d.y-b.top;d.r.classList.add("att-dragsrc");document.body.classList.add("att-dragging");mv(d.x,d.y)};
-  const mv=(x,y)=>{d.g.style.transform=`translate(${x-d.ox}px,${y-d.oy}px)`;d.g.style.visibility="hidden";const el=document.elementFromPoint(x,y);d.g.style.visibility="";document.querySelectorAll(".att-drop-on,.att-drop-before").forEach(q=>q.classList.remove("att-drop-on","att-drop-before"));
-    const sid=secAt(el);d.sid=sid;d.before=null;if(sid==null)return;const r=rowOf(el);if(r&&r!==d.r){r.classList.add("att-drop-before");d.before=ids(r)[1]}else{const tgt=el.closest("[data-secdrop],.att-sgrp,.att-sec-h");tgt&&tgt.classList.add("att-drop-on")}
-    const sc=el&&el.closest(".att-strip");if(sc){const R=sc.getBoundingClientRect();if(y<R.top+40)sc.scrollTop-=12;else if(y>R.bottom-40)sc.scrollTop+=12;if(x<R.left+40)sc.scrollLeft-=12;else if(x>R.right-40)sc.scrollLeft+=12}};
-  document.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;const far=Math.hypot(e.clientX-d.x,e.clientY-d.y)>TH;
-    if(!d.on){if(d.touch){if(far){clearTimeout(d.timer);d=null}return}if(!far)return;start()}e.preventDefault();mv(e.clientX,e.clientY)},{capture:true,passive:false});
-  document.addEventListener("touchmove",e=>{if(d&&d.on)e.preventDefault()},{passive:false,capture:true});
-  const end=e=>{if(!d)return;clearTimeout(d.timer);const D=d;d=null;if(!D.on)return;e&&e.preventDefault&&e.preventDefault();D.g.remove();D.r.classList.remove("att-dragsrc");document.body.classList.remove("att-dragging");document.querySelectorAll(".att-drop-on,.att-drop-before").forEach(q=>q.classList.remove("att-drop-on","att-drop-before"));
-    const block=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener("click",block,{capture:true,once:true});setTimeout(()=>removeEventListener("click",block,{capture:true}),300);
-    if(D.sid==null)return;const t=findTaskAny(D.k[0]),A=t&&t.att||[],a=A.find(x=>x.id===D.k[1]);if(!a)return;if(D.sid)a.sec=D.sid;else delete a.sec;
-    if(D.before){const i=A.indexOf(a);A.splice(i,1);const j=A.findIndex(x=>x.id===D.before);A.splice(j<0?A.length:j,0,a)}save();render()};
-  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",()=>{if(d){clearTimeout(d.timer);if(d.on)end();else d=null}},true);
-})();
+/* v1393: the old v1265 drag was removed: it treated every drop in the column layout as "No section" (the new hold-and-drag in media/attachments.js replaces it) */
 
 /* v1269: playlist item ⋮ — Edit name (typed in place), Duplicate, Delete */
 window.attRen=null;
