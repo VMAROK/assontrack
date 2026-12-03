@@ -6836,6 +6836,11 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 .tk-top .dv-need,.tk-top .dv-left{display:none!important}
 .tk-top .dv-when{display:flex;justify-content:center;align-items:center;gap:8px;text-align:center}
 
+/* v1386: + next to the CHECKLIST title (right-hand column only) */
+.tc-hplus{display:none}
+.tk-2r .tc-hplus{margin-left:auto;order:9;display:inline-grid;place-items:center;flex:none;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:none;color:var(--fg,#e8ecf6);font-size:16px;line-height:1;cursor:pointer}
+.tk-2r .tc-hplus:active{background:rgba(255,255,255,.12)}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
