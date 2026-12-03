@@ -6836,10 +6836,14 @@ html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),2
 .tk-top .dv-need,.tk-top .dv-left{display:none!important}
 .tk-top .dv-when{display:flex;justify-content:center;align-items:center;gap:8px;text-align:center}
 
-/* v1386: + next to the CHECKLIST title (right-hand column only) */
-.tc-hplus{display:none}
-.tk-2r .tc-hplus{margin-left:auto;order:9;display:inline-grid;place-items:center;flex:none;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:none;color:var(--fg,#e8ecf6);font-size:16px;line-height:1;cursor:pointer}
-.tk-2r .tc-hplus:active{background:rgba(255,255,255,.12)}
+/* v1387: right-hand checklist: title + count with room, progress bar underneath, neat add row at the bottom */
+.tk-2r .tc-h{flex-wrap:wrap;gap:4px 10px}
+.tk-2r .tc-n{white-space:nowrap;font-size:12.5px}
+.tk-2r .tc-bar{flex:0 0 100%;max-width:none;order:5;height:5px;margin:4px 0 2px;border-radius:3px}
+.tk-2r .tc-add{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);gap:8px}
+.tk-2r .tc-plus{width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(139,108,240,.7);color:#b99cff;font-size:16px;background:rgba(139,108,240,.12)}
+.tk-2r .tc-in{height:30px;box-sizing:border-box;padding:0 10px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.04);font-size:12.5px}
+.tk-2r .tc-in:focus{border-color:rgba(185,156,255,.7);background:rgba(255,255,255,.07)}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
