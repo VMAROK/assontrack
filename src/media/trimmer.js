@@ -200,7 +200,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.attrep){const [tid,aid]=b.dataset.attrep.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);if(!a)return;attRepl={tid,aid};
     if(a.kind==="yt"){attLinkFor=tid;render();setTimeout(()=>{const i=document.getElementById("attUrl");i&&i.focus({preventScroll:true})},30);return}
     attPickFor=tid;attPickAt=Date.now();const i=attPicker();i.accept="image/*,video/*";i.multiple=false;i.click();return}
-  if(b.dataset.attsel){const [tid,aid]=b.dataset.attsel.split(":");if(b.classList.contains("att-lbl")&&b.closest(".att-theater.tiles")&&!b.closest("#attViewer"))return;if(b.closest(".att-theater.tiles")&&!b.closest("#attViewer")&&!window.attCmb){attSel[tid]=aid;document.querySelectorAll(".att-stage video").forEach(v=>v.pause());attView=tid+":"+aid;attHydrate();return}if(attSel[tid]!==aid){document.querySelectorAll(`[data-attstage^="${tid}:"] video`).forEach(v=>v.pause());attSel[tid]=aid;render()}return}
+  if(b.dataset.attsel){const [tid,aid]=b.dataset.attsel.split(":");if(attSel[tid]!==aid){document.querySelectorAll(`[data-attstage^="${tid}:"] video`).forEach(v=>v.pause());attSel[tid]=aid;render()}return}
   if(b.dataset.attview){document.querySelectorAll(".att-stage video").forEach(v=>v.pause());attView=b.dataset.attview;attHydrate();return}
   if(b.dataset.attclose!==undefined){attView=null;attHydrate();return}
   if(b.dataset.attdel){const [tid,aid]=b.dataset.attdel.split(":"),t=findTaskAny(tid);if(!t)return;
