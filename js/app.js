@@ -4567,7 +4567,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     let tl=el.closest&&el.closest(".att-strip>.att-t");if(tl){let n=tl;while((n=n.previousElementSibling)){if(n.matches&&n.matches(".att-sec-h"))return n}}return null};
   const clear=()=>document.querySelectorAll(".sec-drop").forEach(e=>e.classList.remove("sec-drop"));
   /* v1406: one place that shows the 3-dot menu for a held tile (timer, iPad touchcancel, contextmenu and iPad native drag all end up here) */
-  const openMenu=D=>{const bt=D&&D.tile&&D.tile.isConnected&&!D.tile.closest("#attViewer")&&D.tile.querySelector(".att-idots");if(!bt)return false;
+  const openMenu=D=>{const bt=D&&D.tile&&D.tile.isConnected&&D.tile.querySelector(".att-idots");if(!bt)return false;
     if(d){const X=d;d=null;clearTimeout(X.mt);cancelAnimationFrame(X.t);X.gh.remove();X.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear()}
     if(pend){clearTimeout(pend.tm);pend=null}
     heldTouch=D.id==="t";try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}window.__attNoClick=0;bt.click();window.__attHoldUp=D.id!=="t";return true};
@@ -4591,7 +4591,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
     if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
-    if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){/* v1400: press and hold without moving shows what the 3-dot menu does (tile view has no dots) */const bt=D.tile&&D.tile.isConnected&&!D.tile.closest("#attViewer")&&D.tile.querySelector(".att-idots");if(bt){window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}return}if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
+    if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){/* v1400: press and hold without moving shows what the 3-dot menu does (tile view has no dots) */const bt=D.tile&&D.tile.isConnected&&D.tile.querySelector(".att-idots");if(bt){window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}return}if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
     const was=a.sec||"";if(was===D.to)return;if(D.to)a.sec=D.to;else delete a.sec;save();render();const nm=D.to?((t.secs||[]).find(x=>x.id===D.to)||{}).name:"No section";toast("Moved to "+(nm||"section"))};
   /* touch screens: follow the finger with touch events on the tile itself (iPad Safari cancels pointer events as soon as it thinks you are scrolling) */
   /* v1406: touch handling lives on the document from page load (iPad Safari ignores listeners added mid-touch), and a touchcancel while holding still = the iPad took over the hold, so show the menu */
@@ -4610,7 +4610,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   document.addEventListener("pointerup",e=>{if(window.__attHoldUp&&e.pointerType!=="touch"){window.__attHoldUp=false;window.__attNoClick=Date.now()}},true);
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopImmediatePropagation();window.__attNoClick=0}},true);
-  document.addEventListener("contextmenu",e=>{if(d||pend){e.preventDefault();const X=d||pend;openMenu(X);window.__attNoClick=Date.now();return}const tl=e.target.closest&&e.target.closest(".att-strip .att-t");const bt=tl&&tl.querySelector(".att-idots");if(bt&&!e.target.closest("#attViewer")){e.preventDefault();window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}},true);
+  document.addEventListener("contextmenu",e=>{if(d||pend){e.preventDefault();const X=d||pend;openMenu(X);window.__attNoClick=Date.now();return}const tl=e.target.closest&&e.target.closest(".att-strip .att-t");const bt=tl&&tl.querySelector(".att-idots");if(bt){e.preventDefault();window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}},true);
   document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip")){e.preventDefault();if(d||pend){openMenu(d||pend);window.__attNoClick=Date.now()}}},true);
   document.addEventListener("selectstart",e=>{if((d||pend)&&e.target.closest)e.preventDefault()},true)})();
 
@@ -4618,7 +4618,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
 (()=>{let w=null,x0=0,y0=0,tile=null;const stop=()=>{clearTimeout(w);w=null};
   const start=e=>{if(w||window.attCmb||(e.touches&&e.touches.length!==1)||(e.type==="pointerdown"&&(e.button>0||e.pointerType==="touch")))return;
     const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b)return;const q=e.touches?e.touches[0]:e;if(!q)return;
-    tile=b.closest(".att-t");if(!tile||tile.closest("#attViewer")||tile.classList.contains("cmb-no"))return;x0=q.clientX;y0=q.clientY;
+    tile=b.closest(".att-t");if(!tile||tile.classList.contains("cmb-no"))return;x0=q.clientX;y0=q.clientY;
     w=setTimeout(()=>{w=null;if(document.querySelector("body>.fmenu")||!tile||!tile.isConnected)return;const bt=tile.querySelector(".att-idots");if(!bt)return;
       document.querySelectorAll(".att-t-ghost").forEach(g=>g.remove());document.body.classList.remove("att-dragging");tile.classList.remove("dragging");
       window.__attNoClick=0;bt.click();window.__attNoClick=Date.now();try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},750)};
@@ -6791,7 +6791,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1407",APPT="Dec 3, 4:25 AM";   /* APPT: when this update was made */
+const APPV="1408",APPT="Dec 3, 4:30 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
