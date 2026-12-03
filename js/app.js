@@ -4614,6 +4614,18 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip")){e.preventDefault();if(d||pend){openMenu(d||pend);window.__attNoClick=Date.now()}}},true);
   document.addEventListener("selectstart",e=>{if((d||pend)&&e.target.closest)e.preventDefault()},true)})();
 
+/* v1407: safety net for holding a tile. Independent of the drag code above: finger (or mouse) down on a tile and still there after 0.75 s with no menu showing -> show the 3-dot menu */
+(()=>{let w=null,x0=0,y0=0,tile=null;const stop=()=>{clearTimeout(w);w=null};
+  const start=e=>{if(w||window.attCmb||(e.touches&&e.touches.length!==1)||(e.type==="pointerdown"&&(e.button>0||e.pointerType==="touch")))return;
+    const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b)return;const q=e.touches?e.touches[0]:e;if(!q)return;
+    tile=b.closest(".att-t");if(!tile||tile.closest("#attViewer")||tile.classList.contains("cmb-no"))return;x0=q.clientX;y0=q.clientY;
+    w=setTimeout(()=>{w=null;if(document.querySelector("body>.fmenu")||!tile||!tile.isConnected)return;const bt=tile.querySelector(".att-idots");if(!bt)return;
+      document.querySelectorAll(".att-t-ghost").forEach(g=>g.remove());document.body.classList.remove("att-dragging");tile.classList.remove("dragging");
+      window.__attNoClick=0;bt.click();window.__attNoClick=Date.now();try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},750)};
+  const mv=e=>{if(!w)return;const q=e.touches?e.touches[0]:e;if(q&&Math.hypot(q.clientX-x0,q.clientY-y0)>12)stop()};
+  document.addEventListener("touchstart",start,{passive:true,capture:true});document.addEventListener("pointerdown",start,true);
+  document.addEventListener("touchmove",mv,{passive:true,capture:true});document.addEventListener("pointermove",mv,true);
+  document.addEventListener("touchend",stop,true);document.addEventListener("pointerup",stop,true)})();
 /* v1277: the compare button opens a dropdown of this task's saved comparisons. Only "New comparison" opens a window (to pick the 2 videos) */
 let cdSt=null;
 function cdClose(){const m=document.getElementById("cmpDrop");cdSt=null;if(m){m.classList.add("out");setTimeout(()=>m.remove(),160)}}
@@ -6779,7 +6791,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1406",APPT="Dec 3, 4:20 AM";   /* APPT: when this update was made */
+const APPV="1407",APPT="Dec 3, 4:25 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
