@@ -6897,6 +6897,15 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 
 body.att-dragging .att-strip,body.att-dragging .att-strip .att-cols{touch-action:none;overscroll-behavior:none}
 
+/* v1413: the playlist grab bar carries an arrow showing where the playlist goes (right/down to hide it, back to bring it out) */
+#attViewer .attv-grip i{display:flex;align-items:center;justify-content:center;left:0;right:0;top:12px;bottom:12px;width:auto;height:auto;border-radius:8px;background:rgba(48,58,104,.92);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 1px 8px rgba(0,0,0,.5)}
+#attViewer .attv-grip i svg{display:block;transition:transform .15s}
+#attViewer.pl-off .attv-grip i svg{transform:rotate(180deg)}
+#attViewer.lay-below .attv-grip i{left:12px;right:12px;top:0;bottom:0}
+#attViewer.lay-below .attv-grip i svg{transform:rotate(90deg)}
+#attViewer.lay-below.pl-off .attv-grip i svg{transform:rotate(-90deg)}
+#attViewer .attv-grip:hover i,#attViewer .attv-grip:active i{transform:none;background:rgba(70,84,150,.95)}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
