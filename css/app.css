@@ -7123,6 +7123,8 @@ html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#vi
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row{position:relative}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row>.tk-star{position:absolute;right:8px;top:50%;margin-top:-17px;z-index:5}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row>.tk2-main{padding-right:48px!important}
+/* v1455: the selected task is an inset card (8.6px from the right), so pull its star out by the same amount: every star sits 8px from the panel edge */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row.sel.tkin>.tk-star{right:-.6px}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj2-sel{padding-right:46px!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr-t h3.tk-hs{display:flex;align-items:center;gap:8px;margin:0}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr-t h3.tk-hs>.tk-star{width:38px;height:38px;margin-left:-6px}
