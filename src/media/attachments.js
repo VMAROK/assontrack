@@ -168,6 +168,8 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
 
 /* v1390: press and hold a video tile, then drag it up/down across the sections and let go on a section to move it there */
 (()=>{let d=null,pend=null,heldTouch=false;
+  /* v1429: pressing anywhere on the video item (picture, name, date, empty part of the row) can lift it; only the 3 dots / its menu are left alone */
+  const tileBtn=el=>{const tl=el&&el.closest&&el.closest(".att-strip .att-t");if(!tl||el.closest(".att-imore,.tk2-menu,input,textarea"))return null;return tl.querySelector(":scope>.att-open[data-attsel]")};
   const secOf=(x,y)=>{const el=document.elementFromPoint(x,y);if(!el)return null;
     let h=el.closest&&el.closest(".att-sec-h");if(h&&h.closest(".att-strip"))return h;
     const g=el.closest&&el.closest(".att-col,.att-sgrp");if(g&&g.closest(".att-strip"))return g.querySelector(".att-sec-h");
@@ -204,7 +206,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
       if(h&&st.contains(h)){key="h"+(h.dataset.secid||"");if(key!==d.key){if(h.classList.contains("closed")){d.key=key;d.closedTo=h.dataset.secid||"";mark(h);return}act=()=>{const b=bodyOf(h);b?b.prepend(d.tile):h.after(d.tile)}}}
       else{const g=el.closest(".att-col,.att-sgrp");if(g&&st.contains(g)){const b=g.querySelector(".att-col-b,.att-sgrp-r");key="g"+[...st.querySelectorAll(".att-col,.att-sgrp")].indexOf(g);if(b&&key!==d.key&&b.lastElementChild!==d.tile)act=()=>b.appendChild(d.tile)}}}
     if(act){d.key=key;d.closedTo=undefined;flip(act);mark(headOf(d.tile))}};
-  document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b||e.button>0||d)return;
+  document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;const b=tileBtn(e.target);if(!b||e.button>0||d)return;
     if(window.attCmb)return;const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;
     const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t)return;
     pend={tid,aid,tile,st,x:e.clientX,y:e.clientY,id:e.pointerId,tm:setTimeout(begin,280)}},true);
@@ -233,7 +235,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   const flush=()=>{if(window.__attDefer&&!pend&&!d){window.__attDefer=0;try{render()}catch(_){}}};
   {const _r=render;render=function(){if(pend||d){window.__attDefer=1;return}return _r.apply(this,arguments)}}
   setInterval(flush,600);
-  document.addEventListener("touchstart",e=>{heldTouch=false;if(d||e.touches.length!==1||window.attCmb)return;const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b)return;
+  document.addEventListener("touchstart",e=>{heldTouch=false;if(d||e.touches.length!==1||window.attCmb)return;const b=tileBtn(e.target);if(!b)return;
     const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t)return;
     const f=e.touches[0];if(pend)clearTimeout(pend.tm);pend={tid,aid,tile,st,x:f.clientX,y:f.clientY,id:"t",t0:Date.now(),tm:setTimeout(begin,280)};
     const tg=e.target,fw=(fn)=>ev=>{if(!tg.isConnected)fn(ev)},m=fw(onTM),en=fw(onTE),c=fw(onTC),off=()=>{tg.removeEventListener("touchmove",m);tg.removeEventListener("touchend",en);tg.removeEventListener("touchend",off);tg.removeEventListener("touchcancel",c);tg.removeEventListener("touchcancel",off)};
