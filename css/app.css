@@ -7112,6 +7112,20 @@ html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#vi
 .pj-dropline{position:fixed;height:3px;border-radius:2px;background:#ffc03c;box-shadow:0 0 10px rgba(255,190,60,.65);pointer-events:none;z-index:2147483000}
 .pj-dropline::before{content:"";position:absolute;left:-5px;top:-3.5px;width:10px;height:10px;border-radius:50%;background:#ffc03c;box-shadow:0 0 8px rgba(255,190,60,.7)}
 
+/* v1450: stars */
+.tk-star{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.34);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .18s,background .18s}
+.tk-star svg{fill:none;stroke:currentColor;stroke-width:1.8;transition:fill .18s}
+.tk-star:hover{color:rgba(255,205,90,.8);background:rgba(255,190,60,.1)}
+.tk-star.on{color:#ffc03c}
+.tk-star.on svg{fill:currentColor;filter:drop-shadow(0 0 5px rgba(255,190,60,.45))}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row{position:relative}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row>.tk-star{position:absolute;right:8px;top:50%;margin-top:-17px;z-index:5}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row>.tk2-main{padding-right:48px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj2-sel{padding-right:46px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr-t h3.tk-hs{display:flex;align-items:center;gap:8px;margin:0}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr-t h3.tk-hs>.tk-star{width:38px;height:38px;margin-left:-6px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr-t h3.tk-hs>.tk-star svg{width:24px;height:24px}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}

@@ -69,7 +69,7 @@ function tkNotes(t){const N=tnList(t),ro=!!t.doneAt,bb=`<button type="button" cl
 function tk2Tools(t){return `<span class="tk2-tools">${t.doneAt?"":`<button type="button" class="tk2-ic" data-rn="task:${t.id}" aria-label="Rename" title="Rename or move">${I2.pen}</button>`}<button type="button" class="tk2-ic" data-tkdup="${t.id}" aria-label="Duplicate" title="Duplicate">${I2.dup}</button><button type="button" class="tk2-ic del" data-tkdel="${t.id}" aria-label="Delete" title="Delete">${I2.del}</button></span>`}
 function tk2Plan(t){return t.remOnly||t.doneAt?"":`<button type="button" class="tk2-chip${tkPlanned(t)?" on":""}" data-tkwk="${t.id}" aria-pressed="${tkPlanned(t)}">${I2.cal}<span>${tkPlanned(t)?"Planned this week":"Plan this week"}</span></button>`}
 function tk2Done(t){if(t.streak&&!t.streak.settled&&!t.doneAt)return "";/* v1316: a running challenge closes the task itself */return t.doneAt?`<button type="button" class="tk2-btn" data-tkundo="${t.id}">${I2.undo}<span>Undo</span></button>`:`<button type="button" class="tk2-btn done" data-tkdone="${t.id}">${I2.check}Mark done</button>`}
-function tk2Title(p,t,tag){if(isRn("task",t.id)){const PR=prjOrdered(data,p);return rnForm("task",t.id,t.title,PR.length?`<select id="rnP" class="rn-proj" aria-label="Project or sub-project">${["",...PR.map(x=>x.id)].map(id=>`<option value="${id}" ${(t.proj||"")===id?"selected":""}>${id?esc(prjLabel(PR.find(x=>x.id===id))):"No project"}</option>`).join("")}</select>`:"")}return `<${tag}>${esc(t.title)}</${tag}>`}
+function tk2Title(p,t,tag){if(isRn("task",t.id)){const PR=prjOrdered(data,p);return rnForm("task",t.id,t.title,PR.length?`<select id="rnP" class="rn-proj" aria-label="Project or sub-project">${["",...PR.map(x=>x.id)].map(id=>`<option value="${id}" ${(t.proj||"")===id?"selected":""}>${id?esc(prjLabel(PR.find(x=>x.id===id))):"No project"}</option>`).join("")}</select>`:"")}return tag==="h3"?`<h3 class="tk-hs">${starBtn("t",t.id)}<span>${esc(t.title)}</span></h3>`:`<${tag}>${esc(t.title)}</${tag}>`}
 
 /* text-only task: everything opens inline, right under its row */
 function tk2Inline(p,t){return `<div class="tk2-in">
@@ -95,7 +95,7 @@ function tk2Row(p,t){const b=tkBucket(t),m=tkMedia(t),sd=m||!document.documentEl
   return `<div class="tk2-row b-${b}${open?" open":""}${sel?" sel":""}">
     <button type="button" class="tk2-main" data-tk2="${t.id}" aria-expanded="${m?sel:open}" aria-label="${esc(t.title)}">
       <span class="tk2-ic">${b==="rem"?ic:tkRing(t,b)}</span><span class="tk2-tx">${isRn("task",t.id)?"":`<b>${esc(t.title)}</b>`}${parts.length||t.remOnly?`<small>${t.remOnly?"Reminder only":""}${parts.length&&t.remOnly?" · ":""}${esc(parts.join(" › "))}</small>`:""}</span>
-      <span class="tk2-meta">${tags}${due}</span><span class="tk2-go">${m?I2.chev:open?I2.down:I2.chev}</span></button>
+      <span class="tk2-meta">${tags}${due}</span><span class="tk2-go">${m?I2.chev:open?I2.down:I2.chev}</span></button>${starBtn("t",t.id)}
     ${isRn("task",t.id)?`<div class="tk2-rn">${tk2Title(p,t,"b")}</div>`:""}${open?tk2Inline(p,t):""}</div>`}
 
 function tk2Week(p){const w=wkStats(p);
