@@ -14,26 +14,41 @@
     if(!did){const top=Math.max(0,(document.querySelector(".topbar")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom),bot=innerHeight-((document.documentElement.classList.contains("phone")&&document.querySelector("aside"))?document.querySelector("aside").getBoundingClientRect().height:0);let v=0;if(y<top+E)v=-(top+E-y);else if(y>bot-E)v=y-(bot-E);if(v){const sp=Math.sign(v)*Math.min(24,2+Math.abs(v)*.35),pv=pageScroller();if(pv)pv.scrollTop+=sp;else window.scrollBy(0,sp);did=true}}
     if(did)move(x,y,true);st.raf=requestAnimationFrame(edgeTick)}
   function move(x,y,fromTick){if(!st||!st.on)return;st.lx=x;st.ly=y;if(!fromTick&&!st.raf)st.raf=requestAnimationFrame(edgeTick);if(Math.hypot(x-st.x0,y-st.y0)>10){st.moved=true;if(st.ghost)st.ghost.style.visibility=""}st.ghost.style.left=(x-st.dx)+"px";st.ghost.style.top=(y-st.dy)+"px";const r=tgtAt(x,y);let v=null,dr=null;
-    if(st.kind==="prj"&&r&&r.matches(".tkw .pjrow")){dr=zone(r,y);if(dr&&dr.mode==="nest"){if(ok(r))v=r;else dr=null}}else v=ok(r)?r:null;
+    if(st.kind==="prj"){const g=gapAt(x,y);if(g){v=g.nest||null;dr=g.drop||null}else v=ok(r)?r:null}else v=ok(r)?r:null;
     if(st.over!==v){st.over&&st.over.classList.remove("pj-drop-on");v&&v.classList.add("pj-drop-on");st.over=v}
-    st.drop=dr&&dr.mode!=="nest"?dr:null;showLine(st.drop)}
-  /* v1448: reorder like cloud storage: near the top / bottom edge of a folder row a gold line shows where it will land; the middle of the row still means "put it inside" */
-  function zone(r,y){const A=prjById(st.id),B=prjById(tidOf(r));if(!A||!B||B.id===A.id||treeIds(A).includes(B.id))return null;
-    const b=r.getBoundingClientRect(),f=(y-b.top)/b.height;
-    if(f<.3)return{mode:"before",B,row:r};
-    if(f>.7){const open=!!r.querySelector('.pj2-fold[aria-expanded="true"]')&&kidsOf(B).length>0;return{mode:open?"first":"after",B,row:r}}
-    return{mode:"nest",B,row:r}}
+    st.drop=dr;showLine(dr)}
+  /* v1449: reorder like the pro tree lists (Atlassian drag-and-drop, dnd-kit tree): the gold line sits in the GAP between two folder rows nearest the finger, never inside a row;
+     sliding the finger sideways picks the level (one indent step each), limited to "inside the row above" at the deepest and "level of the row below" at the shallowest.
+     Holding over the MIDDLE of a folder row still means "put it inside" (that row lights up). */
+  const rowDepth=r=>{const q=prjById(r.dataset.pjid);return q?prjDepth(q):0};
+  const ringL=r=>{const b=r.querySelector(".pjr-ringbtn");return b?b.getBoundingClientRect().left:r.getBoundingClientRect().left+10};
+  function gapAt(x,y){
+    const list=document.querySelector(".tkw .g-pjs");if(!list)return null;const lr=list.getBoundingClientRect();
+    if(x<lr.left-12||x>lr.right+12||y<lr.top-14||y>lr.bottom+14)return null;
+    const A=prjById(st.id);if(!A)return null;const mine=new Set(treeIds(A));
+    const all=[...list.querySelectorAll(".pjrow")];if(!all.length)return null;
+    /* the middle of a folder row (not the one being dragged, nor anything inside it) = put it inside */
+    for(const r of all){if(mine.has(r.dataset.pjid))continue;const b=r.getBoundingClientRect();if(y>=b.top&&y<=b.bottom){const f=(y-b.top)/b.height;if(f>.3&&f<.7&&ok(r))return{nest:r}}}
+    /* gaps: just above every row, plus the end of the list */
+    const gaps=all.map((r,j)=>({y:r.getBoundingClientRect().top,j}));const last=list.lastElementChild;gaps.push({y:last?last.getBoundingClientRect().bottom:lr.bottom,j:all.length});
+    let best=gaps[0];for(const g of gaps)if(Math.abs(g.y-y)<Math.abs(best.y-y))best=g;
+    let prev=null,next=null;for(let a=best.j-1;a>=0;a--)if(!mine.has(all[a].dataset.pjid)){prev=all[a];break}
+    for(let a=best.j;a<all.length;a++)if(!mine.has(all[a].dataset.pjid)){next=all[a];break}
+    const P=prev?prjById(prev.dataset.pjid):null,N=next?prjById(next.dataset.pjid):null;
+    const minD=N?prjDepth(N):0,maxD=P?prjDepth(P)+1:0;
+    const r0=all.find(r=>rowDepth(r)===0)||all[0],r1=all.find(r=>rowDepth(r)===1);
+    const step=r0&&r1?Math.max(24,ringL(r1)-ringL(r0)):44,base=r0?ringL(r0)-rowDepth(r0)*step:lr.left+10;
+    let lvl=prjDepth(A)+Math.round((x-st.x0)/step);lvl=Math.max(minD,Math.min(maxD,lvl));
+    let par=null,afterId=null;
+    if(P){const ch=prjChain(P);if(lvl>=ch.length){par=P;afterId=null}else{par=lvl>0?ch[lvl-1]:null;afterId=ch[lvl].id}}
+    return{drop:{par:par?par.id:null,afterId,y:best.y,left:base+lvl*step-4,right:lr.right}}}
   let line=null;
   function showLine(d){if(!d){if(line){line.remove();line=null}return}
-    const b=d.row.getBoundingClientRect(),rb=d.row.querySelector(".pjr-ringbtn"),l0=(rb?rb.getBoundingClientRect().left:b.left+10);let left=l0-4;
-    if(d.mode==="first"){const k=[...document.querySelectorAll(".tkw .pjrow")].find(q=>(q.dataset.pp||"").trim().split(/\s+/).pop()===d.B.id),kr=k&&k.querySelector(".pjr-ringbtn");left=(kr?kr.getBoundingClientRect().left:l0+44)-4}
     if(!line){line=document.createElement("div");line.className="pj-dropline";document.body.appendChild(line)}
-    const y=d.mode==="before"?b.top:b.bottom;line.style.left=left+"px";line.style.top=(y-1.5)+"px";line.style.width=Math.max(40,b.right-left-8)+"px"}
-  function reorder(id,d){const A=prjById(id),B=d.B;if(!A||!B)return;
-    const par=d.mode==="first"?B:(B.parent?prjById(B.parent):null);
-    const grp=q=>q.pid===A.pid&&q.id!==A.id&&(par?q.parent===par.id:(!q.parent||!prjById(q.parent)));
-    const sib=(data.projects||[]).filter(grp).sort((a,b)=>ordOf(a)-ordOf(b));
-    let i=d.mode==="first"?0:sib.findIndex(q=>q.id===B.id)+(d.mode==="after"?1:0);if(i<0)i=sib.length;
+    line.style.left=d.left+"px";line.style.top=(d.y-1.5)+"px";line.style.width=Math.max(40,d.right-d.left-8)+"px"}
+  function reorder(id,d){const A=prjById(id);if(!A)return;const par=d.par?prjById(d.par):null;if(par&&treeIds(A).includes(par.id))return;
+    const sib=(data.projects||[]).filter(q=>q.pid===A.pid&&q.id!==A.id&&(par?q.parent===par.id:(!q.parent||!prjById(q.parent)))).sort((a,b)=>ordOf(a)-ordOf(b));
+    let i=d.afterId?sib.findIndex(q=>q.id===d.afterId)+1:0;if(i<0)i=sib.length;
     sib.splice(i,0,A);A.parent=par?par.id:null;if(par)A.pid=par.pid;sib.forEach((q,n)=>{q.order=n});
     if(par)try{pjFold.delete(par.id)}catch(_){}
     try{save()}catch(_){}render()}

@@ -53,17 +53,17 @@ window.addEventListener("click",e=>{if(window.__pjSwipeOpen){return}const b=e.ta
     else if(ok&&!v){if(confirm("Delete \""+x.title+"\"? Its tasks and sub-folders move up one level.")){const d=document.createElement("button");d.dataset.delprj=id;d.dataset.armed="1";d.style.display="none";(document.getElementById("view")||document.body).appendChild(d);d.click();d.remove();return}}
     render()};
   inp.addEventListener("keydown",k=>{if(k.key==="Enter"){k.preventDefault();fin(true)}else if(k.key==="Escape"){fin(false)}});inp.addEventListener("blur",()=>fin(true))},true);
-/* folder + menu: New task / New sub-folder / Rename / Delete */
+/* folder + menu: New task / New sub-project / Rename / Delete */
 (function(){let m=null;const close=()=>{if(m){const o=m;m=null;o.classList.add("out");setTimeout(()=>o.remove(),160)}};
   const fire=(attr,id)=>{const b=document.createElement("button");b.setAttribute(attr,id);b.style.display="none";(document.getElementById("view")||document.body).appendChild(b);b.click();b.remove()};
   document.addEventListener("click",e=>{const it=m&&e.target.closest&&e.target.closest(".pjm-i");if(it){e.preventDefault();e.stopPropagation();const id=m&&m.dataset.id,k=it.dataset.k,x=id&&prjById(id);close();if(!x)return;
       if(k==="task"){fire("data-prjadd",id)}
-      else if(k==="sub"){const n=(prompt("New sub-folder in "+x.title)||"").trim();if(!n)return;data.projects.push({id:uid(),pid:x.pid,parent:x.id,title:n,due:"",status:"todo",created:Date.now()});pjFold.delete(x.id);try{save()}catch(_){}render()}
+      else if(k==="sub"){const n=(prompt("New sub-project in "+x.title)||"").trim();if(!n)return;data.projects.push({id:uid(),pid:x.pid,parent:x.id,title:n,due:"",status:"todo",created:Date.now()});pjFold.delete(x.id);try{save()}catch(_){}render()}
       else if(k==="ren"){const n=(prompt("Rename folder",x.title)||"").trim();if(!n||n===x.title)return;x.title=n;try{save()}catch(_){}render()}
       else if(k==="del"){if(!confirm("Delete \""+x.title+"\"? Its tasks and sub-folders move up one level."))return;const b=document.createElement("button");b.dataset.delprj=id;b.dataset.armed="1";b.style.display="none";(document.getElementById("view")||document.body).appendChild(b);b.click();b.remove()}
       return}
     const b=e.target.closest&&e.target.closest(".tkw [data-pjmenu]");if(!b){if(m&&!e.target.closest(".pjm"))close();return}
     e.preventDefault();e.stopPropagation();const id=b.dataset.pjmenu;if(m&&m.dataset.id===id){close();return}close();
-    m=document.createElement("div");m.className="pjm";m.dataset.id=id;m.innerHTML=`<button class="pjm-i" data-k="task">New task</button><button class="pjm-i" data-k="sub">New sub-folder</button><button class="pjm-i" data-k="ren">Rename</button><button class="pjm-i del" data-k="del">Delete</button>`;document.body.appendChild(m);
+    m=document.createElement("div");m.className="pjm";m.dataset.id=id;m.innerHTML=`<button class="pjm-i" data-k="task">New task</button><button class="pjm-i" data-k="sub">New sub-project</button><button class="pjm-i" data-k="ren">Rename</button><button class="pjm-i del" data-k="del">Delete</button>`;document.body.appendChild(m);
     const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+"px";m.style.top=(r.bottom+6+h>innerHeight?r.top-h-6:r.bottom+6)+"px"},true);
   addEventListener("scroll",close,true);addEventListener("resize",close)})();
