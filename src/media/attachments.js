@@ -419,7 +419,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
     if(!body||!list){flip(c);return}
     const clear=()=>{body.style.removeProperty("grid-template-columns");body.style.removeProperty("column-gap");["transform","clipPath","opacity","width","minWidth","justifySelf","overflow","willChange"].forEach(k=>list.style[k]="")};
     clear();if(c===body.closest(".tkw").classList.contains("pj-closed"))return;
-    flip(false);const W=list.getBoundingClientRect().width,cols=getComputedStyle(body).gridTemplateColumns.trim().split(/\s+/).length;
+    flip(false);const W=list.offsetWidth/* layout px: getBoundingClientRect is scaled by the page zoom on narrower iPads, which made the list a different width mid-slide than at rest */,cols=getComputedStyle(body).gridTemplateColumns.trim().split(/\s+/).length;
     if(W<40||cols<2){flip(c);return}
     const gap=parseFloat(getComputedStyle(body).columnGap)||0,D=480,t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     list.style.width=W+"px";list.style.minWidth=W+"px";list.style.justifySelf="start";list.style.overflow="hidden";list.style.willChange="transform,opacity";
