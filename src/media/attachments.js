@@ -173,17 +173,11 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     const g=el.closest&&el.closest(".att-col,.att-sgrp");if(g&&g.closest(".att-strip"))return g.querySelector(".att-sec-h");
     let tl=el.closest&&el.closest(".att-strip>.att-t");if(tl){let n=tl;while((n=n.previousElementSibling)){if(n.matches&&n.matches(".att-sec-h"))return n}}return null};
   const clear=()=>document.querySelectorAll(".sec-drop").forEach(e=>e.classList.remove("sec-drop"));
-  /* v1406: one place that shows the 3-dot menu for a held tile (timer, iPad touchcancel, contextmenu and iPad native drag all end up here) */
-  const openMenu=D=>{const bt=D&&D.tile&&D.tile.isConnected&&D.tile.querySelector(".att-idots");if(!bt)return false;
-    if(d){const X=d;d=null;clearTimeout(X.mt);cancelAnimationFrame(X.t);X.gh.remove();X.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear()}
-    if(pend){clearTimeout(pend.tm);pend=null}
-    heldTouch=D.id==="t";try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}window.__attNoClick=0;bt.click();window.__attHoldUp=D.id!=="t";return true};
   const begin=()=>{if(!pend)return;const P=pend;pend=null;const tile=P.tile,r=tile.getBoundingClientRect(),gh=tile.cloneNode(true);gh.classList.add("att-t-ghost");gh.classList.remove("on");
     Object.assign(gh.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:"auto"});document.body.appendChild(gh);tile.classList.add("dragging");document.body.classList.add("att-dragging");
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
     d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null,mt:null};
-    /* v1404: keep holding without moving and the menu (same as the 3 dots) opens by itself, no need to let go */
-    d.mt=setTimeout(()=>{if(!d||d.id!==P.id)return;if(Math.hypot(d.px-d.x0,d.py-d.y0)>=16)return;openMenu(d)},600);
+    /* v1426: holding a video only lifts it for dragging. No dropdown opens from holding (the 3 dots still open it when tapped). */
     const tick=()=>{if(!d)return;const sr=d.sc.getBoundingClientRect(),y=d.py,Z=34,moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16,now=performance.now();
       /* only scroll once the finger has really travelled and then lingers in the edge band, slowly, so it can never fling the video to the far end by itself */
       const zone=!moved?0:y<sr.top+Z?-1:y>sr.bottom-Z?1:0;if(zone!==d.zone){d.zone=zone;d.zt=now}
@@ -198,7 +192,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
     if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
-    if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){/* v1400: press and hold without moving shows what the 3-dot menu does (tile view has no dots) */const bt=D.tile&&D.tile.isConnected&&D.tile.querySelector(".att-idots");if(bt){window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}return}if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
+    if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16)return;if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
     const was=a.sec||"";if(was===D.to)return;if(D.to)a.sec=D.to;else delete a.sec;save();render();const nm=D.to?((t.secs||[]).find(x=>x.id===D.to)||{}).name:"No section";toast("Moved to "+(nm||"section"))};
   /* touch screens: follow the finger with touch events on the tile itself (iPad Safari cancels pointer events as soon as it thinks you are scrolling) */
   /* v1406: touch handling lives on the document from page load (iPad Safari ignores listeners added mid-touch), and a touchcancel while holding still = the iPad took over the hold, so show the menu.
@@ -207,11 +201,10 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     if(pend&&pend.id==="t"){if(Math.abs(q.clientX-pend.x)>12||Math.abs(q.clientY-pend.y)>12){clearTimeout(pend.tm);pend=null}return}
     if(d&&d.id==="t"){e.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`}};
   const onTE=ev=>{if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}
-    if(heldTouch){heldTouch=false;ev.preventDefault();window.__attHoldUp=false;return}
     if(d&&d.id==="t"){ev.preventDefault();end({pointerId:"t",type:"touchend"})}};
   const onTC=ev=>{heldTouch=false;
-    if(d&&d.id==="t"){if(Math.hypot(d.px-d.x0,d.py-d.y0)<16)openMenu(d);else end({pointerId:"t",type:"pointercancel"});return}
-    if(pend&&pend.id==="t"){const P=pend;clearTimeout(P.tm);pend=null;if(Date.now()-(P.t0||0)>150)openMenu(P)}};
+    if(d&&d.id==="t"){end({pointerId:"t",type:"pointercancel"});return}
+    if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}};
   const flush=()=>{if(window.__attDefer&&!pend&&!d){window.__attDefer=0;try{render()}catch(_){}}};
   {const _r=render;render=function(){if(pend||d){window.__attDefer=1;return}return _r.apply(this,arguments)}}
   setInterval(flush,600);
@@ -226,22 +219,9 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   document.addEventListener("pointerup",e=>{if(window.__attHoldUp&&e.pointerType!=="touch"){window.__attHoldUp=false;window.__attNoClick=Date.now()}},true);
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopImmediatePropagation();window.__attNoClick=0}},true);
-  document.addEventListener("contextmenu",e=>{if(d||pend){e.preventDefault();const X=d||pend;openMenu(X);window.__attNoClick=Date.now();return}const tl=e.target.closest&&e.target.closest(".att-strip .att-t");const bt=tl&&tl.querySelector(".att-idots");if(bt){e.preventDefault();window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}},true);
-  document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip")){e.preventDefault();if(d||pend){openMenu(d||pend);window.__attNoClick=Date.now()}}},true);
+  document.addEventListener("contextmenu",e=>{if(d||pend||(e.target.closest&&e.target.closest(".att-strip .att-t"))){e.preventDefault()}},true);
+  document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip"))e.preventDefault()},true);
   document.addEventListener("selectstart",e=>{if((d||pend)&&e.target.closest)e.preventDefault()},true)})();
-
-/* v1407: safety net for holding a tile. Independent of the drag code above: finger (or mouse) down on a tile and still there after 0.75 s with no menu showing -> show the 3-dot menu */
-(()=>{let w=null,x0=0,y0=0,tile=null;const stop=()=>{clearTimeout(w);w=null};
-  const start=e=>{if(w||window.attCmb||(e.touches&&e.touches.length!==1)||(e.type==="pointerdown"&&(e.button>0||e.pointerType==="touch")))return;
-    const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b)return;const q=e.touches?e.touches[0]:e;if(!q)return;
-    tile=b.closest(".att-t");if(!tile||tile.classList.contains("cmb-no"))return;x0=q.clientX;y0=q.clientY;
-    w=setTimeout(()=>{w=null;if(document.querySelector("body>.fmenu")||!tile||!tile.isConnected)return;const bt=tile.querySelector(".att-idots");if(!bt)return;
-      document.querySelectorAll(".att-t-ghost").forEach(g=>g.remove());document.body.classList.remove("att-dragging");tile.classList.remove("dragging");
-      window.__attNoClick=0;bt.click();window.__attNoClick=Date.now();try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},1000)};
-  const mv=e=>{if(!w)return;const q=e.touches?e.touches[0]:e;if(q&&Math.hypot(q.clientX-x0,q.clientY-y0)>12)stop()};
-  document.addEventListener("touchstart",start,{passive:true,capture:true});document.addEventListener("pointerdown",start,true);
-  document.addEventListener("touchmove",mv,{passive:true,capture:true});document.addEventListener("pointermove",mv,true);
-  document.addEventListener("touchend",stop,true);document.addEventListener("pointerup",stop,true)})();
 
 /* v1416: one "View" button in the Media tab header; the tile / panel-location / scroll-sideways buttons it replaces stay in the DOM (hidden) and the menu items press them.
    v1420: the menu now SURVIVES a redraw of the page (it used to close on every render, which made it blink shut), and finds the live button again when an item is chosen */

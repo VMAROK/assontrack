@@ -4773,7 +4773,7 @@ html.phone body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel .hfi
 html.phone body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel .hfit-steps .hf-tr{display:block;flex-basis:100%;padding-left:28px;font-size:11px;font-weight:500;line-height:1.3;color:var(--muted);text-shadow:none;margin-top:-2px}
 html.phone body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel .hfit-steps{gap:16px!important}
 html.phone body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel .holo{height:220px!important}
-html.phone body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel .hfit{margin-top:16px!important}
+html.phone body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel .hfit{margin-top:19.2px!important}
 html.phone body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel{grid-template-areas:"ph ph ph" "fig sep st" "fig sep st"!important}
 html.phone body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel .hfit{align-self:center!important;height:auto!important}
 html.phone body #view#view#view#view#view[data-tab="fuel"] .panel.holopanel .hfit-steps{height:auto!important;align-self:start}
@@ -6957,12 +6957,12 @@ html body .att-stage .att-dots,html body #attViewer .att-stage .att-dots{display
 
 /* v1423: project tree like the picture: fold arrow on the left of every folder, thin branch lines from parent to children (rings untouched) */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style]{position:relative!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style]::before{content:""!important;display:block!important;position:absolute!important;top:0!important;bottom:0!important;height:auto!important;margin:0!important;left:calc((var(--dep,0) - 1) * 21.6px + 20.5px)!important;width:1px!important;background:rgba(255,255,255,.18)!important;border:0!important;transform:none!important;pointer-events:none}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style]::after{content:""!important;display:block!important;position:absolute!important;top:50%!important;margin:0!important;left:calc((var(--dep,0) - 1) * 21.6px + 20.5px)!important;width:13px!important;height:1px!important;background:rgba(255,255,255,.18)!important;pointer-events:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style]::before{content:""!important;display:block!important;position:absolute!important;top:0!important;bottom:0!important;height:auto!important;margin:0!important;left:calc(31px + (var(--dep,0) - 1) * 16.3px)!important;width:1px!important;background:rgba(255,255,255,.18)!important;border:0!important;transform:none!important;pointer-events:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style]::after{content:""!important;display:block!important;position:absolute!important;top:50%!important;margin:0!important;left:calc(31px + (var(--dep,0) - 1) * 16.3px)!important;width:16.3px!important;height:1px!important;background:rgba(255,255,255,.18)!important;pointer-events:none}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style*="--dep:0"]::before,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style*="--dep:0"]::after{display:none!important}
 
 /* v1424: sizes like the picture: bigger pictures + names + fold arrows, selected task as a blue pill */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow{min-height:52.5px!important;padding-top:1px!important;padding-bottom:1px!important;padding-left:calc(8.5px + var(--dep,0) * 21.6px)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow{min-height:52.5px!important;padding-top:1px!important;padding-bottom:1px!important;padding-left:calc(8.5px + min(var(--dep,0),1) * 21.6px + max(var(--dep,0) - 1,0) * 16.8px)!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring>svg{width:37px!important;height:37px!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-in,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-in>img.pjr-img{width:27px!important;height:27px!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-in>svg{width:15px!important;height:15px!important}
@@ -6974,6 +6974,28 @@ html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#v
 
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin .tk2-tx b{font-size:16.6px!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin .tk2-ic>svg.tk2-ring{width:30px!important;height:30px!important}
+
+/* v1426: exact alignment with the picture */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow.lastk[style]::before,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin.lastk[style]::before{bottom:50%!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin[style]::before{content:""!important;display:block!important;position:absolute!important;top:0!important;bottom:0!important;height:auto!important;margin:0!important;left:calc(31px + (var(--dep,0) - 1) * 16.3px)!important;width:1px!important;background:rgba(255,255,255,.18)!important;border:0!important;transform:none!important;pointer-events:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin[style]::after{content:""!important;display:block!important;position:absolute!important;top:50%!important;margin:0!important;left:calc(31px + (var(--dep,0) - 1) * 16.3px)!important;width:16.3px!important;height:1px!important;background:rgba(255,255,255,.18)!important;pointer-events:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style*="--dep:0"]:not(:first-child){margin-top:19.2px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin{display:flex!important;align-items:center!important;min-height:49px!important;padding-right:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin>button.tk2-main[data-tk2][aria-label]{flex:1 1 auto!important;width:auto!important;max-width:none!important;height:auto!important;min-width:0;display:flex!important;align-items:center!important;gap:10px!important;padding-right:22px!important;padding-left:4px!important;margin:0!important;align-self:stretch!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin>.tk2-main .tk2-tx{flex:1;min-width:0}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.sel.tkin{min-height:52px!important;padding-left:5px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.sel.tkin .tk2-ic>svg.tk2-ring{width:36px!important;height:36px!important}
+
+/* v1426b: finer alignment from the overlay */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow.hk[style*="--dep:1"]{padding-left:calc(8.5px + 21.6px + 4.3px)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin:not(.sel){padding-left:calc(30px + var(--dep,0) * 19.5px)!important;margin-bottom:3.8px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin:not(.sel)>button.tk2-main[data-tk2][aria-label]{gap:5.7px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.sel.tkin{min-height:54px!important;padding-left:7px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.sel.tkin>button.tk2-main[data-tk2][aria-label]{gap:17.6px!important}
+
+/* v1426: holding a video tile must only lift it for dragging: no iPad callout / text selection / native image drag taking the touch over */
+.att-strip .att-t,.att-strip .att-t *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important}
+body.att-dragging{overscroll-behavior:none}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
