@@ -168,10 +168,11 @@ function tkCk(t){const C=(t.checks||[]).filter(x=>x&&x.id);return {n:C.length,d:
 function tkChal(t){if(!t||t.doneAt)return null;const S=tkStreak(t);return S&&!S.over&&!(t.streak&&t.streak.settled)?S:null}
 function tkChalF(S){return Math.max(0,Math.min(1,(S.endOnly?S.idx:S.got)/Math.max(1,S.days)))}
 /* folders above a running challenge: a plain solid purple ring filled to the AVERAGE challenge progress inside (only the task itself is dashed) */
-function tkChalAvgRing(f,cx,cy,r,w){const C=2*Math.PI*r;return `<g class="chal-ring chal-avg"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(167,139,250,.28)" stroke-width="${w}"/>${f>0?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#a78bfa" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`:""}</g>`}
+function tkArc(cx,cy,r,f,col,w){/* a PATH, not a circle: the folder ring's CSS forces every <circle> to the green ring's radius */const P=Math.PI/180;if(f>=.999){return `<path d="M${cx} ${cy-r}A${r} ${r} 0 1 1 ${cx} ${cy+r}A${r} ${r} 0 1 1 ${cx} ${cy-r}" fill="none" stroke="${col}" stroke-width="${w}"/>`}const a=-90+f*360,x=(cx+r*Math.cos(a*P)).toFixed(2),y=(cy+r*Math.sin(a*P)).toFixed(2);return `<path d="M${cx} ${cy-r}A${r} ${r} 0 ${f>.5?1:0} 1 ${x} ${y}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`}
+function tkChalAvgRing(f,cx,cy,r,w){return `<g class="chal-ring chal-avg">${tkArc(cx,cy,r,1,"rgba(167,139,250,.28)",w)}${f>0?tkArc(cx,cy,r,f,"#a78bfa",w):""}</g>`}
 function tkChalRing(S,cx,cy,r,w){const col="#a78bfa",dim="rgba(167,139,250,.3)";
   const n=S?Math.max(1,S.days):7,lit=S?Math.max(0,Math.min(n,S.endOnly?S.idx:S.got)):0,mk=!S,P=Math.PI/180,pt=(a)=>[(cx+r*Math.cos(a*P)).toFixed(2),(cy+r*Math.sin(a*P)).toFixed(2)];
-  if(n>14){const C=2*Math.PI*r,f=lit/n;return `<g class="chal-ring"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${dim}" stroke-width="${w}"/>${f>0?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`:""}</g>`}
+  if(n>14){return `<g class="chal-ring">${tkArc(cx,cy,r,1,dim,w)}${lit>0?tkArc(cx,cy,r,lit/n,col,w):""}</g>`}
   const per=360/n,gap=Math.min(26,per*.34);let o="";
   for(let i=0;i<n;i++){const a0=-90+i*per+gap/2,a1=-90+(i+1)*per-gap/2,A=pt(a0),B=pt(a1);o+=`<path d="M${A[0]} ${A[1]}A${r} ${r} 0 0 1 ${B[0]} ${B[1]}" fill="none" stroke="${mk?"rgba(167,139,250,.75)":i<lit?col:dim}" stroke-width="${w}" stroke-linecap="round"/>`}
   return `<g class="chal-ring">${o}</g>`}
