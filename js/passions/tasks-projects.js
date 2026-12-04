@@ -195,7 +195,7 @@ function tkChecks(t){const C=(t.checks||[]).filter(x=>x&&x.id),{n,d}=tkCk(t),DOT
   document.addEventListener("focusout",e=>{const r=e.target.closest&&e.target.closest("[data-tcren]");if(!r)return;const {x}=K(r.dataset.tcren);if(x){const v=r.value.trim();if(v&&v!==x.text){x.text=v;save()}}if(window.tcRen===r.dataset.tcren){window.tcRen=null;setTimeout(render,0)}});
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tcchk],[data-tcedit],[data-tcdel]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
     const k=b.dataset.tcchk||b.dataset.tcedit||b.dataset.tcdel,{t,x}=K(k);if(!x)return;
-    if(b.dataset.tcchk){x.done=!x.done;save();render();return}
+    if(b.dataset.tcchk){x.done=!x.done;x.at=x.done?Date.now():null/* when it was ticked (for deadlines) */;save();render();return}
     if(b.dataset.tcedit){window.tcRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-tcren="${k}"]`);if(i){i.focus();i.select()}},40);return}
     if(b.dataset.tcdel){t.checks=(t.checks||[]).filter(q=>q.id!==x.id);save();render()}},true)})();
 
@@ -240,7 +240,14 @@ function tkStreak(t){const s=t&&t.streak;if(!s||!s.days||!s.start)return null;
     frac:endOnly?(s.ck==="end"&&ckn.n?ckn.d/ckn.n:tm&&tm.mins?Math.min(1,tmTot/tm.mins):0):got/s.days}}
 /* v1432: how far along a task is, 0..1. Done = 1. Not done: its checklist (items checked ÷ items) and its challenge (challenge progress)
    are equal parts of the task, the same halves its donut shows. A task with neither counts 0 until it's marked done. Reminder-only items don't count. */
-function tkProg(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t),c=tkCk(t);if(SK)P.push(Math.max(0,Math.min(1,SK.frac||0)));if(c.n&&!(SK&&SK.endOnly))P.push(c.d/c.n);return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
+/* TEST (not on for anyone unless they open ?test=chal): challenge misses cost half a day, checklist items ticked after the deadline count half, and an "On pace" badge */
+const CHAL2=(()=>{try{const q=new URLSearchParams(location.search).get("test");if(q==="chal")localStorage.setItem("aot-chal2","1");if(q==="off")localStorage.removeItem("aot-chal2");return localStorage.getItem("aot-chal2")==="1"}catch(_){return false}})();
+function tkChalScore(S){if(!S)return 0;if(S.endOnly)return Math.max(0,Math.min(1,S.frac||0));const tod=today(),miss=S.cells.filter(c=>c.d<tod&&c.st!=="got").length;return Math.max(0,(S.got-.5*miss)/S.days)}
+function tkChalPace(S){if(!S||S.endOnly)return null;const tod=today(),el=S.cells.filter(c=>c.d<tod||(c.d===tod&&c.st==="got")).length;return el?S.got/el:null}
+function tkCkScore(t){const C=(t.checks||[]).filter(x=>x&&x.id);if(!C.length)return null;const due=t.due&&Date.now()>t.due?t.due:0;return C.reduce((a,x)=>a+(!x.done?0:!due||!x.at||x.at<=due?1:.5),0)/C.length}
+function tkProg(t){if(CHAL2){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t),c=tkCkScore(t);if(SK)P.push(tkChalScore(SK));if(c!=null&&!(SK&&(SK.endOnly||SK.ck==="day")))P.push(c)/* a daily checklist already decides each challenge day — not counted twice */;return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
+  return tkProg0(t)}
+function tkProg0(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t),c=tkCk(t);if(SK)P.push(Math.max(0,Math.min(1,SK.frac||0)));if(c.n&&!(SK&&SK.endOnly))P.push(c.d/c.n);return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
 /* a folder (with its sub-folders) or a whole passion: the average of every task inside, so tasks roll up into projects and projects into the passion */
 function tkProgOf(ts){const L=(ts||[]).filter(t=>t&&!t.remOnly);return {n:L.length,dn:L.reduce((a,t)=>a+tkProg(t),0),pc:L.length?L.reduce((a,t)=>a+tkProg(t),0)/L.length:null}}
 function passProg(p){return tkProgOf(p&&p.tasks)}
@@ -330,7 +337,7 @@ function tkStreakHtml(t,part){const S=tkStreak(t),open=window.tsOpen===t.id;
     lines=[];if(S.tm)lines.push(`<span data-dvt="${t.id}">${tkTmText(t,S)}</span>`);if(S.ck==="end")lines.push(`Checklist ${S.ckn.d}/${S.ckn.n} · by day ${S.days}`);
   const DOTS=(S.endOnly?"":`<div class="dv-dots" role="list">${S.cells.map((c,i)=>`<span class="dv-c${i===tkSelDay(t,S)?" sel":""}" role="listitem" tabindex="0" data-tsday="${t.id}|${i}" title="${c.d}${c.st==="got"?" · done":c.miss.length?" · missing: "+c.miss.join(", "):""}">${tkDayRing(t,S,i)}<span class="dv-d ${c.st}"><i>${tkDayLbl(t,S,i)}</i></span></span>`).join("")}</div>`);
   if(part==="dots")return DOTS?`<div class="dv dv-top" data-tstid="${t.id}">${DOTS}</div>`:"";
-  const HEAD=`<div class="dv-h"><span class="dv-t">Daily challenge</span><span class="dv-n">${S.endOnly?(S.over?"Finished":"Day "+Math.min(S.idx+1,S.days)+" of "+S.days):S.got+" of "+S.days+" days"}</span>${res}</div>
+  const HEAD=`<div class="dv-h"><span class="dv-t">Daily challenge</span><span class="dv-n">${S.endOnly?(S.over?"Finished":"Day "+Math.min(S.idx+1,S.days)+" of "+S.days):S.got+" of "+S.days+" days"}${(()=>{const pc=CHAL2?tkChalPace(S):null;return pc==null?"":` <em class="dv-pace" style="font-style:normal;margin-left:6px;padding:2px 8px;border-radius:99px;font-size:.85em;font-weight:700;background:${pc>=.8?"rgba(61,220,132,.16)":pc>=.5?"rgba(255,181,71,.16)":"rgba(255,93,108,.16)"};color:${pc>=.8?"#3ddc84":pc>=.5?"#ffb547":"#ff5d6c"}">On pace ${Math.round(pc*100)}%</em>`})()}</span>${res}</div>
     <div class="dv-when"><span><b>Starts</b> ${tkD(S.dates[0])}</span><span class="dv-ar">→</span><span><b>Ends</b> ${tkD(S.last)}</span><span class="dv-left">${S.over?"finished":S.idx>=S.days-1?"last day today":(S.days-1-S.idx)+" more "+((S.days-1-S.idx)===1?"day":"days")+" after today"}</span></div>
     <div class="dv-need">${tkStreakReq(t,S).map(x=>`<span class="dv-rq">${x}</span>`).join("")}</div>
 ${DOTS}`,BODY=`    ${S.endOnly?(S.rows.length&&!S.over&&!t.doneAt?tkSwRows(t,S):""):(tkSelDay(t,S)===S.idx&&!S.over&&!t.doneAt?(S.rows.length?tkSwRows(t,S):""):tkDayRows(t,S,tkSelDay(t,S)))}${lines.length?`<div class="dv-line">${lines.join('<span class="dv-sp">·</span>')}</div>`:""}
