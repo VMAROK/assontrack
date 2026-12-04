@@ -175,6 +175,11 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     const g=el.closest&&el.closest(".att-col,.att-sgrp");if(g&&g.closest(".att-strip"))return g.querySelector(".att-sec-h");
     let tl=el.closest&&el.closest(".att-strip>.att-t");if(tl){let n=tl;while((n=n.previousElementSibling)){if(n.matches&&n.matches(".att-sec-h"))return n}}return null};
   const clear=()=>document.querySelectorAll(".sec-drop").forEach(e=>e.classList.remove("sec-drop"));
+  /* v1406: one place that shows the 3-dot menu for a held tile (timer, iPad touchcancel, contextmenu and iPad native drag all end up here) */
+  const openMenu=D=>{const bt=D&&D.tile&&D.tile.isConnected&&D.tile.querySelector(".att-idots");if(!bt)return false;
+    if(d){const X=d;d=null;clearTimeout(X.mt);cancelAnimationFrame(X.t);X.gh.remove();X.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear()}
+    if(pend){clearTimeout(pend.tm);pend=null}
+    heldTouch=D.id==="t";if(document.querySelector("body>.fmenu"))return true;/* already open: never toggle it shut */try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}window.__attNoClick=0;bt.click();window.__attHoldUp=D.id!=="t";return true};
   const begin=()=>{if(!pend)return;const P=pend;pend=null;const tile=P.tile,r=tile.getBoundingClientRect();
     /* v1428: the lifted copy is a small self-contained card (picture + name), so it looks the same wherever it is dragged */
     const im=tile.querySelector("img"),lb=tile.querySelector(".att-lbl"),gh=document.createElement("div");gh.className="att-gw"+(lb?"":" only");
@@ -183,7 +188,8 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     Object.assign(gh.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});document.body.appendChild(gh);tile.classList.add("dragging");document.body.classList.add("att-dragging");
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
     d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null,mt:null,key:null,closedTo:undefined,grid:!!(typeof attTiles==="function"&&attTiles()),orig:(()=>{const h=headOf(tile);return (h?h.dataset.secid||"":"")+"|"+idsOf(h).join()})()};
-    /* v1426: holding a video only lifts it for dragging. No dropdown opens from holding (the 3 dots still open it when tapped). */
+    /* v1430: hold still (do not drag) and the 3-dot menu opens by itself; start moving first and it is a drag. */
+    d.mt=setTimeout(()=>{if(!d||d.id!==P.id)return;if(Math.hypot(d.px-d.x0,d.py-d.y0)>=16)return;openMenu(d)},600);
     const tick=()=>{if(!d)return;const sr=d.sc.getBoundingClientRect(),y=d.py,Z=34,moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16,now=performance.now();
       /* only scroll once the finger has really travelled and then lingers in the edge band, slowly, so it can never fling the video to the far end by itself */
       const zone=!moved?0:y<sr.top+Z?-1:y>sr.bottom-Z?1:0;if(zone!==d.zone){d.zone=zone;d.zt=now}
@@ -214,7 +220,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate3d(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px,0) scale(1.05)`},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
     if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
-    if(e&&e.type==="pointercancel"){render();return}if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){render();return}
+    if(e&&e.type==="pointercancel"){render();return}if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){const bt=D.tile&&D.tile.isConnected&&D.tile.querySelector(".att-idots");if(bt){window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}else render();return}
     const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a){render();return}const was=a.sec||"";let secId,ids=null;
     if(D.closedTo!==undefined)secId=D.closedTo;else{const h=headOf(D.tile);if(!h){render();return}secId=h.dataset.secid||"";ids=idsOf(h);if(secId+"|"+ids.join()===D.orig){render();return}}
     if(ids)ids.forEach((id,i)=>{const q=t.att.find(x=>x.id===id);if(q)q.ord=i});
@@ -228,10 +234,11 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     if(pend&&pend.id==="t"){if(Math.abs(q.clientX-pend.x)>12||Math.abs(q.clientY-pend.y)>12){clearTimeout(pend.tm);pend=null}return}
     if(d&&d.id==="t"){e.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate3d(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px,0) scale(1.05)`}};
   const onTE=ev=>{if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}
+    if(heldTouch){heldTouch=false;ev.preventDefault();window.__attHoldUp=false;return}
     if(d&&d.id==="t"){ev.preventDefault();end({pointerId:"t",type:"touchend"})}};
   const onTC=ev=>{heldTouch=false;
-    if(d&&d.id==="t"){end({pointerId:"t",type:"pointercancel"});return}
-    if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}};
+    if(d&&d.id==="t"){if(Math.hypot(d.px-d.x0,d.py-d.y0)<16)openMenu(d);else end({pointerId:"t",type:"pointercancel"});return}
+    if(pend&&pend.id==="t"){const P=pend;clearTimeout(P.tm);pend=null;if(Date.now()-(P.t0||0)>150)openMenu(P)}};
   const flush=()=>{if(window.__attDefer&&!pend&&!d){window.__attDefer=0;try{render()}catch(_){}}};
   {const _r=render;render=function(){if(pend||d){window.__attDefer=1;return}return _r.apply(this,arguments)}}
   setInterval(flush,600);
@@ -246,9 +253,22 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   document.addEventListener("pointerup",e=>{if(window.__attHoldUp&&e.pointerType!=="touch"){window.__attHoldUp=false;window.__attNoClick=Date.now()}},true);
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{if(window.__attNoClick&&Date.now()-window.__attNoClick<400&&e.target.closest&&e.target.closest(".att-strip .att-t")){e.preventDefault();e.stopImmediatePropagation();window.__attNoClick=0}},true);
-  document.addEventListener("contextmenu",e=>{if(d||pend||(e.target.closest&&e.target.closest(".att-strip .att-t"))){e.preventDefault()}},true);
-  document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip"))e.preventDefault()},true);
+  document.addEventListener("contextmenu",e=>{if(d||pend){e.preventDefault();const X=d||pend;openMenu(X);window.__attNoClick=Date.now();return}const tl=e.target.closest&&e.target.closest(".att-strip .att-t");const bt=tl&&tl.querySelector(".att-idots");if(bt){e.preventDefault();window.__attNoClick=0;bt.click();window.__attNoClick=Date.now()}},true);
+  document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip")){e.preventDefault();if(d||pend){openMenu(d||pend);window.__attNoClick=Date.now()}}},true);
   document.addEventListener("selectstart",e=>{if((d||pend)&&e.target.closest)e.preventDefault()},true)})();
+
+/* v1407: safety net for holding a tile. Independent of the drag code above: finger (or mouse) down on a tile and still there after 0.75 s with no menu showing -> show the 3-dot menu */
+(()=>{let w=null,x0=0,y0=0,tile=null;const stop=()=>{clearTimeout(w);w=null};
+  const start=e=>{if(w||window.attCmb||(e.touches&&e.touches.length!==1)||(e.type==="pointerdown"&&(e.button>0||e.pointerType==="touch")))return;
+    const b=(e.target.closest&&e.target.closest(".att-strip .att-t")&&!e.target.closest(".att-imore")&&e.target.closest(".att-strip .att-t").querySelector(":scope>.att-open[data-attsel]"));if(!b)return;const q=e.touches?e.touches[0]:e;if(!q)return;
+    tile=b.closest(".att-t");if(!tile||tile.classList.contains("cmb-no"))return;x0=q.clientX;y0=q.clientY;
+    w=setTimeout(()=>{w=null;if(document.querySelector("body>.fmenu")||!tile||!tile.isConnected)return;const bt=tile.querySelector(".att-idots");if(!bt)return;
+      document.querySelectorAll(".att-t-ghost").forEach(g=>g.remove());document.body.classList.remove("att-dragging");tile.classList.remove("dragging");
+      window.__attNoClick=0;bt.click();window.__attNoClick=Date.now();try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},1000)};
+  const mv=e=>{if(!w)return;const q=e.touches?e.touches[0]:e;if(q&&Math.hypot(q.clientX-x0,q.clientY-y0)>12)stop()};
+  document.addEventListener("touchstart",start,{passive:true,capture:true});document.addEventListener("pointerdown",start,true);
+  document.addEventListener("touchmove",mv,{passive:true,capture:true});document.addEventListener("pointermove",mv,true);
+  document.addEventListener("touchend",stop,true);document.addEventListener("pointerup",stop,true)})();
 
 /* v1416: one "View" button in the Media tab header; the tile / panel-location / scroll-sideways buttons it replaces stay in the DOM (hidden) and the menu items press them.
    v1420: the menu now SURVIVES a redraw of the page (it used to close on every render, which made it blink shut), and finds the live button again when an item is chosen */
