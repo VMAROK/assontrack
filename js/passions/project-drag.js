@@ -13,9 +13,32 @@
     for(;el&&el!==document.body;el=el.parentElement){if(el.id==="view")break;if(canScroll(el)){const r=el.getBoundingClientRect(),e2=Math.min(E,r.height/4);let v=0;if(y<r.top+e2&&el.scrollTop>0)v=-(r.top+e2-y);else if(y>r.bottom-e2&&el.scrollTop<el.scrollHeight-el.clientHeight)v=y-(r.bottom-e2);if(v){el.scrollTop+=Math.sign(v)*Math.min(22,2+Math.abs(v)*.35);did=true}break}}
     if(!did){const top=Math.max(0,(document.querySelector(".topbar")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom),bot=innerHeight-((document.documentElement.classList.contains("phone")&&document.querySelector("aside"))?document.querySelector("aside").getBoundingClientRect().height:0);let v=0;if(y<top+E)v=-(top+E-y);else if(y>bot-E)v=y-(bot-E);if(v){const sp=Math.sign(v)*Math.min(24,2+Math.abs(v)*.35),pv=pageScroller();if(pv)pv.scrollTop+=sp;else window.scrollBy(0,sp);did=true}}
     if(did)move(x,y,true);st.raf=requestAnimationFrame(edgeTick)}
-  function move(x,y,fromTick){if(!st||!st.on)return;st.lx=x;st.ly=y;if(!fromTick&&!st.raf)st.raf=requestAnimationFrame(edgeTick);if(Math.hypot(x-st.x0,y-st.y0)>10){st.moved=true;if(st.ghost)st.ghost.style.visibility=""}st.ghost.style.left=(x-st.dx)+"px";st.ghost.style.top=(y-st.dy)+"px";const r=tgtAt(x,y),v=ok(r)?r:null;if(st.over!==v){st.over&&st.over.classList.remove("pj-drop-on");v&&v.classList.add("pj-drop-on");st.over=v}}
-  function end(apply){if(!st)return;clearTimeout(st.timer);if(st.raf)cancelAnimationFrame(st.raf);const was=st.on,over=st.over,kind=st.kind,id=st.id,held=st.on&&!st.moved&&st.pt!=="mouse",hEl=st.srcEl;if(st.ghost)st.ghost.remove();st.srcEl&&st.srcEl.classList.remove("pj-src");over&&over.classList.remove("pj-drop-on");document.documentElement.classList.remove("pj-dragging");st=null;
-    if(!was)return;swallow=true;setTimeout(()=>swallow=false,400);if(held&&kind==="prj"&&window.pjHoldMenu){pjHoldMenu(id,hEl);return}if(!apply||!over)return;const tid=tidOf(over);
+  function move(x,y,fromTick){if(!st||!st.on)return;st.lx=x;st.ly=y;if(!fromTick&&!st.raf)st.raf=requestAnimationFrame(edgeTick);if(Math.hypot(x-st.x0,y-st.y0)>10){st.moved=true;if(st.ghost)st.ghost.style.visibility=""}st.ghost.style.left=(x-st.dx)+"px";st.ghost.style.top=(y-st.dy)+"px";const r=tgtAt(x,y);let v=null,dr=null;
+    if(st.kind==="prj"&&r&&r.matches(".tkw .pjrow")){dr=zone(r,y);if(dr&&dr.mode==="nest"){if(ok(r))v=r;else dr=null}}else v=ok(r)?r:null;
+    if(st.over!==v){st.over&&st.over.classList.remove("pj-drop-on");v&&v.classList.add("pj-drop-on");st.over=v}
+    st.drop=dr&&dr.mode!=="nest"?dr:null;showLine(st.drop)}
+  /* v1448: reorder like cloud storage: near the top / bottom edge of a folder row a gold line shows where it will land; the middle of the row still means "put it inside" */
+  function zone(r,y){const A=prjById(st.id),B=prjById(tidOf(r));if(!A||!B||B.id===A.id||treeIds(A).includes(B.id))return null;
+    const b=r.getBoundingClientRect(),f=(y-b.top)/b.height;
+    if(f<.3)return{mode:"before",B,row:r};
+    if(f>.7){const open=!!r.querySelector('.pj2-fold[aria-expanded="true"]')&&kidsOf(B).length>0;return{mode:open?"first":"after",B,row:r}}
+    return{mode:"nest",B,row:r}}
+  let line=null;
+  function showLine(d){if(!d){if(line){line.remove();line=null}return}
+    const b=d.row.getBoundingClientRect(),rb=d.row.querySelector(".pjr-ringbtn"),l0=(rb?rb.getBoundingClientRect().left:b.left+10);let left=l0-4;
+    if(d.mode==="first"){const k=[...document.querySelectorAll(".tkw .pjrow")].find(q=>(q.dataset.pp||"").trim().split(/\s+/).pop()===d.B.id),kr=k&&k.querySelector(".pjr-ringbtn");left=(kr?kr.getBoundingClientRect().left:l0+44)-4}
+    if(!line){line=document.createElement("div");line.className="pj-dropline";document.body.appendChild(line)}
+    const y=d.mode==="before"?b.top:b.bottom;line.style.left=left+"px";line.style.top=(y-1.5)+"px";line.style.width=Math.max(40,b.right-left-8)+"px"}
+  function reorder(id,d){const A=prjById(id),B=d.B;if(!A||!B)return;
+    const par=d.mode==="first"?B:(B.parent?prjById(B.parent):null);
+    const grp=q=>q.pid===A.pid&&q.id!==A.id&&(par?q.parent===par.id:(!q.parent||!prjById(q.parent)));
+    const sib=(data.projects||[]).filter(grp).sort((a,b)=>ordOf(a)-ordOf(b));
+    let i=d.mode==="first"?0:sib.findIndex(q=>q.id===B.id)+(d.mode==="after"?1:0);if(i<0)i=sib.length;
+    sib.splice(i,0,A);A.parent=par?par.id:null;if(par)A.pid=par.pid;sib.forEach((q,n)=>{q.order=n});
+    if(par)try{pjFold.delete(par.id)}catch(_){}
+    try{save()}catch(_){}render()}
+  function end(apply){if(!st)return;clearTimeout(st.timer);if(st.raf)cancelAnimationFrame(st.raf);const drop=st.drop,was=st.on,over=st.over,kind=st.kind,id=st.id,held=st.on&&!st.moved&&st.pt!=="mouse",hEl=st.srcEl;if(st.ghost)st.ghost.remove();st.srcEl&&st.srcEl.classList.remove("pj-src");over&&over.classList.remove("pj-drop-on");document.documentElement.classList.remove("pj-dragging");if(line){line.remove();line=null}st=null;
+    if(!was)return;swallow=true;setTimeout(()=>swallow=false,400);if(held&&kind==="prj"&&window.pjHoldMenu){pjHoldMenu(id,hEl);return}if(line){line.remove();line=null}if(apply&&kind==="prj"&&drop){reorder(id,drop);return}if(!apply||!over)return;const tid=tidOf(over);
     if(kind==="task"){const t=findTaskAny(id);if(!t)return;if(tid)t.proj=tid;else delete t.proj}
     else{const A=prjById(id);if(!A)return;if(!tid){A.parent=null}else{const B=prjById(tid);if(!B||treeIds(A).includes(B.id))return;A.parent=B.id;A.pid=B.pid;try{pjFold.delete(B.id)}catch(_){}}}   /* the dragged project keeps everything inside it */
     try{save()}catch(_){}render()}

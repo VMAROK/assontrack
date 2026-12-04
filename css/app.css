@@ -7107,6 +7107,10 @@ html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#vi
 html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2.two.pj-closed .tk2-side{border-left:0!important}
 }
 
+/* v1448: gold insertion line while reordering folders */
+.pj-dropline{position:fixed;height:3px;border-radius:2px;background:#ffc03c;box-shadow:0 0 10px rgba(255,190,60,.65);pointer-events:none;z-index:2147483000}
+.pj-dropline::before{content:"";position:absolute;left:-5px;top:-3.5px;width:10px;height:10px;border-radius:50%;background:#ffc03c;box-shadow:0 0 8px rgba(255,190,60,.7)}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}

@@ -105,7 +105,7 @@ const prjById=id=>(data.projects||[]).find(q=>q.id===id);
 const topOf=x=>x&&x.parent&&prjById(x.parent)?prjById(x.parent):x;
 const ordOf=q=>q.order!=null?q.order:(q.created||0);
 const kidsOf=x=>(data.projects||[]).filter(q=>q.parent===x.id).sort((a,b)=>ordOf(a)-ordOf(b));
-const topsOf=(d,p)=>projOf(d,p).filter(x=>!x.parent||!prjById(x.parent));
+const topsOf=(d,p)=>projOf(d,p).filter(x=>!x.parent||!prjById(x.parent)).sort((a,b)=>ordOf(a)-ordOf(b));
 const treeIds=(x,dp=0)=>dp>12?[x.id]:[x.id,...kidsOf(x).flatMap(k=>treeIds(k,dp+1))];
 const prjChain=x=>{const o=[];for(let k=x,i=0;k&&i<14;k=k.parent&&prjById(k.parent),i++)o.unshift(k);return o};
 const prjDepth=x=>prjChain(x).length-1;
