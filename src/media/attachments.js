@@ -188,6 +188,11 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     f.style.top=top+"px";f.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";f.style.transformOrigin=orgY+" left"};
   new MutationObserver(()=>{if(document.body.classList.contains("att-hold")&&!document.querySelector("body>.fmenu"))fxOff()}).observe(document.body,{childList:true});
   ["pointerup","pointercancel","touchend","touchcancel"].forEach(n=>document.addEventListener(n,()=>setTimeout(unp,0),true));
+  /* v1434: how a touch is classified (same idea as dnd-kit's delay + tolerance): moving before the hold time = the finger is scrolling, so nothing starts; once the hold time is reached the item is "armed" (menu shown) and from then on MOVING the finger starts the drag at once, while holding still starts it after a further moment. Returns true when the drag has just begun. */
+  const SCROLL_TOL=10,LIFT_MOVE=6;
+  const classify=(P,x,y)=>{const m=Math.hypot(x-P.x,y-P.y);
+    if(P.menu){if(m>LIFT_MOVE){clearTimeout(P.tm);begin();return true}return false}
+    if(m>SCROLL_TOL){clearTimeout(P.tm);clearTimeout(P.pt);pend=null;unp()}return false};
   const arm=o=>{o.pt=setTimeout(()=>{if(pend===o&&o.tile&&o.tile.isConnected)o.tile.classList.add("att-press")},120);o.tm=setTimeout(()=>{if(pend!==o)return;menuOn(o);o.tm=setTimeout(begin,600)},400);return o};
   const begin=()=>{if(!pend)return;const P=pend;pend=null;menuOff(P);fxOff();const tile=P.tile,r=tile.getBoundingClientRect();
     /* v1428: the lifted copy is a small self-contained card (picture + name), so it looks the same wherever it is dragged */
@@ -229,7 +234,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     if(window.attCmb)return;const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;
     const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t)return;
     pend=arm({tid,aid,tile,st,x:e.clientX,y:e.clientY,id:e.pointerId,t0:Date.now()})},true);
-  document.addEventListener("pointermove",e=>{if(pend&&e.pointerId===pend.id){if(Math.abs(e.clientX-pend.x)>9||Math.abs(e.clientY-pend.y)>9){clearTimeout(pend.tm);pend=null}return}
+  document.addEventListener("pointermove",e=>{if(pend&&e.pointerId===pend.id){if(!classify(pend,e.clientX,e.clientY))return}
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate3d(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px,0) scale(1.05)`},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
     if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
@@ -244,7 +249,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   /* v1406: touch handling lives on the document from page load (iPad Safari ignores listeners added mid-touch), and a touchcancel while holding still = the iPad took over the hold, so show the menu.
      v1410: iPad stops sending touch events to the page if the element you first touched gets rebuilt (any re-render while the finger is down), so (1) re-renders wait until the finger is up and (2) the touched element also forwards its own touch events */
   const onTM=e=>{const q=e.touches[0];if(!q)return;
-    if(pend&&pend.id==="t"){if(Math.abs(q.clientX-pend.x)>12||Math.abs(q.clientY-pend.y)>12){clearTimeout(pend.tm);pend=null}return}
+    if(pend&&pend.id==="t"){if(!classify(pend,q.clientX,q.clientY))return;e.preventDefault()}
     if(d&&d.id==="t"){e.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate3d(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px,0) scale(1.05)`}};
   const onTE=ev=>{if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}
     if(heldTouch){heldTouch=false;ev.preventDefault();window.__attHoldUp=false;return}
