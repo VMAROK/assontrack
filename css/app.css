@@ -4813,8 +4813,9 @@ html.phone body #view#view#view#view#view#view[data-tab="fuel"] .ntop.nh-tgt::be
 html.phone body #view#view#view#view#view#view[data-tab="fuel"] .ntop.nh-tgt .ntop-m{padding:0!important}
 html.phone body #view#view#view#view#view#view[data-tab="fuel"] .grid.tiles.ntop-g{display:none!important}
 /* launch build: hidden tabs */
-html.launch.phone .navbtn.navbtn{flex:0 0 20%!important;width:20%!important}   /* 5 tabs fit the phone bar without scrolling */
-html.launch .navbtn.navbtn[data-tab="rem"],html.launch .navbtn.navbtn[data-tab="kitchen"],html.launch .navbtn.navbtn[data-tab="train"],html.launch .navbtn.navbtn[data-tab="body"],html.launch .navbtn[data-tab="fuel"] .navcar,html.launch .navbtn[data-tab="train"] .navcar{display:none!important}
+/* html.launch.phone .navbtn.navbtn{flex:0 0 20%!important;width:20%!important} — 5 tabs */
+html.launch.phone .navbtn.navbtn{flex:0 0 calc(100% / 6)!important;width:calc(100% / 6)!important}   /* v1450: 6 tabs (Reminders is back) fit the phone bar without scrolling */
+/* v1450: Reminders shown again (was: html.launch .navbtn.navbtn[data-tab="rem"], first in this list) */html.launch .navbtn.navbtn[data-tab="kitchen"],html.launch .navbtn.navbtn[data-tab="train"],html.launch .navbtn.navbtn[data-tab="body"],html.launch .navbtn[data-tab="fuel"] .navcar,html.launch .navbtn[data-tab="train"] .navcar{display:none!important}
 /* square day boxes in every month calendar */
 .mcal .mc,.bc-grid .bc-d,.nwc-g button{aspect-ratio:1/1;min-height:0!important;height:auto!important;overflow:hidden}
 .bc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid rgba(var(--lr),.28);border-radius:12px;overflow:hidden}
