@@ -6984,7 +6984,7 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin>button.tk2-main[data-tk2][aria-label]{flex:1 1 auto!important;width:auto!important;max-width:none!important;height:auto!important;min-width:0;display:flex!important;align-items:center!important;gap:10px!important;padding-right:22px!important;padding-left:4px!important;margin:0!important;align-self:stretch!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin>.tk2-main .tk2-tx{flex:1;min-width:0}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.sel.tkin{min-height:52px!important;padding-left:5px!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.sel.tkin .tk2-ic>svg.tk2-ring{width:36px!important;height:36px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.sel.tkin .tk2-ic>svg.tk2-ring{width:31px!important;height:31px!important}
 
 /* v1426b: finer alignment from the overlay */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow.hk[style*="--dep:1"]{padding-left:calc(8.5px + 21.6px + 4.3px)!important}
@@ -6996,6 +6996,8 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1426: holding a video tile must only lift it for dragging: no iPad callout / text selection / native image drag taking the touch over */
 .att-strip .att-t,.att-strip .att-t *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important}
 body.att-dragging{overscroll-behavior:none}
+
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin.b-done .tk2-tx b{text-decoration:none!important;opacity:1!important;color:inherit!important}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
