@@ -1,7 +1,7 @@
 /* tab bar: hold a tab ~0.45s, then drag it left/right (or up/down in the iPad sidebar) to put the tabs in any order; the order is remembered */
 (()=>{const K="aot-navord";const A=()=>document.querySelector("aside");
   /* only Nutrition, Passions and Budget move; Dashboard stays first, Settings stays last (was: every tab could move) */
-  const MOV=["fuel","pass","budget"];
+  const MOV=["fuel","pass","budget","rem"];/* v1452: Reminders moves too (was ["fuel","pass","budget"]) */
   const tabs=()=>[...A().querySelectorAll(":scope>.navbtn")].filter(b=>MOV.includes(b.dataset.tab));
   const fixEnds=()=>{A().querySelectorAll(":scope>.navbtn").forEach(b=>{if(!MOV.includes(b.dataset.tab))b.style.order=b.dataset.tab==="dash"?0:b.dataset.tab==="set"?90:50})};
   const apply=o=>{fixEnds();const L=o.filter(t=>MOV.includes(t));MOV.forEach(t=>{if(!L.includes(t))L.push(t)});tabs().forEach(b=>{b.style.order=10+L.indexOf(b.dataset.tab)})};
