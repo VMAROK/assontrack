@@ -4605,10 +4605,16 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     Object.assign(gh.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});document.body.appendChild(gh);tile.classList.add("dragging");document.body.classList.add("att-dragging");
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
     d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null,mt:null,key:null,closedTo:undefined,grid:!!(typeof attTiles==="function"&&attTiles()),orig:(()=>{const h=headOf(tile);return (h?h.dataset.secid||"":"")+"|"+idsOf(h).join()})()};
-    const tick=()=>{if(!d)return;const sr=d.sc.getBoundingClientRect(),y=d.py,Z=34,moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16,now=performance.now();
-      /* only scroll once the finger has really travelled and then lingers in the edge band, slowly, so it can never fling the video to the far end by itself */
-      const zone=!moved?0:y<sr.top+Z?-1:y>sr.bottom-Z?1:0;if(zone!==d.zone){d.zone=zone;d.zt=now}
-      if(zone&&now-d.zt>320){const depth=zone<0?(sr.top+Z-y)/Z:(y-(sr.bottom-Z))/Z;d.sc.scrollTop+=zone*Math.max(1.5,Math.min(9,depth*9))}
+    /* v1434: dragging NEVER scrolls by itself while the finger is in the middle of the list. It scrolls only when the finger is pushed right up against an edge (top / bottom / left / right) of the list or the screen, slowly, and only after it has lingered there a moment. The lists are also locked against finger scrolling for the whole drag (see CSS body.att-dragging) */
+    const scr=(el,ax)=>{for(let n=el;n&&n.nodeType===1;n=n.parentElement){if(n.matches(".att-strip,.att-cols,.att-col-b")&&(ax==="y"?n.scrollHeight>n.clientHeight+1:n.scrollWidth>n.clientWidth+1))return n;if(n===d.st)break}return null};
+    const tick=()=>{if(!d)return;const E=14,now=performance.now(),moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16;
+      const under=document.elementFromPoint(d.px,d.py)||d.st,vs=scr(under,"y")||scr(d.st,"y"),hs=scr(under,"x")||scr(d.st,"x");
+      const lim=(n,ax)=>{const r=n.getBoundingClientRect();return ax==="y"?[Math.max(r.top,0),Math.min(r.bottom,innerHeight)]:[Math.max(r.left,0),Math.min(r.right,innerWidth)]};
+      let zy=0,zx=0,dy=0,dx=0;
+      if(moved&&vs){const [lo,hi]=lim(vs,"y");if(d.py<lo+E){zy=-1;dy=(lo+E-d.py)/E}else if(d.py>hi-E){zy=1;dy=(d.py-(hi-E))/E}}
+      if(moved&&hs){const [lo,hi]=lim(hs,"x");if(d.px<lo+E){zx=-1;dx=(lo+E-d.px)/E}else if(d.px>hi-E){zx=1;dx=(d.px-(hi-E))/E}}
+      const zone=zy*2+zx*5;if(zone!==d.zone){d.zone=zone;d.zt=now}
+      if(zone&&now-d.zt>220){const sp=k=>Math.max(2,Math.min(10,k*10));if(zy)vs.scrollTop+=zy*sp(dy);if(zx)hs.scrollLeft+=zx*sp(dx)}
       hit();d.t=requestAnimationFrame(tick)};d.t=requestAnimationFrame(tick)};
   /* v1428: drag a video AMONG the other videos (like Trello / YouTube playlists): the others slide aside (FLIP animation) and the gap follows the finger; let go to drop it there; across sections too */
   const headOf=tl=>{const g=tl.closest(".att-col,.att-sgrp");if(g)return g.querySelector(".att-sec-h");let n=tl;while((n=n.previousElementSibling)){if(n.matches&&n.matches(".att-sec-h"))return n}return null};
@@ -6870,7 +6876,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1433",APPT="Dec 3, 8:41 PM";   /* APPT: when this update was made */
+const APPV="1434",APPT="Dec 3, 8:52 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

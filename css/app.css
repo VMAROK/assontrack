@@ -7016,6 +7016,9 @@ body>.fmenu.held:not(.out){min-width:216px;padding:6px;border-radius:18px;backgr
 html body>.fmenu.held button{height:40px!important;font-size:15px!important;border-radius:0!important;padding:0 14px!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
 html body>.fmenu.held button:last-child{border-bottom:0!important}
 
+/* v1434: while a video is being dragged the lists do not scroll under the finger (they only scroll from the edge-push code) */
+body.att-dragging .att-strip,body.att-dragging .att-cols,body.att-dragging .att-col-b{overflow:hidden!important;touch-action:none}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
