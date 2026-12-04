@@ -166,6 +166,9 @@ document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closes
 function tkCk(t){const C=(t.checks||[]).filter(x=>x&&x.id);return {n:C.length,d:C.filter(x=>x.done).length}}
 /* v1456: a running 7-day (or n-day) challenge draws a purple dashed OUTER ring: one dash per day, a dash lights for each finished day. The folders above the task get the same ring as a plain marker. */
 function tkChal(t){if(!t||t.doneAt)return null;const S=tkStreak(t);return S&&!S.over&&!(t.streak&&t.streak.settled)?S:null}
+function tkChalF(S){return Math.max(0,Math.min(1,(S.endOnly?S.idx:S.got)/Math.max(1,S.days)))}
+/* folders above a running challenge: a plain solid purple ring filled to the AVERAGE challenge progress inside (only the task itself is dashed) */
+function tkChalAvgRing(f,cx,cy,r,w){const C=2*Math.PI*r;return `<g class="chal-ring chal-avg"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(167,139,250,.28)" stroke-width="${w}"/>${f>0?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#a78bfa" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`:""}</g>`}
 function tkChalRing(S,cx,cy,r,w){const col="#a78bfa",dim="rgba(167,139,250,.3)";
   const n=S?Math.max(1,S.days):7,lit=S?Math.max(0,Math.min(n,S.endOnly?S.idx:S.got)):0,mk=!S,P=Math.PI/180,pt=(a)=>[(cx+r*Math.cos(a*P)).toFixed(2),(cy+r*Math.sin(a*P)).toFixed(2)];
   if(n>14){const C=2*Math.PI*r,f=lit/n;return `<g class="chal-ring"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${dim}" stroke-width="${w}"/>${f>0?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`:""}</g>`}
