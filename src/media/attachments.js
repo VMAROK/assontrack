@@ -410,6 +410,16 @@ function cmpEnter(tid,ro){const t=findTaskAny(tid);if(!t)return;const C=(t.cmps|
   cmpGalSt={tid,ro:false,pick:[],ren:null,only:true};cmpGalR()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cmpswitch]");if(!b||!attCmp)return;e.preventDefault();e.stopPropagation();cmpDrop(b,attCmp.tid,!!attCmp.ro)},true);
 
+/* v1445: grab bar on the edge of the projects panel: tap it, or drag it left / right, to close / open the panel (saved) */
+(()=>{let d=null;
+  const set=c=>{document.querySelectorAll(".tkw").forEach(x=>x.classList.toggle("pj-closed",c));data.prefs=Object.assign({},data.prefs,{pjClosed:!!c});try{save()}catch(_){}};
+  document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("[data-pjgrab]");if(!h||e.button>0)return;e.preventDefault();e.stopPropagation();
+    d={h,x0:e.clientX,id:e.pointerId,was:!!(data.prefs||{}).pjClosed,moved:false,done:false};h.classList.add("on");try{h.setPointerCapture(e.pointerId)}catch(_){}},true);
+  document.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x0;if(Math.abs(dx)>6)d.moved=true;if(d.done)return;
+    if(!d.was&&dx<-40){d.done=true;set(true)}else if(d.was&&dx>40){d.done=true;set(false)}},{passive:true});
+  const end=e=>{if(!d||(e&&e.pointerId!==d.id))return;const D=d;d=null;D.h.classList.remove("on");if(!D.moved&&e&&e.type==="pointerup")set(!D.was)};
+  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-pjgrab]")){e.preventDefault();e.stopPropagation()}},true)})();
 /* v1283: drag the line between the folders and General tasks to give one more room and the other less (saved, as a share of the column) */
 (()=>{let d=null;
   document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("[data-tksplit]");if(!h||e.button>0)return;e.preventDefault();e.stopPropagation();

@@ -37,11 +37,11 @@ function workView(d,p){
   else if(document.documentElement.classList.contains("phone")){right=""}   /* phone: nothing opens on its own above the list */
   else{const auto=T.filter(t=>!t.doneAt&&tkMedia(t)).sort(srt)[0];if(auto&&tkSel!==false)right=tk2Theater(p,auto)}
   const newPrj=addingPrj?`<div class="attv tknew-win" data-prjbg role="dialog" aria-modal="true" aria-label="New project"><div class="tknew-box"><div class="tknew-h"><b>New project · ${esc(((D().passions||[]).find(x=>x.id===selP)||{}).name||"")}</b><button type="button" class="tknew-x" data-addprj aria-label="Close">×</button></div><form class="prjform pj2-form tkw-pf" id="prjForm"><label>Project name<input id="pjT" required placeholder="e.g. Showcase routine" autocomplete="off"></label><label>Due date (optional)<input id="pjD" type="date" min="${today()}"></label><button class="btn">Create project</button></form></div></div>`:"";/* v1218: New project opens in a window like New task */
-  return `<div class="tk2 two tkw">
+  return `<div class="tk2 two tkw${(data.prefs||{}).pjClosed?" pj-closed":""}">
     <div class="tk2-top"><div class="tk2-org"><button type="button" class="tkw-np tkw-nt" data-tknew="${p.id}">${I2.plus}<span>New task</span></button><button type="button" class="tkw-np" data-addprj>${addingPrj?"Close":`${I2.fold}<span>New project</span>`}</button></div></div>
     ${newPrj}
     <div class="tk2-body"><div class="tk2-list"><button type="button" class="tk2-new tk2-new-l" data-tknew="${p.id}" aria-label="New task" title="New task">${I2.plus}</button>${tree||`<div class="tk2-empty">No tasks yet. Tap + to add one.</div>`}</div>
-    ${right||!document.documentElement.classList.contains("phone")?`<div class="tk2-side">${right||`<div class="tk2-empty">Pick a task or a project</div>`}</div>`:""}</div></div>`}
+    ${right||!document.documentElement.classList.contains("phone")?`<div class="tk2-side"><button type="button" class="tk2-grab" data-pjgrab aria-label="Close or open the projects panel" title="Tap or drag to close / open the projects panel"><svg viewBox="0 0 12 20" width="10" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 10l5 7"/></svg></button>${right||`<div class="tk2-empty">Pick a task or a project</div>`}</div>`:""}</div></div>`}
 /* tapping a folder opens the folder on the right (not a task) */
 let __pjLastTap={id:null,t:0};
 window.addEventListener("click",e=>{if(window.__pjSwipeOpen){return}const b=e.target.closest&&e.target.closest(".tkw [data-pjsel]");if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.pjsel,x=prjById(id);if(!x)return;
