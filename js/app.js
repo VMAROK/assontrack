@@ -4876,19 +4876,11 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
 (()=>{const MIN_AR=3.6,MAX_AR=1;let g=null;
   document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".att-vp-grip");if(!b)return;const st=b.closest(".att-stage");if(!st)return;e.preventDefault();e.stopPropagation();
     const r=st.getBoundingClientRect();g={id:e.pointerId,b,st,y0:e.clientY,w:r.width,h0:r.height,ar:r.width/r.height};try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add("on");document.body.classList.add("vp-sizing")},true);
-  document.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;e.preventDefault();const h=Math.max(g.w/MIN_AR,Math.min(g.w/MAX_AR,g.h0+e.clientY-g.y0));g.ar=g.w/h;g.st.style.setProperty("--vp-ar",g.ar.toFixed(3));vpFit(g.st.parentNode)},{passive:false,capture:true});
+  document.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;e.preventDefault();const h=Math.max(g.w/MIN_AR,Math.min(g.w/MAX_AR,g.h0+e.clientY-g.y0));g.ar=g.w/h;g.st.style.setProperty("--vp-ar",g.ar.toFixed(3))},{passive:false,capture:true});
   const done=e=>{if(!g||(e&&e.pointerId!==g.id))return;const G=g;g=null;G.b.classList.remove("on");document.body.classList.remove("vp-sizing");try{G.b.releasePointerCapture(G.id)}catch(_){}
     data.prefs=data.prefs||{};data.prefs.vpAr=+G.ar.toFixed(3);save()};
   document.addEventListener("pointerup",done,true);document.addEventListener("pointercancel",done,true);
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".att-vp-grip")){e.preventDefault();e.stopPropagation()}},true)})();
-/* v1441: as the player is made taller the picture grows with it: at the default strip it is shown whole (contain); the taller the player, the more it zooms to fill it (cover); a square player is filled completely. --vp-s is the extra zoom on top of "contain". */
-const vpFit=root=>{(root||document).querySelectorAll(".tk2-thr.mv1 .att-stage").forEach(st=>{const R=st.getBoundingClientRect();if(!R.width||!R.height)return;
-  const t=Math.max(0,Math.min(1,(2.65-R.width/R.height)/1.65));
-  st.querySelectorAll("video").forEach(v=>{const vw=v.videoWidth,vh=v.videoHeight;let s=1;if(vw&&vh&&t>0){const a=R.width/vw,b=R.height/vh;s=1+t*(Math.max(a,b)/Math.min(a,b)-1)}v.style.setProperty("--vp-s",s.toFixed(4))})})};
-["loadedmetadata","loadeddata","play"].forEach(n=>document.addEventListener(n,e=>{if(e.target&&e.target.tagName==="VIDEO")vpFit(e.target.closest(".att-stage")&&e.target.closest(".att-stage").parentNode)},true));
-let vpQ=0;const vpSoon=()=>{if(!vpQ)vpQ=requestAnimationFrame(()=>{vpQ=0;vpFit()})};
-addEventListener("resize",vpSoon);
-new MutationObserver(vpSoon).observe(document.body,{childList:true,subtree:true});
 /* swipe the big player left/right: the picture follows your finger and the next one slides in (like the portfolio covers)
    old version (jumped on release), kept for reference:
 /* swipe the big player left/right to go to the next/previous item (like the portfolio covers) * /
@@ -6902,7 +6894,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1442",APPT="Dec 3, 10:20 PM";   /* APPT: when this update was made */
+const APPV="1443",APPT="Dec 3, 10:05 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
