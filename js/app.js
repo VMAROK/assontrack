@@ -4437,6 +4437,50 @@ function attWarm(a){try{if(!a||a.kind!=="vid"||a.combo||attWarmed.has(a.id))retu
 function attWarmNext(t,a){try{if(!t||!a)return;const mode=attvMode();if(mode==="repeat"||mode==="shuffle")return;const q=attvSeq(t,mode==="round"),i=q.findIndex(x=>x.id===a.id);if(i<0)return;attWarm(q[i+1]);attWarm(q[i+2])}catch(_){}}
 /* start the page player on the video that was just picked (its player may already exist, so this cannot wait for it to be built) */
 function attpPlay(tid,id){let k=0;const t=setInterval(()=>{const v=document.querySelector(`[data-attstage="${tid}:${id}"] video`);if(v&&v.readyState>=2||++k>60){clearInterval(t);if(v&&window.__attpAuto===id){window.__attpAuto=null;const q=v.play();q&&q.catch(()=>{v.muted=true;const r=v.play();r&&r.catch(()=>{});toast("Playing without sound · tap the speaker")})}}},50)}
+/* v1444: Free-form player. Off = the whole video always shows (black bars). On = it zooms to fill the frame;
+   one finger drags it, two fingers pinch (zoom around the fingers), double-tap resets, the wheel zooms on a computer. */
+const FF_ICO='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2.5" stroke-dasharray="2.6 2.4"/><circle cx="4.5" cy="4.5" r="1.7" fill="currentColor"/><circle cx="19.5" cy="4.5" r="1.7" fill="currentColor"/><circle cx="4.5" cy="19.5" r="1.7" fill="currentColor"/><circle cx="19.5" cy="19.5" r="1.7" fill="currentColor"/><path d="M12 8v8M8 12h8M10.4 9.6 12 8l1.6 1.6M10.4 14.4 12 16l1.6-1.6M9.6 10.4 8 12l1.6 1.6M14.4 10.4 16 12l-1.6 1.6"/></svg>';
+const FF_MAX=8;
+let ffOn=false;try{ffOn=localStorage.getItem("aot-ff")==="1"}catch(_){}
+const ffHosts=new Set();
+function ffInit(m,host,btn){
+  const st={s:1,x:0,y:0,auto:true};
+  const dims=()=>{const r=host.getBoundingClientRect(),W=r.width,H=r.height,vw=m.videoWidth||0,vh=m.videoHeight||0;if(!W||!H||!vw||!vh)return null;
+    const k=Math.min(W/vw,H/vh);return{W,H,cx:r.left+W/2,cy:r.top+H/2,cw:vw*k,ch:vh*k,cover:Math.max(W/(vw*k),H/(vh*k))}};
+  const clamp=D=>{st.s=Math.max(1,Math.min(FF_MAX,st.s));const mx=Math.abs(D.cw*st.s-D.W)/2,my=Math.abs(D.ch*st.s-D.H)/2;st.x=Math.max(-mx,Math.min(mx,st.x));st.y=Math.max(-my,Math.min(my,st.y))};
+  const put=()=>{if(!ffOn){m.style.removeProperty("scale");m.style.removeProperty("translate");host.classList.remove("ff-on");return}
+    host.classList.add("ff-on");m.style.scale=String(+st.s.toFixed(4));m.style.translate=st.x.toFixed(1)+"px "+st.y.toFixed(1)+"px"};
+  const reset=()=>{const D=dims();st.auto=true;st.x=0;st.y=0;st.s=D?D.cover:1;put()};
+  const sync=()=>{btn.classList.toggle("on",ffOn);btn.setAttribute("aria-pressed",ffOn?"true":"false");if(ffOn)reset();else put()};
+  const refit=()=>{if(!ffOn)return;const D=dims();if(!D)return;if(st.auto){st.s=D.cover;st.x=0;st.y=0}else clamp(D);put()};
+  host.__ffSync=sync;ffHosts.add(host);
+  btn.addEventListener("click",e=>{e.stopPropagation();ffOn=!ffOn;try{localStorage.setItem("aot-ff",ffOn?"1":"0")}catch(_){}ffHosts.forEach(h=>{if(!h.isConnected){ffHosts.delete(h);return}h.__ffSync&&h.__ffSync()})});
+  ["pointerdown","touchstart","mousedown"].forEach(k=>btn.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
+  m.addEventListener("loadedmetadata",sync);
+  if(window.ResizeObserver)new ResizeObserver(refit).observe(host);else addEventListener("resize",refit);
+  /* gestures */
+  const P=new Map();let g=null,lastDrag=0,tap=null;
+  const skip=t=>{const x=t.closest&&t.closest("button,input,.acmp-cb,.tvb-top,.att-vp-grip,.att-plopen");return !!x&&!x.classList.contains("attv-cp")};/* the big play button is part of the picture: a drag that starts on it still pans */
+  const pinchStart=()=>{const D=dims();if(!D)return;const [a,b]=[...P.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    g={pinch:true,d0:Math.hypot(a.x-b.x,a.y-b.y)||1,s0:st.s,qx:(mx-D.cx-st.x)/st.s,qy:(my-D.cy-st.y)/st.s}};
+  const panStart=(x,y)=>{g={x0:x,y0:y,tx:st.x,ty:st.y,moved:false}};
+  host.addEventListener("pointerdown",e=>{if(!ffOn||skip(e.target))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===2){e.preventDefault();pinchStart()}else if(P.size===1)panStart(e.clientX,e.clientY)},true);
+  host.addEventListener("pointermove",e=>{if(!g||!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const D=dims();if(!D)return;
+    if(g.pinch){if(P.size<2)return;e.preventDefault();const [a,b]=[...P.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+      st.s=g.s0*Math.hypot(a.x-b.x,a.y-b.y)/g.d0;st.s=Math.max(1,Math.min(FF_MAX,st.s));st.x=mx-D.cx-st.s*g.qx;st.y=my-D.cy-st.s*g.qy}
+    else{const dx=e.clientX-g.x0,dy=e.clientY-g.y0;if(!g.moved&&Math.hypot(dx,dy)<5)return;g.moved=true;e.preventDefault();st.x=g.tx+dx;st.y=g.ty+dy}
+    st.auto=false;lastDrag=Date.now();clamp(D);put()},true);
+  const up=e=>{if(!P.has(e.pointerId))return;const wasTap=g&&!g.pinch&&!g.moved&&P.size===1;P.delete(e.pointerId);
+    if(wasTap&&ffOn){const n=Date.now();if(tap&&n-tap.t<320&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<30){tap=null;reset();lastDrag=n}else tap={t:n,x:e.clientX,y:e.clientY}}
+    if(!P.size){g=null;return}if(g&&g.pinch&&P.size===1){const q=[...P.values()][0];panStart(q.x,q.y)}};
+  host.addEventListener("pointerup",up,true);host.addEventListener("pointercancel",e=>{P.delete(e.pointerId);if(!P.size)g=null},true);
+  /* a drag or double-tap must not also press play/pause */
+  host.addEventListener("click",e=>{if(ffOn&&Date.now()-lastDrag<350&&!skip(e.target)){e.stopPropagation();e.preventDefault()}},true);
+  host.addEventListener("wheel",e=>{if(!ffOn||skip(e.target))return;const D=dims();if(!D)return;e.preventDefault();
+    const f=Math.exp(-e.deltaY*(e.ctrlKey?.01:.0025)),s1=Math.max(1,Math.min(FF_MAX,st.s*f)),qx=(e.clientX-D.cx-st.x)/st.s,qy=(e.clientY-D.cy-st.y)/st.s;
+    st.s=s1;st.x=e.clientX-D.cx-s1*qx;st.y=e.clientY-D.cy-s1*qy;st.auto=false;clamp(D);put()},{passive:false});
+  sync()}
 function tvBar(m,host,pg){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.removeAttribute("controls");host=host||m.parentNode;host.classList.add("tvb-host");
   const b=document.createElement("div");b.className="acmp-cb tvb";b.innerHTML=`<button type="button" class="acmp-skip acmp-pv" aria-label="Previous video" title="Previous video">${CMP_NV(-1)}</button><button type="button" class="acmp-skip acmp-rw" aria-label="Back 10 seconds" title="Back 10 seconds">${CMP_SKIP(-1)}</button><button type="button" class="acmp-pp" aria-label="Play">${CMP_PLAY}</button><button type="button" class="acmp-skip acmp-fw" aria-label="Forward 10 seconds" title="Forward 10 seconds">${CMP_SKIP(1)}</button><button type="button" class="acmp-skip acmp-nx" aria-label="Next video" title="Next video">${CMP_NV(1)}</button><span class="acmp-tm">0:00</span><input type="range" class="acmp-seek" min="0" max="1000" value="0" aria-label="Seek"><span class="acmp-tm acmp-dur">0:00</span><button type="button" class="acmp-mute" aria-label="Sound">${CMP_SND}</button><button type="button" class="acmp-fs" aria-label="Full screen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`;
   host.appendChild(b);if(pg||host.closest&&host.closest("#attViewer")){const md=document.createElement("button");md.type="button";md.className="acmp-mode";md.innerHTML=attvModeIco(attvMode());md.title=md.ariaLabel=attvModeLbl(attvMode());md.dataset.lb=attvModeShort(attvMode());b.insertBefore(md,b.querySelector(".acmp-fs"));md.addEventListener("click",e=>{e.stopPropagation();attvModeCycle()});
@@ -4466,7 +4510,9 @@ function tvBar(m,host,pg){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.rem
     const tgt=vw||host,r=tgt.requestFullscreen||tgt.webkitRequestFullscreen;if(r){try{const q=r.call(tgt);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(!vw&&m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
   /* v1417: viewer only: sound / compare / play-all / full screen sit in a bar across the TOP (same look as the timeline: no solid fill, just a fade), and Play/Pause is one big button in the middle of the video that fades out while it plays, like YouTube */
   if(pg||(host.closest&&host.closest("#attViewer"))){host.classList.add("tvb-ht");const top=document.createElement("div");top.className="tvb-top";
-    [[".acmp-mute","Sound"],[".acmp-vcmp","Compare"],[".acmp-mode",null],[".acmp-fs","Full screen"]].forEach(([c,l])=>{const e=b.querySelector(c);if(!e)return;if(l)e.dataset.lb=l;top.appendChild(e)});
+    /* v1444: Free-form: fill the frame, drag with one finger, pinch with two (same feel as Align in comparison) */
+    {const ff=document.createElement("button");ff.type="button";ff.className="acmp-ff";ff.title=ff.ariaLabel="Free-form: zoom to fill, drag and pinch";ff.innerHTML=FF_ICO;b.insertBefore(ff,b.querySelector(".acmp-fs"));ffInit(m,host,ff)}
+    [[".acmp-mute","Sound"],[".acmp-vcmp","Compare"],[".acmp-mode",null],[".acmp-ff","Free-form"],[".acmp-fs","Full screen"]].forEach(([c,l])=>{const e=b.querySelector(c);if(!e)return;if(l)e.dataset.lb=l;top.appendChild(e)});
     host.appendChild(top);["pointerdown","touchstart","mousedown"].forEach(k=>top.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
     top.classList.add("ico");/* v1437: the buttons over the video are always icon-only, whatever the width */
     const cp=document.createElement("button");cp.type="button";cp.className="attv-cp";host.appendChild(cp);let ct=0;
@@ -6894,7 +6940,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1443",APPT="Dec 3, 10:05 PM";   /* APPT: when this update was made */
+const APPV="1444",APPT="Dec 3, 10:30 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

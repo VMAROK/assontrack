@@ -7088,6 +7088,11 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
   html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-strip{grid-row:6;height:auto!important;max-height:420px;margin-top:12px!important}html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1>.tn{grid-row:7}
 }
 
+/* v1444: Free-form player (fill + drag + pinch) */
+.tvb-host.ff-on{overflow:hidden;touch-action:none}
+.tvb-host.ff-on>video{will-change:scale,translate}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tvb-ht>.tvb-top>button.acmp-ff.on{background:rgba(255,190,60,.2)!important;color:rgba(255,205,90,.98)!important;box-shadow:inset 0 0 0 1.5px rgba(255,200,80,.85),0 0 12px rgba(255,190,60,.25)}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
