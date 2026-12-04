@@ -60,7 +60,7 @@ function tvBar(m,host,pg){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.rem
   if(pg||(host.closest&&host.closest("#attViewer"))){host.classList.add("tvb-ht");const top=document.createElement("div");top.className="tvb-top";
     [[".acmp-mute","Sound"],[".acmp-vcmp","Compare"],[".acmp-mode",null],[".acmp-fs","Full screen"]].forEach(([c,l])=>{const e=b.querySelector(c);if(!e)return;if(l)e.dataset.lb=l;top.appendChild(e)});
     host.appendChild(top);["pointerdown","touchstart","mousedown"].forEach(k=>top.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
-    try{new ResizeObserver(()=>{top.classList.toggle("ico",top.clientWidth>0&&top.clientWidth<560)}).observe(top)}catch(_){}
+    top.classList.add("ico");/* v1437: the buttons over the video are always icon-only, whatever the width */
     const cp=document.createElement("button");cp.type="button";cp.className="attv-cp";host.appendChild(cp);let ct=0;
     const cshow=()=>{cp.classList.add("show");clearTimeout(ct);if(!m.paused)ct=setTimeout(()=>cp.classList.remove("show"),1800)};
     const csync=()=>{cp.innerHTML=m.paused?CMP_PLAY:CMP_PAUSE;cp.setAttribute("aria-label",m.paused?"Play":"Pause");if(m.paused){clearTimeout(ct);cp.classList.add("show")}else cshow()};
