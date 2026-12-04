@@ -178,10 +178,18 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   /* v1406: one place that shows the 3-dot menu for a held tile (timer, iPad touchcancel, contextmenu and iPad native drag all end up here) */
   /* v1431: hold = two stages. ~0.4 s: the 3-dot dropdown opens. Keep holding ~0.6 s more: it closes and the video lifts for dragging (the longer hold overrides the dropdown). Let go before that and the dropdown stays. */
   const menuOn=P=>{if(!P||P.menu)return;const bt=P.tile&&P.tile.isConnected&&P.tile.querySelector(".att-idots");if(!bt)return;P.menu=true;if(document.querySelector("body>.fmenu"))return;
-    heldTouch=P.id==="t";try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}window.__attNoClick=0;bt.click();window.__attHoldUp=P.id!=="t"};
+    heldTouch=P.id==="t";try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}window.__attNoClick=0;bt.click();window.__attHoldUp=P.id!=="t";fxOn(P)};
   const menuOff=P=>{if(!P||!P.menu)return;const bt=P.tile&&P.tile.querySelector(".att-idots");if(bt&&bt.getAttribute("aria-expanded")==="true"){window.__attNoClick=0;bt.click()}else document.querySelectorAll("body>.fmenu").forEach(m=>m.remove());heldTouch=false;window.__attHoldUp=false};
-  const arm=o=>{o.tm=setTimeout(()=>{if(pend!==o)return;menuOn(o);o.tm=setTimeout(begin,600)},400);return o};
-  const begin=()=>{if(!pend)return;const P=pend;pend=null;menuOff(P);const tile=P.tile,r=tile.getBoundingClientRect();
+  /* v1432: looks like holding an app icon on the iPad home screen: press = shrink+dim, hold = pop up + everything else dims + menu under it, hold longer = menu goes, lifts for drag */
+  const unp=()=>document.querySelectorAll(".att-t.att-press").forEach(x=>x.classList.remove("att-press"));
+  const fxOff=()=>{unp();document.body.classList.remove("att-hold");document.querySelectorAll(".att-t.att-held").forEach(x=>x.classList.remove("att-held"))};
+  const fxOn=P=>{const t=P.tile;if(!t||!t.isConnected)return;const r=t.getBoundingClientRect();unp();t.classList.add("att-held");document.body.classList.add("att-hold");
+    const f=document.querySelector("body>.fmenu");if(!f)return;f.classList.add("held");const w=f.offsetWidth,h=f.offsetHeight,pad=r.height*.04;let top=r.bottom+pad+8,orgY="top";if(top+h>innerHeight-8){top=Math.max(8,r.top-pad-8-h);orgY="bottom"}
+    f.style.top=top+"px";f.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";f.style.transformOrigin=orgY+" left"};
+  new MutationObserver(()=>{if(document.body.classList.contains("att-hold")&&!document.querySelector("body>.fmenu"))fxOff()}).observe(document.body,{childList:true});
+  ["pointerup","pointercancel","touchend","touchcancel"].forEach(n=>document.addEventListener(n,()=>setTimeout(unp,0),true));
+  const arm=o=>{o.pt=setTimeout(()=>{if(pend===o&&o.tile&&o.tile.isConnected)o.tile.classList.add("att-press")},120);o.tm=setTimeout(()=>{if(pend!==o)return;menuOn(o);o.tm=setTimeout(begin,600)},400);return o};
+  const begin=()=>{if(!pend)return;const P=pend;pend=null;menuOff(P);fxOff();const tile=P.tile,r=tile.getBoundingClientRect();
     /* v1428: the lifted copy is a small self-contained card (picture + name), so it looks the same wherever it is dragged */
     const im=tile.querySelector("img"),lb=tile.querySelector(".att-lbl"),gh=document.createElement("div");gh.className="att-gw"+(lb?"":" only");
     const gi=document.createElement("img");gi.alt="";gi.draggable=false;gi.src=im?(im.currentSrc||im.src):"";gh.appendChild(gi);
