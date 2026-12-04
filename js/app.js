@@ -4581,33 +4581,58 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     const g=el.closest&&el.closest(".att-col,.att-sgrp");if(g&&g.closest(".att-strip"))return g.querySelector(".att-sec-h");
     let tl=el.closest&&el.closest(".att-strip>.att-t");if(tl){let n=tl;while((n=n.previousElementSibling)){if(n.matches&&n.matches(".att-sec-h"))return n}}return null};
   const clear=()=>document.querySelectorAll(".sec-drop").forEach(e=>e.classList.remove("sec-drop"));
-  const begin=()=>{if(!pend)return;const P=pend;pend=null;const tile=P.tile,r=tile.getBoundingClientRect(),gh=tile.cloneNode(true);gh.classList.add("att-t-ghost");gh.classList.remove("on");
-    Object.assign(gh.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:"auto"});document.body.appendChild(gh);tile.classList.add("dragging");document.body.classList.add("att-dragging");
+  const begin=()=>{if(!pend)return;const P=pend;pend=null;const tile=P.tile,r=tile.getBoundingClientRect();
+    /* v1428: the lifted copy is a small self-contained card (picture + name), so it looks the same wherever it is dragged */
+    const im=tile.querySelector("img"),lb=tile.querySelector(".att-lbl"),gh=document.createElement("div");gh.className="att-gw"+(lb?"":" only");
+    const gi=document.createElement("img");gi.alt="";gi.draggable=false;gi.src=im?(im.currentSrc||im.src):"";gh.appendChild(gi);
+    if(lb){const sp=document.createElement("span"),bb=lb.querySelector("b"),sm=lb.querySelector("small"),b1=document.createElement("b"),s1=document.createElement("small");b1.textContent=bb?bb.textContent:"";s1.textContent=sm?sm.textContent:"";sp.appendChild(b1);sp.appendChild(s1);gh.appendChild(sp)}
+    Object.assign(gh.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});document.body.appendChild(gh);tile.classList.add("dragging");document.body.classList.add("att-dragging");
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
-    d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null,mt:null};
+    d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null,mt:null,key:null,closedTo:undefined,grid:!!(typeof attTiles==="function"&&attTiles()),orig:(()=>{const h=headOf(tile);return (h?h.dataset.secid||"":"")+"|"+idsOf(h).join()})()};
     /* v1426: holding a video only lifts it for dragging. No dropdown opens from holding (the 3 dots still open it when tapped). */
     const tick=()=>{if(!d)return;const sr=d.sc.getBoundingClientRect(),y=d.py,Z=34,moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16,now=performance.now();
       /* only scroll once the finger has really travelled and then lingers in the edge band, slowly, so it can never fling the video to the far end by itself */
       const zone=!moved?0:y<sr.top+Z?-1:y>sr.bottom-Z?1:0;if(zone!==d.zone){d.zone=zone;d.zt=now}
       if(zone&&now-d.zt>320){const depth=zone<0?(sr.top+Z-y)/Z:(y-(sr.bottom-Z))/Z;d.sc.scrollTop+=zone*Math.max(1.5,Math.min(9,depth*9))}
       hit();d.t=requestAnimationFrame(tick)};d.t=requestAnimationFrame(tick)};
-  const hit=()=>{if(!d)return;const h=secOf(d.px,d.py);clear();if(h){h.classList.add("sec-drop");const g=h.closest(".att-col,.att-sgrp");g&&g.classList.add("sec-drop");d.to=h.dataset.secid||""}};
+  /* v1428: drag a video AMONG the other videos (like Trello / YouTube playlists): the others slide aside (FLIP animation) and the gap follows the finger; let go to drop it there; across sections too */
+  const headOf=tl=>{const g=tl.closest(".att-col,.att-sgrp");if(g)return g.querySelector(".att-sec-h");let n=tl;while((n=n.previousElementSibling)){if(n.matches&&n.matches(".att-sec-h"))return n}return null};
+  const bodyOf=h=>{const g=h&&h.closest(".att-col,.att-sgrp");return g?g.querySelector(".att-col-b,.att-sgrp-r"):null};
+  const itemsOf=h=>{if(!h)return [];const b=bodyOf(h);if(b)return [...b.querySelectorAll(":scope>.att-t")];const o=[];let n=h.nextElementSibling;while(n&&!n.matches(".att-sec-h")){if(n.matches(".att-t"))o.push(n);n=n.nextElementSibling}return o};
+  const idsOf=h=>itemsOf(h).map(x=>x.querySelector(":scope>.att-open[data-attsel]")).filter(Boolean).map(b=>b.dataset.attsel.split(":")[1]);
+  const mark=h=>{clear();if(h){h.classList.add("sec-drop");const g=h.closest(".att-col,.att-sgrp");g&&g.classList.add("sec-drop")}};
+  const flip=fn=>{const T=[...d.st.querySelectorAll(".att-t")].filter(x=>x!==d.tile),R=T.map(x=>x.getBoundingClientRect());fn();const M=[];
+    T.forEach((x,i)=>{const r=x.getBoundingClientRect(),dx=R[i].left-r.left,dy=R[i].top-r.top;if(dx||dy){x.style.transition="none";x.style.transform=`translate3d(${dx}px,${dy}px,0)`;M.push(x)}});
+    if(!M.length)return;void d.st.offsetWidth;requestAnimationFrame(()=>{M.forEach(x=>{x.style.transition="transform .2s cubic-bezier(.2,.7,.3,1)";x.style.transform=""});setTimeout(()=>M.forEach(x=>{x.style.transition=""}),260)})};
+  const hit=()=>{if(!d)return;const el=document.elementFromPoint(d.px,d.py);if(!el||!el.closest)return;const st=d.st;let act=null,key=null;
+    const tl=el.closest(".att-t");
+    if(tl&&tl!==d.tile&&st.contains(tl)&&tl.querySelector(":scope>.att-open[data-attsel]")){const r=tl.getBoundingClientRect(),before=d.grid?d.px<r.left+r.width/2:d.py<r.top+r.height/2;
+      key=tl.querySelector(":scope>.att-open").dataset.attsel+(before?"<":">");if(key!==d.key)act=()=>before?tl.before(d.tile):tl.after(d.tile)}
+    else if(!tl){const h=el.closest(".att-sec-h");
+      if(h&&st.contains(h)){key="h"+(h.dataset.secid||"");if(key!==d.key){if(h.classList.contains("closed")){d.key=key;d.closedTo=h.dataset.secid||"";mark(h);return}act=()=>{const b=bodyOf(h);b?b.prepend(d.tile):h.after(d.tile)}}}
+      else{const g=el.closest(".att-col,.att-sgrp");if(g&&st.contains(g)){const b=g.querySelector(".att-col-b,.att-sgrp-r");key="g"+[...st.querySelectorAll(".att-col,.att-sgrp")].indexOf(g);if(b&&key!==d.key&&b.lastElementChild!==d.tile)act=()=>b.appendChild(d.tile)}}}
+    if(act){d.key=key;d.closedTo=undefined;flip(act);mark(headOf(d.tile))}};
   document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;const b=e.target.closest&&e.target.closest(".att-strip .att-t>.att-open[data-attsel]");if(!b||e.button>0||d)return;
     if(window.attCmb)return;const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;
     const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t)return;
     pend={tid,aid,tile,st,x:e.clientX,y:e.clientY,id:e.pointerId,tm:setTimeout(begin,280)}},true);
   document.addEventListener("pointermove",e=>{if(pend&&e.pointerId===pend.id){if(Math.abs(e.clientX-pend.x)>9||Math.abs(e.clientY-pend.y)>9){clearTimeout(pend.tm);pend=null}return}
-    if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`},{passive:false,capture:true});
+    if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate3d(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px,0) scale(1.05)`},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
     if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
-    if(e&&e.type==="pointercancel")return;if(Math.hypot(D.px-D.x0,D.py-D.y0)<16)return;if(D.to===undefined)return;const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a)return;
-    const was=a.sec||"";if(was===D.to)return;if(D.to)a.sec=D.to;else delete a.sec;save();render();const nm=D.to?((t.secs||[]).find(x=>x.id===D.to)||{}).name:"No section";toast("Moved to "+(nm||"section"))};
+    if(e&&e.type==="pointercancel"){render();return}if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){render();return}
+    const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a){render();return}const was=a.sec||"";let secId,ids=null;
+    if(D.closedTo!==undefined)secId=D.closedTo;else{const h=headOf(D.tile);if(!h){render();return}secId=h.dataset.secid||"";ids=idsOf(h);if(secId+"|"+ids.join()===D.orig){render();return}}
+    if(ids)ids.forEach((id,i)=>{const q=t.att.find(x=>x.id===id);if(q)q.ord=i});
+    else{const peers=t.att.filter(x=>(x.sec||"")===secId&&x!==a);a.ord=Math.min(0,...peers.map(x=>x.ord==null?-1e9:x.ord))-1}
+    if(secId)a.sec=secId;else delete a.sec;save();render();
+    if(was!==secId){const nm=secId?((t.secs||[]).find(x=>x.id===secId)||{}).name:"No section";toast("Moved to "+(nm||"section"))}};
   /* touch screens: follow the finger with touch events on the tile itself (iPad Safari cancels pointer events as soon as it thinks you are scrolling) */
   /* v1406: touch handling lives on the document from page load (iPad Safari ignores listeners added mid-touch), and a touchcancel while holding still = the iPad took over the hold, so show the menu.
      v1410: iPad stops sending touch events to the page if the element you first touched gets rebuilt (any re-render while the finger is down), so (1) re-renders wait until the finger is up and (2) the touched element also forwards its own touch events */
   const onTM=e=>{const q=e.touches[0];if(!q)return;
     if(pend&&pend.id==="t"){if(Math.abs(q.clientX-pend.x)>12||Math.abs(q.clientY-pend.y)>12){clearTimeout(pend.tm);pend=null}return}
-    if(d&&d.id==="t"){e.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px) scale(1.06) rotate(2deg)`}};
+    if(d&&d.id==="t"){e.preventDefault();d.px=q.clientX;d.py=q.clientY;d.gh.style.transform=`translate3d(${q.clientX-d.dx-parseFloat(d.gh.style.left)}px,${q.clientY-d.dy-parseFloat(d.gh.style.top)}px,0) scale(1.05)`}};
   const onTE=ev=>{if(pend&&pend.id==="t"){clearTimeout(pend.tm);pend=null}
     if(d&&d.id==="t"){ev.preventDefault();end({pointerId:"t",type:"touchend"})}};
   const onTC=ev=>{heldTouch=false;
@@ -4878,7 +4903,7 @@ function attThumb(a){const y=a.kind==="yt"?ytId(a.url):null;
   return a.kind==="img"?`<img draggable="false" data-attsrc="${a.id}" alt="${esc(a.name||"Photo")}"><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></i>`:a.kind==="vid"?`<img data-attposter="${a.id}" alt="Video"><i class="att-play">${ATT_PLAY}</i><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i>`:`<img src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="YouTube video" loading="lazy"><i class="att-play att-yt">${ATT_PLAY}</i><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i>`}
 /* v1238: media playlist sections — items grouped under named sections (t.secs = [{id,name}], each item's a.sec) */
 /* v1322: videos inside a section go newest (top) to oldest (bottom) by the date they were filmed (upload date if the file has none) */
-const attNew=(a,b)=>((b.made||b.at||0)-(a.made||a.at||0));
+const attNew=(a,b)=>{const x=a.ord==null?-1e9:a.ord,y=b.ord==null?-1e9:b.ord;return x!==y?x-y:((b.made||b.at||0)-(a.made||a.at||0))};/* v1428: a.ord = the place you dragged a video to inside its section */
 function attGroups(t,A,row){attSecRepair(t);const S=(t.secs||[]).filter(x=>x&&x.id);if(!S.length)return A.map(row).join("");const ids=new Set(S.map(x=>x.id)),idx=a=>A.indexOf(a);
   const loose=A.filter(a=>!a.sec||!ids.has(a.sec)).sort(attNew);
   const g2=((data.prefs||{}).mview===2),cols=!g2&&!attTiles()&&!!(data.prefs||{}).secCols,W=(h,body)=>cols?`<div class="att-col">${h}<div class="att-col-b">${body}</div></div>`:g2?`<div class="att-sgrp">${h}<div class="att-sgrp-r">${body}</div></div>`:h+body;
@@ -6829,7 +6854,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1427",APPT="Dec 3, 8:15 PM";   /* APPT: when this update was made */
+const APPV="1428",APPT="Dec 3, 8:40 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
