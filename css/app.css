@@ -6128,7 +6128,7 @@ html body .att-sec-h .att-secmore .att-idots:hover{opacity:1;color:#fff;backgrou
 /* v1279: list column narrower (about 28%), task + player get the rest — sized to the user's drawing */
 @container (min-width:860px){html body .tk2.two .tk2-body{grid-template-columns:minmax(200px,.33fr) minmax(0,1fr)!important}}
 /* v1280: folder rows — ⋮ on the left, picture inside a segmented progress ring, no bar, no chevron (tap the folder to open/close it) */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj2-fold{display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj2-fold{display:grid!important;order:-2;flex:none;width:20px!important;height:34px!important;margin:0 -2px 0 0!important;padding:0;place-items:center;border:0;background:none;color:var(--muted);opacity:.85}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjh-bar{display:none!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow{display:flex!important;align-items:center!important;gap:4px!important;padding-left:calc(4px + var(--dep,0) * 18px)!important;min-height:52px}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pjr-dots-l{order:-1;flex:none;width:26px;height:34px;margin:0!important;display:grid;place-items:center;border:0;background:none;color:var(--muted);opacity:.85;border-radius:7px;position:static!important}
@@ -6954,6 +6954,12 @@ html body .tvb-ht>.tvb.acmp-cb.acmp-cb{grid-template-rows:auto}
 
 /* v1419: the little position line at the top right of the video is gone (the ⋮ options button stays) */
 html body .att-stage .att-dots,html body #attViewer .att-stage .att-dots{display:none!important}
+
+/* v1423: project tree like the picture: fold arrow on the left of every folder, thin branch lines from parent to children (rings untouched) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style]{position:relative!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style]::before{content:""!important;display:block!important;position:absolute!important;top:0!important;bottom:0!important;height:auto!important;margin:0!important;left:calc((var(--dep,0) - 1) * 18px + 20px)!important;width:1px!important;background:rgba(255,255,255,.18)!important;border:0!important;transform:none!important;pointer-events:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style]::after{content:""!important;display:block!important;position:absolute!important;top:50%!important;margin:0!important;left:calc((var(--dep,0) - 1) * 18px + 20px)!important;width:13px!important;height:1px!important;background:rgba(255,255,255,.18)!important;pointer-events:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style*="--dep:0"]::before,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow[style*="--dep:0"]::after{display:none!important}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
