@@ -255,6 +255,8 @@ function tkProg0(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t
 /* a folder (with its sub-folders) or a whole passion: the average of every task inside, so tasks roll up into projects and projects into the passion */
 function tkProgOf(ts){const L=(ts||[]).filter(t=>t&&!t.remOnly);return {n:L.length,dn:L.reduce((a,t)=>a+tkProg(t),0),pc:L.length?L.reduce((a,t)=>a+tkProg(t),0)/L.length:null}}
 function passProg(p){return tkProgOf(p&&p.tasks)}
+/* the donut by a passion (list) and on the passion: % of its tasks done, or null when it has no tasks */
+function passDonut(p){const g=passProg(p);return g.n?Math.round(g.pc*100):null}
 /* video lengths: new uploads store a.dur; older ones are measured here once (the file is read on this device) */
 const tkMeasuring=new Map();
 function tkMeasure(t){if(typeof attURL!=="function")return;(t.att||[]).forEach(c=>{if(c&&c.combo){const ps=c.combo.map(id=>(t.att||[]).find(x=>x.id===id));if(ps.every(q=>q&&tkEff(q)!=null)){const sm=Math.round(ps.reduce((q,x)=>q+tkEff(x),0)*10)/10;if(Math.abs((c.dur||0)-sm)>.05)c.dur=sm}}});(t.att||[]).forEach(a=>{if(!a||a.kind!=="vid"||a.combo||a.dur>0||Date.now()-(tkMeasuring.get(a.id)||0)<20000)return;tkMeasuring.set(a.id,Date.now());
