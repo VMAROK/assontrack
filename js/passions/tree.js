@@ -13,11 +13,10 @@ function workView(d,p){
     const bar=K.length?`<span class="pjh-bar seg">${[...K.map(k=>{const q=st(k);return `<b style="flex:${Math.max(1,q.n)}"><i style="width:${q.n?q.dn/q.n*100:0}%"></i></b>`}),...(()=>{const own=T.filter(t=>t.proj===x.id),od=own.reduce((a,t)=>a+tkProg(t),0)/* was: own.filter(t=>t.doneAt).length */;return own.length?[`<b style="flex:${own.length}"><i style="width:${od/own.length*100}%"></i></b>`]:[]})()].join("")}</span>`:`<span class="pjh-bar"><i style="width:${s.n?s.dn/s.n*100:0}%"></i></span>`;
     return bar};
   /* v1280: progress ring around the folder picture (replaces the bar). One arc per sub-folder (+ one for the folder's own tasks), each fills as its tasks get done */
-  const ring=(x,inner)=>{const K=kidsOf(x);let segs=K.map(k=>{const q=st(k);return [Math.max(1,q.n),q.n?q.dn/q.n:0]});const own=T.filter(t=>t.proj===x.id),od=own.reduce((a,t)=>a+tkProg(t),0)/* was: own.filter(t=>t.doneAt).length */;
-    if(own.length||!segs.length)segs.push([Math.max(1,own.length),own.length?od/own.length:0]);
-    const R=17,C=2*Math.PI*R,G=0,tot=segs.reduce((a,q)=>a+q[0],0),free=C-G*segs.length;let off=0,arcs="";
-    segs.forEach(([w,f])=>{const L=free*w/tot;arcs+=`<circle cx="20" cy="20" r="${R}" class="pr-bg" stroke-dasharray="${L.toFixed(2)} ${(C-L).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;
-      if(f>0)arcs+=`<circle cx="20" cy="20" r="${R}" class="pr-fg" stroke-dasharray="${(L*f).toFixed(2)} ${(C-L*f).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=L+G});
+  /* v1447: ONE arc from 12 o'clock, clockwise = how much of everything inside this folder (all levels) is done. It used to cut the ring into a slot per sub-folder, so arcs started anywhere and jumped around when folders were moved */
+  const ring=(x,inner)=>{const q=st(x),f=q.n?Math.max(0,Math.min(1,q.dn/q.n)):0;
+    const R=17,C=2*Math.PI*R;let arcs=`<circle cx="20" cy="20" r="${R}" class="pr-bg"/>`;
+    if(f>0){const L=Math.min(C,Math.max(f*C,C*.03));arcs+=`<circle cx="20" cy="20" r="${R}" class="pr-fg" stroke-dasharray="${L.toFixed(2)} ${(C+1-L).toFixed(2)}"/>`}
     return `<span class="pjr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-90 20 20)">${arcs}</g></svg><span class="pjr-in">${inner}</span></span>`};
   /* projects use the to-do design: folder rows + task rows in one tree under a "Projects" header, with the strip and branches */
   const fRow=(x,dp,pp="",last=false)=>{if(!showAll&&!hasAny(x))return "";const K=dp>12?[]:kidsOf(x),fold=pjFold.has(x.id),L=mine(x);
