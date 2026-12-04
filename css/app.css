@@ -6754,6 +6754,10 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .p
 html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.g{color:#3ddc84}
 html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.y{color:#f2c14e}
 html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.r{color:#ff6b7a}
+/* red rings and bars share the class "r" with the list-row style .r (flex + 11px padding + bottom border) — that squashed the red donut and turned the red bar into a thick empty grey pill. Undo the row style on them. */
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow :is(.pl-bar,.pl-ring).r{padding:0!important;border:0!important;gap:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.r{display:block!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring.r{display:block!important}
 
 /* v1348: today's unfinished parts of the daily challenge are blue (still in progress), never red */
 .dv-sw.st-b{background:rgba(91,140,255,.14)}.dv-sw.st-b .dv-swt{color:#7fa6ff}
