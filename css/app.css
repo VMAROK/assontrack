@@ -7133,10 +7133,15 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1456: the challenge's outer ring sits outside the svg box */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-ring,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjr-ring svg{overflow:visible}
 
-/* v1457: folders above a running daily challenge say ACTIVE (green, softly glowing) under their name */
+/* v1458: labels under a folder's name: ACTIVE (purple glow) · N LEFT (grey) · ALL CAUGHT UP (green glow, only when nothing is left) */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj2-sel.act{display:grid!important;grid-template-columns:minmax(0,1fr);align-content:center;row-gap:0!important;justify-items:start}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj2-sel.act>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj2-sel.act>.pj-act{font-style:normal;font-size:9.5px;line-height:11px;font-weight:800;letter-spacing:.09em;color:#3ddc84;text-shadow:0 0 5px rgba(61,220,132,.85),0 0 12px rgba(61,220,132,.5);margin-top:0;pointer-events:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow:has(>.pj2-sel.act){min-height:56.5px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj2-sel.act>.pj-lab{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;max-width:100%;font-style:normal;font-size:9.5px;line-height:11px;font-weight:800;letter-spacing:.08em;margin-top:4px;pointer-events:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pj-lab>i{font-style:normal;flex:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pj-lab>.pj-a{color:#b79cff;text-shadow:0 0 5px rgba(167,139,250,.9),0 0 12px rgba(167,139,250,.55)}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pj-lab>.pj-l{color:#8d97b5}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pj-lab>.pj-ok{color:#3ddc84;text-shadow:0 0 5px rgba(61,220,132,.85),0 0 12px rgba(61,220,132,.5)}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
