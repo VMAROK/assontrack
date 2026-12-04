@@ -229,6 +229,12 @@ function tkStreak(t){const s=t&&t.streak;if(!s||!s.days||!s.start)return null;
     rows=vid?U.filter(u=>u.m>0).map(u=>{const kk=tod+"|"+u.k;return {k:u.k,lab:u.lab,m:u.m,v:keys.has(kk),bestV:best[kk]||0,unk:unk[kk]||0,sw:tkSwMax(t,u.k,tod),run:(t.runs||[]).find(r=>r&&!r.e&&r.sec===u.k),ok:u.ok(tod)}}):[];
   return {best,unk,rows,mins,tk,cells,got,days:s.days,missed:endOnly?0:s.days-got,over,last:dates[dates.length-1],keys,dates,need,old,after,vid,U,endOnly,idx,tm,tmTot,td,ck:s.ck||"",ckn,endBad,
     frac:endOnly?(s.ck==="end"&&ckn.n?ckn.d/ckn.n:tm&&tm.mins?Math.min(1,tmTot/tm.mins):0):got/s.days}}
+/* v1432: how far along a task is, 0..1. Done = 1. Not done: its checklist (items checked ÷ items) and its challenge (challenge progress)
+   are equal parts of the task, the same halves its donut shows. A task with neither counts 0 until it's marked done. Reminder-only items don't count. */
+function tkProg(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t),c=tkCk(t);if(SK)P.push(Math.max(0,Math.min(1,SK.frac||0)));if(c.n&&!(SK&&SK.endOnly))P.push(c.d/c.n);return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
+/* a folder (with its sub-folders) or a whole passion: the average of every task inside, so tasks roll up into projects and projects into the passion */
+function tkProgOf(ts){const L=(ts||[]).filter(t=>t&&!t.remOnly);return {n:L.length,dn:L.reduce((a,t)=>a+tkProg(t),0),pc:L.length?L.reduce((a,t)=>a+tkProg(t),0)/L.length:null}}
+function passProg(p){return tkProgOf(p&&p.tasks)}
 /* video lengths: new uploads store a.dur; older ones are measured here once (the file is read on this device) */
 const tkMeasuring=new Map();
 function tkMeasure(t){if(typeof attURL!=="function")return;(t.att||[]).forEach(c=>{if(c&&c.combo){const ps=c.combo.map(id=>(t.att||[]).find(x=>x.id===id));if(ps.every(q=>q&&tkEff(q)!=null)){const sm=Math.round(ps.reduce((q,x)=>q+tkEff(x),0)*10)/10;if(Math.abs((c.dur||0)-sm)>.05)c.dur=sm}}});(t.att||[]).forEach(a=>{if(!a||a.kind!=="vid"||a.combo||a.dur>0||Date.now()-(tkMeasuring.get(a.id)||0)<20000)return;tkMeasuring.set(a.id,Date.now());

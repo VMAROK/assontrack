@@ -6,14 +6,14 @@ function workView(d,p){
   const mine=x=>T.filter(t=>t.proj===x.id&&match(t)).sort(srt);
   const hasAny=x=>treeIds(x).some(id=>T.some(t=>t.proj===id&&match(t)));
   const showAll=true;
-  const st=x=>{const ids=treeIds(x),ts=T.filter(t=>ids.includes(t.proj)),dn=ts.filter(t=>t.doneAt).length;return {n:ts.length,dn,ms:ts.reduce((a,t)=>a+taskMs(t),0)}};
+  const st=x=>{const ids=treeIds(x),ts=T.filter(t=>ids.includes(t.proj)),dn=ts.reduce((a,t)=>a+tkProg(t),0)/* was: ts.filter(t=>t.doneAt).length — checklists and challenges now count part-way */;return {n:ts.length,dn,ms:ts.reduce((a,t)=>a+taskMs(t),0)}};
   const fm=m=>(m=Math.round(m),m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m");
   const cnt=x=>{const s=st(x),K=kidsOf(x);
     /* parent: one thick bar made of its children's bars (+ a segment for its own direct tasks); sub: one thin bar */
-    const bar=K.length?`<span class="pjh-bar seg">${[...K.map(k=>{const q=st(k);return `<b style="flex:${Math.max(1,q.n)}"><i style="width:${q.n?q.dn/q.n*100:0}%"></i></b>`}),...(()=>{const own=T.filter(t=>t.proj===x.id),od=own.filter(t=>t.doneAt).length;return own.length?[`<b style="flex:${own.length}"><i style="width:${od/own.length*100}%"></i></b>`]:[]})()].join("")}</span>`:`<span class="pjh-bar"><i style="width:${s.n?s.dn/s.n*100:0}%"></i></span>`;
+    const bar=K.length?`<span class="pjh-bar seg">${[...K.map(k=>{const q=st(k);return `<b style="flex:${Math.max(1,q.n)}"><i style="width:${q.n?q.dn/q.n*100:0}%"></i></b>`}),...(()=>{const own=T.filter(t=>t.proj===x.id),od=own.reduce((a,t)=>a+tkProg(t),0)/* was: own.filter(t=>t.doneAt).length */;return own.length?[`<b style="flex:${own.length}"><i style="width:${od/own.length*100}%"></i></b>`]:[]})()].join("")}</span>`:`<span class="pjh-bar"><i style="width:${s.n?s.dn/s.n*100:0}%"></i></span>`;
     return bar};
   /* v1280: progress ring around the folder picture (replaces the bar). One arc per sub-folder (+ one for the folder's own tasks), each fills as its tasks get done */
-  const ring=(x,inner)=>{const K=kidsOf(x);let segs=K.map(k=>{const q=st(k);return [Math.max(1,q.n),q.n?q.dn/q.n:0]});const own=T.filter(t=>t.proj===x.id),od=own.filter(t=>t.doneAt).length;
+  const ring=(x,inner)=>{const K=kidsOf(x);let segs=K.map(k=>{const q=st(k);return [Math.max(1,q.n),q.n?q.dn/q.n:0]});const own=T.filter(t=>t.proj===x.id),od=own.reduce((a,t)=>a+tkProg(t),0)/* was: own.filter(t=>t.doneAt).length */;
     if(own.length||!segs.length)segs.push([Math.max(1,own.length),own.length?od/own.length:0]);
     const R=17,C=2*Math.PI*R,G=0,tot=segs.reduce((a,q)=>a+q[0],0),free=C-G*segs.length;let off=0,arcs="";
     segs.forEach(([w,f])=>{const L=free*w/tot;arcs+=`<circle cx="20" cy="20" r="${R}" class="pr-bg" stroke-dasharray="${L.toFixed(2)} ${(C-L).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;

@@ -2233,7 +2233,8 @@ html.phone .tk-save-x{display:none}
 .psm-top{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
 .psm-ring{position:relative;width:118px;height:118px}.psm-ring svg{width:100%;height:100%}.psm-ring>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .psm-ring b{font-size:21px}.psm-ring small{font-size:11px;color:var(--muted)}
-.psm-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.psm-n>div{background:rgba(255,255,255,.04);border-radius:10px;padding:10px 6px;text-align:center;display:grid;gap:2px}
+.psm-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.psm-n:has(>div:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}/* v1432: four stats when the passion has tasks (Tasks done %) */.psm-n>div{background:rgba(255,255,255,.04);border-radius:10px;padding:10px 6px;text-align:center;display:grid;gap:2px}
 .psm-n b{font-size:20px}.psm-n small{font-size:11.5px;color:var(--muted)}
 .psm-sec{display:grid;gap:11px}.psm-l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .psm-pr{display:grid;gap:5px}.psm-prh{display:flex;justify-content:space-between;gap:10px;font-size:13px}.psm-prh span{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.psm-prh small{color:var(--muted);font:500 12px var(--mono);white-space:nowrap}
