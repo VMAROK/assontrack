@@ -4611,13 +4611,17 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
     d={tid:P.tid,aid:P.aid,tile,gh,st:P.st,sc:P.st.classList.contains("cols")?P.st.querySelector(":scope>.att-cols"):P.st,dx:P.x-r.left,dy:P.y-r.top,id:P.id,px:P.x,py:P.y,x0:P.x,y0:P.y,zone:0,zt:0,to:undefined,t:null,mt:null,key:null,closedTo:undefined,grid:!!(typeof attTiles==="function"&&attTiles()),orig:(()=>{const h=headOf(tile);return (h?h.dataset.secid||"":"")+"|"+idsOf(h).join()})()};
     /* v1434: dragging NEVER scrolls by itself while the finger is in the middle of the list. It scrolls only when the finger is pushed right up against an edge (top / bottom / left / right) of the list or the screen, slowly, and only after it has lingered there a moment. The lists are also locked against finger scrolling for the whole drag (see CSS body.att-dragging) */
-    const scr=(el,ax)=>{for(let n=el;n&&n.nodeType===1;n=n.parentElement){if(n.matches(".att-strip,.att-cols,.att-col-b")&&(ax==="y"?n.scrollHeight>n.clientHeight+1:n.scrollWidth>n.clientWidth+1))return n;if(n===d.st)break}return null};
-    const tick=()=>{if(!d)return;const E=14,now=performance.now(),moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16;
-      const under=document.elementFromPoint(d.px,d.py)||d.st,vs=scr(under,"y")||scr(d.st,"y"),hs=scr(under,"x")||scr(d.st,"x");
-      const lim=(n,ax)=>{const r=n.getBoundingClientRect();return ax==="y"?[Math.max(r.top,0),Math.min(r.bottom,innerHeight)]:[Math.max(r.left,0),Math.min(r.right,innerWidth)]};
-      let zy=0,zx=0,dy=0,dx=0;
-      if(moved&&vs){const [lo,hi]=lim(vs,"y");if(d.py<lo+E){zy=-1;dy=(lo+E-d.py)/E}else if(d.py>hi-E){zy=1;dy=(d.py-(hi-E))/E}}
-      if(moved&&hs){const [lo,hi]=lim(hs,"x");if(d.px<lo+E){zx=-1;dx=(lo+E-d.px)/E}else if(d.px>hi-E){zx=1;dx=(d.px-(hi-E))/E}}
+    /* v1436: while dragging, EVERYTHING that can scroll around the video (the lists, the panel, the whole page) is frozen under the finger. Each one scrolls only when the finger is pushed against its own edge, and an outer one only when the finger is at the edge of the screen itself. */
+    const canS=(n,ax)=>{const c=getComputedStyle(n),o=ax==="y"?c.overflowY:c.overflowX;return (o==="auto"||o==="scroll")&&(ax==="y"?n.scrollHeight>n.clientHeight+1:n.scrollWidth>n.clientWidth+1)};
+    const root=document.scrollingElement||document.documentElement;
+    d.locks=[];for(let n=tile.parentElement;n;n=n.parentElement){if(n===document.body||n===document.documentElement){if(!d.locks.includes(root)&&(root.scrollHeight>root.clientHeight+1||root.scrollWidth>root.clientWidth+1))d.locks.push(root);continue}if(canS(n,"y")||canS(n,"x"))d.locks.push(n)}
+    const frozen=[...d.locks,document.documentElement,document.body];d.freeze=frozen.map(n=>[n,n.style.overflow,n.style.overscrollBehavior]);
+    frozen.forEach(n=>{n.style.setProperty("overflow","hidden","important");n.style.setProperty("overscroll-behavior","none","important")});
+    const rect=n=>n===root?{left:0,top:0,right:innerWidth,bottom:innerHeight}:n.getBoundingClientRect();
+    const tick=()=>{if(!d)return;const E=14,now=performance.now(),moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16;let zy=0,zx=0,vs=null,hs=null,dy=0,dx=0;
+      if(moved)for(const n of d.locks){const r=rect(n),lo=Math.max(r.top,0),hi=Math.min(r.bottom,innerHeight),l=Math.max(r.left,0),rr=Math.min(r.right,innerWidth);
+        if(!vs&&n.scrollHeight>n.clientHeight+1){if(d.py<lo+E&&n.scrollTop>0){vs=n;zy=-1;dy=(lo+E-d.py)/E}else if(d.py>hi-E&&n.scrollTop+n.clientHeight<n.scrollHeight-1){vs=n;zy=1;dy=(d.py-(hi-E))/E}}
+        if(!hs&&n.scrollWidth>n.clientWidth+1){if(d.px<l+E&&n.scrollLeft>0){hs=n;zx=-1;dx=(l+E-d.px)/E}else if(d.px>rr-E&&n.scrollLeft+n.clientWidth<n.scrollWidth-1){hs=n;zx=1;dx=(d.px-(rr-E))/E}}}
       const zone=zy*2+zx*5;if(zone!==d.zone){d.zone=zone;d.zt=now}
       if(zone&&now-d.zt>220){const sp=k=>Math.max(2,Math.min(10,k*10));if(zy)vs.scrollTop+=zy*sp(dy);if(zx)hs.scrollLeft+=zx*sp(dx)}
       hit();d.t=requestAnimationFrame(tick)};d.t=requestAnimationFrame(tick)};
@@ -4645,7 +4649,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   document.addEventListener("pointermove",e=>{if(pend&&e.pointerId===pend.id){if(!classify(pend,e.clientX,e.clientY))return}
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate3d(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px,0) scale(1.05)`},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
-    if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
+    if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");(D.freeze||[]).forEach(([n,o,b])=>{n.style.removeProperty("overflow");n.style.removeProperty("overscroll-behavior");if(o)n.style.overflow=o;if(b)n.style.overscrollBehavior=b});document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
     if(e&&e.type==="pointercancel"){render();return}if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){render();return}
     const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a){render();return}const was=a.sec||"";let secId,ids=null;
     if(D.closedTo!==undefined)secId=D.closedTo;else{const h=headOf(D.tile);if(!h){render();return}secId=h.dataset.secid||"";ids=idsOf(h);if(secId+"|"+ids.join()===D.orig){render();return}}
@@ -6881,7 +6885,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1435",APPT="Dec 3, 9:08 PM";   /* APPT: when this update was made */
+const APPV="1436",APPT="Dec 3, 9:20 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
