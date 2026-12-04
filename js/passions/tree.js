@@ -15,7 +15,7 @@ function workView(d,p){
   /* v1280: progress ring around the folder picture (replaces the bar). One arc per sub-folder (+ one for the folder's own tasks), each fills as its tasks get done */
   const ring=(x,inner)=>{const K=kidsOf(x);let segs=K.map(k=>{const q=st(k);return [Math.max(1,q.n),q.n?q.dn/q.n:0]});const own=T.filter(t=>t.proj===x.id),od=own.filter(t=>t.doneAt).length;
     if(own.length||!segs.length)segs.push([Math.max(1,own.length),own.length?od/own.length:0]);
-    const R=17,C=2*Math.PI*R,G=segs.length>1?3.2:0,tot=segs.reduce((a,q)=>a+q[0],0),free=C-G*segs.length;let off=0,arcs="";
+    const R=17,C=2*Math.PI*R,G=0,tot=segs.reduce((a,q)=>a+q[0],0),free=C-G*segs.length;let off=0,arcs="";
     segs.forEach(([w,f])=>{const L=free*w/tot;arcs+=`<circle cx="20" cy="20" r="${R}" class="pr-bg" stroke-dasharray="${L.toFixed(2)} ${(C-L).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;
       if(f>0)arcs+=`<circle cx="20" cy="20" r="${R}" class="pr-fg" stroke-dasharray="${(L*f).toFixed(2)} ${(C-L*f).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=L+G});
     return `<span class="pjr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-90 20 20)">${arcs}</g></svg><span class="pjr-in">${inner}</span></span>`};
