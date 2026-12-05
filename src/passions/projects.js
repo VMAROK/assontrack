@@ -413,6 +413,10 @@ function passSummary(d){const P=d.passions||[];if(!P.length)return "";const p=P.
     <div class="pc-grid">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(x=>`<span class="pc-w">${x}</span>`).join("")}${cells}</div>
   </div>`}
 let pcalOff=0;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pcal]");if(!b)return;pcalOff+=+b.dataset.pcal;render()});
+/* v1505: the passion picture's bottom edge lines up exactly with the bottom of the name / donut / stats block beside it (measured on each device, kept in step when the screen size changes) */
+function ppFit(){const P=document.querySelector(".panel.ptp2");if(!P)return;const hd=P.querySelector(".ptp-head"),pc=P.querySelector(".ptp-pic");if(!hd||!pc)return;const h=Math.round(hd.getBoundingClientRect().bottom-pc.getBoundingClientRect().top);if(h>40&&pc.style.height!==h+"px")pc.style.height=h+"px"}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{ppFit()}catch(_){}return x}}
+addEventListener("resize",()=>{try{ppFit()}catch(_){}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ppic]");if(!b)return;e.preventDefault();e.stopPropagation();if(window.passPickPic)passPickPic(b.dataset.ppic)},true);
 function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.find(x=>x.id===selP);
   /* the passion's name on top of the panel (shown on phones) */
