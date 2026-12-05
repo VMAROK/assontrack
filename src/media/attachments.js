@@ -828,3 +828,8 @@ function attvPlOff(off){const v=document.getElementById("attViewer");if(!v)retur
 
 /* v1361: tapping the video bar's Comparisons button while the playlist is minimized brings the playlist back (in Comparisons); it only switches the mode off again when the playlist is already showing */
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#attViewer .acmp-vcmp");if(!c)return;const v=document.getElementById("attViewer");if(!v)return;if(v.classList.contains("pl-off")){v.classList.remove("pl-off");data.prefs=Object.assign({},data.prefs,{vPlHide:false});const g=v.querySelector(".attv-grip");if(g)g.setAttribute("aria-label","Hide playlist");try{save()}catch(_){}if(window.cmpPlOn){e.stopImmediatePropagation();e.preventDefault()}}},true);
+/* v1530: the weekly schedule has a fixed height; mark it when it holds more than fits (.ovf) and when scrolled to the bottom (.atend), so a fade shows there is more below */
+(()=>{const mark=w=>{const o=w.scrollHeight>w.clientHeight+2;w.classList.toggle("ovf",o);w.classList.toggle("atend",!o||w.scrollTop+w.clientHeight>=w.scrollHeight-2)};
+  const all=()=>document.querySelectorAll(".psched>.week:not(.rows)").forEach(mark);
+  document.addEventListener("scroll",e=>{const w=e.target;if(w&&w.matches&&w.matches(".psched>.week"))mark(w)},true);
+  new MutationObserver(()=>requestAnimationFrame(all)).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",all)})();
