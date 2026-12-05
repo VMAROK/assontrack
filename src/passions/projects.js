@@ -441,8 +441,8 @@ function vPass(){
      was: <div class="stack pleft">figure + My passions</div><div class="stack">theme + score/schedule</div> */
   /* v1525: the whole Passions page is laid out with Bootstrap rows and columns (css/bootstrap-grid.scoped.min.css) */
   return banner()+`<div class="passtop pgrid row g-3">
-    <div class="col-12 col-md-5 pcol pcol-l"><div class="pg-cell pg-fig">${figurePanel()}</div><div class="stack pleft">${passList(d,P,wk)}</div></div>
-    <div class="col-12 col-md-7 pcol pcol-r"><div class="pg-cell pg-right">${passThemePanel(d)}<div class="panel cs-combo">${commitPanel(d,P,wk).replace('<div class="panel cs">','<div class="cs">')}<div class="cs-split"></div>${passSched(d).replace('class="panel pdetail psched"','class="psched"')}</div></div>
+    <div class="col-12 col-md-auto pcol pcol-l"><div class="pg-cell pg-fig">${figurePanel()}</div><div class="stack pleft">${passList(d,P,wk)}</div></div>
+    <div class="col-12 col-md pcol pcol-r"><div class="pg-cell pg-right">${passThemePanel(d)}<div class="panel cs-combo">${commitPanel(d,P,wk).replace('<div class="panel cs">','<div class="cs">')}<div class="cs-split"></div>${passSched(d).replace('class="panel pdetail psched"','class="psched"')}</div></div>
     <div class="pg-cell pg-next">${catMgr?passCatPanel(d):passSummary(d)}</div></div>
   </div>
   <!-- panel 10 (tasks & projects) moved below, full width; was in .pg-next. New task was an inline panel under My passions (.tknewp) -->

@@ -6268,8 +6268,8 @@ function vPass(){
      was: <div class="stack pleft">figure + My passions</div><div class="stack">theme + score/schedule</div> */
   /* v1525: the whole Passions page is laid out with Bootstrap rows and columns (css/bootstrap-grid.scoped.min.css) */
   return banner()+`<div class="passtop pgrid row g-3">
-    <div class="col-12 col-md-5 pcol pcol-l"><div class="pg-cell pg-fig">${figurePanel()}</div><div class="stack pleft">${passList(d,P,wk)}</div></div>
-    <div class="col-12 col-md-7 pcol pcol-r"><div class="pg-cell pg-right">${passThemePanel(d)}<div class="panel cs-combo">${commitPanel(d,P,wk).replace('<div class="panel cs">','<div class="cs">')}<div class="cs-split"></div>${passSched(d).replace('class="panel pdetail psched"','class="psched"')}</div></div>
+    <div class="col-12 col-md-auto pcol pcol-l"><div class="pg-cell pg-fig">${figurePanel()}</div><div class="stack pleft">${passList(d,P,wk)}</div></div>
+    <div class="col-12 col-md pcol pcol-r"><div class="pg-cell pg-right">${passThemePanel(d)}<div class="panel cs-combo">${commitPanel(d,P,wk).replace('<div class="panel cs">','<div class="cs">')}<div class="cs-split"></div>${passSched(d).replace('class="panel pdetail psched"','class="psched"')}</div></div>
     <div class="pg-cell pg-next">${catMgr?passCatPanel(d):passSummary(d)}</div></div>
   </div>
   <!-- panel 10 (tasks & projects) moved below, full width; was in .pg-next. New task was an inline panel under My passions (.tknewp) -->
@@ -7029,7 +7029,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1525",APPT="Dec 5, 1:52 PM";   /* APPT: when this update was made */
+const APPV="1526",APPT="Dec 5, 2:04 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

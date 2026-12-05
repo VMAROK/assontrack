@@ -7358,6 +7358,12 @@ html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-r>.pg-right>.cs-combo{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;contain:none!important}
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-r>.pg-right .psched{display:block!important;height:auto!important;flex:none!important;contain:none!important}
 
+/* v1526: Passions columns like before Bootstrap — left col fixed 352px, right col fills the rest, 15px gap (all iPad sizes) */
+@media (min-width:768px){html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>.col-md-auto.pcol-l{flex:0 0 auto!important;width:367px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>.col-md.pcol-r{flex:1 0 0%!important;width:auto!important}}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row{--bs-gutter-x:15px!important;margin-left:-7.5px!important;margin-right:-7.5px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol{padding-left:7.5px!important;padding-right:7.5px!important}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
