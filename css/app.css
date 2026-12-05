@@ -7157,6 +7157,10 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring{width:68px;height:68px}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring text{font-size:9.2px}
 
+/* v1480: Inactive passion bar + ring always use --plE (panel colour, darker), even on themes that restyle bars/rings (Light) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.na i{background:var(--plE)!important;opacity:1!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring.na .pl-rp{stroke:var(--plE)!important;opacity:1!important}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}

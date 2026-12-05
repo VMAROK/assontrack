@@ -39,7 +39,8 @@
     els.forEach(restore);
     if(!ON()){PSC.clear();return}
     /* read everything first, then write once: interleaving would make the browser restyle the page after every single change */
-    const SKS="#aotSplash,.holo-wrap,.lk-sw,.tpl-pv,.wp-th,.spl-c,[data-wall],.cal-add,.navbtn[aria-selected=\"true\"],.ntop-k,.pl-img",W=[],bgL=new Map();
+/* v1480: .pl-ring.na,.pl-bar.na in SKS = Inactive passion bar+ring keep their own (panel) colour */
+    const SKS="#aotSplash,.holo-wrap,.lk-sw,.tpl-pv,.wp-th,.spl-c,[data-wall],.cal-add,.pl-ring.na,.pl-bar.na,.navbtn[aria-selected=\"true\"],.ntop-k,.pl-img",W=[],bgL=new Map();
     const skipTag=/^(CANVAS|IMG|VIDEO|SCRIPT|STYLE|IFRAME|defs|filter|linearGradient|radialGradient|stop|feGaussianBlur|feOffset|feMerge|feMergeNode|feFlood|feComposite|clipPath|mask)$/;
     const baseL=lum(parse(getComputedStyle(document.body).backgroundColor)||{r:238,g:241,b:245});
     const R=els.map(el=>{if(skipTag.test(el.tagName))return null;const skip=!!el.closest(SKS);const cs=getComputedStyle(el);
