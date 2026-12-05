@@ -7291,6 +7291,11 @@ html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#v
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.ptp-pic{width:min(236px,100%)!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important;box-sizing:border-box}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-side>.ptp-head{min-height:236px!important}
 
+/* v1523: layout guide borders (drawn as outlines, so nothing moves): blue = picture, yellow = left column (picture, buttons, projects), orange = the Dancing block */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.ptp-pic{outline:4px solid #2f7bff!important;outline-offset:-4px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list{outline:4px solid #ffd60a!important;outline-offset:-4px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-side>.ptp-head{outline:4px solid #ff7a1a!important;outline-offset:-4px!important}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
