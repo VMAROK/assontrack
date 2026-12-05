@@ -6274,9 +6274,9 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .tc-in{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--fg,#e8ecf6);background:none;border:0;border-bottom:1px solid rgba(255,255,255,.1);padding:7px 0;outline:none}
 .tc-in:focus{border-bottom-color:rgba(185,156,255,.6)}
 /* v1290: task rows show their checklist donut (the old status square is replaced) */
-html body #view#view#view#view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic{display:inline-grid!important;width:22px!important;height:22px!important;min-width:22px!important;margin:0 8px 0 0!important;padding:0!important;border:0!important;background:none!important;place-items:center}
+html body #view#view#view#view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic{display:inline-grid!important;width:37px!important;height:37px!important;min-width:37px!important;margin:0 4px 0 0!important;padding:0!important;border:0!important;background:none!important;place-items:center}
 html body #view#view#view#view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic::before{content:none!important;display:none!important}
-html body #view#view#view#view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic>svg.tk2-ring{display:block!important;width:22px!important;height:22px!important}
+html body #view#view#view#view#view#view#view#view .tkw .tk2-row:not(.b-rem) .tk2-ic>svg.tk2-ring{display:block!important;width:37px!important;height:37px!important}
 html body #view .tkw .tk2-row .tk2-ckn{display:none!important}
 /* v1291 (mockup): passions panel — clean rows grouped under small headers; % as a small pill; no per-row donut, no planned donut; no boxes */
 html body #view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.pmine{border:0!important;box-shadow:none!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -6979,7 +6979,7 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list{background:linear-gradient(#101524,#0e1426)!important}
 
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin .tk2-tx b{font-size:16.6px!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin .tk2-ic>svg.tk2-ring{width:30px!important;height:30px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin .tk2-ic>svg.tk2-ring{width:37px!important;height:37px!important}
 
 /* v1426: exact alignment with the picture */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow.lastk[style]::before,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin.lastk[style]::before{bottom:50%!important}
@@ -6990,7 +6990,7 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin>button.tk2-main[data-tk2][aria-label]{flex:1 1 auto!important;width:auto!important;max-width:none!important;height:auto!important;min-width:0;display:flex!important;align-items:center!important;gap:10px!important;padding-right:22px!important;padding-left:4px!important;margin:0!important;align-self:stretch!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin>.tk2-main .tk2-tx{flex:1;min-width:0}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.sel.tkin{min-height:52px!important;padding-left:5px!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.sel.tkin .tk2-ic>svg.tk2-ring{width:31px!important;height:31px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.sel.tkin .tk2-ic>svg.tk2-ring{width:37px!important;height:37px!important}
 
 /* v1426b: finer alignment from the overlay */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .pjrow.hk[style*="--dep:1"]{padding-left:calc(8.5px + 21.6px + 4.3px)!important}
