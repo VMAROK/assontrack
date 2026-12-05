@@ -7303,7 +7303,6 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp3:has(>.tk2.pj-closed) .ptp-pcol{display:none}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp3:has(>.tk2.pj-closed) .ptp-hcol{width:100%}
 /* v1524: layout guide borders (outlines, nothing moves): blue = picture column, yellow = projects column, orange = Dancing column */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp3>.tk2.two .tk2-list{outline:4px solid #ffd60a!important;outline-offset:-4px!important}
 
 /* v1525: guide borders for the Bootstrap grid: every row red, every column blue */
 #view[data-tab="pass"] .row{outline:3px solid red!important;outline-offset:0}
