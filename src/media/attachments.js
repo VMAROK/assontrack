@@ -553,7 +553,7 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
 /* v1441: drag the gold corner of the video player to change its height only (the video inside grows with it). Smallest = the default wide strip, biggest = a square. The shape is saved as width / height in prefs.vpAr. */
 /* the shape (width / height) of what is showing in the player: a video's own size, a photo's own size, YouTube = 16:9 */
 function vpFitAr(st){const v=st.querySelector("video");if(v&&v.videoWidth&&v.videoHeight)return v.videoWidth/v.videoHeight;const i=st.querySelector(".att-slot img");if(i&&i.naturalWidth&&i.naturalHeight)return i.naturalWidth/i.naturalHeight;if(st.querySelector("iframe"))return 16/9;return 0}
-const VP_SNAP=1;/* px: how close the bottom edge has to come before it snaps (1 = only when the black bars are almost gone) */
+const VP_SNAP=2;/* px: how close the bottom edge has to come before it snaps (2 = only when the black bars are almost gone) */
 (()=>{const MIN_AR=3.6,MAX_AR=1;let g=null;
   document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".att-vp-grip");if(!b)return;const st=b.closest(".att-stage");if(!st)return;e.preventDefault();e.stopPropagation();
     const r=st.getBoundingClientRect();g={id:e.pointerId,b,st,y0:e.clientY,w:r.width,h0:r.height,ar:r.width/r.height};try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add("on");document.body.classList.add("vp-sizing")},true);
