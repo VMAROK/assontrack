@@ -168,6 +168,10 @@ document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closes
 /* v1290: task checklists. t.checks=[{id,text,done}]. The task's donut fills with how much of its checklist is checked off (media doesn't count). */
 function tkCk(t){const C=(t.checks||[]).filter(x=>x&&x.id);return {n:C.length,d:C.filter(x=>x.done).length}}
 /* v1456: a running 7-day (or n-day) challenge draws a purple dashed OUTER ring: one dash per day, a dash lights for each finished day. The folders above the task get the same ring as a plain marker. */
+/* v1475: a folder's state = everything inside it (all levels). act: a daily challenge is running; o: open checklist items of unfinished tasks; tot: all checklist items */
+function pjState(T,x){const ids=new Set(treeIds(x));let act=false,o=0,tot=0;(T||[]).forEach(t=>{if(!ids.has(t.proj))return;if(tkChal(t))act=true;const C=(t.checks||[]).filter(c=>c&&c.id);tot+=C.length;if(!t.doneAt)o+=C.filter(c=>!c.done).length});return {act,o,tot}}
+/* v1475: passion state from its TOP projects only (their labels already cover what is inside). "on" = any top project is ACTIVE or has items LEFT; "done" = otherwise, any is ALL CAUGHT UP; "off" = nothing to measure */
+function passState(d,p){const S=topsOf(d,p).map(x=>pjState(p.tasks,x));return S.some(s=>s.act||s.o>0)?"on":S.some(s=>s.tot>0)?"done":"off"}
 function tkChal(t){if(!t||t.doneAt)return null;const S=tkStreak(t);return S&&!S.over&&!(t.streak&&t.streak.settled)?S:null}
 function tkChalF(S){return Math.max(0,Math.min(1,(S.endOnly?S.idx:S.got)/Math.max(1,S.days)))}
 /* folders above a running challenge: a plain solid purple ring filled to the AVERAGE challenge progress inside (only the task itself is dashed) */

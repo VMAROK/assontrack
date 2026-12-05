@@ -21,7 +21,7 @@ function workView(d,p){
   const ckBy={};T.forEach(t=>{const C=(t.checks||[]).filter(x=>x&&x.id);if(!C.length)return;const r=ckBy[t.proj]=ckBy[t.proj]||{o:0,tot:0};r.tot+=C.length;if(!t.doneAt)r.o+=C.filter(x=>!x.done).length});
   const ckIn=x=>{let o=0,tot=0;treeIds(x).forEach(id=>{const r=ckBy[id];if(r){o+=r.o;tot+=r.tot}});return {o,tot}};
   /* ACTIVE (purple, glowing) while a challenge runs inside; grey "N LEFT" while checklist items are open; green "ALL CAUGHT UP" only when nothing is left (no running challenge, items exist and all are ticked) */
-  const fLab=x=>{const act=chalIn(x),c=ckIn(x),o=[];if(act)o.push('<i class="pj-a">● ACTIVE</i>');if(c.o>0)o.push(`<i class="pj-l">☐ ${c.o} LEFT</i>`);else if(!act&&c.tot>0)o.push('<i class="pj-ok">✓ ALL CAUGHT UP</i>');return o.length?`<em class="pj-lab">${o.join("")}</em>`:""};
+  const fLab=x=>{const c=pjState(T,x),act=c.act,o=[];/* v1475: shared with the passions panel (was: chalIn(x), ckIn(x)) */if(act)o.push('<i class="pj-a">● ACTIVE</i>');if(c.o>0)o.push(`<i class="pj-l">☐ ${c.o} LEFT</i>`);else if(!act&&c.tot>0)o.push('<i class="pj-ok">✓ ALL CAUGHT UP</i>');return o.length?`<em class="pj-lab">${o.join("")}</em>`:""};
   const ring=(x,inner)=>{const av=pjAvg(x,T),f=av==null?0:Math.max(0,Math.min(1,av))/* v1470: the average of what is directly inside; ring and number are this one value */;
     const R=17,C=2*Math.PI*R;let arcs=`<circle cx="20" cy="20" r="${R}" class="pr-bg"/>`;
     if(f>0){const L=Math.min(C,Math.max(f*C,C*.03));arcs+=`<circle cx="20" cy="20" r="${R}" class="pr-fg" stroke-dasharray="${L.toFixed(2)} ${(C+1-L).toFixed(2)}"/>`}
