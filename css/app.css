@@ -7253,6 +7253,16 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv2 .att-strip:has(>.att-sgrp)>.att-pl-h .att-viewb{display:inline-flex!important;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:10px;border:1px solid rgba(120,140,255,.45);background:rgba(60,70,140,.25);color:#e8ecf6;font-size:15px;font-weight:600;width:auto!important;min-width:0}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv2 .att-strip:has(>.att-sgrp)>.att-pl-h>small{white-space:nowrap!important}
 
+/* v1503: video titles — on each comparison side (after Left / Right) and in the picker's footer (1 = left, 2 = right) */
+html body .acmp-lab .acmp-ttl{color:#e8ecf6;font-weight:600}
+html body #cmpGal .cg-foot{align-items:center}
+html body #cmpGal .cg-foot .cg-picks{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px;margin-right:auto}
+html body #cmpGal .cg-pk{display:flex;align-items:center;gap:10px;min-width:0;font-size:14px;color:#e8ecf6}
+html body #cmpGal .cg-pk>b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#ffd23f;color:#1b1400;font-size:12px;font-weight:800}
+html body #cmpGal .cg-pk>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #cmpGal .cg-pk.none{color:var(--muted)}
+html body #cmpGal .cg-pk.none>b{background:rgba(255,255,255,.12);color:var(--muted)}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
