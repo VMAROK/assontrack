@@ -1,0 +1,53 @@
+/* Passions tab — page layout on Bootstrap (v1533).
+   Top section: one row, two columns.
+     left  (.pcol-l, col-md-auto): figure, then My passions — fixed 352px wide on iPad/computer
+     right (.pcol-r, col-md):      Commitment score + weekly schedule, then the calendar — takes the rest
+   Bottom section (.ptp-below): the passion panel, its own row underneath.
+   On a phone the four panels stack: figure, score + schedule, My passions, calendar.
+   Rules here are plain and scoped to the Passions tab; the old grid rules for these boxes were removed from app.css. */
+
+#view[data-tab="pass"] .row>[class*="col-"]{min-width:0;box-sizing:border-box}
+
+/* ---------- top section ---------- */
+#view[data-tab="pass"]>.passtop.row{--bs-gutter-x:15px;--bs-gutter-y:0;align-items:stretch;gap:0}
+#view[data-tab="pass"] .passtop>.pcol{display:flex;flex-direction:column}
+#view[data-tab="pass"] .passtop>.pcol>.pg-cell>.panel,
+#view[data-tab="pass"] .passtop>.pcol>.pleft{margin:0}
+@media (min-width:768px){
+  #view[data-tab="pass"] .passtop>.pcol-l{width:calc(352px + var(--bs-gutter-x))}
+}
+
+/* left column: figure on top, My passions fills the rest */
+#view[data-tab="pass"] .pcol-l>.pg-fig{flex:none}
+#view[data-tab="pass"] .pcol-l>.pg-fig>.panel{width:100%}
+#view[data-tab="pass"] .pcol-l>.pleft{flex:1 1 auto;display:flex;flex-direction:column}
+#view[data-tab="pass"] .pcol-l>.pleft>.pmine{flex:1 1 auto}
+html.tpl-midnight:not(.phone) #view[data-tab="pass"] .pcol-l>.pg-fig{border-right:1px solid rgba(255,255,255,.07)}
+
+/* right column: Midnight keeps each panel's own height; the other themes split it into two equal halves */
+#view[data-tab="pass"] .pcol-r>.pg-cell{min-height:0;display:flex;flex-direction:column}
+#view[data-tab="pass"] .pcol-r>.pg-cell>.panel{flex:1 1 auto}
+#view[data-tab="pass"] .pg-next>.pcatp{margin:0}
+html:not(.tpl-midnight):not(.phone) #view[data-tab="pass"] .passtop>.pcol-r{display:grid;grid-template-rows:1fr 1fr;grid-template-columns:minmax(0,1fr)}
+html:not(.tpl-midnight):not(.phone) #view[data-tab="pass"] .pg-right>.panel.cs-combo{contain:size}
+html.tpl-midnight:not(.phone) #view[data-tab="pass"] .pcol-r>.pg-cell{flex:none;display:block}
+
+/* ---------- bottom section ---------- */
+#view[data-tab="pass"]>.ptp-below{margin-top:var(--gin,15px)}
+html:not(.phone) #view[data-tab="pass"]>.ptp-below{margin-right:-15px}  /* reaches the right edge of the top section's gutter */
+#view[data-tab="pass"]>.ptp-below>.col-12>.panel{margin:0}
+
+/* ---------- phone: one column, panels in reading order ---------- */
+html.phone #view[data-tab="pass"]>.passtop.row{flex-direction:column;flex-wrap:nowrap;margin-left:0;margin-right:0;row-gap:12px}
+html.phone #view[data-tab="pass"] .passtop>.pcol{display:contents}
+html.phone #view[data-tab="pass"] .passtop .pg-fig{order:1}
+html.phone #view[data-tab="pass"] .passtop .pg-right{order:2}
+html.phone #view[data-tab="pass"] .passtop .pleft{order:3}
+html.phone #view[data-tab="pass"] .passtop .pg-next{order:4}
+html.phone #view[data-tab="pass"]>.ptp-below{margin-top:var(--gin,15px)}
+html.phone #view[data-tab="pass"]>.ptp-below:empty{display:none}
+
+/* ---------- wide screens (1100px and up): top section up to 980px wide, left-aligned ---------- */
+@media (min-width:1100px){
+  html:not(.phone) #view[data-tab="pass"]>.passtop.row{max-width:980px}
+}

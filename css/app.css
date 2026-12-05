@@ -1248,10 +1248,10 @@ html.tpl-bg #bgimg,html.tpl-bg #bgimg2,html.tpl-bg #bglive,html.tpl-bg #bgspin,h
 html.tpl-spa{--cyan:#ffb468;--fg:#fbeee2;--muted:#c9a991}
 /* template variation: panels darker than the wallpaper (a dark film over each panel, keeps the theme's colours and glow) */
 /* spacing sliders: --gin = between panels, --gout = space around the edge of the screen (up to the bars) */
-html.gap-in #view .grid,html.gap-in #view .pgrid,html.gap-in #view .stack{gap:var(--gin)!important}
+html.gap-in #view .grid,html.gap-in #view .stack{gap:var(--gin)!important}
 html.gap-in #view .panel{margin-top:var(--gin)!important}
-html.gap-in #view .grid>.panel,html.gap-in #view .pgrid>*>.panel,html.gap-in #view .pgrid>.panel,html.gap-in #view .stack>.panel:first-child,html.gap-in #view>.panel:first-child,html.gap-in #view>:first-child{margin-top:0!important}
-html.gap-in .ptp-below{margin-top:var(--gin)!important}
+html.gap-in #view .grid>.panel,html.gap-in #view .pg-cell>.panel,html.gap-in #view .ptp-below>.col-12>.panel,html.gap-in #view .stack>.panel:first-child,html.gap-in #view>.panel:first-child,html.gap-in #view>:first-child{margin-top:0!important}
+
 /* side-by-side panels in a row (body + add food, figure + passions…) all start at the same line */
 html.gap-in #view :is(.passtop,.figtop,.bodytop,.fueltop,.dashtop,.trtop)>.panel{margin-top:0!important}
 html.gap-out #view{padding-top:var(--gout)!important;padding-left:var(--gout)!important;padding-right:var(--gout)!important;padding-bottom:calc(var(--gout) + 16px)!important}
@@ -1259,14 +1259,14 @@ html.gap-out #view{padding-top:var(--gout)!important;padding-left:var(--gout)!im
 .gap-row{display:grid;grid-template-columns:120px minmax(0,1fr) 46px;align-items:center;gap:10px;margin:0}.gap-lab{font-size:13px;color:var(--fg);white-space:nowrap}.gap-row input{width:100%;margin:0}.gap-row b{text-align:right;font:600 12px var(--mono)}
 .tpl-opt .gap-link{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;margin:0;width:auto}.gap-link input{width:18px;height:18px;margin:0}.gap-reset{justify-self:start;border:0;background:none;color:var(--cyan);font:600 12.5px inherit;font-family:inherit;cursor:pointer;padding:0}
 /* old spacing buttons (Comfortable / Compact / Tight), kept for reference: */
-html.gap-compact #view .grid,html.gap-compact #view .pgrid,html.gap-compact #view .stack{gap:9px!important}
+html.gap-compact #view .grid,html.gap-compact #view .stack{gap:9px!important}
 html.gap-compact #view .panel{margin-top:9px!important;padding:12px 14px 14px!important}
-html.gap-compact #view .grid>.panel,html.gap-compact #view .pgrid>*>.panel,html.gap-compact #view .pgrid>.panel,html.gap-compact #view .stack>.panel:first-child,html.gap-compact #view>.panel:first-child{margin-top:0!important}
-html.gap-compact .ptp-below{margin-top:9px!important}
-html.gap-tight #view .grid,html.gap-tight #view .pgrid,html.gap-tight #view .stack{gap:3px!important}
+html.gap-compact #view .grid>.panel,html.gap-compact #view .pg-cell>.panel,html.gap-compact #view .ptp-below>.col-12>.panel,html.gap-compact #view .stack>.panel:first-child,html.gap-compact #view>.panel:first-child{margin-top:0!important}
+
+html.gap-tight #view .grid,html.gap-tight #view .stack{gap:3px!important}
 html.gap-tight #view .panel{margin-top:3px!important;padding:10px 12px 12px!important}
-html.gap-tight #view .grid>.panel,html.gap-tight #view .pgrid>*>.panel,html.gap-tight #view .pgrid>.panel,html.gap-tight #view .stack>.panel:first-child,html.gap-tight #view>.panel:first-child{margin-top:0!important}
-html.gap-tight .ptp-below{margin-top:3px!important}
+html.gap-tight #view .grid>.panel,html.gap-tight #view .pg-cell>.panel,html.gap-tight #view .ptp-below>.col-12>.panel,html.gap-tight #view .stack>.panel:first-child,html.gap-tight #view>.panel:first-child{margin-top:0!important}
+
 html.gap-tight #view{padding-top:8px!important;padding-left:8px!important;padding-right:8px!important}
 /* template variation: sharp panel corners */
 html.tpl-sharp.tpl-sharp .panel,html.tpl-sharp.tpl-sharp .panel::before,html.tpl-sharp.tpl-sharp .panel::after{border-radius:0!important}
@@ -1637,16 +1637,16 @@ html.tpl-spa .pleft .ptabs-in{border-radius:19px 19px 0 0}
 .psched .week:not(.rows) .wday .dayadd{margin-top:auto}
 
 /* passions: first row panels share one height */
-.passtop.pgrid{align-items:stretch!important;grid-auto-rows:auto}
-.pg-cell{display:flex;flex-direction:column;gap:18px;min-width:0}
-.pg-fig>.panel{flex:1 1 auto;width:100%;align-self:stretch}
-.pg-right>.cs-combo{flex:1 1 auto}
-.pgrid>.pleft{align-self:start}
-.pg-next:empty{display:none}
+
+
+
+
+
+
 
 /* Tasks & Projects beside My passions */
-.pgrid>.pg-next{align-self:start}
-.pg-next>.ptp{margin:0!important}
+
+
 
 /* passions schedule: the calendar itself is dark so it pops (like in the window); no "Edit or remove slots" button — the + under each day does it */
 .psched .slotbar,.swin-p .slotbar{display:none!important}
@@ -1724,7 +1724,7 @@ html:not(.tpl-spa) .tkq-add{color:#04101f;background:linear-gradient(180deg,#7fd
 /* My passions gear: top-left corner, sticking out */
 .pleft .pmine>.ph .gear{right:auto!important;left:-15px!important;top:-15px!important}
 .pleft .pmine:not(.has-tabs)>.ph .gear{top:-15px!important}
-.pg-next>.pcatp{margin:0}
+
 .pcatp .ph{display:flex;align-items:center;justify-content:space-between}
 
 /* phone-only dashboard tweaks — dropped: the phone now shows the same layout as the iPad
@@ -1955,8 +1955,8 @@ html.phone #view[data-tab="budget"] .bc-d{min-height:46px!important}
 
 /* ===== phone: every tab at real phone size (like Nutrition/Budget): same panels, same order, one column ===== */
 html.phone #view{zoom:var(--pz,1);padding:10px 12px 24px!important}
-html.phone #view :is(.grid:not(.tiles),.passtop,.pgrid,.bm,.dashtop,.trtop,.bodytop,.setgrid,.remgrid,.kgrid,.cols2,.two){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}
-html.phone #view :is(.grid:not(.tiles),.passtop,.pgrid,.bm,.dashtop,.trtop,.bodytop,.setgrid,.remgrid,.kgrid,.cols2,.two)>*{grid-column:1!important;grid-row:auto!important}
+html.phone #view :is(.grid:not(.tiles),.passtop,.bm,.dashtop,.trtop,.bodytop,.setgrid,.remgrid,.kgrid,.cols2,.two){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}
+html.phone #view :is(.grid:not(.tiles),.passtop,.bm,.dashtop,.trtop,.bodytop,.setgrid,.remgrid,.kgrid,.cols2,.two)>*{grid-column:1!important;grid-row:auto!important}
 html.phone #view .grid.tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
 html.phone #view .grid.tiles>.tile{min-height:0!important;height:auto!important;padding:12px 8px!important}
 html.phone #view .grid.tiles>.tile>b{font-size:24px!important;line-height:1.15}
@@ -2225,10 +2225,10 @@ html.phone .att-strip .att-t{flex-basis:110px}
 @media (max-width:430px){.tk-save-x{display:none}}
 html.phone .tk-save-x{display:none}
 /* passions: summary panel beside My passions (same height), panel 10 below at full width, New task in a window */
-.pgrid>.pleft,.pgrid>.pg-next{align-self:stretch!important}
-.pgrid>.pleft{display:flex;flex-direction:column}.pgrid>.pleft>.pmine{flex:1 1 auto}
+
+
 .pg-next>.psum{height:100%;box-sizing:border-box;margin:0!important;display:flex;flex-direction:column;gap:18px}
-.ptp-below{margin-top:18px}.ptp-below>.ptp{margin:0!important}
+
 .psum .ph{margin:0}
 .psm-top{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
 .psm-ring{position:relative;width:118px;height:118px}.psm-ring svg{width:100%;height:100%}.psm-ring>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
@@ -2413,17 +2413,17 @@ html.phone #view .panel.wahead::before,html.phone #view .panel.wahead::after,htm
 /* phone: tighter spacing — less room around the panels and a bit less inside them */
 html.phone #view{padding:6px 6px 18px!important}
 html.phone #view .panel{padding:11px!important;border-radius:0!important}
-html.phone #view :is(.grid,.stack,.passtop,.pgrid,.dashtop,.trtop,.bodytop){gap:6px!important}
-html.phone #view>*+*{margin-top:6px!important}
+html.phone #view :is(.grid,.stack,.passtop,.dashtop,.trtop,.bodytop){gap:6px!important}
+html.phone #view>*+*:not(.ptp-below){margin-top:6px!important}
 html.phone #view .panel .panel{padding:10px!important}
 /* phone, Dashboard: the month calendar sits straight on the page, no panel around it */
 html.phone #view .panel:has(>.calhead){background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:8px 2px!important}
 html.phone #view .panel:has(>.calhead)::before,html.phone #view .panel:has(>.calhead)::after{display:none!important}
 /* phone: an open New task panel and the Tasks panel are one piece — no gap, no line between them */
-html.phone #view .pleft:has(>.tknewp)>.tknewp{border-bottom:0!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;margin-bottom:0!important;padding-bottom:18px!important;box-shadow:none!important}
-html.phone #view .pgrid:has(.tknewp)>.pg-next{margin-top:-7px!important}
-html.phone #view .pgrid:has(.tknewp)>.pg-next>.pdetail{border-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important;margin-top:0!important}
-html.phone #view .pgrid:has(.tknewp)>.pg-next>.pdetail::before{display:none!important}
+
+
+
+
 html.phone .tkbr{display:none!important}
 
 /* ===== panel 10 (Tasks & Projects): passion name on top, quiet switch, tasks as list rows — every screen size ===== */
@@ -2941,7 +2941,7 @@ html body #view .panel.hasStrip::before{display:none!important}   /* the top-lef
 @media (min-width:1100px){html:not(.phone) #view[data-tab="budget"]>:is(.bco,.panel:has(.bstrip-amt)).panel{max-width:none!important;margin-left:300px!important;margin-right:300px!important}}   /* landscape: Income & expenses and Extras = same width as Nutrition's Meals / Usuals / Calories trend */
 @media (min-width:1100px){html:not(.phone) #view[data-tab="fuel"]>:not(.nmp):not(.usp):not(.wtr):not(.foot){max-width:980px;margin-left:auto!important;margin-right:auto!important}}   /* Nutrition top (tiles, week+macros, body + Add food) = same width as Budget's tiles-to-calendar */
 /* Dashboard and the BMI panel on Nutrition use the same centred 980px column as Budget and Nutrition on wide screens (they ran edge to edge) */
-@media (min-width:1100px){html:not(.phone) body #view#view#view[data-tab="dash"]>:not(.foot),html:not(.phone) body #view#view#view[data-tab="pass"]>:not(.foot){max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
+@media (min-width:1100px){html:not(.phone) body #view#view#view[data-tab="dash"]>:not(.foot),html:not(.phone) body #view#view#view[data-tab="pass"]>:not(.foot):not(.passtop):not(.ptp-below){max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
 html:not(.phone) body #view#view[data-tab="fuel"]>.panel.bmi-fuel{max-width:980px!important;margin-left:auto!important;margin-right:auto!important}}
 /* iPad landscape: tabs on the left side (bottom bar stays for portrait). The ‹ at the top of the side bar slides it in to icons only, › slides it back out. */
 .navtog{display:none}
@@ -3963,8 +3963,8 @@ html body #view#view#view#view#view[data-tab="fuel"]>.bpan>.ph.bp-h .bmode{margi
 html:not(.phone) body #view#view#view#view#view[data-tab="dash"] .panel.holopanel>.ph{height:40px!important;min-height:40px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;align-items:center!important}
 /* one spacing everywhere on iPad / computer: the gap setting (15px by default) between panels, rows and columns, every tab */
 html:not(.phone) body #view#view#view>:not(.dhead):not(.bstick-s)+:not(.foot):not(.ptp-below):not(.bstick){margin-top:var(--gin,18px)!important}
-html:not(.phone) body #view#view#view>:is(.passtop,.dcal-row,.grid,.pgrid,.figtop){gap:var(--gin,18px)!important}
-html:not(.phone) body #view#view#view>.ptp-below{margin-top:var(--gin,15px)!important}
+html:not(.phone) body #view#view#view:not([data-tab="pass"])>:is(.passtop,.dcal-row,.grid,.figtop){gap:var(--gin,18px)!important}/* Passions uses Bootstrap gutters (css/passions.css) */
+
 html:not(.phone) body #view#view#view>.bstick>.grid.tiles{gap:var(--gin,15px)!important}
 html body #view .panel.ptp{position:relative}
 html body #view .panel.ptp>.ptp-strip{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(0,0,0,.18);border-bottom:0}
@@ -4012,7 +4012,7 @@ html body #view#view#view .panel.cs-combo>.psched>.week{grid-row:3;align-self:st
 html body #view#view#view .panel.cs-combo>.psched>.week:not(.rows){grid-auto-rows:minmax(max-content,auto)!important;grid-template-rows:none!important;align-content:stretch!important;align-items:stretch!important}
 html:not(.phone) body #view#view#view .panel.cs-combo>.psched{flex:1 1 0;min-height:0}
 html.phone body #view#view#view .panel.cs-combo>.psched>.week{max-height:400px;overflow-y:auto!important;overscroll-behavior:contain}
-html:not(.phone) body #view#view#view .passtop>.panel.cs-combo,html:not(.phone) body #view#view#view .pgrid .panel.cs-combo{contain:size}
+html:not(.phone) body #view#view#view .passtop>.panel.cs-combo{contain:size}
 html:not(.phone) body #view#view#view .panel.cs-combo>.psched>.week{min-height:0;max-height:100%;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
 html body #view#view#view .panel.cs-combo>.psched>.wknav>.wsum{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 html body #view#view#view .panel.cs-combo>.psched>.week{box-sizing:border-box!important}
@@ -5461,14 +5461,14 @@ body.dbg-off .dbg-n{display:none}body.dbg-off .dbg-box{outline:none}
 .snaps{display:grid;gap:8px}.snap{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:9px 11px;border:1px solid rgba(var(--lr),.2);border-radius:10px}.snap span{display:grid;font-size:13px}.snap small{color:var(--muted);font-size:12px}.snap .mv.armed{color:#ffb648;border-color:rgba(255,182,72,.5)}
 
 /* ===== Passions: New task panel under My passions, bridged into Tasks & Projects ===== */
-.tknewp{position:relative;overflow:visible;z-index:4}
-.tknewp form.addform{display:grid;gap:12px;margin:0;padding:0;background:none!important;border:0!important;box-shadow:none!important}
-.tknewp .tkn-h{display:flex;align-items:center;justify-content:space-between;margin:0}
-.tknewp .tkn-h .x{width:30px;height:30px;border-radius:50%;border:1px solid rgba(var(--lr),.25);background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+
+
+
+
 .passtop{position:relative}
 .tkmerge{position:absolute;z-index:0;pointer-events:none}.tkmerge svg{position:absolute;inset:0;display:block}
-.tknewp.merged,.pdetail.merged{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.tknewp.merged::before,.tknewp.merged::after,.pdetail.merged::before,.pdetail.merged::after{display:none!important}
+.pdetail.merged{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.pdetail.merged::before,.pdetail.merged::after{display:none!important}
 
 .tknew-b{font:inherit;font-size:13px;font-weight:700;color:var(--cyan);background:rgba(var(--tL),.1);border:1px solid rgba(var(--tL),.4);border-radius:99px;padding:6px 12px;cursor:pointer}
 .tknew-b.on{background:rgba(var(--tL),.25);color:#fff}
@@ -5509,9 +5509,9 @@ html.phone.tpl-bd-dark body #view#view#view#view#view#view[data-tab="fuel"] .pan
 /* ===== Phone: one spacing everywhere — 6px page sides, 12px between every panel (above, below and side by side) on every tab ===== */
 html.phone body #view#view#view#view#view#view#view{padding-left:6px!important;padding-right:6px!important}
 html.phone body #view#view#view#view#view#view#view>:is(.panel,.passtop,.bstick,.grid,.dashtop,.stack){margin-top:12px!important;margin-bottom:0!important}
-html.phone body #view#view#view#view#view#view#view :is(.passtop,.pgrid,.pg-cell,.stack,.grid.tiles,.grid.cols2,.dashtop):not(.panel *){row-gap:12px!important;column-gap:12px!important}
+html.phone body #view#view#view#view#view#view#view :is(.passtop,.stack,.grid.tiles,.grid.cols2,.dashtop):not(.panel *){row-gap:12px!important;column-gap:12px!important}
 html.phone body #view#view#view#view#view#view#view .bstick>.panel{margin-top:12px!important}
-html.phone body #view#view#view#view#view#view#view :is(.passtop,.pgrid,.pg-cell,.stack,.grid,.dashtop,.bstick)>.panel:not(.panel *){margin-top:0!important;margin-bottom:0!important}
+html.phone body #view#view#view#view#view#view#view :is(.passtop,.stack,.grid,.dashtop,.bstick)>.panel:not(.panel *){margin-top:0!important;margin-bottom:0!important}
 html.phone body #view#view#view#view#view#view#view .bstick>.grid.tiles+.panel,html.phone body #view#view#view#view#view#view#view .bstick>.panel+.panel{margin-top:12px!important}
 /* phone Dashboard figure panel: shaded title strip like Overview's (same height), gear inside it */
 html.phone body #view#view#view#view#view#view#view[data-tab="dash"] .holopanel>.ph{background:rgba(0,0,0,.18)!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important;padding:0 34px!important;margin-bottom:4px!important}
@@ -5520,7 +5520,7 @@ html.phone body #view#view#view#view#view#view#view[data-tab="dash"] .holopanel>
 
 /* phone: the page ends 12px under the last panel on every tab (was 90px of empty space; the tab bar sits below the page, not over it) */
 html.phone body #view#view#view#view#view#view#view{padding-bottom:12px!important}
-html.phone body #view#view#view#view#view#view#view>.ptp-below:empty{display:none!important}
+
 /* phone Dashboard: no empty row under the weekly goals bar when no day has a dot yet, and the panel ends 12px under the bar */
 html.phone body #view#view#view#view#view#view#view .wahead .wk-dots:not(:has(i)){display:none!important}
 html.phone body #view#view#view#view#view#view#view .wahead .wk-tracks{padding-bottom:0!important;margin-bottom:0!important}
@@ -6327,10 +6327,10 @@ html.tpl-light aside .side-pass .sp-r{color:#2a2550}
 aside .side-pass{order:998!important}
 aside .side-foot{order:999!important}
 /* v1293: hologram + passions column exactly as wide as the mockup (330px) */
-html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid{grid-template-columns:352px minmax(0,1fr)!important}/* 330 of 1106 in the mockup */
+/* 330 of 1106 in the mockup */
 /* v1293: side panel exactly as wide as the mockup (200px) */
 @media (orientation:landscape){html:not(.phone):not(.nav-mini) body .shell{grid-template-columns:280px minmax(0,1fr)!important}}/* 200 of 1106 in the mockup, in the app's 1180-wide units */
-html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pleft,html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.holopanel{width:352px!important;max-width:352px!important;justify-self:stretch}
+
 /* v1293: the hologram column starts right at the side panel's edge, like the mockup */
 html:not(.phone) body #view#view#view#view#view#view#view#view[data-tab="pass"]{padding-left:0!important}
 
@@ -6371,7 +6371,7 @@ html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .plrow .pl-nm{font-size:14px!important}
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .plrow .m small{font-size:12px!important;color:#7f8aa6!important}
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pmine .plrow .hrs b{font-size:14px!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pg-fig,html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pleft{border-right:1px solid rgba(255,255,255,.07)}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pleft{border-right:1px solid rgba(255,255,255,.07)}
 html.tpl-midnight:not(.phone) body .shell aside button.navbtn.navbtn.navbtn.navbtn[aria-selected="true"]{background:#5b8cff!important;background-image:none!important;color:#fff!important;box-shadow:none!important}
 html.tpl-midnight:not(.phone) body .shell aside button.navbtn.navbtn.navbtn.navbtn[aria-selected="true"] svg{color:#fff!important}
 html.tpl-midnight:not(.phone) body .shell aside .side-pass .sp-l{height:auto!important;max-height:280px!important}
@@ -6425,15 +6425,15 @@ html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view
 html.tpl-midnight:not(.phone) aside{padding-top:max(0px,env(safe-area-inset-top,0px))}}
 /* v1304: side panel edge to edge with the column on iPad too (tablet rules were out-weighing it) */
 html.tablet.tablet.tablet:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"]{padding-left:0!important;margin-left:0!important}
-html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop,html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop>.pg-fig,html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop>.pleft{margin-left:0!important;padding-left:0!important}
+
 /* v1305: weekly schedule gets its full height (it was squashed to the figure's row) */
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid{grid-template-rows:auto auto 1fr!important;row-gap:0!important;align-items:start!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pg-fig{grid-column:1!important;grid-row:1!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pleft{grid-column:1!important;grid-row:2/4!important;align-self:stretch!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pg-right{grid-column:2!important;grid-row:1/3!important;display:block!important;height:auto!important;contain:none!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pg-next{grid-column:2!important;grid-row:3!important;height:auto!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pg-right>.cs-combo{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;contain:none!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.pgrid>.pg-right .psched{display:block!important;height:auto!important;flex:none!important;contain:none!important}
+
+
+
+
+
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pg-right>.cs-combo{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;contain:none!important}
+html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pg-right .psched{display:block!important;height:auto!important;flex:none!important;contain:none!important}
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .psched .week{height:auto!important;min-height:200px!important;overflow:visible!important}
 html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .psched .wday{min-height:200px!important;height:auto!important}
 /* v1308: the MY PASSIONS list was being squeezed by the iPad's short screen — it keeps its full length (scrolls only after ~10 rows) */
@@ -6777,8 +6777,8 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .attv:fullscreen,.attv:-webkit-full-screen{background:#000;width:100vw;height:100vh}
 
 /* v1357: the Dancing (passion detail) panel runs the full width — sidebar edge to screen edge — instead of a centred 980px column with gaps */
-@media (min-width:1100px){html:not(.phone) body #view#view#view#view#view[data-tab="pass"]>.ptp-below{max-width:none!important;margin-left:0!important;margin-right:-15px!important;width:auto!important}}
-html:not(.phone) body #view#view#view#view#view[data-tab="pass"]>.ptp-below{margin-right:-15px!important}
+
+
 
 /* v1367: while the full-screen viewer is open the version/date stamp moves to the top-left corner (it sat on the bottom-right controls) */
 html body:has(#attViewer) #upd-stamp{top:calc(max(env(safe-area-inset-top,0px),24px) + 6px)!important;left:10px!important;right:auto!important;bottom:auto!important}
@@ -7309,29 +7309,26 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #view[data-tab="pass"] [class*="col-"]{position:relative}
 #view[data-tab="pass"] [class*="col-"]::after{content:"";position:absolute;inset:0;border:3px solid blue;pointer-events:none;z-index:20}
 /* v1525: Bootstrap wins over the page's old grid layout: rows are flex rows, columns take their Bootstrap widths */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row{display:flex!important;flex-wrap:wrap!important;grid-template-columns:none!important;grid-template-rows:none!important;gap:0!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>[class*="col-"]{grid-column:auto!important;grid-row:auto!important;min-width:0!important;max-width:none!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>.col-12{flex:0 0 auto!important;width:100%!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>.col-3{flex:0 0 auto!important;width:25%!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>.col-9{flex:0 0 auto!important;width:75%!important}
-@media (min-width:768px){
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>.col-md-5{flex:0 0 auto!important;width:41.66666667%!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>.col-md-7{flex:0 0 auto!important;width:58.33333333%!important}
-}
+
+
+
+
+
+
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .tk2.pj-closed .tk2-body>.tk2-list{display:none!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .tk2.pj-closed .tk2-body>.tk2-side{width:100%!important}
 
 /* v1525: same look as before, built on Bootstrap. Top: one row, two columns — left (5/12) = figure over My passions, right (7/12) = score + schedule over calendar; each column stacks its two panels and they fill the column */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row{--bs-gutter-x:14px;--bs-gutter-y:0;margin-left:calc(-.5 * var(--bs-gutter-x))!important;margin-right:calc(-.5 * var(--bs-gutter-x))!important;align-items:stretch!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol{display:flex!important;flex-direction:column!important;gap:0!important;padding-left:calc(var(--bs-gutter-x) * .5)!important;padding-right:calc(var(--bs-gutter-x) * .5)!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol>.pg-cell,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol>.pleft{grid-column:auto!important;grid-row:auto!important;width:auto!important;margin:0!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-l>.pleft{flex:1 1 auto!important;display:flex!important;flex-direction:column!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-l>.pleft>.pmine{flex:1 1 auto!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol-r{display:grid!important;grid-template-rows:1fr 1fr!important;grid-template-columns:minmax(0,1fr)!important;row-gap:14px!important;align-content:stretch!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-r>.pg-cell{min-height:0!important;display:flex!important;flex-direction:column!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-l>.pg-fig{flex:0 0 auto!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>[class*="col-"]{box-sizing:border-box!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-r>.pg-cell>.panel{flex:1 1 auto!important}
+
+
+
+
+
+
+
+
+
+
 /* passion panel: no padding or pulled-out edges any more — the picture row and the projects/task row both span the panel, so their 3 : 9 columns line up */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3{padding:0!important;overflow:hidden}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3>.ptp-top,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3>.tk2{margin:0!important;padding:0!important}
@@ -7339,10 +7336,10 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-body.row>.tk2-list,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-body.row>.tk2-side{margin:0!important}
 
 /* v1525: Bootstrap page matched to the pre-Bootstrap sizes */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row{margin:0!important;--bs-gutter-y:0;justify-content:space-between!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol{margin-top:0!important;padding-left:0!important;padding-right:0!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol-l{width:39.7%!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol-r{width:58.5%!important;row-gap:1px!important}
+
+
+
+
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .ptp-top>.ptp-pcol,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-body>.tk2-list.col-3{width:29.3%!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .ptp-top>.ptp-hcol,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-body>.tk2-side.col-9{width:70.7%!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .ptp-top>.ptp-pcol{aspect-ratio:auto!important}
@@ -7350,18 +7347,17 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .ptp-pcol>.ptp-pic.none{margin:8px!important;width:calc(89.5% - 16px)!important}
 
 /* v1524: Bootstrap passions — match the old spacing (no extra 15px above panels) and, on Midnight, the old natural heights */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol>.pg-cell>.panel{margin-top:0!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol-r{row-gap:0!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol-r{display:flex!important;flex-direction:column!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-r>.pg-right,html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-r>.pg-next{flex:0 0 auto!important;display:block!important;height:auto!important;contain:none!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-r>.pg-right>.cs-combo{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;contain:none!important}
-html.tpl-midnight:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .pcol-r>.pg-right .psched{display:block!important;height:auto!important;flex:none!important;contain:none!important}
+
+
+
+
+
+
 
 /* v1526: Passions columns like before Bootstrap — left col fixed 352px, right col fills the rest, 15px gap (all iPad sizes) */
-@media (min-width:768px){html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>.col-md-auto.pcol-l{flex:0 0 auto!important;width:367px!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .row>.col-md.pcol-r{flex:1 0 0%!important;width:auto!important}}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row{--bs-gutter-x:15px!important;margin-left:-7.5px!important;margin-right:-7.5px!important}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol{padding-left:7.5px!important;padding-right:7.5px!important}
+
+
+
 
 /* v1528: bottom panel = two Bootstrap columns. Col 1: picture over projects. Col 2: Dancing block over the task. Col 1 opens/closes as one. */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-list.col-3>.ptp-pcol{aspect-ratio:auto!important;width:100%!important;flex:none!important;margin:0!important}
@@ -7423,7 +7419,7 @@ html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#vi
 html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .psched>.week.ovf:not(.rows):not(.atend){-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
 
 /* v1531: bottom panel moves up: drop its own 15px top margin (the row above already spaces it), so the gap matches the 15px gap between the panels above */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .ptp-below>.col-12>.panel.ptp3{margin-top:0!important}
+
 
 /* v1532 guide: the projects panel (col 1, row 2) in yellow */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .ptp-c1>.tk2-list.row::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;border:3px solid #ffd60a!important;pointer-events:none!important;z-index:22!important}
