@@ -7363,6 +7363,18 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row{--bs-gutter-x:15px!important;margin-left:-7.5px!important;margin-right:-7.5px!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .passtop.row>.pcol{padding-left:7.5px!important;padding-right:7.5px!important}
 
+/* v1528: bottom panel = two Bootstrap columns. Col 1: picture over projects. Col 2: Dancing block over the task. Col 1 opens/closes as one. */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-list.col-3>.ptp-pcol{aspect-ratio:auto!important;width:100%!important;flex:none!important;margin:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-side.col-9{container-type:inline-size}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-body.row{outline:3px solid red!important;outline-offset:-3px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-side.col-9>.ptp-hcol{flex:none!important;width:calc(100% + 67px)!important;height:calc((100cqw + 67px) * .293 / .707 * .895)!important;margin:-22px -43px 16px -24px!important;border-bottom:0;background:#121a2c}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-body>.tk2-list.col-3,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2-body>.tk2-side.col-9{outline:3px solid blue!important;outline-offset:-3px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2.pj-closed .tk2-side>.ptp-hcol{height:auto!important}
+
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2.pj-closed .tk2-body>.tk2-side.col-9{width:100%!important;flex:1 1 auto!important}
+
+html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .panel.ptp3 .tk2.two.pj-closed .tk2-grab{top:auto!important;bottom:14px!important}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
