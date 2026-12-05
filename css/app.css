@@ -7422,6 +7422,9 @@ html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#vi
 html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .psched>.week:not(.rows)::-webkit-scrollbar-thumb{background:rgba(var(--lr),.45);border-radius:6px}
 html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .psched>.week.ovf:not(.rows):not(.atend){-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
 
+/* v1531: bottom panel moves up: drop its own 15px top margin (the row above already spaces it), so the gap matches the 15px gap between the panels above */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="pass"] .ptp-below>.col-12>.panel.ptp3{margin-top:0!important}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
