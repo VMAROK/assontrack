@@ -14,7 +14,10 @@
 #view[data-tab="pass"] .passtop>.pcol>.pg-cell>.panel,
 #view[data-tab="pass"] .passtop>.pcol>.pleft{margin:0}
 @media (min-width:768px){
-  #view[data-tab="pass"] .passtop>.pcol-l{width:calc(352px + var(--bs-gutter-x))}
+  /* v1535: the top columns follow the bottom panel's columns: left = the picture/projects column (29.3%), right = the Dancing/task column.
+     Same width and position as the bottom panel, no gap between the columns (like the bottom). The 1px is the panel's border. */
+  #view[data-tab="pass"]>.passtop.row{--bs-gutter-x:0px;margin-left:0;margin-right:-15px}
+  #view[data-tab="pass"] .passtop>.pcol-l{width:calc(1px + (100% - 2px) * .293)}
 }
 
 /* left column: figure on top, My passions fills the rest */
@@ -47,10 +50,7 @@ html.phone #view[data-tab="pass"] .passtop .pg-next{order:4}
 html.phone #view[data-tab="pass"]>.ptp-below{margin-top:var(--gin,15px)}
 html.phone #view[data-tab="pass"]>.ptp-below:empty{display:none}
 
-/* ---------- wide screens (1100px and up): top section up to 980px wide, left-aligned ---------- */
-@media (min-width:1100px){
-  html:not(.phone) #view[data-tab="pass"]>.passtop.row{max-width:980px}
-}
+/* (v1535: the 980px cap on wide screens is gone — the top section is as wide as the bottom panel, so the columns line up) */
 
 /* ---------- layout guides (the sticky grid button, bottom right) ----------
    On: every Bootstrap row on this tab gets a red outline, every column a blue one, and the bottom panel's boxes get real 3px borders.
