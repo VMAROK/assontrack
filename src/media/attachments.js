@@ -447,14 +447,14 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 (()=>{let d=null;
   let raf=0;
   /* v1449: the projects panel slides shut / open (width, spacing and fade together, one frame at a time, so it never snaps) */
-  const slide=c=>{const all=[...document.querySelectorAll(".tkw")],body=document.querySelector(".tkw .tk2-body"),list=body&&body.querySelector(".tk2-list"),flip=v=>all.forEach(x=>x.classList.toggle("pj-closed",v));
+  const slide=c=>{const all=[...document.querySelectorAll(".tkw")],body=document.querySelector(".tkw .tk2-body"),list=body&&(body.querySelector(":scope>.ptp-c1")||body.querySelector(".tk2-list")),flip=v=>all.forEach(x=>x.classList.toggle("pj-closed",v));
     if(raf){cancelAnimationFrame(raf);raf=0}
     if(!body||!list){flip(c);return}
     const clear=()=>{body.style.removeProperty("grid-template-columns");body.style.removeProperty("column-gap");["transform","clipPath","opacity","width","minWidth","justifySelf","overflow","willChange"].forEach(k=>list.style[k]="")};
     clear();if(c===body.closest(".tkw").classList.contains("pj-closed"))return;
     flip(false);const W=list.offsetWidth/* layout px: getBoundingClientRect is scaled by the page zoom on narrower iPads, which made the list a different width mid-slide than at rest */,cols=getComputedStyle(body).gridTemplateColumns.trim().split(/\s+/).length;
     /* v1528: Bootstrap columns (flex row): column 1 slides out to the left under the panel edge while column 2 widens */
-    if(getComputedStyle(body).display.indexOf("flex")>=0){const side=body.querySelector(".tk2-side"),hc=side&&side.querySelector(".ptp-hcol");if(W<40||!side){flip(c);return}
+    if(getComputedStyle(body).display.indexOf("flex")>=0){const side=body.querySelector(":scope>.ptp-c2")||body.querySelector(".tk2-side"),hc=side&&side.querySelector(".ptp-hcol");if(W<40||!side){flip(c);return}
       const hH=hc?hc.offsetHeight:0,D=480,t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,S=(e,k,v)=>e.style.setProperty(k,v,"important");
       const fin=()=>{["width","min-width","max-width","flex","margin-left","opacity","will-change"].forEach(k=>list.style.removeProperty(k));["width","flex"].forEach(k=>side.style.removeProperty(k));if(hc)hc.style.removeProperty("height")};
       S(list,"width",W+"px");S(list,"min-width",W+"px");S(list,"max-width",W+"px");S(list,"flex","0 0 "+W+"px");S(list,"will-change","margin-left,opacity");S(side,"width","auto");S(side,"flex","1 1 0%");if(hc&&!c){/* opening: the block ends at the picture height */}if(hc&&c)S(hc,"height",hH+"px");

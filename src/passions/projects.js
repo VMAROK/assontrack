@@ -429,8 +429,15 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
     const a=h.indexOf('<div class="tk2-top">'),b=a<0?-1:h.indexOf("</div></div>",a);const bt=a<0||b<0?"":h.slice(a,b+12);if(bt)h=h.slice(0,a)+h.slice(b+12);
     const pic=`<div class="ptp-pic${q.img?"":" none"}" style="overflow:hidden;box-sizing:border-box">${q.img?`<img src="${q.img}" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`:`<button type="button" data-ppic="${q.id}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span>Add picture</span></button>`}</div>`;
     /* v1524: Bootstrap layout. One row on top: the picture column (col-3) and the Dancing column (col-9) — a Bootstrap row makes both columns the same height, so they always end on one line. The projects and the task sit underneath in the same 3 : 9 split. */
-    /* v1528: two Bootstrap columns. Column 1 (col-3) = picture + projects, and it opens / closes as one. Column 2 (col-9) = Dancing block + task. */
-    return h.replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp ptp2 ptp3 bs"'+(top||"")+'>').replace('<div class="tk2-body"><div class="tk2-list">','<div class="tk2-body row g-0"><div class="tk2-list col-3"><div class="ptp-pcol">'+pic+'</div>'+bt).replace('<div class="tk2-side">','<div class="tk2-side col-9"><div class="ptp-hcol"><div class="ptp-head">'+nm(q)+PG(q)+'</div></div>')};
+    /* v1529: two Bootstrap columns, each holding two rows. Column 1 (col-3) = picture row + projects row, and it opens / closes as one. Column 2 (col-9) = Dancing row + task row. */
+    h=h.replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp ptp2 ptp3 bs"'+(top||"")+'>');
+    const T=document.createElement("template");T.innerHTML=h;const body=T.content.querySelector(".tk2-body"),L=body&&body.querySelector(":scope>.tk2-list"),S=body&&body.querySelector(":scope>.tk2-side");
+    if(!body||!L||!S)return h;
+    body.classList.add("row","g-0");const c1=document.createElement("div"),c2=document.createElement("div");c1.className="col-3 ptp-c1";c2.className="col-9 ptp-c2";
+    body.insertBefore(c1,L);body.insertBefore(c2,S);
+    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt)L.insertAdjacentHTML("afterbegin",bt);c1.appendChild(L);
+    c2.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-hcol"><div class="ptp-head">'+nm(q)+PG(q)+'</div></div>');S.classList.add("row","g-0");c2.appendChild(S);
+    return T.innerHTML};
   if(cur)return lay(passDetail(d),cur);
   const f=sortPass(P)[0],keep=selP;selP=f.id;let h="",pg="";try{h=passDetail(d);pg=PG(f)}finally{selP=keep}
   window.__passProg=pg;return lay(h,f,` data-schedp="${f.id}"`)}
