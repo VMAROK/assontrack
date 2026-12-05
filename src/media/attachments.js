@@ -105,6 +105,8 @@ function tvBar(m,host,pg){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.rem
     /* v1444: Free-form: fill the frame, drag with one finger, pinch with two (same feel as Align in comparison) */
     {const ff=document.createElement("button");ff.type="button";ff.className="acmp-ff";ff.title=ff.ariaLabel="Free-form: zoom to fill, drag and pinch";ff.innerHTML=FF_ICO;b.insertBefore(ff,b.querySelector(".acmp-fs"));ffInit(m,host,ff)}
     [[".acmp-mute","Sound"],[".acmp-vcmp","Compare"],[".acmp-mode",null],[".acmp-ff","Free-form"],[".acmp-fs","Full screen"]].forEach(([c,l])=>{const e=b.querySelector(c);if(!e)return;if(l)e.dataset.lb=l;top.appendChild(e)});
+    /* v1495: Snap on/off, right of Full screen (page player only): yellow = the corner grip snaps to the video's own shape */
+    if(!(host.closest&&host.closest("#attViewer"))){const sn=document.createElement("button");sn.type="button";sn.className="acmp-snap"+(vpSnapOn()?" on":"");sn.dataset.lb="Snap";sn.innerHTML=SNAP_ICO;vpSnapLbl(sn);sn.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();data.prefs=data.prefs||{};data.prefs.vpSnap=!vpSnapOn();save();document.querySelectorAll(".acmp-snap").forEach(x=>{x.classList.toggle("on",vpSnapOn());vpSnapLbl(x)})});top.appendChild(sn)}
     host.appendChild(top);["pointerdown","touchstart","mousedown"].forEach(k=>top.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
     top.classList.add("ico");/* v1437: the buttons over the video are always icon-only, whatever the width */
     const cp=document.createElement("button");cp.type="button";cp.className="attv-cp";host.appendChild(cp);let ct=0;
@@ -555,13 +557,16 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
 /* v1441: drag the gold corner of the video player to change its height only (the video inside grows with it). Smallest = the default wide strip, biggest = a square. The shape is saved as width / height in prefs.vpAr. */
 /* the shape (width / height) of what is showing in the player: a video's own size, a photo's own size, YouTube = 16:9 */
 function vpFitAr(st){const v=st.querySelector("video");if(v&&v.videoWidth&&v.videoHeight)return v.videoWidth/v.videoHeight;const i=st.querySelector(".att-slot img");if(i&&i.naturalWidth&&i.naturalHeight)return i.naturalWidth/i.naturalHeight;if(st.querySelector("iframe"))return 16/9;return 0}
+/* v1495: the Snap button on the player turns this on/off (on by default) */
+const vpSnapOn=()=>(data.prefs||{}).vpSnap!==false,vpSnapLbl=b=>{b.title=b.ariaLabel=vpSnapOn()?"Snap to the video's shape: on":"Snap to the video's shape: off";b.setAttribute("aria-pressed",String(vpSnapOn()))};
+const SNAP_ICO='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4v7a3 3 0 0 0 6 0V4h4v7a7 7 0 0 1-14 0z"/><path d="M5 8h4M15 8h4"/></svg>';
 const VP_SNAP=10;/* px: how close the bottom edge has to come before it snaps (10 = only when the black bars are almost gone) */
 (()=>{const MIN_AR=3.6,MAX_AR=1;let g=null;
   document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".att-vp-grip");if(!b)return;const st=b.closest(".att-stage");if(!st)return;e.preventDefault();e.stopPropagation();
     const r=st.getBoundingClientRect();g={id:e.pointerId,b,st,y0:e.clientY,w:r.width,h0:r.height,ar:r.width/r.height};try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add("on");document.body.classList.add("vp-sizing")},true);
   document.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;e.preventDefault();let h=Math.max(g.w/MIN_AR,Math.min(g.w/MAX_AR,g.h0+e.clientY-g.y0));
     /* v1489: magnet — when the player's shape comes close to the video's own shape (no black bars), it snaps to it; keep dragging and it lets go */
-    const fit=vpFitAr(g.st),ht=fit?g.w/fit:0,on=!!(fit&&ht>=g.w/MIN_AR-1&&ht<=g.w/MAX_AR+1&&Math.abs(h-ht)<=VP_SNAP);if(on)h=ht;g.st.classList.toggle("vp-snap",on);
+    const fit=vpSnapOn()?vpFitAr(g.st):0,ht=fit?g.w/fit:0,on=!!(fit&&ht>=g.w/MIN_AR-1&&ht<=g.w/MAX_AR+1&&Math.abs(h-ht)<=VP_SNAP);if(on)h=ht;g.st.classList.toggle("vp-snap",on);
     g.ar=g.w/h;g.st.style.setProperty("--vp-ar",g.ar.toFixed(4))},{passive:false,capture:true});
   const done=e=>{if(!g||(e&&e.pointerId!==g.id))return;const G=g;g=null;G.b.classList.remove("on");G.st.classList.remove("vp-snap");document.body.classList.remove("vp-sizing");try{G.b.releasePointerCapture(G.id)}catch(_){}
     data.prefs=data.prefs||{};data.prefs.vpAr=+G.ar.toFixed(3);save()};

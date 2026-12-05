@@ -7216,6 +7216,9 @@ html body #view .att-stage.vp-snap::after{content:"";position:absolute;inset:0;b
 /* v1490: collapse-all / expand-all sits right beside View */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .att-strip>.att-pl-h .att-seccols.att-secall{margin-left:4px!important}
 
+/* v1495: Snap button lit in yellow when on (same look as Free-form when on) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tvb-ht>.tvb-top>button.acmp-snap.on{background:rgba(255,190,60,.2)!important;color:rgba(255,205,90,.98)!important;box-shadow:inset 0 0 0 1.5px rgba(255,200,80,.85),0 0 12px rgba(255,190,60,.25)}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
