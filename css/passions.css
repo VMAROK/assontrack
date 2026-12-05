@@ -109,8 +109,8 @@ html body #view[data-tab="pass"] .tk2-thr.hdr-idle.hasvid>.tk2-thr-h{transition:
 /* ---------- Daily challenge completed (v1539): dark overlay over the whole challenge, a green ring with a check mark on top ---------- */
 .dv.dv-done{position:relative;isolation:isolate}
 .dv.dv-done::after{content:"";position:absolute;inset:-6px;border-radius:14px;background:rgba(6,8,14,.72);z-index:5;pointer-events:none}
-.dv.dv-done>.dv-donebadge{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}
-.dv.dv-done>.dv-donebadge>svg{width:min(140px,45%);height:auto;filter:drop-shadow(0 0 18px rgba(61,220,132,.45))}
-.dv.dv-done>.dv-donebadge>b{color:#3ddc84;font-size:18px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.dv.dv-done>.dv-donebadge{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:16px;pointer-events:none}
+.dv.dv-done>.dv-donebadge>svg{height:min(78%,140px);width:auto;aspect-ratio:1/1;filter:drop-shadow(0 0 18px rgba(61,220,132,.45))}
+.dv.dv-done>.dv-donebadge>b{color:#3ddc84;font-size:22px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 /* v1540: the video title has a 60% dark underlay in its own strip (behind the text, not over the panel); it fades with the title */
 #view[data-tab="pass"] .tk2-thr.hasvid>.tk2-thr-h{border-radius:12px 12px 0 0}

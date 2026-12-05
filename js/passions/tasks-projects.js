@@ -378,8 +378,8 @@ ${DOTS}`,BODY=`    ${S.endOnly?(S.rows.length&&!S.over&&!t.doneAt?tkSwRows(t,S):
   /* v1539: challenge completed (every day done, or it ended with nothing missed) — the whole block gets a dark overlay with a ring and a check mark on top */
   const DONE=(!S.endOnly&&S.cells.length&&S.cells.every(c=>c.st==="got"))||(r&&!bad.length),dc=DONE?" dv-done":"",
     BADGE=DONE?`<div class="dv-donebadge" role="img" aria-label="Challenge complete"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#3ddc84" stroke-width="9"/><path d="M38 62l15 15 30-33" fill="none" stroke="#3ddc84" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Challenge complete</b></div>`:"";
-  if(part==="head")return `<div class="dv${dc}" data-tstid="${t.id}">${HEAD}</div>`;
-  if(part==="body")return `<div class="dv${dc}" data-tstid="${t.id}">${BODY}${BADGE}</div>`;
+  if(part==="head")return `<div class="dv${dc}" data-tstid="${t.id}">${HEAD}${BADGE}</div>`;
+  if(part==="body")return `<div class="dv${dc}" data-tstid="${t.id}">${BODY}</div>`;
   return `<div class="dv${dc}" data-tstid="${t.id}">${HEAD}${BODY}${BADGE}</div>`}
 (()=>{const FS=(tid)=>{window.tsF=window.tsF||{};return window.tsF[tid]};
   document.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-tsdays],[data-tsstart]");if(!i)return;const box=i.closest("[data-tstid]"),w=box&&box.querySelector("[data-tsend]"),di=box&&box.querySelector("[data-tsdays]"),si=box&&box.querySelector("[data-tsstart]"),n=Math.max(2,Math.min(365,parseInt(di&&di.value,10)||0)),sd=si&&si.value&&si.value<=today()?si.value:today();if(w&&n>=2)w.innerHTML=`<span><b>Starts</b> ${tkD(sd)}</span><span class="dv-ar">→</span><span><b>Ends</b> ${tkD(tkEndOf(sd,n))}</span>`},true);
