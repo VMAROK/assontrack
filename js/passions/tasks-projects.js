@@ -87,8 +87,8 @@ function tk2Theater(p,t){const parts=prjParts(t),MV=((data.prefs||{}).mview===2)
     <div class="tk2-thr-h"><div class="tk2-thr-t"><small>${esc([p.name,...parts].join("  /  "))}</small>${tk2Title(p,t,"h3")}</div><div class="tk2-thr-hb"><span class="mv-sw" role="group" aria-label="Media layout"><button type="button" data-mview="1" aria-pressed="${MV===1}" title="View 1: playlist">1</button><button type="button" data-mview="2" aria-pressed="${MV===2}" title="View 2: classic">2</button></span>${MT.tools}${tk2Menu(t)}<button type="button" class="tk2-ic" data-tk2close aria-label="Close theater" title="Close">${I2.x}</button></div></div>
     <div class="tk2-media">${MT.body}</div>
     ${!t.doneAt&&(t.att||[]).length>=2?`<button type="button" class="tk2-cmp" data-cmpopen="${t.id}">${I2.cmp}<span>Compare side by side</span></button>`:""}
-    <div class="tk2-acts">${tk2Timer(p,t)}<span class="tk2-sp"></span>${tk2Done(t)}</div>
-    ${tkChecks(t)}${tkNotes(t)}</div>`}
+    <div class="tk2-acts">${tk2Timer(p,t)}<span class="tk2-sp"></span>${MV===2?tk2Done(t):""}</div>
+    ${tkChecks(t)}${MV===1?`<div class="tk2-donerow">${tk2Done(t)}</div>`:""}${tkNotes(t)}</div>`}/* v1488: view 1 puts Mark done under the checklist */
 
 /* one row, used by both tabs */
 function tk2Row(p,t){const b=tkBucket(t),m=tkMedia(t),sd=m||!document.documentElement.classList.contains("phone")/* v1227: on iPad / computer every task opens on the right */,open=!sd&&tkOpen.has(t.id),sel=sd&&tkSel===t.id,parts=prjParts(t);

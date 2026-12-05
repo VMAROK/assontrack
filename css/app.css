@@ -7186,6 +7186,30 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1>.tn{grid-column:1!important}
 }
 
+/* v1488: two columns to the bottom, like a bootstrap row: the task side fills down to the panel's bottom edge, and the Media column fills down to the task side's bottom edge */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp:has(>.tk2.two .tk2-side){padding-bottom:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp:has(>.tk2.two .tk2-side)>.pd-danger:not(:has(form)){display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2.two .tk2-side:has(>.tk2-thr){display:flex!important;flex-direction:column}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2.two .tk2-side>.tk2-thr{flex:1 1 auto}
+@container tkside (min-width:641px){
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 :is(.att-strip,.att-none-pl){margin-bottom:-22px!important;margin-right:-43px!important}
+}
+
+/* v1488 (wide task panel): the video runs edge to edge, the Media column starts right under the video (beside the timer) and runs to the bottom; Mark done sits under the checklist */
+@container tkside (min-width:641px){
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1{grid-template-rows:auto auto auto auto auto auto 1fr!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 :is(.att-stage,.att-none-st){margin-left:-24px!important;margin-right:-43px!important;width:calc(100% + 67px)!important;border-radius:0!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1>.tk2-acts{grid-column:1!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 :is(.att-strip,.att-none-pl){grid-row:3/-1!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1>.tk2-donerow{grid-column:1!important;grid-row:6!important;display:flex;justify-content:flex-start;padding:14px 0 4px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1>.tn{grid-row:7!important;align-self:start}
+}
+@container tkside (max-width:640px){
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1>.tk2-donerow{grid-row:6!important;display:flex;padding:12px 0 4px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-strip{grid-row:7!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1>.tn{grid-row:8!important}
+}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
@@ -7481,6 +7505,9 @@ html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer
 html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 :is(.att-strip,.att-none-pl){background:rgb(10,9,14)!important}
 html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 .att-theater.has-pl .att-pl-h,html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 .att-none-pl .pc-eh{background:rgb(10,9,14)!important}
 @container tkside (min-width:641px){html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 :is(.att-strip,.att-none-pl){grid-column:2!important;grid-row:4/-1!important;max-height:none!important;margin-top:-12px!important;margin-bottom:0!important;align-self:stretch!important}}
+@container tkside (min-width:641px){html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 :is(.att-strip,.att-none-pl){margin-bottom:-22px!important;margin-right:-43px!important}}
+@container tkside (min-width:641px){html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 :is(.att-stage,.att-none-st){margin-left:-24px!important;margin-right:-43px!important;width:calc(100% + 67px)!important;border-radius:0!important}html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 :is(.att-strip,.att-none-pl){grid-row:3/-1!important}}
+@container tkside (max-width:640px){html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 .att-strip{grid-row:7!important}}
 /* hand-written fixes for the playlist inside the full-screen viewer (appended after the copied rules) */
 .attv.has-pl{grid-template-columns:minmax(0,1fr) clamp(260px,29vw,380px);gap:0;place-items:stretch;padding:0}
 .attv .attv-pl{min-height:0;height:100%;margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column;border-radius:0;background:rgba(14,19,36,.98);border:0;border-left:1px solid rgba(255,255,255,.1)}
