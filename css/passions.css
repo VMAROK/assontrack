@@ -73,3 +73,30 @@ html.phone .gg-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
    task's edges, and there is no empty strip above a video (app.css, .tk2-side.row:has(>.tk2-thr.hasvid)). A soft shadow keeps the title readable. */
 #view[data-tab="pass"] .tk2-thr.hasvid{--hx-l:0px!important;--hx-r:0px!important}
 #view[data-tab="pass"] .tk2-thr.hasvid>.tk2-thr-h{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.55)}
+
+/* ---------- Dancing block, bottom panel row 1 (v1537): its contents fill the row ----------
+   Left: "Dancing  Priority", the donut under it. Right: six cards (3 x 2), the full height of the block.
+   Bottom row = In progress / Done this week / Due in 3 days; top row = three new cards (.psm-new). */
+/* the row is as tall as the square picture = 41.443% of this block's width (29.3 / 70.7); the donut gets that height minus the
+   block's padding (28px), the title (29px) and the gap (12px), so its column width is worked out from the width — nothing here makes the row taller */
+#view[data-tab="pass"] .ptp-hcol>.ptp-head{contain:size;display:grid;grid-template-columns:max(120px,calc((100% + 48px) * .41443 - 69px)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:22px;row-gap:12px;align-items:stretch}
+#view[data-tab="pass"] .ptp-hcol>.ptp-head>.ptp-prog,
+#view[data-tab="pass"] .ptp-hcol .psm-top{display:contents}
+#view[data-tab="pass"] .ptp-hcol>.ptp-head>.ptp-name{grid-column:1;grid-row:1;align-items:center;gap:12px;margin:0!important;padding:0!important;min-height:0!important;white-space:nowrap}
+#view[data-tab="pass"] .ptp-hcol>.ptp-head>.ptp-name>b{font-size:28px;line-height:1.1}
+#view[data-tab="pass"] .ptp-hcol .psm-ring{grid-column:1;grid-row:2;width:100%;height:auto;aspect-ratio:1/1;align-self:center;min-height:0}
+#view[data-tab="pass"] .ptp-hcol .psm-n{grid-column:2;grid-row:1 / 3;height:auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+#view[data-tab="pass"] .ptp-hcol .psm-n>div{height:auto;min-height:0;align-content:center}
+#view[data-tab="pass"] .ptp-hcol .psm-n>.psm-new{background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.12);border-radius:12px}
+#view[data-tab="pass"] .ptp-hcol .psm-ring>div>b{font-size:34px}
+#view[data-tab="pass"] .ptp-hcol .psm-ring>div>small{font-size:12px}
+#view[data-tab="pass"] .ptp-hcol .psm-n>div>b{font-size:26px}
+#view[data-tab="pass"] .ptp-hcol .psm-n>div>small{font-size:13px}
+
+/* ---------- New task / New project tab, top of the projects panel (v1537) ----------
+   One row across the full width of the column, both buttons the same size, set apart from the list like a tab. */
+#view[data-tab="pass"] .ptp-c1 .tk2-list>.tk2-top{margin:0!important;padding:8px 10px!important;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.09);flex:none}
+#view[data-tab="pass"] .ptp-c1 .tk2-top>.tk2-org{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;width:100%;justify-content:stretch}
+#view[data-tab="pass"] .ptp-c1 .tk2-top>.tk2-org>.tkw-np{flex:1 1 0!important;min-width:0!important;justify-content:center!important;margin:0!important}
+#view[data-tab="pass"] .ptp-c1 .tk2-top>.tk2-org>.tkw-np>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view[data-tab="pass"] .ptp-c1 .tk2-top>.tk2-org>.tkw-np{padding:0 6px!important;gap:6px!important;font-size:13px!important}
