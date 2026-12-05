@@ -7148,10 +7148,9 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pj-lab>.pj-ok{color:#3ddc84;text-shadow:0 0 5px rgba(61,220,132,.85),0 0 12px rgba(61,220,132,.5)}
 
 /* v1470: the percentage in the centre of a folder donut: the number replaces the folder glyph; a photo is dimmed so the number reads */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring>.pjr-pc{position:absolute;inset:0;display:grid;place-items:center;font-size:9.5px;letter-spacing:-.3px;font-weight:800;line-height:1;color:#fff;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring>.pjr-pc{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800;line-height:1;color:#fff;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring>.pjr-in:has(+.pjr-pc)>svg{display:none}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring>.pjr-in:has(+.pjr-pc)>img{filter:brightness(.4)}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring>.pjr-pc.w3{font-size:7.8px}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-ring .tk2-rpc{font-family:inherit;pointer-events:none}
 
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
