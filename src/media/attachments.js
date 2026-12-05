@@ -275,17 +275,19 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   /* v1483: nothing moves while dragging. The finger only picks a drop spot; a yellow line shows it (vertical between tiles in a grid, horizontal in a list) and the video is moved there when let go */
   const line=()=>{let l=document.querySelector(".att-dline");if(!l){l=document.createElement("div");l.className="att-dline";document.body.appendChild(l)}return l};
   const noLine=()=>{document.querySelectorAll(".att-dline").forEach(x=>x.remove())};
+  /* v1487: which way a tile's neighbours run: side by side (sideways rows, grids) or stacked (lists) - read from the real layout, not from a setting */
+  const flowX=n=>{const sb=[...(n.parentElement?n.parentElement.children:[])].filter(x=>x!==n&&x.classList&&x.classList.contains("att-t")),r=n.getBoundingClientRect();return sb.length?sb.some(x=>{const q=x.getBoundingClientRect();return Math.abs(q.top-r.top)<r.height*.5&&Math.abs(q.left-r.left)>8}):!!d.grid};
   const showLine=g=>{if(!g){noLine();return}const r=g.ref.getBoundingClientRect(),l=line(),G=5;
-    if(d.grid){l.className="att-dline v";Object.assign(l.style,{left:((g.before?r.left-G:r.right+G)-1.5)+"px",top:(r.top+4)+"px",width:"3px",height:Math.max(20,r.height-8)+"px"})}
+    if(g.x){l.className="att-dline v";Object.assign(l.style,{left:((g.before?r.left-G:r.right+G)-1.5)+"px",top:(r.top+4)+"px",width:"3px",height:Math.max(20,r.height-8)+"px"})}
     else{l.className="att-dline h";Object.assign(l.style,{left:(r.left+8)+"px",top:((g.before?r.top-2:r.bottom+2)-1.5)+"px",width:Math.max(20,r.width-16)+"px",height:"3px"})}};
   const hit=()=>{if(!d)return;const el=document.elementFromPoint(d.px,d.py);if(!el||!el.closest){showLine(d.tgt);return}const st=d.st,TL=d.tile;let act=null,key=null,tgt=undefined,hd=null;
     const tl=el.closest(".att-t");
     if(tl&&tl===d.tile){d.key=null;d.pend=null;d.tgt=null;d.closedTo=undefined;clear();noLine();return}
-    if(tl&&st.contains(tl)&&tl.querySelector(":scope>.att-open[data-attsel]")){const r=tl.getBoundingClientRect(),before=d.grid?d.px<r.left+r.width/2:d.py<r.top+r.height/2;
-      key=tl.querySelector(":scope>.att-open").dataset.attsel+(before?"<":">");if(key!==d.key){act=()=>before?tl.before(TL):tl.after(TL);tgt={ref:tl,before};hd=headOf(tl)}}
+    if(tl&&st.contains(tl)&&tl.querySelector(":scope>.att-open[data-attsel]")){const r=tl.getBoundingClientRect(),fx=flowX(tl),before=fx?d.px<r.left+r.width/2:d.py<r.top+r.height/2;
+      key=tl.querySelector(":scope>.att-open").dataset.attsel+(before?"<":">");if(key!==d.key){act=()=>before?tl.before(TL):tl.after(TL);tgt={ref:tl,before,x:fx};hd=headOf(tl)}}
     else if(!tl){const h=el.closest(".att-sec-h");
-      if(h&&st.contains(h)){key="h"+(h.dataset.secid||"");if(key!==d.key){if(h.classList.contains("closed")){d.key=key;d.closedTo=h.dataset.secid||"";d.pend=null;d.tgt=null;noLine();mark(h);return}act=()=>{const b=bodyOf(h);b?b.prepend(TL):h.after(TL)};const f=itemsOf(h).find(x=>x!==d.tile);tgt=f?{ref:f,before:true}:{ref:h,before:false};hd=h}}
-      else{const g=el.closest(".att-col,.att-sgrp");if(g&&st.contains(g)){const b=g.querySelector(".att-col-b,.att-sgrp-r");key="g"+[...st.querySelectorAll(".att-col,.att-sgrp")].indexOf(g);if(b&&key!==d.key&&b.lastElementChild!==d.tile){act=()=>b.appendChild(TL);const L=[...b.querySelectorAll(":scope>.att-t")].filter(x=>x!==d.tile).pop();tgt=L?{ref:L,before:false}:null;hd=g.querySelector(".att-sec-h")}}}}
+      if(h&&st.contains(h)){key="h"+(h.dataset.secid||"");if(key!==d.key){if(h.classList.contains("closed")){d.key=key;d.closedTo=h.dataset.secid||"";d.pend=null;d.tgt=null;noLine();mark(h);return}act=()=>{const b=bodyOf(h);b?b.prepend(TL):h.after(TL)};const f=itemsOf(h).find(x=>x!==d.tile);tgt=f?{ref:f,before:true,x:flowX(f)}:{ref:h,before:false,x:false};hd=h}}
+      else{const g=el.closest(".att-col,.att-sgrp");if(g&&st.contains(g)){const b=g.querySelector(".att-col-b,.att-sgrp-r");key="g"+[...st.querySelectorAll(".att-col,.att-sgrp")].indexOf(g);if(b&&key!==d.key&&b.lastElementChild!==d.tile){act=()=>b.appendChild(TL);const L=[...b.querySelectorAll(":scope>.att-t")].filter(x=>x!==d.tile).pop();tgt=L?{ref:L,before:false,x:flowX(L)}:null;hd=g.querySelector(".att-sec-h")}}}}
     if(act){d.key=key;d.closedTo=undefined;d.pend=act;d.tgt=tgt||null;mark(hd)}
     showLine(d.tgt)};
   document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;const b=tileBtn(e.target);if(!b||e.button>0||d)return;
