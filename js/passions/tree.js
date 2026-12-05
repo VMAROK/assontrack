@@ -6,11 +6,11 @@ function workView(d,p){
   const mine=x=>T.filter(t=>t.proj===x.id&&match(t)).sort(srt);
   const hasAny=x=>treeIds(x).some(id=>T.some(t=>t.proj===id&&match(t)));
   const showAll=true;
-  const st=x=>{const ids=treeIds(x),ts=T.filter(t=>ids.includes(t.proj)),dn=ts.reduce((a,t)=>a+tkProg(t),0)/* was: ts.filter(t=>t.doneAt).length — checklists and challenges now count part-way */;return {n:ts.length,dn,ms:ts.reduce((a,t)=>a+taskMs(t),0)}};
+  const st=x=>{const ids=treeIds(x),ts=T.filter(t=>ids.includes(t.proj)&&tkCounts(t))/* v1465: only challenge/checklist tasks */,dn=ts.reduce((a,t)=>a+tkProg(t),0)/* was: ts.filter(t=>t.doneAt).length — checklists and challenges now count part-way */;return {n:ts.length,dn,ms:T.filter(t=>ids.includes(t.proj)).reduce((a,t)=>a+taskMs(t),0)/* time still counts every task */}};
   const fm=m=>(m=Math.round(m),m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m");
   const cnt=x=>{const s=st(x),K=kidsOf(x);
     /* parent: one thick bar made of its children's bars (+ a segment for its own direct tasks); sub: one thin bar */
-    const bar=K.length?`<span class="pjh-bar seg">${[...K.map(k=>{const q=st(k);return `<b style="flex:${Math.max(1,q.n)}"><i style="width:${q.n?q.dn/q.n*100:0}%"></i></b>`}),...(()=>{const own=T.filter(t=>t.proj===x.id),od=own.reduce((a,t)=>a+tkProg(t),0)/* was: own.filter(t=>t.doneAt).length */;return own.length?[`<b style="flex:${own.length}"><i style="width:${od/own.length*100}%"></i></b>`]:[]})()].join("")}</span>`:`<span class="pjh-bar"><i style="width:${s.n?s.dn/s.n*100:0}%"></i></span>`;
+    const bar=K.length?`<span class="pjh-bar seg">${[...K.map(k=>{const q=st(k);return `<b style="flex:${Math.max(1,q.n)}"><i style="width:${q.n?q.dn/q.n*100:0}%"></i></b>`}),...(()=>{const own=T.filter(t=>t.proj===x.id&&tkCounts(t))/* v1465 */,od=own.reduce((a,t)=>a+tkProg(t),0)/* was: own.filter(t=>t.doneAt).length */;return own.length?[`<b style="flex:${own.length}"><i style="width:${od/own.length*100}%"></i></b>`]:[]})()].join("")}</span>`:`<span class="pjh-bar"><i style="width:${s.n?s.dn/s.n*100:0}%"></i></span>`;
     return bar};
   /* v1280: progress ring around the folder picture (replaces the bar). One arc per sub-folder (+ one for the folder's own tasks), each fills as its tasks get done */
   /* v1447: ONE arc from 12 o'clock, clockwise = how much of everything inside this folder (all levels) is done. It used to cut the ring into a slot per sub-folder, so arcs started anywhere and jumped around when folders were moved */

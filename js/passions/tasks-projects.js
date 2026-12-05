@@ -263,7 +263,9 @@ function tkProg(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t)
 /* (was the live rule before v1464:) */
 function tkProg0(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t),c=tkCk(t);if(SK)P.push(Math.max(0,Math.min(1,SK.frac||0)));if(c.n&&!(SK&&SK.endOnly))P.push(c.d/c.n);return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
 /* a folder (with its sub-folders) or a whole passion: the average of every task inside, so tasks roll up into projects and projects into the passion */
-function tkProgOf(ts){const L=(ts||[]).filter(t=>t&&!t.remOnly);return {n:L.length,dn:L.reduce((a,t)=>a+tkProg(t),0),pc:L.length?L.reduce((a,t)=>a+tkProg(t),0)/L.length:null}}
+/* v1465: only tasks with a challenge or a checklist count toward progress — plain tasks don't count at all (done or not) */
+function tkCounts(t){return !!t&&!t.remOnly&&(!!(t.streak&&t.streak.days&&t.streak.start)||tkCk(t).n>0)}
+function tkProgOf(ts){const L=(ts||[]).filter(tkCounts)/* was: .filter(t=>t&&!t.remOnly) */;return {n:L.length,dn:L.reduce((a,t)=>a+tkProg(t),0),pc:L.length?L.reduce((a,t)=>a+tkProg(t),0)/L.length:null}}
 function passProg(p){return tkProgOf(p&&p.tasks)}
 /* the donut by a passion (list) and on the passion: % of its tasks done, or null when it has no tasks */
 function passDonut(p){const g=passProg(p);return g.n?Math.round(g.pc*100):null}
