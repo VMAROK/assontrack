@@ -144,7 +144,7 @@ document.addEventListener("click",e=>{const inMenu=e.target.closest&&e.target.cl
   const src=b.parentElement.querySelector(".tk2-menu");if(!src)return;const f=document.createElement("div");f.className="fmenu tk2-menu";f.setAttribute("role","menu");f.innerHTML=src.innerHTML;document.body.appendChild(f);
   b.setAttribute("aria-expanded","true");b.parentElement.classList.add("open");
   const r=b.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight;let top=r.bottom+6;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-6);f.style.top=top+"px";f.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+"px";f.style.transformOrigin=(top<r.top?"bottom":"top")+" right"},true);
-addEventListener("scroll",e=>{if(document.querySelector("body>.fmenu")&&!(e.target.closest&&e.target.closest(".fmenu")))fmClose()},true);addEventListener("resize",fmClose);
+addEventListener("scroll",e=>{if(document.querySelector("body>.fmenu")&&!(e.target.closest&&e.target.closest(".fmenu"))&&!(document.body.classList.contains("att-hold")&&e.target.closest&&e.target.closest(".att-strip,.att-cols,.att-col-b")))fmClose()},true)/* v1486: a held video's dropdown is not closed by its own strip nudging itself (the sideways view's section columns do that when the held video pops up) */;addEventListener("resize",fmClose);
 
 addEventListener("keydown",e=>{if(e.key==="Escape")fmClose()});
 

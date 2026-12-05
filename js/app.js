@@ -6981,7 +6981,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1485",APPT="Dec 4, 8:36 PM";   /* APPT: when this update was made */
+const APPV="1486",APPT="Dec 4, 8:36 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -7207,7 +7207,7 @@ document.addEventListener("click",e=>{const inMenu=e.target.closest&&e.target.cl
   const src=b.parentElement.querySelector(".tk2-menu");if(!src)return;const f=document.createElement("div");f.className="fmenu tk2-menu";f.setAttribute("role","menu");f.innerHTML=src.innerHTML;document.body.appendChild(f);
   b.setAttribute("aria-expanded","true");b.parentElement.classList.add("open");
   const r=b.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight;let top=r.bottom+6;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-6);f.style.top=top+"px";f.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+"px";f.style.transformOrigin=(top<r.top?"bottom":"top")+" right"},true);
-addEventListener("scroll",e=>{if(document.querySelector("body>.fmenu")&&!(e.target.closest&&e.target.closest(".fmenu")))fmClose()},true);addEventListener("resize",fmClose);
+addEventListener("scroll",e=>{if(document.querySelector("body>.fmenu")&&!(e.target.closest&&e.target.closest(".fmenu"))&&!(document.body.classList.contains("att-hold")&&e.target.closest&&e.target.closest(".att-strip,.att-cols,.att-col-b")))fmClose()},true)/* v1486: a held video's dropdown is not closed by its own strip nudging itself (the sideways view's section columns do that when the held video pops up) */;addEventListener("resize",fmClose);
 
 addEventListener("keydown",e=>{if(e.key==="Escape")fmClose()});
 
