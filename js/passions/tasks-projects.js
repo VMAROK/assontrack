@@ -244,13 +244,23 @@ function tkStreak(t){const s=t&&t.streak;if(!s||!s.days||!s.start)return null;
     frac:endOnly?(s.ck==="end"&&ckn.n?ckn.d/ckn.n:tm&&tm.mins?Math.min(1,tmTot/tm.mins):0):got/s.days}}
 /* v1432: how far along a task is, 0..1. Done = 1. Not done: its checklist (items checked ÷ items) and its challenge (challenge progress)
    are equal parts of the task, the same halves its donut shows. A task with neither counts 0 until it's marked done. Reminder-only items don't count. */
-/* TEST (not on for anyone unless they open ?test=chal): challenge misses cost half a day, checklist items ticked after the deadline count half, and an "On pace" badge */
-const CHAL2=(()=>{try{const q=new URLSearchParams(location.search).get("test");if(q==="chal")localStorage.setItem("aot-chal2","1");if(q==="off")localStorage.removeItem("aot-chal2");return localStorage.getItem("aot-chal2")==="1"}catch(_){return false}})();
-function tkChalScore(S){if(!S)return 0;if(S.endOnly)return Math.max(0,Math.min(1,S.frac||0));const tod=today(),miss=S.cells.filter(c=>c.d<tod&&c.st!=="got").length;return Math.max(0,(S.got-.5*miss)/S.days)}
-function tkChalPace(S){if(!S||S.endOnly)return null;const tod=today(),el=S.cells.filter(c=>c.d<tod||(c.d===tod&&c.st==="got")).length;return el?S.got/el:null}
-function tkCkScore(t){const C=(t.checks||[]).filter(x=>x&&x.id);if(!C.length)return null;const due=t.due&&Date.now()>t.due?t.due:0;return C.reduce((a,x)=>a+(!x.done?0:!due||!x.at||x.at<=due?1:.5),0)/C.length}
-function tkProg(t){if(CHAL2){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t),c=tkCkScore(t);if(SK)P.push(tkChalScore(SK));if(c!=null&&!(SK&&(SK.endOnly||SK.ck==="day")))P.push(c)/* a daily checklist already decides each challenge day — not counted twice */;return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
-  return tkProg0(t)}
+/* v1464 (agreed with the user): how far along a challenge is = the parts done on each day so far ÷ the days so far.
+   Each day earns its share of its parts (3 of 4 sections = 0.75 of a day). Days still ahead don't count; today counts once anything is done on it.
+   Example: 15-day challenge, 5 days at 5/5 and 1 at 3/5 → 5.6 ÷ 6 = 93%. Works for any length.
+   (was a test switch ?test=chal: misses cost half a day, late checklist items counted half, On pace badge) */
+const CHAL2=false;try{localStorage.removeItem("aot-chal2")}catch(_){}
+function tkChalDays(S,t){if(!S||S.endOnly)return null;const tod=today(),s=(t&&t.streak)||{},ci=S.U.findIndex(u=>u.lab==="Checklist"),ckn=t?tkCk(t):{d:0,n:0};
+  /* a day's daily checklist counts part-way too (3 of 5 items = 0.6 of that part), like sections */
+  const part=c=>{if(ci<0||c.pips[ci])return 0;const q=c.d===tod?[ckn.d,ckn.n]:(s.ckd||{})[c.d];return q&&q[1]>0?q[0]/q[1]:0};
+  const el=S.cells.filter(c=>c.d<tod||(c.d===tod&&(c.n>0||part(c)>0)));
+  return {el,earned:el.reduce((a,c)=>a+(c.of?(c.n+part(c))/c.of:0),0),parts:el.reduce((a,c)=>a+c.n,0),of:el.reduce((a,c)=>a+c.of,0)}}
+function tkChalScore(S,t){if(!S)return 0;if(S.endOnly)return Math.max(0,Math.min(1,S.frac||0));const D=tkChalDays(S,t);return D.el.length?D.earned/D.el.length:0}
+/* a checklist: items ticked ÷ items */
+function tkCkScore(t){const c=tkCk(t);return c.n?c.d/c.n:null}
+/* a task: the average of its parts (challenge, checklist). Done = 100%. A task with neither = 0 until it's done.
+   A daily checklist is already part of each challenge day, so it isn't counted again. */
+function tkProg(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t),c=tkCkScore(t);if(SK)P.push(tkChalScore(SK,t));if(c!=null&&!(SK&&(SK.endOnly||SK.ck==="day")))P.push(c);return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
+/* (was the live rule before v1464:) */
 function tkProg0(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t),c=tkCk(t);if(SK)P.push(Math.max(0,Math.min(1,SK.frac||0)));if(c.n&&!(SK&&SK.endOnly))P.push(c.d/c.n);return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
 /* a folder (with its sub-folders) or a whole passion: the average of every task inside, so tasks roll up into projects and projects into the passion */
 function tkProgOf(ts){const L=(ts||[]).filter(t=>t&&!t.remOnly);return {n:L.length,dn:L.reduce((a,t)=>a+tkProg(t),0),pc:L.length?L.reduce((a,t)=>a+tkProg(t),0)/L.length:null}}
@@ -343,7 +353,7 @@ function tkStreakHtml(t,part){const S=tkStreak(t),open=window.tsOpen===t.id;
     lines=[];if(S.tm)lines.push(`<span data-dvt="${t.id}">${tkTmText(t,S)}</span>`);if(S.ck==="end")lines.push(`Checklist ${S.ckn.d}/${S.ckn.n} · by day ${S.days}`);
   const DOTS=(S.endOnly?"":`<div class="dv-dots" role="list">${S.cells.map((c,i)=>`<span class="dv-c${i===tkSelDay(t,S)?" sel":""}" role="listitem" tabindex="0" data-tsday="${t.id}|${i}" title="${c.d}${c.st==="got"?" · done":c.miss.length?" · missing: "+c.miss.join(", "):""}">${tkDayRing(t,S,i)}<span class="dv-d ${c.st}"><i>${tkDayLbl(t,S,i)}</i></span></span>`).join("")}</div>`);
   if(part==="dots")return DOTS?`<div class="dv dv-top" data-tstid="${t.id}">${DOTS}</div>`:"";
-  const HEAD=`<div class="dv-h"><span class="dv-t">Daily challenge</span><span class="dv-n">${S.endOnly?(S.over?"Finished":"Day "+Math.min(S.idx+1,S.days)+" of "+S.days):S.got+" of "+S.days+" days"}${(()=>{const pc=CHAL2?tkChalPace(S):null;return pc==null?"":` <em class="dv-pace" style="font-style:normal;margin-left:6px;padding:2px 8px;border-radius:99px;font-size:.85em;font-weight:700;background:${pc>=.8?"rgba(61,220,132,.16)":pc>=.5?"rgba(255,181,71,.16)":"rgba(255,93,108,.16)"};color:${pc>=.8?"#3ddc84":pc>=.5?"#ffb547":"#ff5d6c"}">On pace ${Math.round(pc*100)}%</em>`})()}</span>${res}</div>
+  const HEAD=`<div class="dv-h"><span class="dv-t">Daily challenge</span><span class="dv-n">${S.endOnly?(S.over?"Finished":"Day "+Math.min(S.idx+1,S.days)+" of "+S.days):(()=>{const D=tkChalDays(S,t),pc=Math.round(tkChalScore(S,t)*100),dn=Math.min(S.days,Math.max(1,S.idx+1));/* v1464: progress so far (was: "N of 7 days" + On pace badge) */return `<b class="dv-pc" style="color:${pc>=80?"#3ddc84":pc>=50?"#ffb547":"#ff5d6c"}">${D.el.length?pc+"%":"–"}</b> · Day ${S.over?S.days:dn} of ${S.days}${""/* no "N of M done": whole sections can't show part-way days */}`})()}</span>${res}</div>
     <div class="dv-when"><span><b>Starts</b> ${tkD(S.dates[0])}</span><span class="dv-ar">→</span><span><b>Ends</b> ${tkD(S.last)}</span><span class="dv-left">${S.over?"finished":S.idx>=S.days-1?"last day today":(S.days-1-S.idx)+" more "+((S.days-1-S.idx)===1?"day":"days")+" after today"}</span></div>
     <div class="dv-need">${tkStreakReq(t,S).map(x=>`<span class="dv-rq">${x}</span>`).join("")}</div>
 ${DOTS}`,BODY=`    ${S.endOnly?(S.rows.length&&!S.over&&!t.doneAt?tkSwRows(t,S):""):(tkSelDay(t,S)===S.idx&&!S.over&&!t.doneAt?(S.rows.length?tkSwRows(t,S):""):tkDayRows(t,S,tkSelDay(t,S)))}${lines.length?`<div class="dv-line">${lines.join('<span class="dv-sp">·</span>')}</div>`:""}
