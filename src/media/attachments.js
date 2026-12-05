@@ -414,6 +414,16 @@ document.addEventListener("click",async e=>{const m=e.target.closest&&e.target.c
 /* v1278: section ⋮ → Rename puts the cursor in the section name */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-secrenm]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
   const k=b.dataset.secrenm;window.secRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-secname="${k}"]`);if(i){i.focus({preventScroll:true});i.select()}},60)},true);
+/* v1506: the title bar over the video hides after 2.5s without a touch while the video plays (shows again on any touch / mouse move, or when paused); --tk2-hh = its height so the player's own buttons sit just under it */
+(()=>{let T=0;const thr=()=>document.querySelector(".tk2-thr");
+  const playing=t=>{const v=t&&t.querySelector(".att-stage video");return !!(v&&!v.paused&&!v.ended)};
+  const fit=t=>{const h=t&&t.querySelector(":scope>.tk2-thr-h");if(h&&t.querySelector(".att-stage"))t.style.setProperty("--tk2-hh",h.offsetHeight+"px")};
+  const wake=()=>{const t=thr();if(!t)return;fit(t);t.classList.remove("hdr-idle");clearTimeout(T);T=setTimeout(()=>{const u=thr();if(u&&playing(u))u.classList.add("hdr-idle")},2500)};
+  ["pointermove","pointerdown","touchstart","keydown"].forEach(k=>document.addEventListener(k,e=>{if(e.target.closest&&e.target.closest(".tk2-thr"))wake()},{passive:true,capture:true}));
+  document.addEventListener("play",e=>{if(e.target.closest&&e.target.closest(".tk2-thr .att-stage"))wake()},true);
+  document.addEventListener("pause",e=>{if(e.target.closest&&e.target.closest(".tk2-thr .att-stage")){clearTimeout(T);const t=thr();t&&t.classList.remove("hdr-idle")}},true);
+  {const _r=render;render=function(){const x=_r.apply(this,arguments);try{const t=thr();fit(t);if(t&&playing(t))wake()}catch(_){}return x}}
+  addEventListener("resize",()=>{try{fit(thr())}catch(_){}})})();
 /* v1490: one button beside View: collapse every section, or (when all are collapsed) expand them all */
 function attSecGroups(t,A){const ids=new Set((t.secs||[]).map(x=>x.id)),g=(t.secs||[]).map(x=>x.id);if(A.some(a=>!a.sec||!ids.has(a.sec)))g.unshift("_loose");return g}
 function attSecAllBtn(t,A){if(!(t.secs||[]).length)return "";const G=attSecGroups(t,A),CL=new Set(t.secClosed||[]),all=G.length&&G.every(k=>CL.has(k)),lab=all?"Expand all sections":"Collapse all sections";
