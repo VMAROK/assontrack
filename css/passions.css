@@ -100,3 +100,5 @@ html.phone .gg-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
 #view[data-tab="pass"] .ptp-c1 .tk2-top>.tk2-org>.tkw-np{flex:1 1 0!important;min-width:0!important;justify-content:center!important;margin:0!important}
 #view[data-tab="pass"] .ptp-c1 .tk2-top>.tk2-org>.tkw-np>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #view[data-tab="pass"] .ptp-c1 .tk2-top>.tk2-org>.tkw-np{padding:0 6px!important;gap:6px!important;font-size:13px!important}
+/* v1538: no dark gradient band under the video's title (the player's top button row) */
+#view[data-tab="pass"] .tk2-thr .tvb-ht>.tvb-top{background:none!important}

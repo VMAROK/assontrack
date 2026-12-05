@@ -3936,6 +3936,9 @@ html.phone body #view#view .ptp .tk2-list .tk2-grp:first-of-type .tk2-gh{padding
 html.phone body #view#view .ptp .tk2-list>.tk2-new-l{right:15px}
 /* the dark media backdrop covers the whole top half of the open task: from the column's top edge (title included) down to the timer bar, side to side */
 html body #view#view .tk2.two .tk2-side .tk2-thr-h,html body #view#view .tk2.two .tk2-side .tk2-media{background:rgba(0,0,0,.2)!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.2)!important}
+/* v1538: on the Passions panel nothing clips that 100vmax shadow any more (Bootstrap rows), so it darkened the whole panel — keep the band to its own strip (sideways only) */
+html body #view#view[data-tab="pass"] .panel.ptp3 .tk2.two .tk2-side .tk2-thr-h,html body #view#view[data-tab="pass"] .panel.ptp3 .tk2.two .tk2-side .tk2-media{clip-path:inset(0 -60px)}
+html body #view#view[data-tab="pass"] .panel.ptp3 .tk2.two .tk2-side .tk2-thr.hasvid>.tk2-thr-h{box-shadow:none!important;clip-path:none}
 html body #view#view .tk2.two .tk2-side .tk2-thr-h{clip-path:inset(-22px -43px -16px -24px)}
 html body #view#view .tk2.two .tk2-side .tk2-media{clip-path:inset(0 -43px 0 -24px);border-radius:0!important}
 html body #view#view .tk2.two .tk2-side .tk2-media::before{display:none}
