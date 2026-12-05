@@ -418,8 +418,13 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 (()=>{let T=0;const thr=()=>document.querySelector(".tk2-thr");
   const playing=t=>{const v=t&&t.querySelector(".att-stage video");return !!(v&&!v.paused&&!v.ended)};
   const fit=t=>{if(t)t.classList.toggle("hasvid",!!t.querySelector(".att-stage"));const h=t&&t.querySelector(":scope>.tk2-thr-h");if(h&&t.querySelector(".att-stage"))t.style.setProperty("--tk2-hh",h.offsetHeight+"px")};
-  const wake=()=>{const t=thr();if(!t)return;fit(t);t.classList.remove("hdr-idle");clearTimeout(T);T=setTimeout(()=>{const u=thr();if(u&&playing(u))u.classList.add("hdr-idle")},2500)};
-  ["pointermove","pointerdown","touchstart","keydown"].forEach(k=>document.addEventListener(k,e=>{if(e.target.closest&&e.target.closest(".tk2-thr"))wake()},{passive:true,capture:true}));
+  /* v1539: like YouTube — tap the video and the title fades in; tap it again while it shows and it hides; it fades out by itself after 4 s without a touch */
+  const IDLE=4000,hide=()=>{const u=thr();if(u&&playing(u))u.classList.add("hdr-idle")};
+  const wake=()=>{const t=thr();if(!t)return;fit(t);t.classList.remove("hdr-idle");clearTimeout(T);T=setTimeout(hide,IDLE)};
+  const onVideo=e=>{const st=e.target.closest&&e.target.closest(".tk2-thr .att-stage");return !!st&&!e.target.closest("button,a,input,select,textarea,[role=slider],[role=button],.tvb-bar,.tvb-top,.att-more,.tvb-b,.tvb-seek")};
+  document.addEventListener("pointerdown",e=>{if(!(e.target.closest&&e.target.closest(".tk2-thr")))return;const t=thr();
+    if(e.pointerType!=="mouse"&&onVideo(e)&&t&&!t.classList.contains("hdr-idle")&&playing(t)){clearTimeout(T);hide();return}wake()},{passive:true,capture:true});
+  ["pointermove","keydown"].forEach(k=>document.addEventListener(k,e=>{if(k==="pointermove"&&e.pointerType!=="mouse")return;if(e.target.closest&&e.target.closest(".tk2-thr"))wake()},{passive:true,capture:true}));
   document.addEventListener("play",e=>{if(e.target.closest&&e.target.closest(".tk2-thr .att-stage"))wake()},true);
   document.addEventListener("pause",e=>{if(e.target.closest&&e.target.closest(".tk2-thr .att-stage")){clearTimeout(T);const t=thr();t&&t.classList.remove("hdr-idle")}},true);
   {const _r=render;render=function(){const x=_r.apply(this,arguments);try{const t=thr();fit(t);if(t&&playing(t))wake()}catch(_){}return x}}

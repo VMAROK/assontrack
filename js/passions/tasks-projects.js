@@ -375,9 +375,12 @@ function tkStreakHtml(t,part){const S=tkStreak(t),open=window.tsOpen===t.id;
     <div class="dv-need">${tkStreakReq(t,S).map(x=>`<span class="dv-rq">${x}</span>`).join("")}</div>
 ${DOTS}`,BODY=`    ${S.endOnly?(S.rows.length&&!S.over&&!t.doneAt?tkSwRows(t,S):""):(tkSelDay(t,S)===S.idx&&!S.over&&!t.doneAt?(S.rows.length?tkSwRows(t,S):""):tkDayRows(t,S,tkSelDay(t,S)))}${lines.length?`<div class="dv-line">${lines.join('<span class="dv-sp">·</span>')}</div>`:""}
     ${S.vid?`<div class="dv-hint">${S.need.length?"One video per section per day. ":"One video a day is enough. "}${S.rows.length?"A section counts when its video is long enough, or the stopwatch ran the full time and the video is posted. ":""}A video counts for the day it was filmed (its metadata), not the day you upload it.${note?" · "+note:""}</div>`:""}`;
-  if(part==="head")return `<div class="dv" data-tstid="${t.id}">${HEAD}</div>`;
-  if(part==="body")return `<div class="dv" data-tstid="${t.id}">${BODY}</div>`;
-  return `<div class="dv" data-tstid="${t.id}">${HEAD}${BODY}</div>`}
+  /* v1539: challenge completed (every day done, or it ended with nothing missed) — the whole block gets a dark overlay with a ring and a check mark on top */
+  const DONE=(!S.endOnly&&S.cells.length&&S.cells.every(c=>c.st==="got"))||(r&&!bad.length),dc=DONE?" dv-done":"",
+    BADGE=DONE?`<div class="dv-donebadge" role="img" aria-label="Challenge complete"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#3ddc84" stroke-width="9"/><path d="M38 62l15 15 30-33" fill="none" stroke="#3ddc84" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Challenge complete</b></div>`:"";
+  if(part==="head")return `<div class="dv${dc}" data-tstid="${t.id}">${HEAD}</div>`;
+  if(part==="body")return `<div class="dv${dc}" data-tstid="${t.id}">${BODY}${BADGE}</div>`;
+  return `<div class="dv${dc}" data-tstid="${t.id}">${HEAD}${BODY}${BADGE}</div>`}
 (()=>{const FS=(tid)=>{window.tsF=window.tsF||{};return window.tsF[tid]};
   document.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-tsdays],[data-tsstart]");if(!i)return;const box=i.closest("[data-tstid]"),w=box&&box.querySelector("[data-tsend]"),di=box&&box.querySelector("[data-tsdays]"),si=box&&box.querySelector("[data-tsstart]"),n=Math.max(2,Math.min(365,parseInt(di&&di.value,10)||0)),sd=si&&si.value&&si.value<=today()?si.value:today();if(w&&n>=2)w.innerHTML=`<span><b>Starts</b> ${tkD(sd)}</span><span class="dv-ar">→</span><span><b>Ends</b> ${tkD(tkEndOf(sd,n))}</span>`},true);
   const FSYNC=(box,F)=>{const days=box.querySelector("[data-tsdays]"),sdi=box.querySelector("[data-tsstart]");if(sdi&&sdi.value&&sdi.value<=today())F.start=sdi.value;if(days)F.days=Math.max(2,Math.min(365,parseInt(days.value,10)||7));F.mins=F.mins||{};box.querySelectorAll("[data-tsdur]").forEach(g=>{const k=g.dataset.tsdur,v=tkDurSec(g);if(k==="tm")F.tms=v;else if(v>0)F.mins[k]=v;else delete F.mins[k]})};
