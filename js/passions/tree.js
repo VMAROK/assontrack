@@ -77,5 +77,3 @@ window.addEventListener("click",e=>{if(window.__pjSwipeOpen){return}const b=e.ta
   addEventListener("scroll",close,true);addEventListener("resize",close)})();
 
 
-/* picture area: its bottom edge always meets the Dancing header panel's bottom (the picture stretches to the header's height, whatever the screen size) */
-(function(){let raf=0;const fit=()=>{raf=0;const pic=document.querySelector(".panel.ptp2 .ptp-pic"),hd=document.querySelector(".panel.ptp2 .tk2-side>.ptp-head");if(!pic||!hd)return;pic.style.removeProperty("height");const hr=hd.getBoundingClientRect(),pr=pic.getBoundingClientRect(),sc=hd.offsetHeight?hr.height/hd.offsetHeight:1,h=Math.round((hr.bottom-pr.top)/sc);if(h>60&&h<900)pic.style.setProperty("height",h+"px","important");pic.style.setProperty("min-height",h+"px","important")};const q=()=>{if(!raf)raf=requestAnimationFrame(fit)};new MutationObserver(q).observe(document.body,{childList:true,subtree:true});addEventListener("resize",q);q()})();

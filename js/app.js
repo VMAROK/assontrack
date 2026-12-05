@@ -6244,7 +6244,9 @@ let pcalOff=0;document.addEventListener("click",e=>{const b=e.target.closest&&e.
 function ppFit(){const P=document.querySelector(".panel.ptp2");if(!P)return;const hd=P.querySelector(".ptp-head"),pc=P.querySelector(".ptp-pic");if(!hd||!pc)return;
   /* v1513: keep measuring whenever the Dancing block or the picture changes size (fonts, donut, stats and the picture itself load after the first draw on iPad, which left the picture short) */
   if(window.ResizeObserver&&ppFit.hd!==hd){ppFit.hd=hd;try{ppFit.ro&&ppFit.ro.disconnect()}catch(_){}ppFit.ro=new ResizeObserver(()=>requestAnimationFrame(ppFit));ppFit.ro.observe(hd);ppFit.ro.observe(P);const im=pc.querySelector("img");if(im&&!im.complete)im.addEventListener("load",()=>ppFit(),{once:true})}
-  const r=pc.getBoundingClientRect(),k=pc.offsetHeight?r.height/pc.offsetHeight:1/* the iPad layout is scaled: screen pixels ≠ CSS pixels */,h=Math.round((hd.getBoundingClientRect().bottom-r.top)/(k||1));if(h>40&&pc.style.height!==h+"px")pc.style.setProperty("height",h+"px","important")}
+  /* v1519: the picture is a SQUARE (height = its width); the Dancing block beside it is stretched to the same height so both end on one line */
+  const r=pc.getBoundingClientRect(),k=pc.offsetHeight?r.height/pc.offsetHeight:(pc.offsetWidth?r.width/pc.offsetWidth:1),sq=Math.round(r.width/(k||1));if(sq>40&&pc.style.height!==sq+"px")pc.style.setProperty("height",sq+"px","important");
+  const r2=pc.getBoundingClientRect(),hr=hd.getBoundingClientRect(),want=Math.round((r2.bottom-hr.top)/(k||1));if(want>40&&hd.style.minHeight!==want+"px")hd.style.setProperty("min-height",want+"px","important")}
 [300,1000,2500].forEach(ms=>setTimeout(()=>{try{ppFit()}catch(_){}},ms));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{ppFit()}catch(_){}});
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{ppFit()}catch(_){}return x}}
 addEventListener("resize",()=>{try{ppFit()}catch(_){}});
@@ -7031,7 +7033,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1518",APPT="Dec 5, 1:23 AM";   /* APPT: when this update was made */
+const APPV="1519",APPT="Dec 5, 1:23 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

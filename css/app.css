@@ -7287,6 +7287,9 @@ html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#v
 html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp .tk2-top{background:transparent!important;box-shadow:none!important}
 html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.ptp-pic{background:#12121a!important}
 
+/* v1519: picture box is a square (height = width); the header panel beside it is stretched to match by script */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.ptp-pic{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
