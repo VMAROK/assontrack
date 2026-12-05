@@ -156,7 +156,8 @@ document.addEventListener("click",async e=>{const g=e.target.closest&&e.target.c
   if(e.target.closest("[data-cgcancel]")){if(S.only){cmpGalSt=null;cmpGalR();return}S.pick=null;cmpGalR();return}
   const pk=e.target.closest("[data-cgpick]");if(pk){const id=pk.dataset.cgpick,i=S.pick.indexOf(id);if(i>=0)S.pick.splice(i,1);else{if(S.pick.length>=2)S.pick.shift();S.pick.push(id)}cmpGalR();return}
   if(e.target.closest("[data-cggo]")){if(S.pick.length<2)return;const L=attFind(S.pick[0]),R=attFind(S.pick[1]);const nm=(a,d)=>(a&&a.name||d).replace(/\.[a-z0-9]{2,4}$/i,"").slice(0,28);
-    const c={id:cgId(),name:nm(L,"Video 1")+" vs "+nm(R,"Video 2"),at:Date.now(),L:{src:S.pick[0]},R:{src:S.pick[1]}};t.cmps=(t.cmps||[]).concat([c]);save();cmpOpenSaved(S.tid,c.id,false);return}
+    const side=(id,a)=>{const o={src:id};if(a&&a.t0!=null)o.t0=a.t0;if(a&&a.t1!=null)o.t1=a.t1;return o};/* v1501: a comparison starts from the video exactly as the playlist plays it (its trim), not the untrimmed original */
+    const c={id:cgId(),name:nm(L,"Video 1")+" vs "+nm(R,"Video 2"),at:Date.now(),L:side(S.pick[0],L),R:side(S.pick[1],R)};t.cmps=(t.cmps||[]).concat([c]);save();cmpOpenSaved(S.tid,c.id,false);return}
   const mo=e.target.closest("[data-cgmore]");if(mo){e.stopPropagation();const c=(t.cmps||[]).find(x=>x.id===mo.dataset.cgmore);if(!c)return;
     const v=await aotChoose({title:c.name||"Comparison",opts:[["ren","Rename"],["dup","Duplicate"],["del","Delete"]]});if(!v||!cmpGalSt)return;
     if(v==="ren"){S.ren=c.id;cmpGalR();return}
