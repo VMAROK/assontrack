@@ -7263,6 +7263,15 @@ html body #cmpGal .cg-pk>span{white-space:nowrap;overflow:hidden;text-overflow:e
 html body #cmpGal .cg-pk.none{color:var(--muted)}
 html body #cmpGal .cg-pk.none>b{background:rgba(255,255,255,.12);color:var(--muted)}
 
+/* v1504: passion panel — picture top-left over the projects (empty box with "Add picture" when there is none), name + donut + stats on top of the task side */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.ptp-pic{height:236px;margin:-12px 0 10px;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.ptp-pic>img{display:block;width:100%;height:100%;object-fit:cover}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.ptp-pic.none{display:grid;place-items:center;border:1px dashed rgba(255,255,255,.16);border-radius:12px;margin:0 12px 10px;height:212px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.ptp-pic.none>button{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;padding:24px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.ptp-pic.none>button:hover{color:#e8ecf6}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.tk2-top{margin:0 0 8px;padding:0 12px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-side>.ptp-head{min-height:236px;box-sizing:border-box;margin:-22px -43px 16px -24px;padding:14px 24px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
