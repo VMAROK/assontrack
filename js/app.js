@@ -6255,7 +6255,8 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
   const lay=(h,q,top)=>{if(document.documentElement.classList.contains("phone")||h.indexOf('<div class="tk2-side">')<0||h.indexOf('<div class="tk2-body"><div class="tk2-list">')<0)return h.replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp"'+(top||"")+'>'+nm(q)+PG(q));
     const a=h.indexOf('<div class="tk2-top">'),b=a<0?-1:h.indexOf("</div></div>",a);const bt=a<0||b<0?"":h.slice(a,b+12);if(bt)h=h.slice(0,a)+h.slice(b+12);
     const pic=`<div class="ptp-pic${q.img?"":" none"}" style="overflow:hidden;box-sizing:border-box">${q.img?`<img src="${q.img}" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`:`<button type="button" data-ppic="${q.id}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span>Add picture</span></button>`}</div>`;
-    return h.replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp ptp2"'+(top||"")+'>').replace('<div class="tk2-body"><div class="tk2-list">','<div class="tk2-body"><div class="tk2-list">'+pic+bt).replace('<div class="tk2-side">','<div class="tk2-side"><div class="ptp-head">'+nm(q)+PG(q)+'</div>')};
+    /* v1524: Bootstrap layout. One row on top: the picture column (col-3) and the Dancing column (col-9) — a Bootstrap row makes both columns the same height, so they always end on one line. The projects and the task sit underneath in the same 3 : 9 split. */
+    return h.replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp ptp2 ptp3 bs"'+(top||"")+'><div class="row g-0 ptp-top"><div class="col-3 ptp-pcol">'+pic+'</div><div class="col-9 ptp-hcol"><div class="ptp-head">'+nm(q)+PG(q)+'</div></div></div>').replace('<div class="tk2-body"><div class="tk2-list">','<div class="tk2-body row g-0"><div class="tk2-list col-3">'+bt).replace('<div class="tk2-side">','<div class="tk2-side col-9">')};
   if(cur)return lay(passDetail(d),cur);
   const f=sortPass(P)[0],keep=selP;selP=f.id;let h="",pg="";try{h=passDetail(d);pg=PG(f)}finally{selP=keep}
   window.__passProg=pg;return lay(h,f,` data-schedp="${f.id}"`)}
@@ -6265,14 +6266,14 @@ function vPass(){
   const fk=(data.profile&&data.profile.figure)||"woman";
   /* 2×2 grid: figure | score + schedule on the first row (same height), My passions | (free spot) on the second.
      was: <div class="stack pleft">figure + My passions</div><div class="stack">theme + score/schedule</div> */
-  return banner()+`<div class="passtop pgrid">
-    <div class="pg-cell pg-fig">${figurePanel()}</div>
-    <div class="pg-cell pg-right">${passThemePanel(d)}<div class="panel cs-combo">${commitPanel(d,P,wk).replace('<div class="panel cs">','<div class="cs">')}<div class="cs-split"></div>${passSched(d).replace('class="panel pdetail psched"','class="psched"')}</div></div>
-    <div class="stack pleft">${passList(d,P,wk)}</div>
-    <div class="pg-cell pg-next">${catMgr?passCatPanel(d):passSummary(d)}</div>
+  /* v1525: the whole Passions page is laid out with Bootstrap rows and columns (css/bootstrap-grid.scoped.min.css) */
+  return banner()+`<div class="passtop pgrid row g-3">
+    <div class="col-12 col-md-5 pcol pcol-l"><div class="pg-cell pg-fig">${figurePanel()}</div><div class="stack pleft">${passList(d,P,wk)}</div></div>
+    <div class="col-12 col-md-7 pcol pcol-r"><div class="pg-cell pg-right">${passThemePanel(d)}<div class="panel cs-combo">${commitPanel(d,P,wk).replace('<div class="panel cs">','<div class="cs">')}<div class="cs-split"></div>${passSched(d).replace('class="panel pdetail psched"','class="psched"')}</div></div>
+    <div class="pg-cell pg-next">${catMgr?passCatPanel(d):passSummary(d)}</div></div>
   </div>
   <!-- panel 10 (tasks & projects) moved below, full width; was in .pg-next. New task was an inline panel under My passions (.tknewp) -->
-  <div class="ptp-below">${passTP(d)}</div>
+  <div class="ptp-below row g-0"><div class="col-12">${passTP(d)}</div></div>
   ${(()=>{const cp=P.find(x=>x.id===selP);return tkNew&&!catMgr&&cp?`<div class="attv tknew-win" data-tknewbg role="dialog" aria-modal="true" aria-label="New task"><div class="tknew-box"><div class="tknew-h"><b>New task · ${esc(cp.name)}</b><button type="button" class="tknew-x" data-tknew aria-label="Close">×</button></div>${tkFormHtml(d,cp).replace(/<div class="ph tkn-h">[\s\S]*?<\/div>/,"")}</div></div>`:""})()}
   ${/* Tasks & Projects used to sit here, full width under everything: passDetail(d) */""}${schedWinHtml(d)}
 `;
@@ -7028,7 +7029,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1523",APPT="Dec 5, 10:18 AM";   /* APPT: when this update was made */
+const APPV="1524",APPT="Dec 5, 1:41 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
