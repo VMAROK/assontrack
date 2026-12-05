@@ -147,7 +147,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1508",APPT="Dec 5, 12:52 AM";   /* APPT: when this update was made */
+const APPV="1509",APPT="Dec 5, 12:57 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -225,3 +225,19 @@ document.addEventListener("submit",e=>{
   render();save();
 });
 
+/* v1509: tap the version stamp (bottom right) for a quick layout check, used to find why some styles don't show on one device. Read-only; tap the box to close */
+document.addEventListener("click",e=>{const s=e.target.closest&&e.target.closest("#upd-stamp");if(!s)return;const old=document.getElementById("diagBox");if(old){old.remove();return}
+  const q=x=>document.querySelector(x),C=(el,p)=>el?getComputedStyle(el)[p]:"-",o=[];
+  let all=[];for(const sh of document.styleSheets){let R;try{R=sh.cssRules}catch(_){continue}const walk=rs=>{for(const r of rs){if(r.cssRules&&!r.selectorText)walk(r.cssRules);else if(r.selectorText)all.push({s:r.selectorText,st:r.style,h:sh.href||"inline"})}};try{walk(R)}catch(_){}}
+  const has=k=>all.filter(r=>r.s.indexOf(k)>=0).length;
+  const thr=q(".tk2-thr"),hd=q(".tk2-thr>.tk2-thr-h"),sp=q(".tk2-thr .att-strip");
+  const win=(el,prop)=>{if(!el)return "-";const m=all.filter(r=>{try{return r.st.getPropertyValue(prop)&&el.matches(r.s)}catch(_){return false}});const L=m.slice(-3).map(r=>`${(r.s.match(/#view/g)||[]).length}×#view${r.st.getPropertyPriority(prop)?"!":""}=${r.st.getPropertyValue(prop)} [${r.s.replace(/(#view)+/g,"#v").slice(-70)}]`);return L.join("\n   ")};
+  o.push("v"+APPV+"  "+innerWidth+"×"+innerHeight+"  dpr "+devicePixelRatio);
+  o.push("html: "+document.documentElement.className);
+  o.push("css rules: "+all.length+"  hasvid:"+has("hasvid")+"  v2sec:"+has("v2sec")+"  ptp2:"+has("ptp2")+"  hdr-idle:"+has("hdr-idle"));
+  o.push("tk2-thr: "+(thr?thr.className:"none"));
+  o.push("title bar position: "+C(hd,"position")+"  bg: "+C(hd,"backgroundColor"));
+  o.push(" rules for position:\n   "+win(hd,"position"));
+  o.push("strip: "+(sp?sp.className:"none")+"  display: "+C(sp,"display"));
+  o.push(" rules for display:\n   "+win(sp,"display"));
+  const b=document.createElement("pre");b.id="diagBox";b.textContent=o.join("\n");b.style.cssText="position:fixed;left:8px;right:8px;bottom:44px;z-index:2147483647;max-height:60vh;overflow:auto;margin:0;padding:12px;background:#0b0b10;color:#d7ffd7;border:1px solid #3a3;border-radius:10px;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text";b.onclick=()=>b.remove();document.body.appendChild(b)},true);
