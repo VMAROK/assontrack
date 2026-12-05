@@ -7282,6 +7282,11 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.hdr-idle.hasvid .att-stage>.att-more{top:8px!important}
 @container tkside (max-width:640px){html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.hasvid{--hx-l:-17px;--hx-r:-30px}}
 
+/* v1515: the left column (picture, New task row, tree) wears the same near-black as the right side, so there is no colour seam, with or without a picture */
+html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list{background:#0f0e14!important}
+html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp .tk2-top{background:transparent!important;box-shadow:none!important}
+html.tpl-midnight body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.ptp2>.tk2.two .tk2-list>.ptp-pic{background:#12121a!important}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
