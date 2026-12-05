@@ -256,12 +256,12 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
     const frozen=[...d.locks,document.documentElement,document.body];d.freeze=frozen.map(n=>[n,n.style.overflow,n.style.overscrollBehavior]);
     frozen.forEach(n=>{n.style.setProperty("overflow","hidden","important");n.style.setProperty("overscroll-behavior","none","important")});
     const rect=n=>n===root?{left:0,top:0,right:innerWidth,bottom:innerHeight}:n.getBoundingClientRect();
-    const tick=()=>{if(!d)return;const E=14,now=performance.now(),moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16;let zy=0,zx=0,vs=null,hs=null,dy=0,dx=0;
+    const tick=()=>{if(!d)return;const E=10,now=performance.now(),moved=Math.hypot(d.px-d.x0,d.py-d.y0)>16;let zy=0,zx=0,vs=null,hs=null,dy=0,dx=0;
       if(moved)for(const n of d.locks){const r=rect(n),lo=Math.max(r.top,0),hi=Math.min(r.bottom,innerHeight),l=Math.max(r.left,0),rr=Math.min(r.right,innerWidth);
         if(!vs&&n.scrollHeight>n.clientHeight+1){if(d.py<lo+E&&n.scrollTop>0){vs=n;zy=-1;dy=(lo+E-d.py)/E}else if(d.py>hi-E&&n.scrollTop+n.clientHeight<n.scrollHeight-1){vs=n;zy=1;dy=(d.py-(hi-E))/E}}
         if(!hs&&n.scrollWidth>n.clientWidth+1){if(d.px<l+E&&n.scrollLeft>0){hs=n;zx=-1;dx=(l+E-d.px)/E}else if(d.px>rr-E&&n.scrollLeft+n.clientWidth<n.scrollWidth-1){hs=n;zx=1;dx=(d.px-(rr-E))/E}}}
       const zone=zy*2+zx*5;if(zone!==d.zone){d.zone=zone;d.zt=now}
-      if(zone&&now-d.zt>220){const sp=k=>Math.max(2,Math.min(10,k*10));if(zy)vs.scrollTop+=zy*sp(dy);if(zx)hs.scrollLeft+=zx*sp(dx)}
+      if(zone&&now-d.zt>500){const rp=Math.min(1,(now-d.zt-500)/1500),sp=k=>Math.max(1,(1+3*rp)*Math.max(.5,Math.min(1,k)));if(zy)vs.scrollTop+=zy*sp(dy);if(zx)hs.scrollLeft+=zx*sp(dx)}
       hit();d.t=requestAnimationFrame(tick)};d.t=requestAnimationFrame(tick)};
   /* v1428: drag a video AMONG the other videos (like Trello / YouTube playlists): the others slide aside (FLIP animation) and the gap follows the finger; let go to drop it there; across sections too */
   const headOf=tl=>{const g=tl.closest(".att-col,.att-sgrp");if(g)return g.querySelector(".att-sec-h");let n=tl;while((n=n.previousElementSibling)){if(n.matches&&n.matches(".att-sec-h"))return n}return null};
@@ -272,14 +272,22 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   const flip=fn=>{const T=[...d.st.querySelectorAll(".att-t")].filter(x=>x!==d.tile),R=T.map(x=>x.getBoundingClientRect());fn();const M=[];
     T.forEach((x,i)=>{const r=x.getBoundingClientRect(),dx=R[i].left-r.left,dy=R[i].top-r.top;if(dx||dy){x.style.transition="none";x.style.transform=`translate3d(${dx}px,${dy}px,0)`;M.push(x)}});
     if(!M.length)return;void d.st.offsetWidth;requestAnimationFrame(()=>{M.forEach(x=>{x.style.transition="transform .2s cubic-bezier(.2,.7,.3,1)";x.style.transform=""});setTimeout(()=>M.forEach(x=>{x.style.transition=""}),260)})};
-  const hit=()=>{if(!d)return;const el=document.elementFromPoint(d.px,d.py);if(!el||!el.closest)return;const st=d.st;let act=null,key=null;
+  /* v1483: nothing moves while dragging. The finger only picks a drop spot; a yellow line shows it (vertical between tiles in a grid, horizontal in a list) and the video is moved there when let go */
+  const line=()=>{let l=document.querySelector(".att-dline");if(!l){l=document.createElement("div");l.className="att-dline";document.body.appendChild(l)}return l};
+  const noLine=()=>{document.querySelectorAll(".att-dline").forEach(x=>x.remove())};
+  const showLine=g=>{if(!g){noLine();return}const r=g.ref.getBoundingClientRect(),l=line(),G=5;
+    if(d.grid){l.className="att-dline v";Object.assign(l.style,{left:((g.before?r.left-G:r.right+G)-1.5)+"px",top:(r.top+4)+"px",width:"3px",height:Math.max(20,r.height-8)+"px"})}
+    else{l.className="att-dline h";Object.assign(l.style,{left:(r.left+8)+"px",top:((g.before?r.top-2:r.bottom+2)-1.5)+"px",width:Math.max(20,r.width-16)+"px",height:"3px"})}};
+  const hit=()=>{if(!d)return;const el=document.elementFromPoint(d.px,d.py);if(!el||!el.closest){showLine(d.tgt);return}const st=d.st,TL=d.tile;let act=null,key=null,tgt=undefined,hd=null;
     const tl=el.closest(".att-t");
-    if(tl&&tl!==d.tile&&st.contains(tl)&&tl.querySelector(":scope>.att-open[data-attsel]")){const r=tl.getBoundingClientRect(),before=d.grid?d.px<r.left+r.width/2:d.py<r.top+r.height/2;
-      key=tl.querySelector(":scope>.att-open").dataset.attsel+(before?"<":">");if(key!==d.key)act=()=>before?tl.before(d.tile):tl.after(d.tile)}
+    if(tl&&tl===d.tile){d.key=null;d.pend=null;d.tgt=null;d.closedTo=undefined;clear();noLine();return}
+    if(tl&&st.contains(tl)&&tl.querySelector(":scope>.att-open[data-attsel]")){const r=tl.getBoundingClientRect(),before=d.grid?d.px<r.left+r.width/2:d.py<r.top+r.height/2;
+      key=tl.querySelector(":scope>.att-open").dataset.attsel+(before?"<":">");if(key!==d.key){act=()=>before?tl.before(TL):tl.after(TL);tgt={ref:tl,before};hd=headOf(tl)}}
     else if(!tl){const h=el.closest(".att-sec-h");
-      if(h&&st.contains(h)){key="h"+(h.dataset.secid||"");if(key!==d.key){if(h.classList.contains("closed")){d.key=key;d.closedTo=h.dataset.secid||"";mark(h);return}act=()=>{const b=bodyOf(h);b?b.prepend(d.tile):h.after(d.tile)}}}
-      else{const g=el.closest(".att-col,.att-sgrp");if(g&&st.contains(g)){const b=g.querySelector(".att-col-b,.att-sgrp-r");key="g"+[...st.querySelectorAll(".att-col,.att-sgrp")].indexOf(g);if(b&&key!==d.key&&b.lastElementChild!==d.tile)act=()=>b.appendChild(d.tile)}}}
-    if(act){d.key=key;d.closedTo=undefined;flip(act);mark(headOf(d.tile))}};
+      if(h&&st.contains(h)){key="h"+(h.dataset.secid||"");if(key!==d.key){if(h.classList.contains("closed")){d.key=key;d.closedTo=h.dataset.secid||"";d.pend=null;d.tgt=null;noLine();mark(h);return}act=()=>{const b=bodyOf(h);b?b.prepend(TL):h.after(TL)};const f=itemsOf(h).find(x=>x!==d.tile);tgt=f?{ref:f,before:true}:{ref:h,before:false};hd=h}}
+      else{const g=el.closest(".att-col,.att-sgrp");if(g&&st.contains(g)){const b=g.querySelector(".att-col-b,.att-sgrp-r");key="g"+[...st.querySelectorAll(".att-col,.att-sgrp")].indexOf(g);if(b&&key!==d.key&&b.lastElementChild!==d.tile){act=()=>b.appendChild(TL);const L=[...b.querySelectorAll(":scope>.att-t")].filter(x=>x!==d.tile).pop();tgt=L?{ref:L,before:false}:null;hd=g.querySelector(".att-sec-h")}}}}
+    if(act){d.key=key;d.closedTo=undefined;d.pend=act;d.tgt=tgt||null;mark(hd)}
+    showLine(d.tgt)};
   document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;const b=tileBtn(e.target);if(!b||e.button>0||d)return;
     if(window.attCmb)return;const tile=b.closest(".att-t"),st=b.closest(".att-strip");if(!tile||!st||tile.classList.contains("cmb-no"))return;
     const [tid,aid]=b.dataset.attsel.split(":"),t=findTaskAny(tid);if(!t)return;
@@ -287,7 +295,7 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   document.addEventListener("pointermove",e=>{if(pend&&e.pointerId===pend.id){if(!classify(pend,e.clientX,e.clientY))return}
     if(!d||e.pointerId!==d.id)return;e.preventDefault();d.px=e.clientX;d.py=e.clientY;d.gh.style.transform=`translate3d(${e.clientX-d.dx-parseFloat(d.gh.style.left)}px,${e.clientY-d.dy-parseFloat(d.gh.style.top)}px,0) scale(1.05)`},{passive:false,capture:true});
   const end=e=>{if(pend&&(!e||e.pointerId===pend.id)){clearTimeout(pend.tm);pend=null}
-    if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");(D.freeze||[]).forEach(([n,o,b])=>{n.style.removeProperty("overflow");n.style.removeProperty("overscroll-behavior");if(o)n.style.overflow=o;if(b)n.style.overscrollBehavior=b});document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
+    if(!d||(e&&e.pointerId!==d.id&&!(d.id==="t"&&e.type==="pointerup"&&e.pointerType==="touch"&&Math.hypot(d.px-d.x0,d.py-d.y0)<16)))return;const D=d;d=null;clearTimeout(D.mt);cancelAnimationFrame(D.t);D.gh.remove();D.tile.classList.remove("dragging");document.querySelectorAll(".att-dline").forEach(x=>x.remove());if(D.pend&&!(e&&e.type==="pointercancel")&&Math.hypot(D.px-D.x0,D.py-D.y0)>=16)D.pend();(D.freeze||[]).forEach(([n,o,b])=>{n.style.removeProperty("overflow");n.style.removeProperty("overscroll-behavior");if(o)n.style.overflow=o;if(b)n.style.overscrollBehavior=b});document.body.classList.remove("att-dragging");clear();window.__attNoClick=Date.now();
     if(e&&e.type==="pointercancel"){render();return}if(Math.hypot(D.px-D.x0,D.py-D.y0)<16){render();return}
     const t=findTaskAny(D.tid),a=t&&(t.att||[]).find(x=>x.id===D.aid);if(!a){render();return}const was=a.sec||"";let secId,ids=null;
     if(D.closedTo!==undefined)secId=D.closedTo;else{const h=headOf(D.tile);if(!h){render();return}secId=h.dataset.secid||"";ids=idsOf(h);if(secId+"|"+ids.join()===D.orig){render();return}}

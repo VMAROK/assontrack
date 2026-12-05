@@ -7161,6 +7161,12 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view .plr
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-bar.na i{background:var(--plE)!important;opacity:1!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .plrow .pl-ring.na .pl-rp{stroke:var(--plE)!important;opacity:1!important}
 
+/* v1483: yellow drop line while dragging a video (same yellow as the project drag) */
+.att-dline{position:fixed;z-index:2147483000;pointer-events:none;border-radius:2px;background:#ffc03c;box-shadow:0 0 10px rgba(255,190,60,.65)}
+.att-dline::before{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#ffc03c;box-shadow:0 0 8px rgba(255,190,60,.7)}
+.att-dline.v::before{left:-3.5px;top:-5px}
+.att-dline.h::before{left:-5px;top:-3.5px}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
