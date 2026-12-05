@@ -545,11 +545,17 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
       m.load();if(window.__attpAuto===a.id){window.__attpAuto=null;const go=()=>{const q=m.play();q&&q.catch(()=>{m.muted=true;const r=m.play();r&&r.catch(()=>{});toast("Playing without sound · tap the speaker")})};m.addEventListener("loadeddata",go,{once:true})}})}
   attStageEls.set(k,w);return w}
 /* v1441: drag the gold corner of the video player to change its height only (the video inside grows with it). Smallest = the default wide strip, biggest = a square. The shape is saved as width / height in prefs.vpAr. */
+/* the shape (width / height) of what is showing in the player: a video's own size, a photo's own size, YouTube = 16:9 */
+function vpFitAr(st){const v=st.querySelector("video");if(v&&v.videoWidth&&v.videoHeight)return v.videoWidth/v.videoHeight;const i=st.querySelector(".att-slot img");if(i&&i.naturalWidth&&i.naturalHeight)return i.naturalWidth/i.naturalHeight;if(st.querySelector("iframe"))return 16/9;return 0}
+const VP_SNAP=1;/* px: how close the bottom edge has to come before it snaps (1 = only when the black bars are almost gone) */
 (()=>{const MIN_AR=3.6,MAX_AR=1;let g=null;
   document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".att-vp-grip");if(!b)return;const st=b.closest(".att-stage");if(!st)return;e.preventDefault();e.stopPropagation();
     const r=st.getBoundingClientRect();g={id:e.pointerId,b,st,y0:e.clientY,w:r.width,h0:r.height,ar:r.width/r.height};try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add("on");document.body.classList.add("vp-sizing")},true);
-  document.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;e.preventDefault();const h=Math.max(g.w/MIN_AR,Math.min(g.w/MAX_AR,g.h0+e.clientY-g.y0));g.ar=g.w/h;g.st.style.setProperty("--vp-ar",g.ar.toFixed(3))},{passive:false,capture:true});
-  const done=e=>{if(!g||(e&&e.pointerId!==g.id))return;const G=g;g=null;G.b.classList.remove("on");document.body.classList.remove("vp-sizing");try{G.b.releasePointerCapture(G.id)}catch(_){}
+  document.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;e.preventDefault();let h=Math.max(g.w/MIN_AR,Math.min(g.w/MAX_AR,g.h0+e.clientY-g.y0));
+    /* v1489: magnet — when the player's shape comes close to the video's own shape (no black bars), it snaps to it; keep dragging and it lets go */
+    const fit=vpFitAr(g.st),ht=fit?g.w/fit:0,on=!!(fit&&ht>=g.w/MIN_AR-1&&ht<=g.w/MAX_AR+1&&Math.abs(h-ht)<=VP_SNAP);if(on)h=ht;g.st.classList.toggle("vp-snap",on);
+    g.ar=g.w/h;g.st.style.setProperty("--vp-ar",g.ar.toFixed(4))},{passive:false,capture:true});
+  const done=e=>{if(!g||(e&&e.pointerId!==g.id))return;const G=g;g=null;G.b.classList.remove("on");G.st.classList.remove("vp-snap");document.body.classList.remove("vp-sizing");try{G.b.releasePointerCapture(G.id)}catch(_){}
     data.prefs=data.prefs||{};data.prefs.vpAr=+G.ar.toFixed(3);save()};
   document.addEventListener("pointerup",done,true);document.addEventListener("pointercancel",done,true);
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".att-vp-grip")){e.preventDefault();e.stopPropagation()}},true)})();

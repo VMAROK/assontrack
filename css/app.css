@@ -7210,6 +7210,9 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1>.tn{grid-row:8!important}
 }
 
+/* v1489: while the player is snapped to the video's own shape, a thin gold edge shows it */
+html body #view .att-stage.vp-snap::after{content:"";position:absolute;inset:0;border:2px solid rgba(255,200,60,.85);box-shadow:inset 0 0 14px rgba(255,200,60,.25);pointer-events:none;z-index:6}
+
 /* ==== AUTO: playlist rules copied for the full-screen viewer (tools/clone_viewer_css.py) ==== */
 html body #attViewer#attViewer .tk2-thr .tk2-media .att-stage{border:0!important;border-radius:10px!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
 html body #attViewer#attViewer .tk2-thr .tk2-media :is(.att-t,.att-open){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
@@ -7508,6 +7511,7 @@ html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer
 @container tkside (min-width:641px){html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 :is(.att-strip,.att-none-pl){margin-bottom:-22px!important;margin-right:-43px!important}}
 @container tkside (min-width:641px){html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 :is(.att-stage,.att-none-st){margin-left:-24px!important;margin-right:-43px!important;width:calc(100% + 67px)!important;border-radius:0!important}html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 :is(.att-strip,.att-none-pl){grid-row:3/-1!important}}
 @container tkside (max-width:640px){html body #attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer#attViewer .tk2-thr.mv1 .att-strip{grid-row:7!important}}
+html body #attViewer .att-stage.vp-snap::after{content:"";position:absolute;inset:0;border:2px solid rgba(255,200,60,.85);box-shadow:inset 0 0 14px rgba(255,200,60,.25);pointer-events:none;z-index:6}
 /* hand-written fixes for the playlist inside the full-screen viewer (appended after the copied rules) */
 .attv.has-pl{grid-template-columns:minmax(0,1fr) clamp(260px,29vw,380px);gap:0;place-items:stretch;padding:0}
 .attv .attv-pl{min-height:0;height:100%;margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column;border-radius:0;background:rgba(14,19,36,.98);border:0;border-left:1px solid rgba(255,255,255,.1)}
