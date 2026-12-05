@@ -417,7 +417,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* v1506: the title bar over the video hides after 2.5s without a touch while the video plays (shows again on any touch / mouse move, or when paused); --tk2-hh = its height so the player's own buttons sit just under it */
 (()=>{let T=0;const thr=()=>document.querySelector(".tk2-thr");
   const playing=t=>{const v=t&&t.querySelector(".att-stage video");return !!(v&&!v.paused&&!v.ended)};
-  const fit=t=>{const h=t&&t.querySelector(":scope>.tk2-thr-h");if(h&&t.querySelector(".att-stage"))t.style.setProperty("--tk2-hh",h.offsetHeight+"px")};
+  const fit=t=>{if(t)t.classList.toggle("hasvid",!!t.querySelector(".att-stage"));const h=t&&t.querySelector(":scope>.tk2-thr-h");if(h&&t.querySelector(".att-stage"))t.style.setProperty("--tk2-hh",h.offsetHeight+"px")};
   const wake=()=>{const t=thr();if(!t)return;fit(t);t.classList.remove("hdr-idle");clearTimeout(T);T=setTimeout(()=>{const u=thr();if(u&&playing(u))u.classList.add("hdr-idle")},2500)};
   ["pointermove","pointerdown","touchstart","keydown"].forEach(k=>document.addEventListener(k,e=>{if(e.target.closest&&e.target.closest(".tk2-thr"))wake()},{passive:true,capture:true}));
   document.addEventListener("play",e=>{if(e.target.closest&&e.target.closest(".tk2-thr .att-stage"))wake()},true);
