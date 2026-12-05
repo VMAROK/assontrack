@@ -24,7 +24,7 @@ function workView(d,p){
   const fLab=x=>{const c=pjState(T,x),act=c.act,o=[];/* v1475: shared with the passions panel (was: chalIn(x), ckIn(x)) */if(act)o.push('<i class="pj-a">● ACTIVE</i>');if(c.o>0)o.push(`<i class="pj-l">☐ ${c.o} LEFT</i>`);else if(!act&&c.tot>0)o.push('<i class="pj-ok">✓ ALL CAUGHT UP</i>');return o.length?`<em class="pj-lab">${o.join("")}</em>`:""};
   const ring=(x,inner)=>{const av=pjAvg(x,T),f=av==null?0:Math.max(0,Math.min(1,av))/* v1470: the average of what is directly inside; ring and number are this one value */;
     const R=17,C=2*Math.PI*R;let arcs=`<circle cx="20" cy="20" r="${R}" class="pr-bg"/>`;
-    if(f>0){const L=Math.min(C,Math.max(f*C,C*.03));arcs+=`<circle cx="20" cy="20" r="${R}" class="pr-fg" stroke-dasharray="${L.toFixed(2)} ${(C+1-L).toFixed(2)}"/>`}
+    if(f>0){const L=Math.min(C,Math.max(f*C,C*.03));arcs+=`<circle cx="20" cy="20" r="${R}" class="pr-fg" style="stroke:${pcCol(Math.round(f*100))}" stroke-dasharray="${L.toFixed(2)} ${(C+1-L).toFixed(2)}"/>`}
     return `<span class="pjr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-90 20 20)">${arcs}</g>${chalIn(x)?tkChalAvgRing(chalAvg(x),20,20,22.2,2.2):""}</svg><span class="pjr-in">${inner}</span>${av==null?"":`<span class="pjr-pc">${Math.round(av*100)}</span>`}</span>`};
   /* projects use the to-do design: folder rows + task rows in one tree under a "Projects" header, with the strip and branches */
   const fRow=(x,dp,pp="",last=false)=>{if(!showAll&&!hasAny(x))return "";const K=dp>12?[]:kidsOf(x),fold=pjFold.has(x.id),L=mine(x);
