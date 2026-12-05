@@ -6629,6 +6629,16 @@ document.addEventListener("change",async e=>{const inp=e.target;if(!inp.dataset|
     if(inp.dataset.wallup==="passion"){const p=data.passions.find(x=>x.id===selP);if(p)p.wall=id;themeOpen=false}else if(inp.dataset.wallup==="category"){const c=cats().find(x=>x.id===passCat);if(c)c.wall=id}else data.profile=Object.assign({},data.profile,{wallpaper:id});
     render();save();toast("Your wallpaper is set")}catch(_){toast("Couldn't read that image. Try a JPG or PNG")}});
 
+/* v1534: Layout guides — a sticky button on the Passions page (bottom right, stays put while you scroll). Yellow = on.
+   Saved in the profile, so it follows you to every device. */
+function gGuides(){return (data.profile||{}).gridGuides===true}
+const GG_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>';
+function applyGuides(){const on=gGuides();document.documentElement.classList.toggle("show-grid",on);
+  let b=document.getElementById("ggBtn");if(!b){b=document.createElement("button");b.id="ggBtn";b.type="button";b.className="gg-btn";b.innerHTML=GG_ICO;document.body.appendChild(b)}
+  const v=document.getElementById("view");b.hidden=!(v&&v.dataset.tab==="pass");b.setAttribute("aria-pressed",on);b.title=on?"Layout guides on (tap to hide)":"Layout guides off (tap to show)";b.setAttribute("aria-label",b.title)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#ggBtn");if(!b)return;if(!data.profile)data.profile={};data.profile.gridGuides=!gGuides();applyGuides();try{save()}catch(_){}});
+{const o=render;render=function(){const r=o.apply(this,arguments);try{applyGuides()}catch(_){}return r}}
+
 /* ===== src/themes/box-color.js ===== */
 /* ---------- box color + glass ---------- */
 const LOOKS=[{id:"blue",name:"Ocean blue",h:223,s:.69},{id:"violet",name:"Violet",h:268,s:.55},{id:"rose",name:"Rose",h:335,s:.6},{id:"ember",name:"Ember",h:16,s:.78},{id:"orange",name:"Orange glow",h:28,s:.95},{id:"gold",name:"Gold",h:40,s:.72},{id:"sage",name:"Sage",h:138,s:.22},{id:"forest",name:"Forest",h:152,s:.5},{id:"teal",name:"Teal",h:186,s:.65},{id:"dream",name:"Dream",h:250,s:.38},{id:"graphite",name:"Graphite",h:220,s:.08},{id:"obsidian",name:"Obsidian",h:245,s:.18,l:.1}];
@@ -7049,7 +7059,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1533",APPT="Dec 5, 4:33 PM";   /* APPT: when this update was made */
+const APPV="1534",APPT="Dec 5, 4:46 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

@@ -51,3 +51,19 @@ html.phone #view[data-tab="pass"]>.ptp-below:empty{display:none}
 @media (min-width:1100px){
   html:not(.phone) #view[data-tab="pass"]>.passtop.row{max-width:980px}
 }
+
+/* ---------- layout guides (the sticky grid button, bottom right) ----------
+   On: every Bootstrap row on this tab gets a red outline, every column a blue one, and the bottom panel's boxes get real 3px borders.
+   Off: nothing is drawn and nothing changes size. */
+html.show-grid{--gg:3px}
+html.show-grid #view[data-tab="pass"] .row{outline:3px solid red;outline-offset:0}
+html.show-grid #view[data-tab="pass"] [class*="col-"]{position:relative}
+html.show-grid #view[data-tab="pass"] .passtop>[class*="col-"]::after,
+html.show-grid #view[data-tab="pass"] .ptp-below>[class*="col-"]::after{content:"";position:absolute;inset:0;border:3px solid blue;pointer-events:none;z-index:20}
+
+/* sticky Layout guides button: bottom right, above the version tag; only on the Passions tab */
+.gg-btn{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 54px);z-index:900;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;padding:0;cursor:pointer;
+  background:rgba(14,18,30,.82);color:#c9cfdd;border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 18px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.gg-btn[hidden]{display:none}
+.gg-btn[aria-pressed="true"]{color:#ffd60a;border-color:#ffd60a;box-shadow:0 0 0 1px #ffd60a,0 0 14px rgba(255,214,10,.45)}
+html.phone .gg-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}

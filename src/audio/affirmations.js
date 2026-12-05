@@ -103,3 +103,13 @@ document.addEventListener("change",async e=>{const inp=e.target;if(!inp.dataset|
     data.customWalls=[...(data.customWalls||[]),{id,name,src,thumb}];
     if(inp.dataset.wallup==="passion"){const p=data.passions.find(x=>x.id===selP);if(p)p.wall=id;themeOpen=false}else if(inp.dataset.wallup==="category"){const c=cats().find(x=>x.id===passCat);if(c)c.wall=id}else data.profile=Object.assign({},data.profile,{wallpaper:id});
     render();save();toast("Your wallpaper is set")}catch(_){toast("Couldn't read that image. Try a JPG or PNG")}});
+
+/* v1534: Layout guides — a sticky button on the Passions page (bottom right, stays put while you scroll). Yellow = on.
+   Saved in the profile, so it follows you to every device. */
+function gGuides(){return (data.profile||{}).gridGuides===true}
+const GG_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>';
+function applyGuides(){const on=gGuides();document.documentElement.classList.toggle("show-grid",on);
+  let b=document.getElementById("ggBtn");if(!b){b=document.createElement("button");b.id="ggBtn";b.type="button";b.className="gg-btn";b.innerHTML=GG_ICO;document.body.appendChild(b)}
+  const v=document.getElementById("view");b.hidden=!(v&&v.dataset.tab==="pass");b.setAttribute("aria-pressed",on);b.title=on?"Layout guides on (tap to hide)":"Layout guides off (tap to show)";b.setAttribute("aria-label",b.title)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#ggBtn");if(!b)return;if(!data.profile)data.profile={};data.profile.gridGuides=!gGuides();applyGuides();try{save()}catch(_){}});
+{const o=render;render=function(){const r=o.apply(this,arguments);try{applyGuides()}catch(_){}return r}}
