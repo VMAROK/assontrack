@@ -7006,7 +7006,8 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .att-strip .att-t,.att-strip .att-t *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important}
 body.att-dragging{overscroll-behavior:none}
 
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin.b-done .tk2-tx b{text-decoration:none!important;opacity:1!important;color:inherit!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin.b-done:not(.pick) .tk2-tx b{text-decoration:none!important;opacity:1!important;color:inherit!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-list .tk2-row.tkin.b-done.pick .tk2-tx b{text-decoration:none!important;opacity:1!important}/* v1556: a selected done task still gets its accent-coloured name */
 
 /* v1428: the lifted video while dragging */
 .att-gw{position:fixed;z-index:99999;pointer-events:none;margin:0;display:flex;align-items:center;gap:12px;padding:4px 10px 4px 4px;box-sizing:border-box;border-radius:10px;background:#1b2240;color:#fff;box-shadow:0 18px 38px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.14);opacity:.98;will-change:transform;overflow:hidden}
