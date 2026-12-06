@@ -188,3 +188,13 @@ html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots{grid-template-columns:
 #view[data-tab="pass"] .tkw .tk2-list .tk2-row.pick .tk2-tx b{color:var(--accent,#7fb0ff)!important}
 /* v1557: a caught-up project shows a green check mark in its donut (instead of "100" + an "ALL CAUGHT UP" label) */
 #view[data-tab="pass"] .tkw .pjrow .pjr-ring>.pjr-ck>svg{width:55%;height:55%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+/* v1559: every row in the projects panel (project, sub-project, task) is the same height as a task row (49px), with its donut and its text
+   centred top to bottom; a project's labels (● ACTIVE, ☐ 1 LEFT) sit beside its name instead of under it, so they don't make the row taller */
+html body #view[data-tab="pass"] .tkw .tk2-list .tk2-row{height:49px!important;min-height:49px!important;max-height:49px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;display:flex!important;align-items:center!important}
+html body #view[data-tab="pass"] .tkw .tk2-list .tk2-row>*{align-self:center!important}
+html body #view[data-tab="pass"] .tkw .tk2-list .pjrow .pj2-sel{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;min-width:0}
+html body #view[data-tab="pass"] .tkw .tk2-list .pjrow .pj2-sel>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #view[data-tab="pass"] .tkw .tk2-list .pjrow .pj-lab{display:flex!important;gap:6px;margin:0!important;white-space:nowrap;flex:none}
+/* v1559: a project's labels stack in a small column right of its name (name keeps its room) */
+html body #view[data-tab="pass"] .tkw .tk2-list .pjrow .pj2-sel.act>span{flex:0 1 auto!important;min-width:2.5em}
+html body #view[data-tab="pass"] .tkw .tk2-list .pjrow .pj2-sel.act>.pj-lab{flex-direction:column!important;align-items:flex-start!important;gap:1px!important;line-height:11px}
