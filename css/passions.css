@@ -59,7 +59,8 @@ html.show-grid{--gg:3px}
 html.show-grid #view[data-tab="pass"] .row{outline:3px solid red;outline-offset:0}
 html.show-grid #view[data-tab="pass"] [class*="col-"]{position:relative}
 html.show-grid #view[data-tab="pass"] .passtop>[class*="col-"]::after,
-html.show-grid #view[data-tab="pass"] .ptp-below>[class*="col-"]::after{content:"";position:absolute;inset:0;border:3px solid blue;pointer-events:none;z-index:20}
+html.show-grid #view[data-tab="pass"] .ptp-below>[class*="col-"]::after,
+html.show-grid #view[data-tab="pass"] .tk-lc>[class*="col-"]::before{content:"";position:absolute;inset:0;border:3px solid blue;pointer-events:none;z-index:20}
 
 /* sticky Layout guides button: bottom right, above the version tag; only on the Passions tab */
 .gg-btn{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 54px);z-index:900;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;padding:0;cursor:pointer;
@@ -119,3 +120,27 @@ html body #view[data-tab="pass"] .tk2-thr.hdr-idle.hasvid>.tk2-thr-h{transition:
 /* v1544: tapping the task's video on iPad doesn't select nearby text (no "Copy / Copy Link with Highlight" bubble) or zoom on a double tap */
 #view[data-tab="pass"] .tk2-thr .att-stage,#view[data-tab="pass"] .tk2-thr.hasvid>.tk2-thr-h,#view[data-tab="pass"] .ptp-hcol{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #view[data-tab="pass"] .tk2-thr .att-stage{touch-action:manipulation}
+
+/* ---------- Task area, view 1 (v1546): Bootstrap row of columns ----------
+   .tk-lc.row = challenge (.tk-chal), the day's rows (.tk-day), checklist (.tk-ck), Mark done (.tk-dn), notes (.tk-ntc), each a col-12.
+   It takes the thread's left column beside the Media list (rows 4-5); when the Media list drops below (narrow panel) it takes the full width. */
+#view[data-tab="pass"] .tk2-thr.mv1{column-gap:0!important}
+#view[data-tab="pass"] .tk2-thr.mv1>.tk-lc{grid-column:1!important;grid-row:4/span 2!important;margin:-16px 0 0 -24px;align-self:start;align-content:start}
+@container tkside (max-width:640px){#view[data-tab="pass"] .tk2-thr.mv1:not(:has(.att-none-pl))>.tk-lc{grid-column:1/-1!important}}
+/* same positions as before the rebuild (v1545): the cols add back the 24px the row pulls left, then the old paddings/margins; on the right they add back the half of the old 14px column gap that went to this column, so text wraps the same.
+   The row is pulled up 16px so the challenge col starts right under the timer row; that 16px goes back into its top padding, so its content doesn't move. */
+#view[data-tab="pass"] .tk-lc>.tk-chal{position:relative;padding:30px calc(18px + 14px * 1.08 / 2.08) 6px 42px;background:rgba(255,255,255,.035)}
+#view[data-tab="pass"] .tk-lc>.tk-day{padding:0 calc(18px + 14px * 1.08 / 2.08) 0 42px}
+#view[data-tab="pass"] .tk-lc>.tk-ck{padding:12px calc(18px + 14px * 1.08 / 2.08) 14px 42px}
+#view[data-tab="pass"] .tk-lc>.tk-chal>.tk-top{max-width:none;margin:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important}
+#view[data-tab="pass"] .tk-lc>.tk-ck>.tc{display:flex;flex-direction:column;height:auto!important;min-height:0;margin:0!important;padding:12px 0 0!important;border:0!important;border-top:1px solid rgba(255,255,255,.07)!important;border-radius:0!important;background:none!important}
+#view[data-tab="pass"] .tk-lc>:is(.tk-dn,.tk-ntc){display:block;padding:0 calc(14px * 1.08 / 2.08) 0 24px}
+#view[data-tab="pass"] .tk-lc>.tk-dn>.tk2-donerow{display:flex;justify-content:flex-start;margin:0!important;padding:14px 0 4px}
+@container tkside (max-width:640px){#view[data-tab="pass"] .tk-lc>.tk-dn>.tk2-donerow{padding:12px 0 4px}}
+#view[data-tab="pass"] .tk-lc>.tk-ntc>.tn{margin-top:12px!important}
+html.tpl-midnight #view[data-tab="pass"] .tk-lc>.tk-chal{padding:22px calc(18px + 14px * 1.08 / 2.08) 6px 28px}
+html.tpl-midnight #view[data-tab="pass"] .tk-lc>:is(.tk-day,.tk-ck){padding-left:28px}
+/* finished challenge: the dark underlay fills the challenge column edge to edge; the ring + "Challenge complete" sit centred on it */
+#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done{position:static;isolation:auto}
+#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done::after{inset:0;border-radius:0}
+#view[data-tab="pass"] .tk-lc>.tk-day .dv.dv-done::after{display:none}
