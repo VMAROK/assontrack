@@ -167,3 +167,6 @@ html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c .dv-d{width:70.8
 #view[data-tab="pass"] .tk2-thr.mv1>.tk-lc{grid-column:1!important}
 #view[data-tab="pass"] .tk2-thr.mv1 :is(.att-strip,.att-none-pl){grid-column:2!important;grid-row:3/-1!important;margin:0 0 -22px 0!important;padding-right:0!important;max-height:none!important;height:auto!important;align-self:stretch!important}
 }
+/* v1553: a day that stops being picked fades back down over the same .35s (it stays above the underlay while fading, ending as dim as the days under it) */
+@keyframes dvPickOut{from{opacity:1}to{opacity:.28}}
+#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done .dv-c.unpick{z-index:6;animation:dvPickOut .35s cubic-bezier(.22,.61,.36,1) both}

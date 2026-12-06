@@ -397,7 +397,9 @@ ${DOTS}`,BODY=`    ${S.endOnly?(S.rows.length&&!S.over&&!t.doneAt?tkSwRows(t,S):
     if(k==="vid")F.vid=c.checked;else if(k==="ckon")F.ck=c.checked?"day":"";else if(k==="tmon")F.tm=c.checked?"day":"";else if(k==="ck")F.ck=c.value;else if(k==="tm")F.tm=c.value;render()},true);
   /* v1549: picking a day only redraws the challenge and the day's rows (Passions view 1), not the whole page, so nothing else flashes */
   window.tsPatch=id=>{const th=document.querySelector(`.tk2-thr[data-tkthr="${id}"]`),t=findTaskAny(id),h=th&&th.querySelector(".tk-lc>.tk-chal>.tk-top"),d=th&&th.querySelector(".tk-lc>.tk-day");
-    if(!t||!h||!d)return false;h.innerHTML=tkStreakHtml(t,"head");d.innerHTML=tkStreakHtml(t,"body");return true};
+    if(!t||!h||!d)return false;const was=[...h.querySelectorAll(".dv-c")].findIndex(c=>c.classList.contains("picked"));h.innerHTML=tkStreakHtml(t,"head");d.innerHTML=tkStreakHtml(t,"body");
+    /* v1553: the day that was bright fades back down at the same speed it came up */
+    const cs=h.querySelectorAll(".dv-c"),o=was>=0&&cs[was];if(o&&!o.classList.contains("picked")){o.classList.add("unpick");setTimeout(()=>o.classList.remove("unpick"),380)}return true};
   /* v1548: a day the user picked shows bright above the "Challenge complete" underlay; a tap anywhere else in the challenge area un-picks it */
   document.addEventListener("click",e=>{const k=e.target.closest&&e.target.closest(".tk-chal");if(!k||e.target.closest("[data-tsday]"))return;const b=k.querySelector("[data-tstid]"),id=b&&b.dataset.tstid;if(id&&window.tsDay[id]!=null){delete window.tsDay[id];tsPatch(id)||render()}});
   document.addEventListener("click",e=>{const dd=e.target.closest&&e.target.closest("[data-tsday]");if(dd){e.preventDefault();e.stopPropagation();const [id,i]=dd.dataset.tsday.split("|");window.tsDay[id]=+i;tsPatch(id)||render();return}const b=e.target.closest&&e.target.closest("[data-tsopen],[data-tsno],[data-tsgo],[data-tsdel]");if(!b)return;e.preventDefault();e.stopPropagation();
