@@ -144,3 +144,15 @@ html.tpl-midnight #view[data-tab="pass"] .tk-lc>:is(.tk-day,.tk-ck){padding-left
 #view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done{position:static;isolation:auto}
 #view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done::after{inset:0;border-radius:0}
 #view[data-tab="pass"] .tk-lc>.tk-day .dv.dv-done::after{display:none}
+/* v1547: thin white line around the challenge-complete underlay (same 1px line as above/below the stopwatch row, brighter); its top line sits on the stopwatch row's bottom line (no double line) */
+#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done::after{inset:-1px 0 0 0;border:1px solid rgba(255,255,255,.2);box-sizing:border-box}
+/* v1547: the challenge section is a perfect square (its width = its height), content centred top to bottom */
+#view[data-tab="pass"] .tk-lc>.tk-chal{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center}
+/* v1547: the check mark sits in the middle of the square; "Challenge complete" goes under it */
+#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done>.dv-donebadge{flex-direction:column;gap:12px}
+#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done>.dv-donebadge>b{position:absolute;top:calc(50% + min(39%,70px) + 12px);left:0;right:0;text-align:center}
+/* v1547: day rings always 7 to a row (a week per row; a month challenge reads as weeks). They shrink to fit the column, each ring fills its own square cell (ring 48 : circle 34, as before) with a 4px gap, so neighbours never overlap */
+html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots{display:grid!important;grid-template-columns:repeat(7,minmax(0,48px));gap:4px!important;justify-content:start}
+html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c{padding:0!important;width:100%;aspect-ratio:1/1;display:grid;place-items:center;container-type:inline-size}
+html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c .dv-ring{left:0!important;top:0!important;width:100%!important;height:100%!important}
+html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c .dv-d{width:70.8%!important;height:70.8%!important;font-size:29cqw!important}
