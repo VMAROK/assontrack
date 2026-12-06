@@ -71,7 +71,8 @@ html.phone .gg-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
 /* ---------- video title bar (v1536) ----------
    No dark block over the video: the title bar's background is gone (app.css, .tk2-thr.hasvid>.tk2-thr-h), it stays inside the
    task's edges, and there is no empty strip above a video (app.css, .tk2-side.row:has(>.tk2-thr.hasvid)). A soft shadow keeps the title readable. */
-#view[data-tab="pass"] .tk2-thr.hasvid{--hx-l:0px!important;--hx-r:0px!important}
+/* v1542: the title's dark underlay spans the full width of the task area (edge to edge of .tk2-side), at every width */
+#view[data-tab="pass"] .tk2-thr.hasvid{--hx-l:-24px!important;--hx-r:-43px!important}
 #view[data-tab="pass"] .tk2-thr.hasvid>.tk2-thr-h{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.55)}
 
 /* ---------- Dancing block, bottom panel row 1 (v1537): its contents fill the row ----------
