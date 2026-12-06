@@ -95,7 +95,7 @@ function tk2Row(p,t){const b=tkBucket(t),m=tkMedia(t),sd=m||!document.documentEl
   const ic=b==="done"?I2.done:b==="prog"?I2.prog:b==="overdue"?I2.over:b==="rem"?`<span class="tk2-bell">${I2.bell}</span>`:I2.circ;
   const due=t.doneAt?"":t.due?`<span class="tk2-due${b==="overdue"?" red":b==="today"?" acc":""}">${b==="today"?"Due today":"Due "+fmtDate(ymd(new Date(t.due)))}</span>`:t.remOnly&&t.remAt?`<span class="tk2-due">${remTxt(t.remAt)}</span>`:"";
   const ck=tkCk(t),tags=(ck.n?`<span class="tk2-ckn${ck.d===ck.n?" all":""}">${ck.d}/${ck.n}</span>`:"")+(b==="overdue"?`<span class="tk2-tag red">Overdue</span>`:"")+(tkPlanned(t)&&!t.doneAt?`<span class="tk2-tag wk">This week</span>`:"")+(m?`<span class="tk2-att">${CLIP}${t.att.length}</span>`:"");
-  return `<div class="tk2-row b-${b}${open?" open":""}${sel?" sel":""}">
+  /* v1555: the selected task is marked "pick" (blue name), not "sel" (the old blue box that also made the row taller) */return `<div class="tk2-row b-${b}${open?" open":""}${sel?" pick":""}"${sel?' aria-current="true"':""}>
     <button type="button" class="tk2-main" data-tk2="${t.id}" aria-expanded="${m?sel:open}" aria-label="${esc(t.title)}">
       <span class="tk2-ic">${b==="rem"?ic:tkRing(t,b)}</span><span class="tk2-tx">${isRn("task",t.id)?"":`<b>${esc(t.title)}</b>`}${parts.length||t.remOnly?`<small>${t.remOnly?"Reminder only":""}${parts.length&&t.remOnly?" · ":""}${esc(parts.join(" › "))}</small>`:""}</span>
       <span class="tk2-meta">${tags}${due}</span><span class="tk2-go">${m?I2.chev:open?I2.down:I2.chev}</span></button>${starBtn("t",t.id)}

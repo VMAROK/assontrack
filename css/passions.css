@@ -184,3 +184,5 @@ html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c .dv-d{width:70.8
 #view[data-tab="pass"] .tk-lc>.tk-chal .tk-top .dv-when{font-size:clamp(11px,2.4cqw,15px)!important}
 html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots{grid-template-columns:repeat(7,minmax(0,1fr))!important;width:min(100%,612px);margin-left:auto!important;margin-right:auto!important;justify-content:stretch!important}
 #view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done>.dv-donebadge>b{font-size:clamp(22px,4.6cqw,32px)}
+/* v1555: selected task in the projects panel = its name turns the theme's accent colour (blue on most themes); the row keeps the same height and place as every other row (no box) */
+#view[data-tab="pass"] .tkw .tk2-list .tk2-row.pick .tk2-tx b{color:var(--accent,#7fb0ff)!important}
