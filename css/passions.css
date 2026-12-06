@@ -158,3 +158,6 @@ html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c .dv-ring{left:0!
 html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c .dv-d{width:70.8%!important;height:70.8%!important;font-size:29cqw!important}
 /* v1548: the day the user picked sits above the "Challenge complete" underlay, bright; the other days stay under it */
 #view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done .dv-c.picked{z-index:6}
+/* v1549: the picked day eases up to bright (.35s) instead of snapping */
+@keyframes dvPickIn{from{opacity:.25;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done .dv-c.picked{animation:dvPickIn .35s cubic-bezier(.22,.61,.36,1) both}

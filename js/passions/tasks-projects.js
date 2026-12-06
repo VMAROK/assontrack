@@ -395,9 +395,12 @@ ${DOTS}`,BODY=`    ${S.endOnly?(S.rows.length&&!S.over&&!t.doneAt?tkSwRows(t,S):
     if(c.dataset.tssec){F.secs=[...box.querySelectorAll("[data-tssec]")].filter(x=>x.checked).map(x=>x.dataset.tssec.split(":")[1]);render();return}
     const k=c.dataset.tsf;if(!k)return;
     if(k==="vid")F.vid=c.checked;else if(k==="ckon")F.ck=c.checked?"day":"";else if(k==="tmon")F.tm=c.checked?"day":"";else if(k==="ck")F.ck=c.value;else if(k==="tm")F.tm=c.value;render()},true);
+  /* v1549: picking a day only redraws the challenge and the day's rows (Passions view 1), not the whole page, so nothing else flashes */
+  window.tsPatch=id=>{const th=document.querySelector(`.tk2-thr[data-tkthr="${id}"]`),t=findTaskAny(id),h=th&&th.querySelector(".tk-lc>.tk-chal>.tk-top"),d=th&&th.querySelector(".tk-lc>.tk-day");
+    if(!t||!h||!d)return false;h.innerHTML=tkStreakHtml(t,"head");d.innerHTML=tkStreakHtml(t,"body");return true};
   /* v1548: a day the user picked shows bright above the "Challenge complete" underlay; a tap anywhere else in the challenge area un-picks it */
-  document.addEventListener("click",e=>{const k=e.target.closest&&e.target.closest(".tk-chal");if(!k||e.target.closest("[data-tsday]"))return;const b=k.querySelector("[data-tstid]"),id=b&&b.dataset.tstid;if(id&&window.tsDay[id]!=null){delete window.tsDay[id];render()}});
-  document.addEventListener("click",e=>{const dd=e.target.closest&&e.target.closest("[data-tsday]");if(dd){e.preventDefault();e.stopPropagation();const [id,i]=dd.dataset.tsday.split("|");window.tsDay[id]=+i;render();return}const b=e.target.closest&&e.target.closest("[data-tsopen],[data-tsno],[data-tsgo],[data-tsdel]");if(!b)return;e.preventDefault();e.stopPropagation();
+  document.addEventListener("click",e=>{const k=e.target.closest&&e.target.closest(".tk-chal");if(!k||e.target.closest("[data-tsday]"))return;const b=k.querySelector("[data-tstid]"),id=b&&b.dataset.tstid;if(id&&window.tsDay[id]!=null){delete window.tsDay[id];tsPatch(id)||render()}});
+  document.addEventListener("click",e=>{const dd=e.target.closest&&e.target.closest("[data-tsday]");if(dd){e.preventDefault();e.stopPropagation();const [id,i]=dd.dataset.tsday.split("|");window.tsDay[id]=+i;tsPatch(id)||render();return}const b=e.target.closest&&e.target.closest("[data-tsopen],[data-tsno],[data-tsgo],[data-tsdel]");if(!b)return;e.preventDefault();e.stopPropagation();
     const id=b.dataset.tsopen||b.dataset.tsno||b.dataset.tsgo||b.dataset.tsdel,t=findTaskAny(id);if(!t)return;
     if(b.dataset.tsopen){window.tsOpen=id;render();setTimeout(()=>{const i=document.querySelector(`[data-tsdays="${id}"]`);i&&i.focus()},40);return}
     if(b.dataset.tsno){window.tsOpen=null;if(window.tsF)delete window.tsF[id];render();return}
