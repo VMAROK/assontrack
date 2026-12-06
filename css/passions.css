@@ -206,3 +206,10 @@ html body #view[data-tab="pass"] .tkw .tk2-list .pjrow .pj2-sel.act>.pj-lab{flex
 @keyframes swPulse{0%,100%{box-shadow:0 0 0 0 rgba(155,120,255,.45)}50%{box-shadow:0 0 0 6px rgba(155,120,255,0)}}
 /* v1561: "Inactive" (grey) where a task's % sits when it isn't in progress */
 #view[data-tab="pass"] .tk2-acts .tk2-pc.tk2-inact{display:inline-flex;align-items:center;font-size:15px;font-weight:600;color:var(--muted,#8d9ab3);letter-spacing:.01em}
+/* v1562: the red swipe-to-delete button waits fully hidden off the row's right edge — it showed as a thin pink/grey line beside the rows */
+.tkw .pjrow .pjr-del{visibility:hidden;transition:transform .18s ease,visibility 0s linear .18s}
+.tkw .pjrow.swiped .pjr-del,.tkw .pjrow.swiping .pjr-del{visibility:visible;transition:transform .18s ease,visibility 0s}
+.tkw .pjrow.swiping .pjr-del{transition:none}
+.tkw .pjrow .pjr-del{display:grid;place-items:center}
+/* v1562: every donut arc in the app (anything drawn with data-ak — passions, projects, tasks, stopwatch, dashboard, nutrition) ends straight, not rounded: one rule for all of them */
+[data-ak]{stroke-linecap:butt!important}
