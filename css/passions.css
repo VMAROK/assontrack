@@ -170,3 +170,17 @@ html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c .dv-d{width:70.8
 /* v1553: a day that stops being picked fades back down over the same .35s (it stays above the underlay while fading, ending as dim as the days under it) */
 @keyframes dvPickOut{from{opacity:1}to{opacity:.28}}
 #view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done .dv-c.unpick{z-index:6;animation:dvPickOut .35s cubic-bezier(.22,.61,.36,1) both}
+/* v1554: projects panel closed: the Dancing block keeps the same donut column width as when it's open (row 1 keeps its height in app.css) */
+#view[data-tab="pass"] .tk2.pj-closed .ptp-hcol>.ptp-head{grid-template-columns:max(120px,calc((100% + 48px) * .29301 - 69px)) minmax(0,1fr)}
+/* v1554: the challenge scales with its column and sits centred in it — with the projects panel closed (a wide column) the title, dates and rings
+   grow instead of staying small in the top-left corner. Sizes follow the column width (cqw), with a floor and a ceiling. */
+#view[data-tab="pass"] .tk-lc>.tk-chal{container:chal / inline-size}
+#view[data-tab="pass"] .tk-lc>.tk-chal>.tk-top{justify-content:center!important}
+#view[data-tab="pass"] .tk-lc>.tk-chal>.tk-top>.dv{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
+#view[data-tab="pass"] .tk-lc>.tk-chal .tk-top :is(.dv-h,.dv-when,.dv-need){justify-content:center!important;text-align:center!important}
+#view[data-tab="pass"] .tk-lc>.tk-chal .tk-top .dv-t{font-size:clamp(19px,5.2cqw,30px)!important}
+#view[data-tab="pass"] .tk-lc>.tk-chal .tk-top .dv-n{font-size:clamp(13px,3cqw,18px)!important;margin-left:0!important}
+#view[data-tab="pass"] .tk-lc>.tk-chal .tk-top .dv-h{flex-wrap:wrap;column-gap:10px}
+#view[data-tab="pass"] .tk-lc>.tk-chal .tk-top .dv-when{font-size:clamp(11px,2.4cqw,15px)!important}
+html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots{grid-template-columns:repeat(7,minmax(0,1fr))!important;width:min(100%,612px);margin-left:auto!important;margin-right:auto!important;justify-content:stretch!important}
+#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done>.dv-donebadge>b{font-size:clamp(22px,4.6cqw,32px)}
