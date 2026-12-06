@@ -143,8 +143,8 @@ html.tpl-midnight #view[data-tab="pass"] .tk-lc>:is(.tk-day,.tk-ck){padding-left
 #view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done{position:static;isolation:auto}
 #view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done::after{inset:0;border-radius:0}
 #view[data-tab="pass"] .tk-lc>.tk-day .dv.dv-done::after{display:none}
-/* v1547: thin white line around the challenge-complete underlay (same 1px line as above/below the stopwatch row, brighter); its top line sits on the stopwatch row's bottom line (no double line) */
-#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done::after{inset:-1px 0 0 0;border:1px solid rgba(255,255,255,.2);box-sizing:border-box}
+/* v1547/v1552: a light line (12% white) along the top of the challenge-complete underlay only, on the stopwatch row's bottom line; no line on the sides or bottom */
+#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done::after{inset:-1px 0 0 0;border:0;border-top:1px solid rgba(255,255,255,.12);box-sizing:border-box}
 /* v1547: the challenge section is a perfect square (its width = its height), content centred top to bottom */
 #view[data-tab="pass"] .tk-lc>.tk-chal{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center}
 /* v1547: the check mark sits in the middle of the square; "Challenge complete" goes under it */
