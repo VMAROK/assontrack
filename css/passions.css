@@ -103,9 +103,9 @@ html.phone .gg-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
 #view[data-tab="pass"] .ptp-c1 .tk2-top>.tk2-org>.tkw-np{padding:0 6px!important;gap:6px!important;font-size:13px!important}
 /* v1538: no dark gradient band under the video's title (the player's top button row) */
 #view[data-tab="pass"] .tk2-thr .tvb-ht>.tvb-top{background:none!important}
-/* v1539: the video title fades in fast (.25s) and out slowly (.8s), like YouTube */
-html body #view[data-tab="pass"] .tk2-thr.hasvid>.tk2-thr-h{transition:opacity .25s ease!important}
-html body #view[data-tab="pass"] .tk2-thr.hdr-idle.hasvid>.tk2-thr-h{transition:opacity .8s ease!important}
+/* v1544: the video title and its underlay fade gently: in over .7s, out over 1.4s, with soft easing (no sharp snap) */
+html body #view[data-tab="pass"] .tk2-thr.hasvid>.tk2-thr-h{transition:opacity .7s cubic-bezier(.33,0,.2,1)!important}
+html body #view[data-tab="pass"] .tk2-thr.hdr-idle.hasvid>.tk2-thr-h{transition:opacity 1.4s cubic-bezier(.45,0,.25,1)!important}
 
 /* ---------- Daily challenge completed (v1539): dark overlay over the whole challenge, a green ring with a check mark on top ---------- */
 .dv.dv-done{position:relative;isolation:isolate}
@@ -115,3 +115,7 @@ html body #view[data-tab="pass"] .tk2-thr.hdr-idle.hasvid>.tk2-thr-h{transition:
 .dv.dv-done>.dv-donebadge>b{color:#3ddc84;font-size:22px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 /* v1540: the video title has a 60% dark underlay in its own strip (behind the text, not over the panel); it fades with the title */
 #view[data-tab="pass"] .tk2-thr.hasvid>.tk2-thr-h{border-radius:12px 12px 0 0}
+
+/* v1544: tapping the task's video on iPad doesn't select nearby text (no "Copy / Copy Link with Highlight" bubble) or zoom on a double tap */
+#view[data-tab="pass"] .tk2-thr .att-stage,#view[data-tab="pass"] .tk2-thr.hasvid>.tk2-thr-h,#view[data-tab="pass"] .ptp-hcol{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#view[data-tab="pass"] .tk2-thr .att-stage{touch-action:manipulation}

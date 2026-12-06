@@ -4498,7 +4498,7 @@ function tvBar(m,host,pg){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.rem
   const upd=()=>{mk();const [s0,len]=rng();pp.innerHTML=m.paused?CMP_PLAY:CMP_PAUSE;const c=Math.max(0,Math.min(len,(m.currentTime||0)-s0));tm.textContent=attMS(c);du.textContent=attMS(len);if(len&&!sk.matches(":active"))sk.value=Math.round(c/len*1000);sk.style.setProperty("--p","calc(7px + "+(sk.value/1000)+" * (100% - 14px))");mu.innerHTML=m.muted?CMP_MUTE:CMP_SND};
   ["timeupdate","play","pause","loadedmetadata","durationchange","volumechange","seeked"].forEach(k=>m.addEventListener(k,upd));
   const tog=()=>{if(m.paused){const [s0,len]=rng();if(len&&m.currentTime>=s0+len-0.05)m.currentTime=s0;const q=m.play();q&&q.catch(()=>{})}else m.pause()};
-  const pr=()=>{if(m.__cmb&&m.__cmb.prime)m.__cmb.prime()};pp.addEventListener("click",e=>{e.stopPropagation();pr();tog()});m.addEventListener("click",e=>{e.stopPropagation();pr();tog()});
+  const pr=()=>{if(m.__cmb&&m.__cmb.prime)m.__cmb.prime()};pp.addEventListener("click",e=>{e.stopPropagation();pr();tog()});let ptT="";m.addEventListener("pointerdown",e=>{ptT=e.pointerType},{passive:true});m.addEventListener("click",e=>{e.stopPropagation();/* v1544: on touch, a tap on the task's video only shows/hides its title (like YouTube); play/pause is the round button */if(ptT&&ptT!=="mouse"&&m.closest(".tk2-thr")){ptT="";return}pr();tog()});
   try{new ResizeObserver(()=>{b.classList.toggle("narrow",b.clientWidth>0&&b.clientWidth<340);b.classList.toggle("tight",b.clientWidth>0&&b.clientWidth<460)}).observe(b)}catch(_){}/* a very narrow bar (phone, playlist beside) drops the ±10 s buttons so nothing else is pushed off it */
   const skip=d=>{pr();const [s0,len]=rng();if(!len)return;const c=Math.max(0,Math.min(len,(m.currentTime||0)-s0+d));if(m.__cmb)m.__cmb.seek(c);else m.currentTime=s0+c;upd()};
   [["acmp-pv",-1],["acmp-nx",1]].forEach(([c,d])=>{const x=b.querySelector("."+c);x.addEventListener("click",e=>{e.stopPropagation();tvNav(b,m,d)});x.addEventListener("pointerdown",e=>e.stopPropagation())});
@@ -7064,7 +7064,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1543",APPT="Dec 6, 1:41 PM";   /* APPT: when this update was made */
+const APPV="1544",APPT="Dec 6, 1:58 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
