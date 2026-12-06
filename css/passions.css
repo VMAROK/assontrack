@@ -198,3 +198,9 @@ html body #view[data-tab="pass"] .tkw .tk2-list .pjrow .pj-lab{display:flex!impo
 /* v1559: a project's labels stack in a small column right of its name (name keeps its room) */
 html body #view[data-tab="pass"] .tkw .tk2-list .pjrow .pj2-sel.act>span{flex:0 1 auto!important;min-width:2.5em}
 html body #view[data-tab="pass"] .tkw .tk2-list .pjrow .pj2-sel.act>.pj-lab{flex-direction:column!important;align-items:flex-start!important;gap:1px!important;line-height:11px}
+/* v1560: the stopwatch icon is the timer button — purple; tap to start / resume, tap again to pause (it pulses while running) */
+#view[data-tab="pass"] .tk2-clk>.tk2-swb{display:inline-grid;place-items:center;width:34px;height:34px;margin:-6px 2px -6px -6px;padding:0;border:0;border-radius:50%;background:rgba(155,120,255,.14);color:#b99cff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,transform .15s}
+#view[data-tab="pass"] .tk2-clk>.tk2-swb:active{transform:scale(.92)}
+#view[data-tab="pass"] .tk2-clk>.tk2-swb>svg{width:20px;height:20px;color:inherit;stroke:currentColor}
+#view[data-tab="pass"] .tk2-clk>.tk2-swb.run{background:rgba(155,120,255,.3);color:#d9caff;animation:swPulse 1.6s ease-in-out infinite}
+@keyframes swPulse{0%,100%{box-shadow:0 0 0 0 rgba(155,120,255,.45)}50%{box-shadow:0 0 0 6px rgba(155,120,255,0)}}
