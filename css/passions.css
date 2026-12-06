@@ -156,3 +156,5 @@ html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots{display:grid!important
 html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c{padding:0!important;width:100%;aspect-ratio:1/1;display:grid;place-items:center;container-type:inline-size}
 html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c .dv-ring{left:0!important;top:0!important;width:100%!important;height:100%!important}
 html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c .dv-d{width:70.8%!important;height:70.8%!important;font-size:29cqw!important}
+/* v1548: the day the user picked sits above the "Challenge complete" underlay, bright; the other days stay under it */
+#view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done .dv-c.picked{z-index:6}
