@@ -126,7 +126,6 @@ html body #view[data-tab="pass"] .tk2-thr.hdr-idle.hasvid>.tk2-thr-h{transition:
    It takes the thread's left column beside the Media list (rows 4-5); when the Media list drops below (narrow panel) it takes the full width. */
 #view[data-tab="pass"] .tk2-thr.mv1{column-gap:0!important}
 #view[data-tab="pass"] .tk2-thr.mv1>.tk-lc{grid-column:1!important;grid-row:4/span 2!important;margin:-16px 0 0 -24px;align-self:start;align-content:start}
-@container tkside (max-width:640px){#view[data-tab="pass"] .tk2-thr.mv1:not(:has(.att-none-pl))>.tk-lc{grid-column:1/-1!important}}
 /* same positions as before the rebuild (v1545): the cols add back the 24px the row pulls left, then the old paddings/margins; on the right they add back the half of the old 14px column gap that went to this column, so text wraps the same.
    The row is pulled up 16px so the challenge col starts right under the timer row; that 16px goes back into its top padding, so its content doesn't move. */
 #view[data-tab="pass"] .tk-lc>.tk-chal{position:relative;padding:30px calc(18px + 14px * 1.08 / 2.08) 6px 42px;background:rgba(255,255,255,.035)}
@@ -161,3 +160,10 @@ html body #view[data-tab="pass"] .tk-lc .tk-chal .dv-dots>.dv-c .dv-d{width:70.8
 /* v1549: the picked day eases up to bright (.35s) instead of snapping */
 @keyframes dvPickIn{from{opacity:.25;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 #view[data-tab="pass"] .tk-lc>.tk-chal .dv.dv-done .dv-c.picked{animation:dvPickIn .35s cubic-bezier(.22,.61,.36,1) both}
+/* v1551: narrow panel (iPad landscape): same as wide (portrait) — the Media list runs in the right column from right under the video to the bottom,
+   edge to edge with the video (same right edge) down to the panel's bottom edge; the stopwatch row and the task area stay in the left column */
+@container tkside (max-width:640px){
+#view[data-tab="pass"] .tk2-thr.mv1>.tk2-acts{grid-column:1!important}
+#view[data-tab="pass"] .tk2-thr.mv1>.tk-lc{grid-column:1!important}
+#view[data-tab="pass"] .tk2-thr.mv1 :is(.att-strip,.att-none-pl){grid-column:2!important;grid-row:3/-1!important;margin:0 0 -22px 0!important;padding-right:0!important;max-height:none!important;height:auto!important;align-self:stretch!important}
+}
