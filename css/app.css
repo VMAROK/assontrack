@@ -7209,7 +7209,7 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 }
 @container tkside (max-width:640px){
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1>.tk2-donerow{grid-row:6!important;display:flex;padding:12px 0 4px}
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-strip{grid-column:2!important;grid-row:3/-1!important;margin-top:0!important;max-height:none!important}/* v1551: beside the timer, right under the video, like the wide panel */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1 .att-strip{grid-column:2!important;grid-row:3/-1!important;margin-top:0!important;margin-bottom:-22px!important;max-height:none!important}/* v1551: down to the panel's bottom edge; beside the timer, right under the video, like the wide panel */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1>.tn{grid-row:8!important}
 }
 
