@@ -35,3 +35,4 @@ themes/saved-themes.js
 health/apple-health.js
 app/events.js
 app/clock.js
+passions/profile-card.js
