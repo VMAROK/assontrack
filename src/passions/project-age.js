@@ -82,5 +82,7 @@ function passRingImg(p){const f=passFirstAt(p);if(f==null)return "";return pjRin
 /* v1591: passion picture: edges fade into the panel; your profile picture sits on it, bottom-left (photo, or your first initial) */
 function passPfp(){const ph=Object.assign({pic:""},((data.profile||{}).photo)||{}),nm=((data.profile||{}).name||"").trim();
   document.querySelectorAll("#view .ptp-pcol").forEach(c=>{const h=ph.pic?`<img src="${ph.pic}" alt="">`:`<b>${esc((nm[0]||"").toUpperCase()||"☺")}</b>`;let e=c.querySelector(":scope>.ptp-pfp");
-    if(!e){e=document.createElement("span");e.className="ptp-pfp";e.setAttribute("aria-hidden","true");c.appendChild(e)}if(e.__h!==h){e.innerHTML=h;e.__h=h}})}
+    if(!e){e=document.createElement("span");e.className="ptp-pfp";e.setAttribute("aria-hidden","true");c.appendChild(e)}if(e.__h!==h){e.innerHTML=h;e.__h=h}
+    /* v1592: the passion's name + level sit on top of the picture (dark fade behind), so the donut gets the whole height beside it */
+    const body=c.closest(".tk2-body,.ptp-c1")&&c.closest(".panel"),nm2=body&&body.querySelector(".ptp-hcol .ptp-head>.ptp-name");if(nm2){nm2.classList.add("on-pic");c.appendChild(nm2)}})}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{passPfp()}catch(_){}return x}}
