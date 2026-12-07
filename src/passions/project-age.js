@@ -77,3 +77,5 @@ function passCards(p){const T=p.tasks||[],f=passFirstAt(p),d=f==null?null:Math.m
   const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r&&h<100?h+"h "+r+"m":h+"h"):r+"m"};
   const lbl=d==null?"—":d<1?"Today":d<30?d+(d===1?" day":" days"):d<365?Math.floor(d/30.44)+" mo":(()=>{const y=Math.floor(d/365),m=Math.floor((d-y*365)/30.44);return y+" yr"+(m?" "+m+" mo":"")})();
   return `<div class="psm-c" title="${f?"First progress: "+new Date(f).toLocaleDateString():"No progress yet"}"><b style="color:#c4b5fd">${lbl}</b><small>${d==null?"No progress yet":"Going for"}</small></div><div class="psm-c"><b>${nc}</b><small>Challenges${nc?` · ${nd} done`:""}</small></div><div class="psm-c"><b style="color:#7cc4ff">${hm(mins)}</b><small>Total time</small></div>`}
+/* v1590: the passion's big donut wears the same metal duration ring — how long since the first progress in this passion */
+function passRingImg(p){const f=passFirstAt(p);if(f==null)return "";return pjRingImg(Math.max(0,Math.floor((Date.now()-f)/864e5)))}
