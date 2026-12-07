@@ -7072,7 +7072,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1568",APPT="Dec 6, 9:13 PM";   /* APPT: when this update was made */
+const APPV="1569",APPT="Dec 6, 9:28 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -7379,7 +7379,8 @@ function phCard(){const ph=phOf(),nm=((data.profile||{}).name||"").trim();
   return `<div class="phcard${ph.bg?" hasbg":""}" role="img" aria-label="Your profile">${ph.bg?`<img class="phc-bg" src="${ph.bg}" alt="">`:""}<span class="phc-shade"></span>
     <span class="phc-pic sh-${ph.shape}">${ph.pic?`<img src="${ph.pic}" alt="">`:`<svg viewBox="0 0 24 24" width="40%" height="40%" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`}</span>${nm?`<b class="phc-name">${esc(nm)}</b>`:""}</div>`}
 function phModeSwitch(){const m=figMode();return `<div class="phmode seg2" role="group" aria-label="Show"><button data-figmode="avatar" aria-pressed="${m==="avatar"}">Avatar</button><button data-figmode="photo" aria-pressed="${m==="photo"}">Photo</button></div>`}
-function phEditor(){const ph=phOf();const pick=(k,l,has)=>`<label class="btn ghost phpick">${has?"Change":"Add"} ${l}<input type="file" accept="image/*" data-phup="${k}" hidden></label>${has?`<button class="btn ghost phrm" data-phrm="${k}">Remove</button>`:""}`;
+function phEditor(){const ph=phOf();const th=k=>ph[k]?`<img class="phthumb sh-${k==="pic"?ph.shape:"bg"}" src="${ph[k]}" alt="">`:`<span class="phthumb empty sh-${k==="pic"?ph.shape:"bg"}"></span>`;
+  const pick=(k,l,has)=>th(k)+`<label class="btn ghost phpick">${has?"Change":"Add"} ${l}<input type="file" accept="image/*" data-phup="${k}" hidden></label>${has?`<button class="btn ghost phrm" data-phrm="${k}">Remove</button>`:""}`;
   return `<div class="aved phed"><div class="phrow"><span class="lk-label">Background</span><span class="phbtns">${pick("bg","background",!!ph.bg)}</span></div>
     <div class="phrow"><span class="lk-label">Profile picture</span><span class="phbtns">${pick("pic","picture",!!ph.pic)}</span></div>
     <div class="phrow"><span class="lk-label">Shape</span><div class="seg2" role="group" aria-label="Picture shape">${[["circle","Circle"],["oval","Oval"],["square","Square"]].map(([k,l])=>`<button data-phshape="${k}" aria-pressed="${ph.shape===k}">${l}</button>`).join("")}</div></div></div>`}
@@ -7403,6 +7404,9 @@ function phEditor(){const ph=phOf();const pick=(k,l,has)=>`<label class="btn gho
     else if(b.dataset.phshape){data.profile.photo=Object.assign(phOf(),{shape:b.dataset.phshape})}
     else if(b.dataset.phrm){const p=phOf();p[b.dataset.phrm]="";data.profile.photo=p}
     render()},true);
-  document.addEventListener("change",async e=>{const inp=e.target;if(!inp.dataset||!inp.dataset.phup)return;const f=inp.files&&inp.files[0],k=inp.dataset.phup;inp.value="";if(!f)return;
+  const onFile=async e=>{const inp=e.target;if(!inp.dataset||!inp.dataset.phup||inp.__phDone===e)return;inp.__phDone=e;const f=inp.files&&inp.files[0],k=inp.dataset.phup;inp.value="";if(!f)return;
     if(f.type&&!/^image\//.test(f.type)){toast("Pick a photo or image file");return}
-    try{const r=await shrinkImage(f,k==="bg"?900:500,.85);phKeep();data.profile=data.profile||{};const p=phOf();p[k]=k==="bg"?r.src:r.src;data.profile.photo=p;render()}catch(_){toast("Couldn't open that picture")}})})();
+    try{const r=await shrinkImage(f,k==="bg"?900:500,.85);phKeep();data.profile=data.profile||{};const p=phOf();p[k]=r.src;data.profile.photo=p;render()}catch(_){toast("Couldn't open that picture. Try a different photo")}};
+  document.addEventListener("change",onFile);
+  const bindUp=()=>document.querySelectorAll("[data-phup]").forEach(i=>{if(!i.__phB){i.__phB=1;i.addEventListener("change",onFile)}});
+  {const r1=render;render=function(){const x=r1.apply(this,arguments);try{bindUp()}catch(_){}return x}}})();

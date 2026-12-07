@@ -245,3 +245,14 @@ html body #view .pcal .pc-dn>svg{width:100%!important;height:100%!important}
 body>.avwin{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 body>.avwin>.avwin-p{width:min(560px,100%);max-height:min(82vh,700px);overflow:auto;padding:18px;border-radius:18px;background:#121729;border:1px solid rgba(150,160,255,.18);box-shadow:0 30px 80px rgba(0,0,0,.6);color:var(--fg,#e8ecf6)}
 body>.avwin .av-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+/* v1569: Passions — the avatar panel is the same square as the photo card (it was taller in landscape, shorter in portrait); the figure fills it above the Disturbed / Ghost / Alive switch */
+html body #view#view .pg-fig>.holopanel{aspect-ratio:1/1!important;height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden}
+html body #view#view .pg-fig>.holopanel>.holo3d{flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;width:100%!important;max-width:none!important;margin:0!important}
+/* v1569: the editor shows the picked background and picture beside their buttons */
+.phed .phbtns{align-items:center}
+.phed .phthumb{width:40px;height:40px;object-fit:cover;flex:none;border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.phed .phthumb.sh-circle,.phed .phthumb.sh-oval{border-radius:50%}
+.phed .phthumb.sh-oval{width:32px}
+.phed .phthumb.empty{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px dashed rgba(255,255,255,.2);border:1px dashed rgba(255,255,255,.25)}
+.phed .phthumb{display:block;height:40px!important;align-self:center}.phed .phthumb.sh-bg{width:52px;border-radius:8px}
+html body .avwin .phed .phthumb{height:40px!important;min-height:0!important;max-height:40px!important;padding:0!important;margin:0!important;box-sizing:border-box}
