@@ -6,9 +6,11 @@
     v.style.setProperty("overflow-y","hidden");void v.offsetHeight;v.style.removeProperty("overflow-y");void v.offsetHeight;if(Math.abs(v.scrollTop-y)>1)v.scrollTop=y};
   const kick=()=>{if(t)clearTimeout(t);t=setTimeout(fix,120)};
   addEventListener("touchstart",()=>{touching=true},{passive:true,capture:true});
-  const up=()=>{touching=false;if(due)kick()};addEventListener("touchend",up,{passive:true,capture:true});addEventListener("touchcancel",up,{passive:true,capture:true});
+  /* also: whenever you stop at the bottom of the page, re-measure right away, so the next swipe can go further if there is more */
+  const atEnd=()=>{const v=document.getElementById("view");return v&&v.scrollTop+v.clientHeight>=v.scrollHeight-3};
+  const up=()=>{touching=false;if(due||atEnd())kick()};addEventListener("touchend",up,{passive:true,capture:true});addEventListener("touchcancel",up,{passive:true,capture:true});
   /* touching=false only after momentum ends too: wait for the scroll to settle */
-  addEventListener("scroll",e=>{if(due&&!touching)kick()},{passive:true,capture:true});
+  let se=null;addEventListener("scroll",e=>{if(touching)return;if(due){kick();return}clearTimeout(se);se=setTimeout(()=>{if(!touching&&atEnd())fix()},160)},{passive:true,capture:true});
   const ro=new ResizeObserver(kick);let seen=new WeakSet();
   const watch=()=>{const v=document.getElementById("view");if(!v)return;[...v.children].forEach(c=>{if(!seen.has(c)){seen.add(c);ro.observe(c)}});kick()};
   const start=()=>{const v=document.getElementById("view");if(!v){setTimeout(start,200);return}watch();new MutationObserver(watch).observe(v,{childList:true})};
