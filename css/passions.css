@@ -395,3 +395,6 @@ html.hb-dnd,html.hb-dnd body{touch-action:none}
 .hb-subpick{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-size:20px;padding:0;overflow:hidden;cursor:pointer}
 .hb-subpick.on{border-color:#a78bfa;box-shadow:0 0 0 2px rgba(167,139,250,.35)}
 .hb-subicons{margin:-2px 0 4px 50px}
+/* v1587: the 30-day squares sit across the top of the habit card, full width */
+.hb-row>.hb-dots{grid-column:1/-1;max-width:none;margin:0 0 -4px;gap:3px}
+.hb-row>.hb-dots>.hb-d{aspect-ratio:auto;height:9px;border-radius:2px}
