@@ -6921,6 +6921,40 @@ function placeBranch(){const br=document.querySelector(".tkf-branch"),ch=documen
 addEventListener("resize",()=>placeBranch());
 
 
+/* ===== src/passions/project-age.js ===== */
+/* v1573: how long a project has been going.
+   Indefinite projects (no end date) earn a tiered ring around their donut and a small plant badge that grows with the tiers:
+     Bronze   — one notch a week, up to 4 months (17)      → plant: seed
+     Silver   — one piece every 4 months, up to 1 year (3) → sprout
+     Gold     — one piece every year, up to 4 years (4)    → sapling
+     Platinum — one piece every 4 years, up to 12 (3)      → tree
+     Lavender — 12 years and beyond, shimmers              → blooming tree
+   Short-term projects get a small badge with the days left.
+   A project's age runs from the earliest of: when it was made, when anything inside it was made, or the first timer run inside it. */
+const pjTerm=x=>x&&(x.term||(x.due?"short":"long"));
+function pjStart(x,T){let t=x.created||Date.now();const ids=new Set(typeof treeIds==="function"?treeIds(x):[x.id]);
+  (data.projects||[]).forEach(q=>{if(ids.has(q.id)&&q.created&&q.created<t)t=q.created});
+  (T||[]).forEach(k=>{if(!ids.has(k.proj))return;if(k.created&&k.created<t)t=k.created;(k.runs||[]).forEach(r=>{if(r&&r.s&&r.s<t)t=r.s});if(k.streak&&k.streak.start){const s=+new Date(k.streak.start+"T00:00");if(s<t)t=s}});return t}
+const PJ_STAGES=[["Seed",0],["Sprout",120],["Sapling",365],["Tree",1460],["Blooming",4380]];
+/* tier for an age in days: [name, colour, filled pieces, pieces] */
+function pjTier(d){if(d>=4380)return ["Lavender","url(#pjLav)",1,1];if(d>=1460)return ["Platinum","#e3ebf5",Math.floor(d/1460),3];if(d>=365)return ["Gold","#f5c451",Math.floor(d/365),4];if(d>=120)return ["Silver","#c7ced9",Math.floor(d/120),3];return ["Bronze","#d08a4f",Math.floor(d/7),17]}
+const pjDays=(x,T)=>Math.max(0,Math.floor((Date.now()-pjStart(x,T))/864e5));
+/* the ring around the donut (drawn inside the donut's own 40×40 svg, just outside it) */
+function pjTierRing(x,T){if(pjTerm(x)==="short")return "";const [n,c,k,seg]=pjTier(pjDays(x,T)),r=21.4,C=2*Math.PI*r;
+  if(n==="Lavender")return `<defs><linearGradient id="pjLav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c8ff"/><stop offset=".35" stop-color="#b48cff"/><stop offset=".65" stop-color="#8fd3ff"/><stop offset="1" stop-color="#ff9ee6"/></linearGradient></defs><g class="pj-tier lav"><circle cx="20" cy="20" r="${r}" fill="none" stroke="url(#pjLav)" stroke-width="1.8"/><circle class="pj-spark" cx="20" cy="20" r="${r}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".9" stroke-dasharray="1.4 9"/></g>`;
+  const gap=seg>4?1.1:2,L=C/seg-gap;let o="";for(let i=0;i<seg;i++)o+=`<circle cx="20" cy="20" r="${r}" fill="none" stroke="${i<k?c:"rgba(255,255,255,.1)"}" stroke-width="1.7" stroke-dasharray="${L.toFixed(2)} ${(C-L).toFixed(2)}" stroke-dashoffset="${(-(i*C/seg)).toFixed(2)}" transform="rotate(-90 20 20)"/>`;
+  return `<g class="pj-tier ${n.toLowerCase()}">${o}</g>`}
+const PJ_PLANTS=['<circle cx="12" cy="17" r="2.4" fill="#c9a27a"/><path d="M5 20h14" stroke="#6b5a48" stroke-width="2" stroke-linecap="round"/>',
+  '<path d="M12 19v-6" stroke="#5fd18a" stroke-width="2" stroke-linecap="round"/><path d="M12 14c-3 0-4-2-4-4 3 0 4 2 4 4zM12 13c3 0 4-2 4-4-3 0-4 2-4 4z" fill="#5fd18a"/><path d="M5 20h14" stroke="#6b5a48" stroke-width="2" stroke-linecap="round"/>',
+  '<path d="M12 20V9" stroke="#3fbf73" stroke-width="2" stroke-linecap="round"/><path d="M12 12c-4 0-6-3-6-6 4 0 6 3 6 6zM12 10c4 0 6-3 6-6-4 0-6 3-6 6zM12 16c-3 0-4.5-2-4.5-4 3 0 4.5 2 4.5 4z" fill="#3ddc84"/><path d="M5 20h14" stroke="#6b5a48" stroke-width="2" stroke-linecap="round"/>',
+  '<path d="M12 21v-7" stroke="#8a6a4a" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="9" r="6.5" fill="#2fb868"/><circle cx="9" cy="10.5" r="3.5" fill="#3ddc84"/><circle cx="15" cy="8" r="3" fill="#56e39a"/>',
+  '<path d="M12 21v-7" stroke="#8a6a4a" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="9" r="7" fill="#2fb868"/><circle cx="8.5" cy="10" r="3.5" fill="#3ddc84"/><circle cx="15" cy="7.5" r="3" fill="#56e39a"/><circle cx="10" cy="6" r="1.1" fill="#ff8fa3"/><circle cx="15.5" cy="11" r="1.1" fill="#ff8fa3"/><circle cx="13" cy="5" r="1" fill="#ffd166"/>'];
+const pjAgeLbl=d=>d<1?"new":d<30?d+(d===1?" day":" days"):d<365?Math.floor(d/30)+" mo":Math.floor(d/365)+" yr";
+function pjAgeHtml(x,T){if(pjTerm(x)==="short"){if(!x.due)return "";const left=Math.round((+new Date(x.due+"T00:00")-+new Date(today()+"T00:00"))/864e5);
+    return `<span class="pj-age short${left<0?" late":""}" title="Short term · ends ${x.due} · ${left<0?Math.abs(left)+" days over":left+" days left"}">${left<0?"!":left>99?"99+":left}</span>`}
+  const d=pjDays(x,T),[tn,,k,seg]=pjTier(d);let st=0;PJ_STAGES.forEach((s,i)=>{if(d>=s[1])st=i});
+  return `<span class="pj-age st${st} t-${tn.toLowerCase()}" title="Indefinite · ${tn}${seg>1?" "+k+" of "+seg:""} · going for ${pjAgeLbl(d)}"><img alt="" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'+PJ_PLANTS[st]+'</svg>')}"></span>`}/* an image, so the panel's svg styles can't strip its colours */
+
 /* ===== src/habits/habits.js ===== */
 /* v1570: Habits — one yes/no question a day per habit.
    BUILD habit: "yes" is progress (e.g. Worked out). QUIT habit: "no" is progress (e.g. Drank Coke).
@@ -6929,12 +6963,14 @@ addEventListener("resize",()=>placeBranch());
    Days you don't answer stay unanswered (never a slip, never a success).
    SWAP habit (v1571): stop one thing and replace it with another, as one habit ("Coke → Water"): two answers a day;
    both right = full day, one right = half day, neither = slip. Its streak is days clean from the thing you stopped.
-   Score works like a credit score: how often you got it right × how much history there is (grows toward 100% over ~90 answered days). */
+   Score: how often you got it right × how much history there is (grows toward 100% over ~90 answered days). */
 const HB=()=>{data.habits=data.habits||[];return data.habits};
 const hbPrefs=()=>{data.habitPrefs=data.habitPrefs||{};return data.habitPrefs};
 const hbTime=()=>hbPrefs().time||"21:00";
 const HB_ICONS=["💪","🏋️","🏃","🧘","💧","🥗","📚","😴","🥤","🍬","🍺","🚬","📱","☕","🎮","✍️"];
 let hbEdit=null,hbCI=false,hbCIDay=null;
+/* a habit's icon: the user's own picture (img / img2) or an emoji */
+const hbIco=(h,side)=>{const im=side==="2"?h.img2:h.img,em=side==="2"?h.icon2:h.icon;return im?`<img class="hb-img" src="${im}" alt="">`:esc(em||(side==="2"?"✅":h.kind==="quit"||h.kind==="swap"?"🚫":"✅"))};
 const hbAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
 /* did the user do something in this passion on this day? */
 function hbPassDid(pid,ds){const p=(data.passions||[]).find(x=>x.id===pid);if(!p)return false;
@@ -6945,7 +6981,7 @@ function hbPassDid(pid,ds){const p=(data.passions||[]).find(x=>x.id===pid);if(!p
 /* side "2" = a swap habit's replacement ("Drank water"); the main side of a swap is the thing being stopped */
 function hbAns(h,ds,side){const L=side==="2"?h.log2:h.log,a=(L||{})[ds];if(a)return {v:a,auto:false};const linkable=side==="2"?h.kind==="swap":h.kind==="build"||!h.kind;if(linkable&&h.pid&&hbPassDid(h.pid,ds))return {v:"y",auto:true};return {v:"",auto:false}}
 const hbGood=(h,v,side)=>side==="2"?v==="y":(h.kind==="quit"||h.kind==="swap")?v==="n":v==="y";
-/* a day's credit: null = unanswered, 0 = slip, .5 = half (swap), 1 = full */
+/* a day's points: null = unanswered, 0 = slip, .5 = half (swap), 1 = full */
 function hbPts(h,ds){const a=hbAns(h,ds);if(h.kind!=="swap")return a.v?(hbGood(h,a.v)?1:0):null;const b=hbAns(h,ds,"2");if(!a.v&&!b.v)return null;return (a.v&&hbGood(h,a.v)?.5:0)+(b.v&&hbGood(h,b.v,"2")?.5:0)}
 function hbStats(h){const start=h.created?ymd(new Date(h.created)):hbAgo(0);let N=0,G=0,cur=0,best=0,run=0,curDone=false;const days=[];
   for(let i=0;i<730;i++){const ds=hbAgo(i);if(ds<start)break;days.push(ds)}
@@ -6958,18 +6994,18 @@ function hbDots(h){let o="";for(let i=29;i>=0;i--){const ds=hbAgo(i),st=h.create
 function hbYN(h,big,side){side=side||"";const a=hbAns(h,today(),side);if(a.auto)return `<span class="hb-auto">✓ from ${esc(((data.passions||[]).find(x=>x.id===h.pid)||{}).name||"passion")}</span>`;
   return `<span class="hb-yn${big?" big":""}"><button type="button" class="y${a.v==="y"?" on "+(hbGood(h,"y",side)?"good":"bad"):""}" data-hbans="${h.id}:y:${side}">Yes</button><button type="button" class="n${a.v==="n"?" on "+(hbGood(h,"n",side)?"good":"bad"):""}" data-hbans="${h.id}:n:${side}">No</button></span>`}
 function hbRow(h){const s=hbStats(h),q=h.kind==="quit",sw=h.kind==="swap",p=h.pid&&(data.passions||[]).find(x=>x.id===h.pid);
-  if(sw)return `<div class="hb-row swap"><button type="button" class="hb-ic" data-hbedit="${h.id}" aria-label="Edit ${esc(h.name)}">${esc(h.icon||"🚫")}<i class="hb-ic2">${esc(h.icon2||"✅")}</i></button>
+  if(sw)return `<div class="hb-row swap"><button type="button" class="hb-ic" data-hbedit="${h.id}" aria-label="Edit ${esc(h.name)}">${hbIco(h)}<i class="hb-ic2">${hbIco(h,"2")}</i></button>
     <div class="hb-mid"><div class="hb-nm"><span data-hbedit="${h.id}">${esc(h.name)} <span class="hb-arr">→</span> ${esc(h.name2||"")}</span><button type="button" class="hb-edit" data-hbedit="${h.id}" aria-label="Edit ${esc(h.name)}" title="Edit"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="hb-edit hb-trash" data-hbdel="${h.id}" aria-label="Delete ${esc(h.name)}" title="Delete"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div><div class="hb-meta"><span class="hb-tag st">SWAP</span><span>${p?`${esc(h.name2||"Replacement")} linked to <b>${esc(p.name)}</b>`:"No passion"}</span><span class="hb-sc" title="Score: both right = full day, one = half (${s.N} answered days)">Score ${s.score}%</span></div>${hbDots(h)}</div>
     <div class="hb-rt"><b class="${s.cur?"ok":""}">${s.cur}</b><small>days clean · best ${s.best}</small><span class="hb-two"><small>${esc(h.name)}</small>${hbYN(h)}</span><span class="hb-two"><small>${esc(h.name2||"")}</small>${hbYN(h,false,"2")}</span></div></div>`;
-  return `<div class="hb-row ${q?"quit":"build"}"><button type="button" class="hb-ic" data-hbedit="${h.id}" aria-label="Edit ${esc(h.name)}">${esc(h.icon||(q?"🚫":"✅"))}</button>
+  return `<div class="hb-row ${q?"quit":"build"}"><button type="button" class="hb-ic" data-hbedit="${h.id}" aria-label="Edit ${esc(h.name)}">${hbIco(h)}</button>
     <div class="hb-mid"><div class="hb-nm"><span data-hbedit="${h.id}">${esc(h.name)}</span><button type="button" class="hb-edit" data-hbedit="${h.id}" aria-label="Edit ${esc(h.name)}" title="Edit"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="hb-edit hb-trash" data-hbdel="${h.id}" aria-label="Delete ${esc(h.name)}" title="Delete"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div><div class="hb-meta"><span class="hb-tag ${q?"qt":"bt"}">${q?"QUIT":"BUILD"}</span><span>${p?`Linked to <b>${esc(p.name)}</b>`:"No passion"}</span><span class="hb-sc" title="Score: how often you got it right × how much history (${s.N} answered days)">Score ${s.score}%</span></div>${hbDots(h)}</div>
     <div class="hb-rt"><b class="${s.cur?"ok":""}">${s.cur}</b><small>${q?"days clean":"day streak"} · best ${s.best}</small>${hbYN(h)}</div></div>`}
 function hbForm(h){const P=data.passions||[],n=!h.id;return `<div class="panel hb-form"><div class="ph"><span>${n?"New habit":"Edit habit"}</span></div>
   <div class="hb-f"><span>Kind</span><div class="seg2" role="group"><button type="button" data-hbkind="build" aria-pressed="${h.kind==="build"||!h.kind}">Build · yes is good</button><button type="button" data-hbkind="quit" aria-pressed="${h.kind==="quit"}">Quit · no is good</button><button type="button" data-hbkind="swap" aria-pressed="${h.kind==="swap"}">Swap · stop one, do another</button></div></div>
   <label class="hb-f"><span>${h.kind==="swap"?"Stop":"Question"}</span><input class="hb-in" data-hbf="name" maxlength="60" placeholder="${h.kind==="swap"?"e.g. Drank Coke":"e.g. Worked out today"}" value="${esc(h.name||"")}"></label>
-  <div class="hb-f"><span>Icon</span><div class="hb-icons">${HB_ICONS.map(c=>`<button type="button" data-hbicon="${c}" aria-pressed="${h.icon===c}">${c}</button>`).join("")}</div></div>
+  <div class="hb-f"><span>Icon</span><div class="hb-icons"><label class="hb-own${h.img?" on":""}" title="Use your own picture">${h.img?`<img src="${h.img}" alt="">`:"<b>+</b><small>Photo</small>"}<input type="file" accept="image/*" data-hbimg="img" hidden></label>${HB_ICONS.map(c=>`<button type="button" data-hbicon="${c}" aria-pressed="${!h.img&&h.icon===c}">${c}</button>`).join("")}</div></div>
   ${h.kind==="swap"?`<label class="hb-f"><span>Replace with</span><input class="hb-in" data-hbf="name2" maxlength="60" placeholder="e.g. Drank water" value="${esc(h.name2||"")}"></label>
-  <div class="hb-f"><span>Icon</span><div class="hb-icons">${HB_ICONS.map(c=>`<button type="button" data-hbicon2="${c}" aria-pressed="${h.icon2===c}">${c}</button>`).join("")}</div></div>`:""}
+  <div class="hb-f"><span>Icon</span><div class="hb-icons"><label class="hb-own${h.img2?" on":""}" title="Use your own picture">${h.img2?`<img src="${h.img2}" alt="">`:"<b>+</b><small>Photo</small>"}<input type="file" accept="image/*" data-hbimg="img2" hidden></label>${HB_ICONS.map(c=>`<button type="button" data-hbicon2="${c}" aria-pressed="${!h.img2&&h.icon2===c}">${c}</button>`).join("")}</div></div>`:""}
   ${h.kind==="quit"?"":`<label class="hb-f"><span>Linked passion</span><select class="hb-in" data-hbf="pid"><option value="">None</option>${P.map(p=>`<option value="${p.id}"${h.pid===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}</select><small class="note">Any day you do something in this passion answers ${h.kind==="swap"?"the replacement":"it"} Yes by itself.</small></label>`}
   <div class="hb-act">${n?"":`<button type="button" class="btn ghost red" data-hbdel="${h.id}">Delete</button>`}<span style="flex:1"></span><button type="button" class="btn ghost" data-hbcancel>Cancel</button><button type="button" class="btn" data-hbsave>${n?"Add habit":"Save"}</button></div></div>`}
 function vHabit(){const L=HB(),bd=L.filter(h=>h.kind!=="quit"&&h.kind!=="swap"),qt=L.filter(h=>h.kind==="quit"),sw=L.filter(h=>h.kind==="swap"),open=hbOpen().length;
@@ -6987,7 +7023,7 @@ function vHabit(){const L=HB(),bd=L.filter(h=>h.kind!=="quit"&&h.kind!=="swap"),
 /* evening check-in: one card with every habit; opens by itself once a day after the chosen time (when the app is open), or from "Check in now" */
 function hbCIHtml(){const L=HB();if(!L.length)return "";const open=hbOpen().length;
   return `<div class="hbci-p" role="dialog" aria-label="Evening check-in"><h2>Evening check-in</h2><p>${new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})} · ${open?open+" to answer":"all answered"}</p>
-    ${L.map(h=>{const a=hbAns(h,today());if(h.kind==="swap"){const b=hbAns(h,today(),"2");return `<div class="hbci-sw"><div class="hbci-q${a.auto?" done":""}"><span class="t">${esc(h.icon||"")} ${esc(h.name)} today?</span>${hbYN(h,true)}</div><div class="hbci-q${b.auto?" done":""}"><span class="t"><span class="hb-arr">→</span> ${esc(h.icon2||"")} ${esc(h.name2||"")}${b.auto?"":" today?"}</span>${hbYN(h,true,"2")}</div></div>`}return a.auto?`<div class="hbci-q done"><span class="t">${esc(h.icon||"")} ${esc(h.name)}</span>${hbYN(h,true)}</div>`:`<div class="hbci-q"><span class="t">${esc(h.icon||"")} ${esc(h.name)}?</span>${hbYN(h,true)}</div>`}).join("")}
+    ${L.map(h=>{const a=hbAns(h,today());if(h.kind==="swap"){const b=hbAns(h,today(),"2");return `<div class="hbci-sw"><div class="hbci-q${a.auto?" done":""}"><span class="t"><span class="hb-ci-ic">${hbIco(h)}</span> ${esc(h.name)} today?</span>${hbYN(h,true)}</div><div class="hbci-q${b.auto?" done":""}"><span class="t"><span class="hb-arr">→</span> <span class="hb-ci-ic">${hbIco(h,"2")}</span> ${esc(h.name2||"")}${b.auto?"":" today?"}</span>${hbYN(h,true,"2")}</div></div>`}return a.auto?`<div class="hbci-q done"><span class="t"><span class="hb-ci-ic">${hbIco(h)}</span> ${esc(h.name)}</span>${hbYN(h,true)}</div>`:`<div class="hbci-q"><span class="t"><span class="hb-ci-ic">${hbIco(h)}</span> ${esc(h.name)}?</span>${hbYN(h,true)}</div>`}).join("")}
     <button type="button" class="btn hbci-go" data-hbcix>Done</button></div>`}
 (()=>{const paint=()=>{document.querySelectorAll("body>.hbci").forEach(x=>x.remove());if(!hbCI)return;const w=document.createElement("div");w.className="hbci";w.setAttribute("data-hbcibg","");w.innerHTML=hbCIHtml();document.body.appendChild(w)};
   window.hbPaint=paint;
@@ -7005,11 +7041,15 @@ function hbCIHtml(){const L=HB();if(!L.length)return "";const open=hbOpen().leng
     if(b.dataset.hbedit){const h=HB().find(x=>x.id===b.dataset.hbedit);if(h){hbEdit=JSON.parse(JSON.stringify(h));render();setTimeout(()=>{const f=document.querySelector(".hb-form");f&&f.scrollIntoView({block:"start",behavior:"smooth"})},40)}return}
     if(b.hasAttribute("data-hbcancel")){hbEdit=null;render();return}
     if(b.dataset.hbkind){hbEdit.kind=b.dataset.hbkind;if(hbEdit.kind==="quit")delete hbEdit.pid;if(hbEdit.kind==="swap"&&!hbEdit.icon2)hbEdit.icon2="💧";render();return}
-    if(b.dataset.hbicon){hbEdit.icon=b.dataset.hbicon;render();return}
-    if(b.dataset.hbicon2){hbEdit.icon2=b.dataset.hbicon2;render();return}
+    if(b.dataset.hbicon){hbEdit.icon=b.dataset.hbicon;delete hbEdit.img;render();return}
+    if(b.dataset.hbicon2){hbEdit.icon2=b.dataset.hbicon2;delete hbEdit.img2;render();return}
     if(b.hasAttribute("data-hbsave")){const nm=(hbEdit.name||"").trim();if(!nm){toast("Type the question first");return}hbEdit.name=nm;if(hbEdit.kind==="swap"){const n2=(hbEdit.name2||"").trim();if(!n2){toast("Type what you replace it with");return}hbEdit.name2=n2}
       upd(()=>{if(hbEdit.id){const i=HB().findIndex(x=>x.id===hbEdit.id);if(i>=0)HB()[i]=Object.assign(HB()[i],hbEdit)}else HB().push(Object.assign({id:uid(),created:Date.now(),log:{},log2:{}},hbEdit));hbEdit=null});toast("Saved");return}
     if(b.dataset.hbdel){if(b.dataset.armed!=="1"){b.dataset.armed="1";if(b.classList.contains("hb-trash")){b.classList.add("armed");b.title="Tap again to delete";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.classList.remove("armed")}},3000)}else b.textContent="Delete for good?";return}upd(()=>{data.habits=HB().filter(x=>x.id!==b.dataset.hbdel);hbEdit=null});toast("Habit deleted")}},true);
+  const onImg=async e=>{const inp=e.target;if(!inp.dataset||!inp.dataset.hbimg||inp.__hbDone===e)return;inp.__hbDone=e;const f=inp.files&&inp.files[0],k=inp.dataset.hbimg;inp.value="";if(!f||!hbEdit)return;
+    if(f.type&&!/^image\//.test(f.type)){toast("Pick a photo or image file");return}try{const r=await shrinkImage(f,160,.85);hbEdit[k]=r.thumb||r.src;render()}catch(_){toast("Couldn't open that picture. Try a different photo")}};
+  document.addEventListener("change",onImg);
+  {const r2=render;render=function(){const x=r2.apply(this,arguments);try{document.querySelectorAll("[data-hbimg]").forEach(i=>{if(!i.__hbB){i.__hbB=1;i.addEventListener("change",onImg)}})}catch(_){}return x}}
   document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.hbf;if(f&&hbEdit){hbEdit[f]=e.target.value}});
   document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.hbf&&hbEdit){hbEdit[t.dataset.hbf]=t.value;if(t.dataset.hbf==="pid")render()}
     if(t.hasAttribute&&t.hasAttribute("data-hbtime")&&t.value){hbPrefs().time=t.value;delete hbPrefs().shown;try{save()}catch(_){}render()}})})();
@@ -7165,7 +7205,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1572",APPT="Dec 6, 10:23 PM";   /* APPT: when this update was made */
+const APPV="1573",APPT="Dec 6, 11:40 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -7213,7 +7253,7 @@ document.addEventListener("submit",e=>{
   else if(f==="rnForm"){const k=e.target.dataset.rnKind,id=e.target.dataset.rnId,v=$("#rnIn").value.trim();if(!v){toast("Name can't be empty");return}if(k==="prj"){const x=prjById(id);if(x)x.title=v}else{const p=data.passions.find(q=>q.id===selP),t=p&&(p.tasks||[]).find(q=>q.id===id);if(t){const moved=$("#rnP")&&($("#rnP").value||null)!==(t.proj||null);t.title=v;if($("#rnP"))t.proj=$("#rnP").value||null;renaming=null;toast(moved?(t.proj?"Saved · moved to "+prjById(t.proj).title:"Saved · removed from project"):"Saved");return void(render(),save())}}renaming=null;toast("Renamed")}
   else if(f==="delForm"){if($("#delIn").value.trim().toLowerCase()!=="delete"){toast("Type delete to confirm");return}const id=selP,nm=(data.passions.find(x=>x.id===id)||{}).name;const pj=(data.projects||[]).filter(x=>x.pid===id).map(x=>x.id);data.passions=data.passions.filter(x=>x.id!==id);data.sessions=data.sessions.filter(x=>x.pid!==id);data.projects=(data.projects||[]).filter(x=>x.pid!==id&&!pj.includes(x.parent));if(projFilter===id)projFilter="all";selP=null;delOpen=false;toast(nm+" deleted")}
   else if(f==="subForm"){const par=e.target.dataset.parent,x=prjById(par);if(!x)return;data.projects.push({id:uid(),pid:x.pid,parent:par,title:$("#sbT").value.trim(),due:$("#sbD").value||"",status:"todo",created:Date.now()});addingSub=null;toast("Sub-project added")}
-  else if(f==="prjForm"){data.projects=data.projects||[];data.projects.push({id:uid(),pid:selP,title:$("#pjT").value.trim(),due:$("#pjD").value||"",status:"todo",created:Date.now()});addingPrj=false;toast("Project created")}
+  else if(f==="prjForm"){const tm=(e.target.querySelector('input[name="pjTerm"]:checked')||{}).value||"long";if(tm==="short"&&!$("#pjD").value){toast("Pick the date it ends");return}data.projects=data.projects||[];data.projects.push({id:uid(),pid:selP,title:$("#pjT").value.trim(),term:tm,due:tm==="short"?($("#pjD").value||""):"",status:"todo",created:Date.now()});addingPrj=false;toast("Project created")}
   else if(f==="tkForm"){const p=data.passions.find(x=>x.id===selP);if(!p)return;const dd=$("#tkD").value,tt=$("#tkTm").value;let due=null;
     if(dd){if(!$("#tkAck").checked){toast("Tick the box to lock in a deadline");return}due=+new Date(dd+"T"+(tt||"23:59"));if(due<=Date.now()){toast("Pick a deadline in the future");return}}
     else if(tt){toast("Add a date for the deadline, or clear the time");return}

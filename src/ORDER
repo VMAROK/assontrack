@@ -33,6 +33,7 @@ audio/affirmations.js
 themes/box-color.js
 themes/saved-themes.js
 health/apple-health.js
+passions/project-age.js
 habits/habits.js
 app/events.js
 app/clock.js
