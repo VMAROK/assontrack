@@ -7032,6 +7032,11 @@ function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s
     try{save()}catch(_){}render();setTimeout(()=>{const i=document.querySelector("[data-pjsecname]");if(i){i.focus();i.select()}},40)},true);
   document.addEventListener("keydown",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname){if(e.key==="Enter"){e.preventDefault();done(i)}if(e.key==="Escape"){pjSecEdit=null;render()}}});
   document.addEventListener("focusout",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname&&pjSecEdit)done(i)})})();
+/* v1600: the passion panel's lower part (projects column + task side) has a fixed height = the screen's view height;
+   what doesn't fit scrolls inside it instead of making the panel taller */
+function ptpFixH(){const v=document.getElementById("view");if(!v)return;const h=Math.max(420,Math.round(v.clientHeight))+"px";const P=document.querySelector("#view .panel.ptp");if(P&&P.style.getPropertyValue("--ptpRow")!==h)P.style.setProperty("--ptpRow",h)}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{ptpFixH()}catch(_){}return x}}
+addEventListener("resize",()=>{try{ptpFixH()}catch(_){}});
 
 /* ===== src/habits/habits.js ===== */
 /* v1570: Habits — one yes/no question a day per habit.
@@ -7332,7 +7337,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1599",APPT="Dec 7, 6:49 PM";   /* APPT: when this update was made */
+const APPV="1600",APPT="Dec 7, 7:05 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

@@ -108,3 +108,8 @@ function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s
     try{save()}catch(_){}render();setTimeout(()=>{const i=document.querySelector("[data-pjsecname]");if(i){i.focus();i.select()}},40)},true);
   document.addEventListener("keydown",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname){if(e.key==="Enter"){e.preventDefault();done(i)}if(e.key==="Escape"){pjSecEdit=null;render()}}});
   document.addEventListener("focusout",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname&&pjSecEdit)done(i)})})();
+/* v1600: the passion panel's lower part (projects column + task side) has a fixed height = the screen's view height;
+   what doesn't fit scrolls inside it instead of making the panel taller */
+function ptpFixH(){const v=document.getElementById("view");if(!v)return;const h=Math.max(420,Math.round(v.clientHeight))+"px";const P=document.querySelector("#view .panel.ptp");if(P&&P.style.getPropertyValue("--ptpRow")!==h)P.style.setProperty("--ptpRow",h)}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{ptpFixH()}catch(_){}return x}}
+addEventListener("resize",()=>{try{ptpFixH()}catch(_){}});

@@ -445,3 +445,15 @@ html:not(.phone) body #view[data-tab="pass"] .ptp-pcol .ptp-name.on-pic:has(>.pt
 #view[data-tab="pass"] .ptp-c1 .tk2-top .tkw-np{font-size:13.5px!important;gap:0!important;padding-left:4px!important;padding-right:4px!important}
 #view[data-tab="pass"] .ptp-c1 .tk2-top .tkw-np>span::before{content:"+ "}
 #view[data-tab="pass"] .ptp-c1 .tk2-top .tk2-org{gap:5px!important}
+/* v1600: fixed-height lower panel; each side scrolls on its own */
+html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list,html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side{height:var(--ptpRow,640px)!important;max-height:var(--ptpRow,640px)!important;min-height:0!important;box-sizing:border-box}
+html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list>.tk2-top{flex:none}
+html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list>.g-pjs:not([style*="flex"]){flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list>.g-none{flex:0 1 auto;min-height:90px;max-height:40%;display:flex;flex-direction:column;overflow:hidden}
+html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list>.g-none>.g-none-b{flex:1 1 auto;min-height:0;overflow-y:auto!important;height:auto!important;max-height:none!important}
+html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side{overflow-y:auto!important;overscroll-behavior:contain}
+html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side::after,html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list::after{display:none!important}/* the old "reach the panel bottom" fillers: not needed with a fixed height (they made the side scroll into empty space) */
+/* v1600: the passion panel runs to the very bottom of the screen (no empty band under it) */
+html:not(.phone) #view[data-tab="pass"]:has(.panel.ptp){padding-bottom:0!important}
+html:not(.phone) #view[data-tab="pass"]:has(.panel.ptp)>.scroll-keep{margin:0!important}
