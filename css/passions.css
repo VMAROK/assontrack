@@ -324,19 +324,24 @@ body>.hbci>.hbci-p{width:min(480px,100%);max-height:86vh;overflow:auto;backgroun
 .pj-term input:checked+span{border-color:#5b9dff;background:rgba(91,157,255,.14);box-shadow:0 0 0 1px #5b9dff}
 form#prjForm:has(input[name="pjTerm"][value="long"]:checked) .pj-due{display:none}
 html body #view .tkw .pjrow .pjr-ring{position:relative;overflow:visible}
-html body #view .tkw .pjrow .pjr-ring>.pj-age{position:absolute;right:-7px;bottom:-6px;z-index:2;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:#0f1424;box-shadow:0 0 0 1.5px rgba(61,220,132,.55);pointer-events:auto}
-html body #view .tkw .pjrow .pjr-ring>.pj-age>:is(svg,img){width:15px;height:15px;display:block}
-html body #view .tkw .pjrow .pjr-ring>.pj-age.st4{box-shadow:0 0 0 1.5px #ffd166,0 0 8px rgba(255,209,102,.5)}
-html body #view .tkw .pjrow .pjr-ring>.pj-age.short{width:auto;min-width:19px;padding:0 4px;border-radius:9px;font-size:10px;font-weight:800;color:#cfe0ff;box-shadow:0 0 0 1.5px rgba(143,163,200,.6)}
-html body #view .tkw .pjrow .pjr-ring>.pj-age.late{color:#fff;background:#d6404f;box-shadow:none}
 /* v1573: tier ring around indefinite projects' donuts; the plant badge's outline takes the tier colour; Lavender shimmers */
 html body #view .tkw .pjrow .pjr-ring>svg{overflow:visible!important}
-html body #view .tkw .pjrow .pjr-ring>.pj-age.t-bronze{box-shadow:0 0 0 1.5px #d08a4f}
-html body #view .tkw .pjrow .pjr-ring>.pj-age.t-silver{box-shadow:0 0 0 1.5px #c7ced9}
-html body #view .tkw .pjrow .pjr-ring>.pj-age.t-gold{box-shadow:0 0 0 1.5px #f5c451,0 0 6px rgba(245,196,81,.45)}
-html body #view .tkw .pjrow .pjr-ring>.pj-age.t-platinum{box-shadow:0 0 0 1.5px #e3ebf5,0 0 7px rgba(227,235,245,.5)}
-html body #view .tkw .pjrow .pjr-ring>.pj-age.t-lavender{box-shadow:0 0 0 1.5px #c9a6ff,0 0 9px rgba(190,150,255,.7)}
 .pj-tier.lav{filter:drop-shadow(0 0 2.5px rgba(190,150,255,.9)) drop-shadow(0 0 5px rgba(143,211,255,.5));animation:pjLavGlow 3.2s ease-in-out infinite}
 .pj-tier.lav .pj-spark{animation:pjSpark 6s linear infinite}
 @keyframes pjLavGlow{0%,100%{opacity:.85}50%{opacity:1}}
 @keyframes pjSpark{to{stroke-dashoffset:-104}}
+/* v1574: folder open/close is a full-height bar on the row's left edge (like the passions list), not an arrow. Bright = open, dim = closed */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow{position:relative!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>span.pj2-fold{display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>button.pj2-fold{position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:16px!important;height:100%!important;margin:0!important;padding:0;display:block!important;z-index:2;opacity:1!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>button.pj2-fold svg{display:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>button.pj2-fold::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,#5b8cff);opacity:.3;transition:opacity .25s}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>button.pj2-fold[aria-expanded="true"]::before{opacity:1}
+
+/* v1574: plant + age on the right of a project row, beside the star (growth rings sit around the donut) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow:has(>.pj-age)>.pj2-sel{padding-right:2px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj-age{flex:none;display:inline-flex;align-items:center;gap:3px;margin:0 42px 0 2px;font-size:10.5px!important;font-size:11px;font-weight:700;color:#8fa3c8;white-space:nowrap;pointer-events:none}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj-age>img{width:15px;height:15px;display:block}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow>.pj-age.late{color:#ff7a86}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring>img.pj-tier{position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);max-width:none;pointer-events:none;z-index:0}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .pjrow .pjr-ring>img.pj-tier.lav{filter:drop-shadow(0 0 2px rgba(190,150,255,.9)) drop-shadow(0 0 4px rgba(143,211,255,.5));animation:pjLavGlow 3.2s ease-in-out infinite}
