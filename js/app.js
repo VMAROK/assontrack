@@ -7008,7 +7008,9 @@ function passPfp(){const ph=Object.assign({pic:""},((data.profile||{}).photo)||{
   document.querySelectorAll("#view .ptp-pcol").forEach(c=>{const h=ph.pic?`<img src="${ph.pic}" alt="">`:`<b>${esc((nm[0]||"").toUpperCase()||"☺")}</b>`;let e=c.querySelector(":scope>.ptp-pfp");
     if(!e){e=document.createElement("span");e.className="ptp-pfp";e.setAttribute("aria-hidden","true");c.appendChild(e)}if(e.__h!==h){e.innerHTML=h;e.__h=h}
     /* v1592: the passion's name + level sit on top of the picture (dark fade behind), so the donut gets the whole height beside it */
-    const body=c.closest(".tk2-body,.ptp-c1")&&c.closest(".panel"),nm2=body&&body.querySelector(".ptp-hcol .ptp-head>.ptp-name");if(nm2){nm2.classList.add("on-pic");c.appendChild(nm2)}})}
+    const body=c.closest(".tk2-body,.ptp-c1")&&c.closest(".panel"),nm2=body&&body.querySelector(".ptp-hcol .ptp-head>.ptp-name");if(nm2){nm2.classList.add("on-pic");c.appendChild(nm2)}
+    /* v1594: the profile picture sits small, just left of the passion name */
+    {const nm3=c.querySelector(":scope>.ptp-name.on-pic");if(nm3&&e.parentNode!==nm3)nm3.prepend(e)}})}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{passPfp()}catch(_){}return x}}
 
 /* ===== src/habits/habits.js ===== */
@@ -7310,7 +7312,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1593",APPT="Dec 7, 6:01 PM";   /* APPT: when this update was made */
+const APPV="1594",APPT="Dec 7, 6:08 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
