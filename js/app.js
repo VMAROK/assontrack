@@ -6946,7 +6946,10 @@ const pjDays=(x,T)=>Math.max(0,Math.floor((Date.now()-pjStart(x,T))/864e5));
 /* Bronze/Silver/Gold: shadow on the inner edge, shine down the middle, shadow on the outer edge. Colours per metal: shine, highlight, mid, shadow, with a short, gentle blend between them (Platinum uses its PJ_METAL bands) */
 const PJ_RAD={Bronze:["#a3805e","#7f5f42","#61452d","#372416"],Silver:["#ffffff","#eef1f5","#aab1bb","#6b727d"],Gold:["#fffbe6","#ffe35a","#d4aa26","#a37e14"]};
 const PJ_METAL={Bronze:["#3a2312","#6e4a2b","#b48a62","#56371e","#8c6239","#3a2312","#7a5432"],Silver:["#5c636e","#c9ced6","#ffffff","#8b929d","#e8ecf1","#6b727d","#bfc5cd"],Gold:["#7d6210","#d4af37","#fff2a8","#b8922a","#ffd700","#8f6f14","#d4af37"],Platinum:["#c9d6e6","#f2f6fb","#ffffff","#dfe8f2","#ffffff","#b9c8da","#eef3f9"]};/* metal bands: dark, mid, shine, mid, highlight, dark, mid. Gold is metallic gold #D4AF37 / gold #FFD700; bronze is a brown bronze */
-function pjTierRing(x,T){if(pjTerm(x)==="short")return "";const [n,,k,seg]=pjTier(pjDays(x,T));if(k<1&&n==="Bronze")return "";
+/* v1577: a duration ring on every project and task that has some progress (donut above 0); the ones still at 0 get none */
+function pjTierRing(x,T){if(pjTerm(x)==="short")return "";return pjRingImg(pjDays(x,T))}
+function pjTaskStart(k){let t=k.created||Date.now();(k.runs||[]).forEach(r=>{if(r&&r.s&&r.s<t)t=r.s});if(k.streak&&k.streak.start){const s=+new Date(k.streak.start+"T00:00");if(s<t)t=s}return t}
+function pjRingImg(d){const [n,,k,seg]=pjTier(d);
   const lav=n==="Lavender";let o="";
   if(lav){const sp=.95;for(let i=0;i<4;i++)o+=`<circle cx="30" cy="30" r="${(19.9+i*sp).toFixed(2)}" fill="none" stroke="url(#g)" stroke-opacity="${(.95-i*.11).toFixed(2)}" stroke-width=".65"/>`;
     o=`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c8ff"/><stop offset=".35" stop-color="#b48cff"/><stop offset=".65" stop-color="#8fd3ff"/><stop offset="1" stop-color="#ff9ee6"/></linearGradient></defs>`+o+`<circle cx="30" cy="30" r="${(19.9+1.5*sp).toFixed(2)}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width=".8" stroke-dasharray="1.2 7"><animateTransform attributeName="transform" type="rotate" from="0 30 30" to="360 30 30" dur="14s" repeatCount="indefinite"/></circle>`}
@@ -6972,6 +6975,12 @@ function pjAgeHtml(x,T){if(pjTerm(x)==="short"){if(!x.due)return "";const left=M
 function pjBars(){document.querySelectorAll(".tkw .tk2-list .tk2-row.pjrow,.tkw .tk2-list .tk2-row.tkin").forEach(r=>{const ic=r.querySelector(".pjr-ring,.tk2-ic");if(!ic)return;const v=(ic.getBoundingClientRect().left-r.getBoundingClientRect().left).toFixed(1)+"px";if(r.style.getPropertyValue("--bx")!==v)r.style.setProperty("--bx",v)})}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{pjBars();requestAnimationFrame(pjBars)}catch(_){}return x}}
 addEventListener("resize",()=>{try{pjBars()}catch(_){}});
+/* tasks in the tree: add the duration ring to the task's donut (tasks have no end date, so they always count as indefinite) */
+function pjTaskRings(){document.querySelectorAll(".tkw .tk2-list .tk2-row.tkin").forEach(r=>{const ic=r.querySelector(".tk2-ic"),b=r.querySelector("[data-tk2]");if(!ic||!b)return;
+  const had=ic.querySelector(":scope>img.pj-tier"),zero=(ic.textContent||"").trim()==="0";if(zero||ic.querySelector(".tk2-bell")){if(had)had.remove();return}
+  let t=null;(data.passions||[]).some(p=>(t=(p.tasks||[]).find(q=>q.id===b.dataset.tk2)));if(!t)return;
+  const h=pjRingImg(Math.max(0,Math.floor((Date.now()-pjTaskStart(t))/864e5)));if(had){if(had.outerHTML!==h)had.outerHTML=h}else ic.insertAdjacentHTML("afterbegin",h)})}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{pjTaskRings()}catch(_){}return x}}
 
 /* ===== src/habits/habits.js ===== */
 /* v1570: Habits — one yes/no question a day per habit.
@@ -7223,7 +7232,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1576",APPT="Dec 7, 12:00 AM";   /* APPT: when this update was made */
+const APPV="1577",APPT="Dec 7, 12:05 AM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
