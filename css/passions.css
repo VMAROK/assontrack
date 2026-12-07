@@ -389,3 +389,9 @@ html.hb-dnd,html.hb-dnd body{touch-action:none}
 .hb-cnt>input::-webkit-outer-spin-button,.hb-cnt>input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .hb-cnt>small{font-size:11.5px;color:var(--muted)}
 .hb-rt:has(.hb-cnt)>.hb-yn{display:inline-flex}
+/* v1586: icons for questions inside a habit */
+.hb-sub-ic{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.06);font-size:17px;overflow:hidden}
+.hb-sub-ic>img.hb-img,.hb-subpick>img.hb-img{width:100%;height:100%;object-fit:cover}
+.hb-subpick{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-size:20px;padding:0;overflow:hidden;cursor:pointer}
+.hb-subpick.on{border-color:#a78bfa;box-shadow:0 0 0 2px rgba(167,139,250,.35)}
+.hb-subicons{margin:-2px 0 4px 50px}
