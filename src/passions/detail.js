@@ -4,7 +4,14 @@ const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const dow=ds=>(new Date(ds+"T12:00").getDay()+6)%7;
 const modesOf=p=>(p.modes?p.modes.filter(m=>m==="schedule"):["schedule"]);
 const toMin=t=>{const [h,m]=String(t||"0:0").split(":").map(Number);return (h||0)*60+(m||0)};
-const slotMins=sl=>{if(sl.dur)return sl.dur;const d=toMin(sl.end)-toMin(sl.start);return d>0?d:60};
+/* v1564: a task's daily challenge shows as a time slot on each of its days (calendar + weekly schedule) — made on the fly from the challenge, never stored, so it can't drift out of step.
+   It has no time of day (any time that day); it is done / missed exactly when the challenge's day ring is. */
+function chalSlots(p){if(typeof tkStreak!=="function")return [];const out=[];(p&&p.tasks||[]).forEach(t=>{if(!t||!t.streak||t.remOnly)return;let S=null;try{S=tkStreak(t)}catch(_){}if(!S||!S.dates||!S.dates.length)return;
+  const a=S.dates[0],z=S.last||S.dates[S.dates.length-1];for(let dd=0;dd<7;dd++)out.push({id:"chal_"+t.id+"_"+dd,chal:t.id,grp:"chal_"+t.id,day:dd,from:a,until:z,name:t.title||"Challenge",created:+new Date(a+"T00:00")})});return out}
+const slotsOf=p=>(p&&p.slots||[]).concat(chalSlots(p));
+function chalState(sl,ds){const t=typeof findTaskAny==="function"?findTaskAny(sl.chal):null;let S=null;try{S=t&&tkStreak(t)}catch(_){}if(!S||!S.dates)return "none";const i=S.dates.indexOf(ds);if(i<0)return "none";
+  const c=S.cells&&S.cells[i],td=today();if(c&&c.st==="got")return ds===td?"done":"donelocked";if(ds>td)return "upcoming";if(ds===td)return "open";return c?"missed":"none"}
+const slotMins=sl=>{if(sl.chal)return 0;if(sl.dur)return sl.dur;const d=toMin(sl.end)-toMin(sl.start);return d>0?d:60};
 const parseHM=v=>{const m=String(v||"").trim().match(/^(\d{1,2}):([0-5]\d)$/);return m?(+m[1])*60+(+m[2]):null};
 function monday(off){const x=new Date(today()+"T12:00");x.setDate(x.getDate()-x.getDay()+off*7);return x}   /* name kept; now the Sunday a week starts on */
 const WKO=[6,0,1,2,3,4,5],wkD=i=>(i+1)%7;   /* show weeks Sun→Sat; wkD = days from Sunday for a Mon=0 day index */
@@ -22,9 +29,9 @@ const wkEnd=wk=>{const x=new Date(wk+"T12:00");x.setDate(x.getDate()+6);return y
 const wkLogged=(d,p,sl,wk0)=>{const wk=pk(sl,wk0),e=pe(sl,wk);return d.sessions.reduce((a,x)=>a+(x.pid===p.id&&x.slotId===sl.id&&!x.planned&&x.d>=wk&&x.d<=e?(+x.mins||0):0),0)};
 const dayLogged=(d,p,sl,ds)=>d.sessions.reduce((a,x)=>a+(x.pid===p.id&&x.slotId===sl.id&&!x.planned&&x.d===ds?(+x.mins||0):0),0);
 const slotLogged=(d,p,sl,key)=>isWk(sl)?wkLogged(d,p,sl,key):dayLogged(d,p,sl,key);
-function slotTimes(sl,ds){if(isWk(sl)){const k=pk(sl,ds),b=+new Date(k+"T00:00"),end=+new Date(pe(sl,k)+"T00:00")+864e5;return {start:b,end,open:b,close:end+GRACE*6e4}}const base=+new Date(ds+"T00:00");if(sl.dur){const end=base+864e5;return {start:base,end,open:base,close:end+GRACE*6e4}}const st=toMin(sl.start),en=toMin(sl.end)>st?toMin(sl.end):st+60;
+function slotTimes(sl,ds){if(sl.chal){const b=+new Date(ds+"T00:00");return {start:b,end:b+864e5,open:b,close:b+864e5}}if(isWk(sl)){const k=pk(sl,ds),b=+new Date(k+"T00:00"),end=+new Date(pe(sl,k)+"T00:00")+864e5;return {start:b,end,open:b,close:end+GRACE*6e4}}const base=+new Date(ds+"T00:00");if(sl.dur){const end=base+864e5;return {start:base,end,open:base,close:end+GRACE*6e4}}const st=toMin(sl.start),en=toMin(sl.end)>st?toMin(sl.end):st+60;
   return {start:base+st*6e4,end:base+en*6e4,open:base+(st-OPEN_BEFORE)*6e4,close:base+(en+GRACE)*6e4}}
-function slotState(d,p,sl,ds){
+function slotState(d,p,sl,ds){if(sl&&sl.chal)return chalState(sl,ds);
   const t=slotTimes(sl,ds),now=Date.now(),created=sl.created||+new Date(today()+"T00:00");
   if(isWk(sl)){const wk=pk(sl,ds),tw=slotTimes(sl,wk),nw=Date.now(),cr=sl.created||nw;if((sl.skip||[]).includes(wk))return "none";if((sl.from&&pe(sl,wk)<sl.from)||(sl.until&&wk>sl.until))return "none";
     if(wkLogged(d,p,sl,wk)>=sl.dur)return nw<=tw.close?"done":"donelocked";if(tw.end<cr)return "none";if(nw<tw.open)return "upcoming";if(nw<=tw.close)return "open";return wk===pk(sl,ymd(new Date(cr)))?"none":"missed"}   // the week you set it up in never counts against you
@@ -57,7 +64,7 @@ function wkOn(d,ds){const out=[],wk=wkOf(ds);d.passions.forEach(p=>{if(!modesOf(
 const wkCol=x=>x.state==="missed"?"var(--red)":/^done/.test(x.state)?"#3ddc84":"var(--amber)";
 function slotsOn(d,ds){
   const out=[];
-  d.passions.forEach(p=>{if(!modesOf(p).includes("schedule"))return;(p.slots||[]).forEach(sl=>{
+  d.passions.forEach(p=>{const on=modesOf(p).includes("schedule");(on?slotsOf(p):chalSlots(p)).forEach(sl=>{
     if(isWk(sl)||sl.day!==dow(ds))return;const st=slotState(d,p,sl,ds);
     if(st==="upcoming"||st==="open"||st==="missed")out.push({p,slot:sl,state:st})})});
   return out.sort((a,b)=>(a.slot.start||"99")<(b.slot.start||"99")?-1:1);

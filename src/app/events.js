@@ -84,6 +84,7 @@ document.addEventListener("click",e=>{if(e.target.closest("select"))return;
   else if(b.dataset.prjadd){tkFilter=b.dataset.prjadd;prjFocus=b.dataset.prjadd;pTab="tasks";tkNew=true;render();const f=$("#tkForm");if(f){setTimeout(()=>{const i=$("#tkT");i&&i.focus({preventScroll:true})},350)}}
   else if(b.dataset.delprj){if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Delete?";b.classList.add("armed");return}const id=b.dataset.delprj,x=prjById(id);if(!x)return;const par=x.parent&&prjById(x.parent)?x.parent:null;
     data.passions.forEach(q=>(q.tasks||[]).forEach(t=>{if(t.proj===id)t.proj=par}));(data.projects||[]).forEach(k=>{if(k.parent===id)k.parent=par});data.projects=(data.projects||[]).filter(q=>q.id!==id);if(tkFilter===id)tkFilter=par||"all";render();save();toast(par?"Sub-project deleted · its tasks moved up to "+prjById(par).title:kidsOf(x).length?"Project deleted · sub-projects and tasks were kept":"Project deleted · its tasks were kept")}
+  else if(b.dataset.selslot&&/^chal_/.test(b.dataset.selslot)){/* v1564: a challenge day in the schedule opens its task */const m=b.dataset.selslot.split(":")[0].match(/^chal_(.+)_\d$/),t=m&&typeof findTaskAny==="function"&&findTaskAny(m[1]);if(t){const pp=data.passions.find(x=>(x.tasks||[]).includes(t));if(pp)selP=pp.id;try{tkSel=t.id}catch(_){}selSlot=null;schedWin=false;render()}}
   else if(b.dataset.selslot){const [id,ds]=b.dataset.selslot.split(":");const same=selSlot&&selSlot.id===id&&selSlot.ds===ds;selSlot=same?null:{id,ds};editSlot=null;render();if(!same){void 0}}
   else if(b.dataset.selslotx!==undefined){selSlot=null;render()}
   else if(b.dataset.manslots!==undefined){manSlots=!manSlots;if(!manSlots)editSlot=null;render()}
@@ -147,7 +148,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1563",APPT="Dec 6, 7:04 PM";   /* APPT: when this update was made */
+const APPV="1564",APPT="Dec 6, 7:36 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

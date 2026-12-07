@@ -482,7 +482,7 @@ function waAgenda(AG,mon){const T=today(),inWk=AG.some(x=>x.ds===waDay);const se
   return `<div class="panel wahead wa-ag"><div class="ag-h"><b>This week</b><span class="ag-rng">${fmtDate(ymd(mon))} – ${fmtDate(ymd(new Date(mon.getTime()+6*864e5)))}</span></div><div class="ag-strip">${strip}</div><div class="ag-day">${D.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</div><div class="ag-list">${rows}</div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-waday]");if(!b)return;waDay=b.dataset.waday;render()});
 function weekAhead(d){const mon=monday(0),AG=[];const days=WKO.map(i=>{const dn=DAYS[i];const dt=new Date(mon);dt.setDate(dt.getDate()+wkD(i));const ds=ymd(dt),it=[];
-    d.passions.forEach(p=>{if(!modesOf(p).includes("schedule"))return;(p.slots||[]).forEach(sl=>{if(isWk(sl)||sl.day!==i)return;const st=slotState(d,p,sl,ds);if(st==="none")return;it.push({k:sl.start||"99",t:sl.dur?slFreq(sl)+" · "+fmtH(sl.dur):fmtTime(sl.start).replace(/\s+/," "),n:p.name,st,go:p.id+":"+sl.id+":"+ds,src:"p"})})});
+    d.passions.forEach(p=>{(modesOf(p).includes("schedule")?slotsOf(p):chalSlots(p)).forEach(sl=>{if(isWk(sl)||sl.day!==i)return;const st=slotState(d,p,sl,ds);if(st==="none")return;it.push({k:sl.start||"99",t:sl.chal?"Challenge · "+sl.name:sl.dur?slFreq(sl)+" · "+fmtH(sl.dur):fmtTime(sl.start).replace(/\s+/," "),n:p.name,st,go:p.id+":"+sl.id+":"+ds,src:"p"})})});
     d.passions.forEach(p=>{if(!modesOf(p).includes("schedule"))return;(p.slots||[]).filter(isWk).forEach(sl=>{const wk=ymd(mon),st=slotState(d,p,sl,wk);if(st==="none")return;it.push({k:"96",t:slFreq(sl)+" · "+fmtH(sl.dur),n:p.name,st,go:p.id+":"+sl.id+":"+wk,src:"p",wkg:sl.per==="week"})})});
     tasksDue(d,ds).forEach(x=>it.push({k:"98",t:x.st==="starts"?"Starts":"Due",n:x.t.title,st:x.st==="mastered"?"done":x.st==="overdue"||x.st==="late"?"missed":"upcoming",src:"p"}));
     calBud(ds).forEach(i=>{const pd=bIsPaid(B(),i,ds);let a="";try{a=(i.kind==="inc"?"+":"−")+bMoneyI(i)}catch(_){}it.push({k:"95",t:i.kind==="inc"?(pd?"Paid in":"Payday"):(pd?"Paid":"Due"),n:bTitle(i),st:pd?"done":"bill",src:"b",a,inc:i.kind==="inc"})});   /* budget items in This week too (Nutrition stays out) */
@@ -4315,7 +4315,14 @@ const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const dow=ds=>(new Date(ds+"T12:00").getDay()+6)%7;
 const modesOf=p=>(p.modes?p.modes.filter(m=>m==="schedule"):["schedule"]);
 const toMin=t=>{const [h,m]=String(t||"0:0").split(":").map(Number);return (h||0)*60+(m||0)};
-const slotMins=sl=>{if(sl.dur)return sl.dur;const d=toMin(sl.end)-toMin(sl.start);return d>0?d:60};
+/* v1564: a task's daily challenge shows as a time slot on each of its days (calendar + weekly schedule) — made on the fly from the challenge, never stored, so it can't drift out of step.
+   It has no time of day (any time that day); it is done / missed exactly when the challenge's day ring is. */
+function chalSlots(p){if(typeof tkStreak!=="function")return [];const out=[];(p&&p.tasks||[]).forEach(t=>{if(!t||!t.streak||t.remOnly)return;let S=null;try{S=tkStreak(t)}catch(_){}if(!S||!S.dates||!S.dates.length)return;
+  const a=S.dates[0],z=S.last||S.dates[S.dates.length-1];for(let dd=0;dd<7;dd++)out.push({id:"chal_"+t.id+"_"+dd,chal:t.id,grp:"chal_"+t.id,day:dd,from:a,until:z,name:t.title||"Challenge",created:+new Date(a+"T00:00")})});return out}
+const slotsOf=p=>(p&&p.slots||[]).concat(chalSlots(p));
+function chalState(sl,ds){const t=typeof findTaskAny==="function"?findTaskAny(sl.chal):null;let S=null;try{S=t&&tkStreak(t)}catch(_){}if(!S||!S.dates)return "none";const i=S.dates.indexOf(ds);if(i<0)return "none";
+  const c=S.cells&&S.cells[i],td=today();if(c&&c.st==="got")return ds===td?"done":"donelocked";if(ds>td)return "upcoming";if(ds===td)return "open";return c?"missed":"none"}
+const slotMins=sl=>{if(sl.chal)return 0;if(sl.dur)return sl.dur;const d=toMin(sl.end)-toMin(sl.start);return d>0?d:60};
 const parseHM=v=>{const m=String(v||"").trim().match(/^(\d{1,2}):([0-5]\d)$/);return m?(+m[1])*60+(+m[2]):null};
 function monday(off){const x=new Date(today()+"T12:00");x.setDate(x.getDate()-x.getDay()+off*7);return x}   /* name kept; now the Sunday a week starts on */
 const WKO=[6,0,1,2,3,4,5],wkD=i=>(i+1)%7;   /* show weeks Sun→Sat; wkD = days from Sunday for a Mon=0 day index */
@@ -4333,9 +4340,9 @@ const wkEnd=wk=>{const x=new Date(wk+"T12:00");x.setDate(x.getDate()+6);return y
 const wkLogged=(d,p,sl,wk0)=>{const wk=pk(sl,wk0),e=pe(sl,wk);return d.sessions.reduce((a,x)=>a+(x.pid===p.id&&x.slotId===sl.id&&!x.planned&&x.d>=wk&&x.d<=e?(+x.mins||0):0),0)};
 const dayLogged=(d,p,sl,ds)=>d.sessions.reduce((a,x)=>a+(x.pid===p.id&&x.slotId===sl.id&&!x.planned&&x.d===ds?(+x.mins||0):0),0);
 const slotLogged=(d,p,sl,key)=>isWk(sl)?wkLogged(d,p,sl,key):dayLogged(d,p,sl,key);
-function slotTimes(sl,ds){if(isWk(sl)){const k=pk(sl,ds),b=+new Date(k+"T00:00"),end=+new Date(pe(sl,k)+"T00:00")+864e5;return {start:b,end,open:b,close:end+GRACE*6e4}}const base=+new Date(ds+"T00:00");if(sl.dur){const end=base+864e5;return {start:base,end,open:base,close:end+GRACE*6e4}}const st=toMin(sl.start),en=toMin(sl.end)>st?toMin(sl.end):st+60;
+function slotTimes(sl,ds){if(sl.chal){const b=+new Date(ds+"T00:00");return {start:b,end:b+864e5,open:b,close:b+864e5}}if(isWk(sl)){const k=pk(sl,ds),b=+new Date(k+"T00:00"),end=+new Date(pe(sl,k)+"T00:00")+864e5;return {start:b,end,open:b,close:end+GRACE*6e4}}const base=+new Date(ds+"T00:00");if(sl.dur){const end=base+864e5;return {start:base,end,open:base,close:end+GRACE*6e4}}const st=toMin(sl.start),en=toMin(sl.end)>st?toMin(sl.end):st+60;
   return {start:base+st*6e4,end:base+en*6e4,open:base+(st-OPEN_BEFORE)*6e4,close:base+(en+GRACE)*6e4}}
-function slotState(d,p,sl,ds){
+function slotState(d,p,sl,ds){if(sl&&sl.chal)return chalState(sl,ds);
   const t=slotTimes(sl,ds),now=Date.now(),created=sl.created||+new Date(today()+"T00:00");
   if(isWk(sl)){const wk=pk(sl,ds),tw=slotTimes(sl,wk),nw=Date.now(),cr=sl.created||nw;if((sl.skip||[]).includes(wk))return "none";if((sl.from&&pe(sl,wk)<sl.from)||(sl.until&&wk>sl.until))return "none";
     if(wkLogged(d,p,sl,wk)>=sl.dur)return nw<=tw.close?"done":"donelocked";if(tw.end<cr)return "none";if(nw<tw.open)return "upcoming";if(nw<=tw.close)return "open";return wk===pk(sl,ymd(new Date(cr)))?"none":"missed"}   // the week you set it up in never counts against you
@@ -4368,7 +4375,7 @@ function wkOn(d,ds){const out=[],wk=wkOf(ds);d.passions.forEach(p=>{if(!modesOf(
 const wkCol=x=>x.state==="missed"?"var(--red)":/^done/.test(x.state)?"#3ddc84":"var(--amber)";
 function slotsOn(d,ds){
   const out=[];
-  d.passions.forEach(p=>{if(!modesOf(p).includes("schedule"))return;(p.slots||[]).forEach(sl=>{
+  d.passions.forEach(p=>{const on=modesOf(p).includes("schedule");(on?slotsOf(p):chalSlots(p)).forEach(sl=>{
     if(isWk(sl)||sl.day!==dow(ds))return;const st=slotState(d,p,sl,ds);
     if(st==="upcoming"||st==="open"||st==="missed")out.push({p,slot:sl,state:st})})});
   return out.sort((a,b)=>(a.slot.start||"99")<(b.slot.start||"99")?-1:1);
@@ -6120,16 +6127,16 @@ document.addEventListener("change",e=>{const f=e.target.closest&&e.target.closes
 /* how often first, then how much: "Every day · 8h", "Every week · 8h", "Every Tue · 8h" */
 const slAmt=sl=>sl.dur?fmtH(sl.dur):slRange(sl.start,sl.end);
 const slFreq=(sl,full)=>sl.once?(full?"One time":"Once"):isMo(sl)?"Every month":isWk(sl)?"Every week":sl.grp?"Every day":"Every "+(full?DAYSF:DAYS)[sl.day];
-const slLabel=sl=>sl.dur?`${slFreq(sl)} · ${fmtH(sl.dur)}`:slRange(sl.start,sl.end);
+const slLabel=sl=>sl.chal?`Challenge · ${esc(sl.name)}`:sl.dur?`${slFreq(sl)} · ${fmtH(sl.dur)}`:slRange(sl.start,sl.end);
 /* phone columns: start over end, e.g. "6a" / "7:30a"; or "1h" for an hours goal */
-const tinyLab=sl=>{if(sl.dur&&!sl.start)return fmtH(sl.dur);const t=x=>{if(!x)return "";let[h,m]=x.split(":").map(Number);const ap=h>=12?"p":"a";h=h%12||12;return h+(m?":"+String(m).padStart(2,"0"):"")+ap};return `<span>${t(sl.start)}</span>${sl.end?`<span class="tt-e">${t(sl.end)}</span>`:""}`};
-const slLabelS=sl=>sl.dur?`${sl.once?"Once":isMo(sl)?"Monthly":isWk(sl)?"Weekly":sl.grp?"Daily":DAYS[sl.day]}\u202f·\u202f${fmtH(sl.dur)}`:slShort(sl.start,sl.end);
+const tinyLab=sl=>{if(sl.chal)return "Chal.";if(sl.dur&&!sl.start)return fmtH(sl.dur);const t=x=>{if(!x)return "";let[h,m]=x.split(":").map(Number);const ap=h>=12?"p":"a";h=h%12||12;return h+(m?":"+String(m).padStart(2,"0"):"")+ap};return `<span>${t(sl.start)}</span>${sl.end?`<span class="tt-e">${t(sl.end)}</span>`:""}`};
+const slLabelS=sl=>sl.chal?"Challenge":sl.dur?`${sl.once?"Once":isMo(sl)?"Monthly":isWk(sl)?"Weekly":sl.grp?"Daily":DAYS[sl.day]}\u202f·\u202f${fmtH(sl.dur)}`:slShort(sl.start,sl.end);
 const slShort=(a,b)=>`${fmtTime(a).replace(/\s+/,"\u202f")}–${fmtTime(b).replace(/\s+/,"\u202f")}`;
 const slRange=(a,b)=>{const A=fmtTime(a),B=fmtTime(b),mA=A.match(/^(.*?)\s*([AP]\.?M\.?)$/i),mB=B.match(/^(.*?)\s*([AP]\.?M\.?)$/i);return mA&&mB&&mA[2]===mB[2]?`<span class="nw">${mA[1]}–</span><wbr><span class="nw">${B}</span>`:`<span class="nw">${A} –</span><wbr> <span class="nw">${B}</span>`};
 function schedView(d,p){
   wkOff=0;
   const lay=((data.profile||{}).schedView)||"cols"; /* Rows/Columns on the panel and in the window; columns by default */
-  const mon=monday(wkOff),slots=(p.slots||[]).slice().sort((a,b)=>a.day-b.day||((a.start||"99")<(b.start||"99")?-1:1));
+  const mon=monday(wkOff),slots=slotsOf(p).slice().sort((a,b)=>a.day-b.day||((a.start||"99")<(b.start||"99")?-1:1));
   const end=new Date(mon);end.setDate(end.getDate()+6);
   let planned=0,doneM=0,doneN=0,missN=0;
   const narrow=false;   /* the add form always opens inside the day you tapped */
@@ -6140,7 +6147,7 @@ function schedView(d,p){
       if(st==="missed")missN++;
       const can=st==="open"||st==="done";
       const msg={done:`✓ Done · undo until ${clock(t.close)}`,donelocked:"✓ Done",open:`Log now · until ${clock(t.close)}`,upcoming:ds===today()?`Opens ${clock(t.open)}`:sl.once?"One time":"Coming up",missed:"✗ Missed",none:sl.from&&ds<sl.from?`Starts ${fmtDate(sl.from)}`:"Not scheduled yet"}[st];
-      return `<div class="slot st-${st}" title="${esc(msg)}"><button class="slot-main${selSlot&&selSlot.id===sl.id&&selSlot.ds===ds?" sel":""}" data-selslot="${sl.id}:${ds}" aria-expanded="${!!(selSlot&&selSlot.id===sl.id&&selSlot.ds===ds)}" aria-label="${sl.dur?fmtH(sl.dur)+" at any time":fmtTime(sl.start)+" to "+fmtTime(sl.end)}. ${esc(msg)}. Tap for details"><b class="t-full">${slLabel(sl)}</b><b class="t-short">${slLabelS(sl)}</b><b class="t-tiny">${tinyLab(sl)}</b>${sl.dur&&st!=="none"?(lg=>lg>0?`<span class="sl-pg" title="${fmtH(lg)} of ${fmtH(sl.dur)}"><i style="width:${Math.min(100,lg/sl.dur*100).toFixed(0)}%"></i></span><small class="sl-pt">${fmtH(lg)} of ${fmtH(sl.dur)}</small>`:"")(dayLogged(d,p,sl,ds)):""}</button></div>`}).join("");
+      return `<div class="slot st-${st}" title="${esc(msg)}"><button class="slot-main${selSlot&&selSlot.id===sl.id&&selSlot.ds===ds?" sel":""}" data-selslot="${sl.id}:${ds}" aria-expanded="${!!(selSlot&&selSlot.id===sl.id&&selSlot.ds===ds)}" aria-label="${sl.chal?"Daily challenge, any time that day":sl.dur?fmtH(sl.dur)+" at any time":fmtTime(sl.start)+" to "+fmtTime(sl.end)}. ${esc(msg)}. Tap for details"><b class="t-full">${slLabel(sl)}</b><b class="t-short">${slLabelS(sl)}</b><b class="t-tiny">${tinyLab(sl)}</b>${sl.dur&&st!=="none"?(lg=>lg>0?`<span class="sl-pg" title="${fmtH(lg)} of ${fmtH(sl.dur)}"><i style="width:${Math.min(100,lg/sl.dur*100).toFixed(0)}%"></i></span><small class="sl-pt">${fmtH(lg)} of ${fmtH(sl.dur)}</small>`:"")(dayLogged(d,p,sl,ds)):""}</button></div>`}).join("");
     const wk1=ymd(mon),wq=slots.filter(isWk).map(sl=>{const st=slotState(d,p,sl,wk1);if(st==="none")return "";const on=selSlot&&selSlot.id===sl.id;return `<div class="slot st-${st} wkslot"><button class="slot-main${on?" sel":""}" data-selslot="${sl.id}:${wk1}" aria-label="${fmtH(sl.dur)} this ${pw(sl)}. Tap for details"><b class="t-full">${slLabel(sl)}</b><b class="t-short">${slLabelS(sl)}</b><b class="t-tiny">${tinyLab(sl)}</b></button></div>`}).join("");
     return `<div class="wday${ds===today()?" now":""}${ss||wq?"":" free"}"><div class="wdh" data-swin role="button" tabindex="0" title="Open the schedule in a window">${dn}<small>${dt.getDate()}</small></div>${wq}${ss||(wq?"":addDay===i&&!narrow?"":`<div class="wnone">Nothing scheduled</div>`)}${addDay===i&&!narrow?dayForm(i,ds):`<button class="dayadd${addDay===i?" on":""}" data-addday="${i}" aria-label="Add a time slot on ${dn}" title="Add a time slot on ${dn}">+</button>`}</div>`});
   const wk0=ymd(mon),wkRow=(()=>{const q=slots.filter(isWk).map(sl=>{const st=slotState(d,p,sl,wk0);if(st==="none")return "";const lg=wkLogged(d,p,sl,wk0),on=selSlot&&selSlot.id===sl.id;planned+=sl.dur;doneM+=Math.min(lg,sl.dur);if(st==="done"||st==="donelocked")doneN++;
@@ -6242,7 +6249,7 @@ function passSummary(d){const P=d.passions||[];if(!P.length)return "";const p=P.
     </div>`;   /* per-project bars now live on each folder in the tree */
   /* the panel: a month calendar for this passion — each day a donut of planned sessions done; on top, where this week's planned time goes (donut) and this week's hours (bar) */
   const T0=today(),base=new Date(T0+"T12:00");base.setDate(1);base.setMonth(base.getMonth()+pcalOff);const Y=base.getFullYear(),Mo=base.getMonth(),nD=new Date(Y,Mo+1,0).getDate(),lead=new Date(Y,Mo,1).getDay();
-  const dayCnt=ds=>{let pl=0,dn=0,miss=0;if(modesOf(p).includes("schedule"))(p.slots||[]).forEach(sl=>{if(isWk(sl))return;if(sl.once?sl.once!==ds:dow(ds)!==sl.day)return;const st=slotState(d,p,sl,ds);if(st==="none")return;pl++;if(st==="done"||st==="donelocked")dn++;else if(st==="missed")miss++});return {pl,dn,miss}};
+  const dayCnt=ds=>{let pl=0,dn=0,miss=0;(modesOf(p).includes("schedule")?slotsOf(p):chalSlots(p)).forEach(sl=>{if(isWk(sl))return;if(sl.once?sl.once!==ds:dow(ds)!==sl.day)return;const st=slotState(d,p,sl,ds);if(st==="none")return;pl++;if(st==="done"||st==="donelocked")dn++;else if(st==="missed")miss++});return {pl,dn,miss}};
   const dn=(c,ds)=>{if(!c.pl)return "";const r=15,C2=2*Math.PI*r,f=c.dn/c.pl,col=c.dn===c.pl?"#3ddc84":(c.miss&&ds<T0?"var(--red)":"var(--cyan)");return `<span class="pc-dn"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}" fill="none" stroke="rgba(var(--lr),.12)" stroke-width="5"/>${c.dn?`<circle cx="20" cy="20" r="${r}" fill="none" stroke="${col}" stroke-width="5" data-ak="pc:${ds}" stroke-dasharray="${(f*C2).toFixed(2)} ${C2.toFixed(2)}" transform="rotate(-90 20 20)"/>`:(ds<T0&&c.miss?`<circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--red)" stroke-opacity=".55" stroke-width="5"/>`:"")}</svg><b>${c.dn===c.pl?'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#3ddc84" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>':c.dn+"/"+c.pl}</b></span>`};
   let cells="";for(let k=0;k<lead;k++)cells+=`<i class="pc-c pc-x"></i>`;for(let n=1;n<=nD;n++){const ds=ymd(new Date(Y,Mo,n,12));cells+=`<div class="pc-c${ds===T0?" now":""}${ds>T0?" fut":""}"><em>${n}</em>${dn(dayCnt(ds),ds)}</div>`}
   const gTot=allG,C3=2*Math.PI*30;let acc=0;const pd=gTot?byC.filter(x=>x.g).map(x=>{const f=x.g/gTot,sg=`<circle cx="40" cy="40" r="30" fill="none" stroke="${x.c}" stroke-width="12" stroke-dasharray="${(f*C3).toFixed(2)} ${C3.toFixed(2)}" stroke-dashoffset="${(-acc*C3).toFixed(2)}" transform="rotate(-90 40 40)"><title>${esc(x.n)} ${Math.round(f*100)}%</title></circle>`;acc+=f;return sg}).join(""):"";
@@ -7001,6 +7008,7 @@ document.addEventListener("click",e=>{if(e.target.closest("select"))return;
   else if(b.dataset.prjadd){tkFilter=b.dataset.prjadd;prjFocus=b.dataset.prjadd;pTab="tasks";tkNew=true;render();const f=$("#tkForm");if(f){setTimeout(()=>{const i=$("#tkT");i&&i.focus({preventScroll:true})},350)}}
   else if(b.dataset.delprj){if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Delete?";b.classList.add("armed");return}const id=b.dataset.delprj,x=prjById(id);if(!x)return;const par=x.parent&&prjById(x.parent)?x.parent:null;
     data.passions.forEach(q=>(q.tasks||[]).forEach(t=>{if(t.proj===id)t.proj=par}));(data.projects||[]).forEach(k=>{if(k.parent===id)k.parent=par});data.projects=(data.projects||[]).filter(q=>q.id!==id);if(tkFilter===id)tkFilter=par||"all";render();save();toast(par?"Sub-project deleted · its tasks moved up to "+prjById(par).title:kidsOf(x).length?"Project deleted · sub-projects and tasks were kept":"Project deleted · its tasks were kept")}
+  else if(b.dataset.selslot&&/^chal_/.test(b.dataset.selslot)){/* v1564: a challenge day in the schedule opens its task */const m=b.dataset.selslot.split(":")[0].match(/^chal_(.+)_\d$/),t=m&&typeof findTaskAny==="function"&&findTaskAny(m[1]);if(t){const pp=data.passions.find(x=>(x.tasks||[]).includes(t));if(pp)selP=pp.id;try{tkSel=t.id}catch(_){}selSlot=null;schedWin=false;render()}}
   else if(b.dataset.selslot){const [id,ds]=b.dataset.selslot.split(":");const same=selSlot&&selSlot.id===id&&selSlot.ds===ds;selSlot=same?null:{id,ds};editSlot=null;render();if(!same){void 0}}
   else if(b.dataset.selslotx!==undefined){selSlot=null;render()}
   else if(b.dataset.manslots!==undefined){manSlots=!manSlots;if(!manSlots)editSlot=null;render()}
@@ -7064,7 +7072,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1563",APPT="Dec 6, 7:04 PM";   /* APPT: when this update was made */
+const APPV="1564",APPT="Dec 6, 7:36 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
