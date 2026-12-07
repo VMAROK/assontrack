@@ -92,3 +92,19 @@ function passPfp(){const ph=Object.assign({pic:""},((data.profile||{}).photo)||{
     /* v1594: the profile picture sits small, just left of the passion name */
     {const nm3=c.querySelector(":scope>.ptp-name.on-pic");if(nm3&&e.parentNode!==nm3)nm3.prepend(e)}})}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{passPfp()}catch(_){}return x}}
+/* v1599: SECTIONS in the projects panel. Every project tree sits under a section heading (like "General tasks"), named by you.
+   p.secs = [{id,name}] in order; a top-level project's x.sec says which section it's in (none = the first section).
+   "Add section" sits next to New task / New project; tap a section's name to rename it; drag a project onto a heading to move it there. */
+let pjSecEdit=null;
+const pjSecs=p=>{if(!Array.isArray(p.secs)||!p.secs.length)p.secs=[{id:"s0",name:"Projects"}];return p.secs};
+function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s.id===x.sec)?x.sec:first;
+  return S.map(s=>{const mine=tops.filter(x=>of(x)===s.id),ed=pjSecEdit===s.id;
+    return `<div class="tk2-gh pjsec" data-pjsec="${s.id}">${ed?`<input class="pjsec-in" data-pjsecname="${s.id}" maxlength="40" value="${esc(s.name)}" aria-label="Section name">`:`<button type="button" class="pjn-t pjsec-t" data-pjsecren="${s.id}" title="Tap to rename">${esc(s.name)}</button>`}${!mine.length&&S.length>1?`<button type="button" class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</button>`:""}</div>${mine.length?mine.map(row).join(""):`<div class="pjsec-empty">Drag a project here</div>`}`}).join("")}
+(()=>{const done=inp=>{const p=(data.passions||[]).find(q=>q.id===selP);if(!p)return;const s=pjSecs(p).find(x=>x.id===inp.dataset.pjsecname);if(s){const v=inp.value.trim();if(v)s.name=v}pjSecEdit=null;try{save()}catch(_){}render()};
+  document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const b=t.closest("[data-addsec],[data-pjsecren],[data-pjsecdel]");if(!b)return;const p=(data.passions||[]).find(q=>q.id===selP);if(!p)return;e.preventDefault();e.stopPropagation();
+    if(b.hasAttribute("data-addsec")){const id="s"+uid();pjSecs(p).push({id,name:"New section"});pjSecEdit=id}
+    else if(b.dataset.pjsecren)pjSecEdit=b.dataset.pjsecren;
+    else if(b.dataset.pjsecdel)p.secs=pjSecs(p).filter(x=>x.id!==b.dataset.pjsecdel);
+    try{save()}catch(_){}render();setTimeout(()=>{const i=document.querySelector("[data-pjsecname]");if(i){i.focus();i.select()}},40)},true);
+  document.addEventListener("keydown",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname){if(e.key==="Enter"){e.preventDefault();done(i)}if(e.key==="Escape"){pjSecEdit=null;render()}}});
+  document.addEventListener("focusout",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname&&pjSecEdit)done(i)})})();

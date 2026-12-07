@@ -430,3 +430,18 @@ html:not(.phone) body #view[data-tab="pass"] .ptp-pcol .ptp-name.on-pic:has(>.pt
 html:not(.phone) body #view[data-tab="pass"] .ptp-pcol .ptp-name.on-pic:has(>.ptp-pfp)>.ptp-pfp{grid-row:1 / 3;grid-column:1}
 html:not(.phone) body #view[data-tab="pass"] .ptp-pcol .ptp-name.on-pic:has(>.ptp-pfp)>b{grid-column:2;grid-row:1;align-self:end;min-width:0}
 html:not(.phone) body #view[data-tab="pass"] .ptp-pcol .ptp-name.on-pic:has(>.ptp-pfp)>.plvl{grid-column:2;grid-row:2;justify-self:start;align-self:start;margin:0!important}
+/* v1599: section headings in the projects panel (look like "General tasks") + Add section button */
+#view[data-tab="pass"] .tkw .tk2-list .tk2-gh.pjsec{display:flex!important;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 24px!important;margin:0!important;background:rgba(var(--lr,120,140,255),.08);border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
+#view[data-tab="pass"] .tkw .tk2-list .tk2-gh.pjsec .pjsec-t{all:unset;cursor:pointer;font-weight:700;font-size:17px;color:#cfd6e6}
+#view[data-tab="pass"] .tkw .tk2-list .tk2-gh.pjsec .pjsec-in{flex:1;min-width:0;height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(167,139,250,.6);background:rgba(0,0,0,.3);color:#fff;font:inherit;font-weight:700;font-size:16px}
+#view[data-tab="pass"] .tkw .tk2-list .tk2-gh.pjsec .pjsec-x{margin-left:auto;width:28px;height:28px;border-radius:8px;border:0;background:rgba(255,255,255,.06);color:#9aa3b5;font-size:18px;line-height:1;cursor:pointer}
+#view[data-tab="pass"] .tkw .tk2-list .pjsec-empty{padding:12px 24px;font-size:13px;color:var(--muted);border-bottom:1px dashed rgba(255,255,255,.08)}
+#view[data-tab="pass"] .tkw .tk2-list .tk2-gh.pjsec.pj-drop-on{outline:2px solid #a78bfa;outline-offset:-2px}
+#view[data-tab="pass"] .ptp-c1 .tk2-top .tk2-org{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#view[data-tab="pass"] .ptp-c1 .tk2-top .tkw-np{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px!important;padding-right:6px!important;justify-content:center}
+#view[data-tab="pass"] .ptp-c1 .tk2-top .tkw-np>span{overflow:hidden;text-overflow:ellipsis}
+/* v1599: three buttons in a narrow row: no icons, "+ Task / + Project / + Section", a touch smaller so every word fits */
+#view[data-tab="pass"] .ptp-c1 .tk2-top .tkw-np>svg{display:none!important}
+#view[data-tab="pass"] .ptp-c1 .tk2-top .tkw-np{font-size:13.5px!important;gap:0!important;padding-left:4px!important;padding-right:4px!important}
+#view[data-tab="pass"] .ptp-c1 .tk2-top .tkw-np>span::before{content:"+ "}
+#view[data-tab="pass"] .ptp-c1 .tk2-top .tk2-org{gap:5px!important}
