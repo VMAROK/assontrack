@@ -61,3 +61,19 @@ function pjTaskRings(){document.querySelectorAll(".tkw .tk2-list .tk2-row.tkin")
 const PJ_TCOL={Bronze:"#b08a66",Silver:"#d5dbe3",Gold:"#f3cf34",Platinum:"#eef3f9",Lavender:"#c9a6ff"};
 function pjTaskDur(t){if(!t||t.doneAt)return null;const d=Math.max(0,Math.floor((Date.now()-pjTaskStart(t))/864e5)),[tn,,k,seg]=pjTier(d);
   return {ring:pjRingImg(d),col:PJ_TCOL[tn],lbl:tn+" · "+pjAgeLbl(d),tip:tn+(seg>1?" · "+k+" of "+seg:"")+" · going for "+pjAgeLbl(d)}}
+/* v1589: the three top cards beside the passion's donut:
+   1. Going for — how long since the first progress ever in this passion (first logged session, timer run, challenge day or finished task)
+   2. Challenges — how many challenges this passion has had, and how many are finished
+   3. Total time — every minute ever logged in this passion (sessions + task timers) */
+function passFirstAt(p){let t=Infinity;const pid=p.id;
+  (data.sessions||[]).forEach(s=>{if(s.pid===pid&&!s.planned&&s.d){const x=+new Date(s.d+"T00:00");if(x<t)t=x}});
+  (p.tasks||[]).forEach(k=>{(k.runs||[]).forEach(r=>{if(r&&r.s&&r.s<t)t=r.s});if(k.doneAt&&k.doneAt<t)t=k.doneAt;
+    const s=k.streak;if(s&&s.ckd)Object.keys(s.ckd).forEach(ds=>{const v=s.ckd[ds];if(v&&v[0]>0){const x=+new Date(ds+"T00:00");if(x<t)t=x}});
+    if(s&&Array.isArray(s.have))s.have.forEach(kk=>{const x=+new Date(String(kk).split("|")[0]+"T00:00");if(x<t)t=x})});
+  return isFinite(t)?t:null}
+function passCards(p){const T=p.tasks||[],f=passFirstAt(p),d=f==null?null:Math.max(0,Math.floor((Date.now()-f)/864e5));
+  let nc=0,nd=0;T.forEach(k=>{let S=null;try{S=typeof tkStreak==="function"?tkStreak(k):null}catch(_){}if(S){nc++;if(S.over)nd++}});
+  const mins=(data.sessions||[]).filter(s=>s.pid===p.id&&!s.planned).reduce((a,s)=>a+(+s.mins||0),0)+T.reduce((a,k)=>a+(typeof taskMs==="function"?taskMs(k):0),0)/6e4;
+  const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r&&h<100?h+"h "+r+"m":h+"h"):r+"m"};
+  const lbl=d==null?"—":d<1?"Today":d<30?d+(d===1?" day":" days"):d<365?Math.floor(d/30.44)+" mo":(()=>{const y=Math.floor(d/365),m=Math.floor((d-y*365)/30.44);return y+" yr"+(m?" "+m+" mo":"")})();
+  return `<div class="psm-c" title="${f?"First progress: "+new Date(f).toLocaleDateString():"No progress yet"}"><b style="color:#c4b5fd">${lbl}</b><small>${d==null?"No progress yet":"Going for"}</small></div><div class="psm-c"><b>${nc}</b><small>Challenges${nc?` · ${nd} done`:""}</small></div><div class="psm-c"><b style="color:#7cc4ff">${hm(mins)}</b><small>Total time</small></div>`}

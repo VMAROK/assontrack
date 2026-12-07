@@ -6245,7 +6245,7 @@ function passSummary(d){const P=d.passions||[];if(!P.length)return "";const p=P.
   const R=50,CIRC=2*Math.PI*R;
   /* progress content (ring, counts, projects) now lives at the top of the passion's tasks panel — see passProg */
   window.__passProg=`<div class="ptp-prog"><div class="psm-top"><div class="psm-ring" data-akg="psm" data-akz data-akd="600"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(var(--lr),.1)" stroke-width="11"/>${(()=>{const dp=passDonut(p),f=dp==null?0:Math.min(dp,100)/100,col=dp==null?"var(--cyan)":pcCol(dp);/* v1462: the passion's task progress — the same donut as next to it in the passions list (was: this week's hours ÷ weekly goal) */return `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${col}" data-ak="psm:${p.id}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(f*CIRC).toFixed(1)} ${CIRC.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b data-akn="psm:${p.id}:n">${dp==null?"–":dp+"%"}</b><small>${dp==null?"no tasks yet":"tasks done"}</small></div></div>`})()}
-      <div class="psm-n">${""/* v1462: the "Tasks done" card moved into the donut */}${""/* v1537: three new cards on the top row — contents to be decided */}<div class="psm-new"></div><div class="psm-new"></div><div class="psm-new"></div><div><b>${nProg}</b><small>In progress</small></div><div><b style="color:#3ddc84">${nDone}</b><small>Done this week</small></div><div><b style="color:${late?"var(--red)":"#ffb547"}">${soon.length}</b><small>${late?"Due / overdue":"Due in 3 days"}</small></div></div></div>
+      <div class="psm-n">${""/* v1462: the "Tasks done" card moved into the donut */}${""/* v1537: three new cards on the top row — contents to be decided */}${typeof passCards==="function"?passCards(p):'<div class="psm-new"></div><div class="psm-new"></div><div class="psm-new"></div>'}<div><b>${nProg}</b><small>In progress</small></div><div><b style="color:#3ddc84">${nDone}</b><small>Done this week</small></div><div><b style="color:${late?"var(--red)":"#ffb547"}">${soon.length}</b><small>${late?"Due / overdue":"Due in 3 days"}</small></div></div></div>
     </div>`;   /* per-project bars now live on each folder in the tree */
   /* the panel: a month calendar for this passion — each day a donut of planned sessions done; on top, where this week's planned time goes (donut) and this week's hours (bar) */
   const T0=today(),base=new Date(T0+"T12:00");base.setDate(1);base.setMonth(base.getMonth()+pcalOff);const Y=base.getFullYear(),Mo=base.getMonth(),nD=new Date(Y,Mo+1,0).getDate(),lead=new Date(Y,Mo,1).getDay();
@@ -6985,6 +6985,22 @@ function pjTaskRings(){document.querySelectorAll(".tkw .tk2-list .tk2-row.tkin")
 const PJ_TCOL={Bronze:"#b08a66",Silver:"#d5dbe3",Gold:"#f3cf34",Platinum:"#eef3f9",Lavender:"#c9a6ff"};
 function pjTaskDur(t){if(!t||t.doneAt)return null;const d=Math.max(0,Math.floor((Date.now()-pjTaskStart(t))/864e5)),[tn,,k,seg]=pjTier(d);
   return {ring:pjRingImg(d),col:PJ_TCOL[tn],lbl:tn+" · "+pjAgeLbl(d),tip:tn+(seg>1?" · "+k+" of "+seg:"")+" · going for "+pjAgeLbl(d)}}
+/* v1589: the three top cards beside the passion's donut:
+   1. Going for — how long since the first progress ever in this passion (first logged session, timer run, challenge day or finished task)
+   2. Challenges — how many challenges this passion has had, and how many are finished
+   3. Total time — every minute ever logged in this passion (sessions + task timers) */
+function passFirstAt(p){let t=Infinity;const pid=p.id;
+  (data.sessions||[]).forEach(s=>{if(s.pid===pid&&!s.planned&&s.d){const x=+new Date(s.d+"T00:00");if(x<t)t=x}});
+  (p.tasks||[]).forEach(k=>{(k.runs||[]).forEach(r=>{if(r&&r.s&&r.s<t)t=r.s});if(k.doneAt&&k.doneAt<t)t=k.doneAt;
+    const s=k.streak;if(s&&s.ckd)Object.keys(s.ckd).forEach(ds=>{const v=s.ckd[ds];if(v&&v[0]>0){const x=+new Date(ds+"T00:00");if(x<t)t=x}});
+    if(s&&Array.isArray(s.have))s.have.forEach(kk=>{const x=+new Date(String(kk).split("|")[0]+"T00:00");if(x<t)t=x})});
+  return isFinite(t)?t:null}
+function passCards(p){const T=p.tasks||[],f=passFirstAt(p),d=f==null?null:Math.max(0,Math.floor((Date.now()-f)/864e5));
+  let nc=0,nd=0;T.forEach(k=>{let S=null;try{S=typeof tkStreak==="function"?tkStreak(k):null}catch(_){}if(S){nc++;if(S.over)nd++}});
+  const mins=(data.sessions||[]).filter(s=>s.pid===p.id&&!s.planned).reduce((a,s)=>a+(+s.mins||0),0)+T.reduce((a,k)=>a+(typeof taskMs==="function"?taskMs(k):0),0)/6e4;
+  const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r&&h<100?h+"h "+r+"m":h+"h"):r+"m"};
+  const lbl=d==null?"—":d<1?"Today":d<30?d+(d===1?" day":" days"):d<365?Math.floor(d/30.44)+" mo":(()=>{const y=Math.floor(d/365),m=Math.floor((d-y*365)/30.44);return y+" yr"+(m?" "+m+" mo":"")})();
+  return `<div class="psm-c" title="${f?"First progress: "+new Date(f).toLocaleDateString():"No progress yet"}"><b style="color:#c4b5fd">${lbl}</b><small>${d==null?"No progress yet":"Going for"}</small></div><div class="psm-c"><b>${nc}</b><small>Challenges${nc?` · ${nd} done`:""}</small></div><div class="psm-c"><b style="color:#7cc4ff">${hm(mins)}</b><small>Total time</small></div>`}
 
 /* ===== src/habits/habits.js ===== */
 /* v1570: Habits — one yes/no question a day per habit.
@@ -7285,7 +7301,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1588",APPT="Dec 7, 5:36 PM";   /* APPT: when this update was made */
+const APPV="1589",APPT="Dec 7, 5:52 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

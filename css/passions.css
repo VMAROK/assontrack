@@ -402,3 +402,6 @@ html.hb-dnd,html.hb-dnd body{touch-action:none}
 .hb-row>.hb-dots{margin:-12px -14px -2px;padding:10px 14px;background:rgba(0,0,0,.28);border-radius:13px 13px 0 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .hb-d.fut{background:rgba(255,255,255,.05);outline:0}
 .hb-d.now{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+/* v1589: the top-right cards have the same gap at the bottom as at the top (was 14px top, 0 bottom); the donut fits the row */
+#view[data-tab="pass"] .ptp-hcol .psm-ring{width:auto!important;height:100%!important;max-width:100%;justify-self:center}
+#view[data-tab="pass"] .ptp-hcol .psm-n>.psm-c>b{white-space:nowrap}
