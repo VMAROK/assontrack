@@ -7003,6 +7003,11 @@ function passCards(p){const T=p.tasks||[],f=passFirstAt(p),d=f==null?null:Math.m
   return `<div class="psm-c" title="${f?"First progress: "+new Date(f).toLocaleDateString():"No progress yet"}"><b style="color:#c4b5fd">${lbl}</b><small>${d==null?"No progress yet":"Going for"}</small></div><div class="psm-c"><b>${nc}</b><small>Challenges${nc?` · ${nd} done`:""}</small></div><div class="psm-c"><b style="color:#7cc4ff">${hm(mins)}</b><small>Total time</small></div>`}
 /* v1590: the passion's big donut wears the same metal duration ring — how long since the first progress in this passion */
 function passRingImg(p){const f=passFirstAt(p);if(f==null)return "";return pjRingImg(Math.max(0,Math.floor((Date.now()-f)/864e5)))}
+/* v1591: passion picture: edges fade into the panel; your profile picture sits on it, bottom-left (photo, or your first initial) */
+function passPfp(){const ph=Object.assign({pic:""},((data.profile||{}).photo)||{}),nm=((data.profile||{}).name||"").trim();
+  document.querySelectorAll("#view .ptp-pcol").forEach(c=>{const h=ph.pic?`<img src="${ph.pic}" alt="">`:`<b>${esc((nm[0]||"").toUpperCase()||"☺")}</b>`;let e=c.querySelector(":scope>.ptp-pfp");
+    if(!e){e=document.createElement("span");e.className="ptp-pfp";e.setAttribute("aria-hidden","true");c.appendChild(e)}if(e.__h!==h){e.innerHTML=h;e.__h=h}})}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{passPfp()}catch(_){}return x}}
 
 /* ===== src/habits/habits.js ===== */
 /* v1570: Habits — one yes/no question a day per habit.
@@ -7303,7 +7308,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1590",APPT="Dec 7, 5:58 PM";   /* APPT: when this update was made */
+const APPV="1591",APPT="Dec 7, 5:56 PM";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

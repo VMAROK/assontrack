@@ -79,3 +79,8 @@ function passCards(p){const T=p.tasks||[],f=passFirstAt(p),d=f==null?null:Math.m
   return `<div class="psm-c" title="${f?"First progress: "+new Date(f).toLocaleDateString():"No progress yet"}"><b style="color:#c4b5fd">${lbl}</b><small>${d==null?"No progress yet":"Going for"}</small></div><div class="psm-c"><b>${nc}</b><small>Challenges${nc?` · ${nd} done`:""}</small></div><div class="psm-c"><b style="color:#7cc4ff">${hm(mins)}</b><small>Total time</small></div>`}
 /* v1590: the passion's big donut wears the same metal duration ring — how long since the first progress in this passion */
 function passRingImg(p){const f=passFirstAt(p);if(f==null)return "";return pjRingImg(Math.max(0,Math.floor((Date.now()-f)/864e5)))}
+/* v1591: passion picture: edges fade into the panel; your profile picture sits on it, bottom-left (photo, or your first initial) */
+function passPfp(){const ph=Object.assign({pic:""},((data.profile||{}).photo)||{}),nm=((data.profile||{}).name||"").trim();
+  document.querySelectorAll("#view .ptp-pcol").forEach(c=>{const h=ph.pic?`<img src="${ph.pic}" alt="">`:`<b>${esc((nm[0]||"").toUpperCase()||"☺")}</b>`;let e=c.querySelector(":scope>.ptp-pfp");
+    if(!e){e=document.createElement("span");e.className="ptp-pfp";e.setAttribute("aria-hidden","true");c.appendChild(e)}if(e.__h!==h){e.innerHTML=h;e.__h=h}})}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{passPfp()}catch(_){}return x}}
