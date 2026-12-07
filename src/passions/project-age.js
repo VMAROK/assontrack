@@ -57,3 +57,7 @@ function pjTaskRings(){document.querySelectorAll(".tkw .tk2-list .tk2-row.tkin")
   let t=null;(data.passions||[]).some(p=>(t=(p.tasks||[]).find(q=>q.id===b.dataset.tk2)));if(!t)return;
   const h=pjRingImg(Math.max(0,Math.floor((Date.now()-pjTaskStart(t))/864e5)));if(had){if(had.outerHTML!==h)had.outerHTML=h}else ic.insertAdjacentHTML("afterbegin",h)})}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{pjTaskRings()}catch(_){}return x}}
+/* v1580: a task's header: the duration ring wraps its progress ring, and the tier + how long sits under "task progress" */
+const PJ_TCOL={Bronze:"#b08a66",Silver:"#d5dbe3",Gold:"#f3cf34",Platinum:"#eef3f9",Lavender:"#c9a6ff"};
+function pjTaskDur(t){if(!t||t.doneAt)return null;const d=Math.max(0,Math.floor((Date.now()-pjTaskStart(t))/864e5)),[tn,,k,seg]=pjTier(d);
+  return {ring:pjRingImg(d),col:PJ_TCOL[tn],lbl:tn+" · "+pjAgeLbl(d),tip:tn+(seg>1?" · "+k+" of "+seg:"")+" · going for "+pjAgeLbl(d)}}
