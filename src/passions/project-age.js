@@ -80,11 +80,15 @@ function passCards(p){const T=p.tasks||[],f=passFirstAt(p),d=f==null?null:Math.m
 /* v1590: the passion's big donut wears the same metal duration ring — how long since the first progress in this passion */
 function passRingImg(p){const f=passFirstAt(p);if(f==null)return "";return pjRingImg(Math.max(0,Math.floor((Date.now()-f)/864e5)))}
 /* v1591: passion picture: edges fade into the panel; your profile picture sits on it, bottom-left (photo, or your first initial) */
+function passPicId(){return typeof selP!=="undefined"?selP:null}
 function passPfp(){const ph=Object.assign({pic:""},((data.profile||{}).photo)||{}),nm=((data.profile||{}).name||"").trim();
   document.querySelectorAll("#view .ptp-pcol").forEach(c=>{const h=ph.pic?`<img src="${ph.pic}" alt="">`:`<b>${esc((nm[0]||"").toUpperCase()||"☺")}</b>`;let e=c.querySelector(":scope>.ptp-pfp");
     if(!e){e=document.createElement("span");e.className="ptp-pfp";e.setAttribute("aria-hidden","true");c.appendChild(e)}if(e.__h!==h){e.innerHTML=h;e.__h=h}
     /* v1592: the passion's name + level sit on top of the picture (dark fade behind), so the donut gets the whole height beside it */
     const body=c.closest(".tk2-body,.ptp-c1")&&c.closest(".panel"),nm2=body&&body.querySelector(".ptp-hcol .ptp-head>.ptp-name");if(nm2){nm2.classList.add("on-pic");c.appendChild(nm2)}
+    /* v1597: a passion picture that can't be shown (missing / broken file) falls back to the "Add picture" box, never an empty square */
+    {const pic=c.querySelector(":scope>.ptp-pic:not(.none)"),im=pic&&pic.querySelector("img");if(im&&!im.__pf){im.__pf=1;const bad=()=>{pic.classList.add("none");pic.innerHTML=`<button type="button" data-ppic="${esc(passPicId()||"")}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span>Add picture</span></button>`};
+      if(!im.getAttribute("src"))bad();else if(im.complete&&!im.naturalWidth)bad();else im.addEventListener("error",bad,{once:true})}}
     /* v1594: the profile picture sits small, just left of the passion name */
     {const nm3=c.querySelector(":scope>.ptp-name.on-pic");if(nm3&&e.parentNode!==nm3)nm3.prepend(e)}})}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{passPfp()}catch(_){}return x}}
