@@ -294,3 +294,11 @@ body>.hbci>.hbci-p{width:min(480px,100%);max-height:86vh;overflow:auto;backgroun
 .hbci-q{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}.hbci-q .t{flex:1;font-weight:600}.hbci-q.done .t{color:var(--muted,#8d9ab3);font-weight:500}
 .hbci-go{width:100%;margin-top:14px;padding:12px}
 @media (max-width:640px){.hb-tiles{grid-template-columns:1fr}.hb-row{grid-template-columns:40px minmax(0,1fr)}.hb-rt{grid-column:1/-1;justify-items:start;text-align:left;grid-auto-flow:column;align-items:center;justify-content:space-between}}
+/* v1571: Swap habits */
+.hb-row.swap .hb-ic{position:relative;background:rgba(155,120,255,.14)}
+.hb-ic>.hb-ic2{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:16px;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#18223a;box-shadow:0 0 0 2px var(--card,#121a2c)}
+.hb-arr{color:#b99cff;font-weight:800}
+.hb-tag.st{color:#b99cff;background:rgba(155,120,255,.16)}
+.hb-two{display:flex;align-items:center;gap:8px}.hb-two>small{color:var(--muted,#8d9ab3);font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.hb-d.hh{background:linear-gradient(135deg,#3ddc84 50%,#ffb648 50%)}
+.hbci-sw{border-top:1px solid rgba(255,255,255,.08)}.hbci-sw>.hbci-q{border-top:0;padding:8px 0}.hbci-sw>.hbci-q+.hbci-q{padding-top:0}
