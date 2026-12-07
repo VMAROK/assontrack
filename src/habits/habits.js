@@ -39,7 +39,9 @@ function hbStats(h){const start=h.created?ymd(new Date(h.created)):hbAgo(0);let 
   const rate=N?G/N:0,conf=1-Math.exp(-N/30);return {N,G,rate,score:Math.round(rate*conf*100),cur,best}}
 const hbOpen=()=>HB().filter(h=>hbSubs(h).length?hbSubs(h).some(q=>!hbAns(h,today(),"s-"+q.id).v):!hbAns(h,today()).v||(h.kind==="swap"&&!hbAns(h,today(),"2").v));
 /* v1587: the last-30-days squares run across the top of each habit card */
-function hbDots(h){let o="";for(let i=29;i>=0;i--){const ds=hbAgo(i),st=h.created&&ds<ymd(new Date(h.created))?"pre":(()=>{const q=hbPts(h,ds);return q==null?"hu":q===1?"hg":q>0?"hh":"hr"})();o+=`<i class="hb-d ${st}" title="${ds}"></i>`}return `<div class="hb-dots">${o}</div>`}
+function hbDots(h){/* v1588: fills left to right from the habit's first day (day 1 on the left); future days wait empty on the right. After 30 days it shows the latest 30 */
+  const t0=hbAgo(0),c0=h.created?ymd(new Date(h.created)):t0,age=Math.round((new Date(t0+"T00:00")-new Date(c0+"T00:00"))/864e5);const first=age<30?c0:hbAgo(29);let o="";
+  for(let i=0;i<30;i++){const d=new Date(first+"T00:00");d.setDate(d.getDate()+i);const ds=ymd(d),st=ds>t0?"fut":(()=>{const q=hbPts(h,ds);return q==null?"hu":q===1?"hg":q>0?"hh":"hr"})();o+=`<i class="hb-d ${st}${ds===t0?" now":""}" title="${ds}"></i>`}return `<div class="hb-dots">${o}</div>`}
 /* v1585: how many times today — just a note for you; it never changes the day (once or three times, the answer is the same) */
 const hbCntObj=(h,side,mk)=>{if(side&&side.slice(0,2)==="s-"){const q=hbSubs(h).find(x=>x.id===side.slice(2));if(!q)return null;if(mk&&!q.cnt)q.cnt={};return q.cnt||null}const k=side==="2"?"cnt2":"cnt";if(mk&&!h[k])h[k]={};return h[k]||null};
 const hbCntIn=(h,side)=>{const o=hbCntObj(h,side),v=o&&o[today()];return `<label class="hb-cnt" title="How many times today (just for you, doesn't change the day)"><input type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0" value="${v||""}" data-hbcnt="${h.id}:${side||""}" aria-label="How many times today"><small>times</small></label>`};

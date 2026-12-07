@@ -398,3 +398,7 @@ html.hb-dnd,html.hb-dnd body{touch-action:none}
 /* v1587: the 30-day squares sit across the top of the habit card, full width */
 .hb-row>.hb-dots{grid-column:1/-1;max-width:none;margin:0 0 -4px;gap:3px}
 .hb-row>.hb-dots>.hb-d{aspect-ratio:auto;height:9px;border-radius:2px}
+/* v1588: the 30-day strip sits on a band darker than the card, edge to edge across the top */
+.hb-row>.hb-dots{margin:-12px -14px -2px;padding:10px 14px;background:rgba(0,0,0,.28);border-radius:13px 13px 0 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.hb-d.fut{background:rgba(255,255,255,.05);outline:0}
+.hb-d.now{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
