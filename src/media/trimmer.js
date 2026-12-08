@@ -131,7 +131,7 @@ async function tkDuplicate(id){const p=(data.passions||[]).find(x=>(x.tasks||[])
   let withMedia=false;if((t.att||[]).length){const v=await aotChoose({title:"Duplicate \u201c"+t.title+"\u201d",text:"The copy starts fresh: no time logged and no deadline.",opts:[["with","Duplicate with media ("+t.att.length+")"],["without","Duplicate without media"]]});if(!v)return;withMedia=v==="with"}
   const c={id:uid(),title:t.title+" (copy)",created:Date.now(),runs:[]};["proj","planH","note","startOn"].forEach(k=>{if(t[k]!=null&&t[k]!=="")c[k]=t[k]});
   if(withMedia){c.att=[];for(const a of t.att){const n=Object.assign({},a,{id:uid(),at:Date.now(),src:a.src||a.id});delete n.path;
-    if(a.kind!=="yt"&&!a.flk){const bl=await MDB.get(a.id);if(!bl&&!(a.path&&typeof sbOn==="function"&&sbOn()))continue;if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(n.id,pth)}}).catch(()=>{})}}else n.path=a.path}
+    if(a.kind!=="yt"&&a.kind!=="aud"&&!a.flk){const bl=await MDB.get(a.id);if(!bl&&!(a.path&&typeof sbOn==="function"&&sbOn()))continue;if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(n.id,pth)}}).catch(()=>{})}}else n.path=a.path}
     c.att.push(n)}}
   const i=p.tasks.indexOf(t);p.tasks.splice(i+1,0,c);tkOpen.add(c.id);save();render();toast("Task duplicated"+(withMedia?" with media":""))}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tkdup]");if(!b)return;e.preventDefault();e.stopPropagation();tkDuplicate(b.dataset.tkdup)},true);
@@ -216,8 +216,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&attView){attView=nu
 /* compare: two media side by side (e.g. your dance next to the original) */
 let attCmp=null;
 const passOfTask=id=>(data.passions||[]).find(p=>(p.tasks||[]).some(t=>t.id===id));
-const attSame=a=>a.kind==="yt"?"yt:"+ytId(a.url):a.src?"id:"+a.src:(a.size&&a.name?"f:"+a.name+":"+a.size:"id:"+a.id);
-function cmpPool(tid){const t=findTaskAny(tid),p=passOfTask(tid);if(!t)return [];if(attCmp&&attCmp.cid&&attCmp.tid===tid&&attCmp.vs)return ["L","R"].map(k=>attCmp.vs[k]).filter(Boolean).map(a=>({a,t}));const out=(t.att||[]).map(a=>({a,t}));
+const attSame=a=>a.kind==="aud"?"aud:"+a.url:a.kind==="yt"?"yt:"+ytId(a.url):a.src?"id:"+a.src:(a.size&&a.name?"f:"+a.name+":"+a.size:"id:"+a.id);
+function cmpPool(tid){const t=findTaskAny(tid),p=passOfTask(tid);if(!t)return [];if(attCmp&&attCmp.cid&&attCmp.tid===tid&&attCmp.vs)return ["L","R"].map(k=>attCmp.vs[k]).filter(Boolean).map(a=>({a,t}));const out=(t.att||[]).filter(a=>a.kind!=="aud").map(a=>({a,t}));
   /* only this task's own media (was: every task in the passion) */
   /* the same video shows once, even if a duplicated task carries a copy of it */
   const seen=new Set();return out.filter(x=>{const k=attSame(x.a)+(x.a.t1!=null?"@"+(x.a.t0||0)+"-"+x.a.t1:"");if(seen.has(k))return false;seen.add(k);return true})}

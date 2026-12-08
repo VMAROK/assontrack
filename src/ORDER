@@ -28,6 +28,7 @@ media/trimmer.js
 media/export.js
 media/flickr.js
 media/ytlists.js
+media/music.js
 passions/projects.js
 audio/ambient.js
 audio/ui-sounds.js

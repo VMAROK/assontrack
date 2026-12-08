@@ -4552,7 +4552,7 @@ function cmpOpenSaved(tid,cid,ro){const t=findTaskAny(tid),c=t&&(t.cmps||[]).fin
   cmpGalSt=null;const g=document.getElementById("cmpGal");g&&g.remove();cmpRender();attHydrate();if(ro){const w=document.getElementById("attCmp");if(w){w.classList.add("ro");cmpStyle()}}}
 let cmpGalSt=null;
 /* v1503: a video's title as shown on the comparison sides and in the picker (its name without the file extension) */
-function attTitle(a){return String(a&&a.name||(a&&a.kind==="yt"?"YouTube video":"Video")).replace(/\.[a-z0-9]{2,4}$/i,"")}
+function attTitle(a){return String(a&&a.name||(a&&a.kind==="yt"?"YouTube video":a&&a.kind==="aud"?"Album":"Video")).replace(/\.[a-z0-9]{2,4}$/i,"")}
 function cmpGal(tid,ro){cmpGalSt={tid,ro:!!ro,pick:null,ren:null};cmpGalR()}
 const cgId=()=>"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function cgThumb(a){return a?`<span class="cg-th">${attThumb(a)}</span>`:`<span class="cg-th cg-gone">Deleted</span>`}
@@ -4991,7 +4991,8 @@ function attComboPlay(m,a,play){const P=(a.combo||[]).map(id=>attFind(id)).filte
   load(0,!!play,null,true);return px}
 function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return attStageEls.get(k);const y=a.kind==="yt"?ytId(a.url):null;
   const w=document.createElement("div");w.className="att-stage-in";
-  if(a.kind==="yt")w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video" loading="lazy"></iframe>`;
+  if(a.kind==="aud")w.innerHTML=musFrame(a,false);
+  else if(a.kind==="yt")w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video" loading="lazy"></iframe>`;
   else{const m=document.createElement(a.kind==="vid"?"video":"img");if(a.kind==="vid"){m.dataset.attid=a.id;m.controls=true;m.playsInline=true;m.setAttribute("playsinline","");m.setAttribute("webkit-playsinline","");m.preload="auto"}else m.alt=a.name||"Photo";w.appendChild(m);
     if(a.combo){m.controls=true;attPoster(a).then(pu=>{if(pu)m.poster=pu});{const px=attComboPlay(m,a,false);if(px.__cmb)px.__cmb.onend=()=>attvOnEnd(tid,a,px);px.addEventListener("play",()=>{px.__ae=0});tvBar(px,m.parentNode,true);if(window.__attpAuto===a.id){window.__attpAuto=null;setTimeout(()=>{const q=px.play();q&&q.catch(()=>{})},60)}}attStageEls.set(k,w);return w}
     attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?"Sign in to load this video from your account.":!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video isn't stored on this device and was never backed up to your account. Open it on the device you added it from.")+'</p>';attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
@@ -5031,7 +5032,7 @@ const VP_SNAP=10;/* px: how close the bottom edge has to come before it snaps (1
     st.querySelectorAll("video").forEach(v=>v.pause());attSel[tid]=nx.id;render()},{passive:true})})();
 */
 (()=>{let g=null;
-  const peekSrc=a=>a.kind==="yt"?Promise.resolve(`https://i.ytimg.com/vi/${ytId(a.url)}/hqdefault.jpg`):a.kind==="vid"?attPoster(a):attURL(a);
+  const peekSrc=a=>a.kind==="aud"?Promise.resolve(a.cover||null):a.kind==="yt"?Promise.resolve(`https://i.ytimg.com/vi/${ytId(a.url)}/hqdefault.jpg`):a.kind==="vid"?attPoster(a):attURL(a);
   const mkPeek=(st,a,side)=>{const d=document.createElement("div");d.className="att-peek";d.style.transform=`translate3d(${side*100}%,0,0)`;const im=document.createElement("img");im.alt="";d.appendChild(im);
     peekSrc(a).then(u=>{if(u)im.src=u});st.appendChild(d);return d};
   document.addEventListener("touchstart",e=>{const st=e.target.closest&&e.target.closest(".att-stage");if(!st||e.touches.length>1||g)return;
@@ -5055,7 +5056,7 @@ const VP_SNAP=10;/* px: how close the bottom edge has to come before it snaps (1
   document.addEventListener("touchend",end,{passive:true});document.addEventListener("touchcancel",end,{passive:true})})();
 
 function attWarm(){document.querySelectorAll(".att-stage[data-atttid]").forEach(st=>{const tk=findTaskAny(st.dataset.atttid),A=(tk&&tk.att)||[];if(A.length<2)return;const ci=Math.max(0,A.findIndex(a=>a.id===(attSel[tk.id]||A[0].id))),n=A.length;
-  [A[(ci+1)%n],A[(ci-1+n)%n]].forEach(a=>{if(a.kind==="vid")attPoster(a);else if(a.kind==="img")attURL(a);else{const im=new Image();im.src=`https://i.ytimg.com/vi/${ytId(a.url)}/hqdefault.jpg`}})})}
+  [A[(ci+1)%n],A[(ci-1+n)%n]].forEach(a=>{if(a.kind==="vid")attPoster(a);else if(a.kind==="img")attURL(a);else if(a.kind==="yt"){const im=new Image();im.src=`https://i.ytimg.com/vi/${ytId(a.url)}/hqdefault.jpg`}})})}
 function attStages(){setTimeout(attWarm,60);/* no auto-scroll: picking a video never moves the Media list */
   document.querySelectorAll("[data-attstage]").forEach(st=>{const [tid,aid]=st.dataset.attstage.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);if(!a)return;
   const el=attStageEl(tid,a);if(el.parentNode!==st){st.innerHTML="";st.appendChild(el)}})}
@@ -5079,7 +5080,7 @@ function attMadeTxt(a){if(!a||!a.made)return "";const d=new Date(a.made),y=d.get
 /* v1322: a combined video carries every date it was filmed on (a.dates) — shown as one row you swipe sideways, not stacked */
 function attDates(a){const D=(a&&Array.isArray(a.dates)?a.dates:[]).filter(Boolean);return D.length>1?D.slice().sort((x,y)=>x-y):null}
 function attMadeSm(a){const D=attDates(a);return D?`<small class="att-dates" aria-label="Filmed on ${D.length} days">${D.map(d=>`<i>${attMadeTxt({made:d})}</i>`).join("")}</small>`:(a.made?`<small>${attMadeTxt(a)}</small>`:"")}
-function attThumb(a){const y=a.kind==="yt"?ytId(a.url):null;
+function attThumb(a){const y=a.kind==="yt"?ytId(a.url):null;if(a.kind==="aud")return musThumb(a);
   return a.kind==="img"?`<img draggable="false" data-attsrc="${a.id}" alt="${esc(a.name||"Photo")}"><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></i>`:a.kind==="vid"?`<img data-attposter="${a.id}" alt="Video"><i class="att-play">${ATT_PLAY}</i><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i>`:`<img src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="YouTube video" loading="lazy"><i class="att-play att-yt">${ATT_PLAY}</i><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i>`}
 /* v1238: media playlist sections — items grouped under named sections (t.secs = [{id,name}], each item's a.sec) */
 /* v1322: videos inside a section go newest (top) to oldest (bottom) by the date they were filmed (upload date if the file has none) */
@@ -5095,10 +5096,10 @@ const attVis=t=>(t.att||[]).filter(a=>!a.inCombo);/* v1323: clips folded into a 
 /* the playlist (also used inside the full-screen viewer) */
 /* v1353: the full-screen viewer's playlist is the page's own playlist (same markup, same 2 view types) */
 /* v1355: switching videos in the viewer is seamless: the next video loads on top, the old picture stays until the new one has a frame, then it fades in */
-function attvInHtml(a){const y=a.kind==="yt"?ytId(a.url):null;return a.kind==="yt"?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe>`:a.kind==="vid"?`<video playsinline preload="auto" data-attfull data-attid="${a.id}"></video>`:`<img data-attfull alt="${esc(a.name||"Photo")}">`}
+function attvInHtml(a){const y=a.kind==="yt"?ytId(a.url):null;if(a.kind==="aud")return musFrame(a,true);return a.kind==="yt"?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe>`:a.kind==="vid"?`<video playsinline preload="auto" data-attfull data-attid="${a.id}"></video>`:`<img data-attfull alt="${esc(a.name||"Photo")}">`}
 function attvWire(host,a){
   const tid=(attView||"").split(":")[0],auto=window.__attvAuto;window.__attvAuto=0;
-  if(a.combo){const m=host.querySelector("[data-attfull]");if(m){const px=attComboPlay(m,a,true);if(px.__cmb)px.__cmb.onend=()=>attvOnEnd(tid,a,px);tvBar(px,m.parentNode)}}else if(a.kind!=="yt")attURL(a).then(u=>{const m=host.querySelector("[data-attfull]");if(!m)return;
+  if(a.combo){const m=host.querySelector("[data-attfull]");if(m){const px=attComboPlay(m,a,true);if(px.__cmb)px.__cmb.onend=()=>attvOnEnd(tid,a,px);tvBar(px,m.parentNode)}}else if(a.kind!=="yt"&&a.kind!=="aud")attURL(a).then(u=>{const m=host.querySelector("[data-attfull]");if(!m)return;
     if(!u){m.replaceWith(Object.assign(document.createElement("p"),{className:"attv-miss",textContent:"This file isn't on this device yet."}));return}
     if(a.kind!=="vid"){m.src=u;return}
     /* iPhone needs the video's type spelled out to play it from the phone's storage */
@@ -5170,7 +5171,7 @@ function attStripHtml(t,A,cur,i){return `<div class="att-strip${(t.secs||[]).len
 function attHtml(t){const A=attVis(t);
   const PLAY='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,.55)"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>';
   const tile=a=>{const inner=attThumb(a);
-    return `<div class="att-t"><button type="button" class="att-open" data-attview="${t.id}:${a.id}" aria-label="Open ${a.kind==="img"?"photo":a.kind==="vid"?"video":"YouTube video"}">${inner}</button><button type="button" class="att-x" data-attdel="${t.id}:${a.id}" aria-label="Remove">×</button></div>`};
+    return `<div class="att-t"><button type="button" class="att-open" data-attview="${t.id}:${a.id}" aria-label="Open ${a.kind==="img"?"photo":a.kind==="vid"?"video":a.kind==="aud"?"album":"YouTube video"}">${inner}</button><button type="button" class="att-x" data-attdel="${t.id}:${a.id}" aria-label="Remove">×</button></div>`};
   const lost=attLost&&attLost.length?`<div class="att-lost"><b>${attLost.length} video${attLost.length>1?"s":""}/photo${attLost.length>1?"s":""} found on this device that aren't in any task.</b><button type="button" class="btn" data-attrecover="${t.id}">Put them back in this task</button></div>`:"";
   return lost+`<div class="att"><div class="att-h">${CLIP}<span>Media</span>${A.length?`<small>${A.length}</small>`:""}</div>
     ${A.length?(()=>{const cur=A.find(a=>a.id===attSel[t.id])||A[0],i=A.indexOf(cur);
@@ -5395,7 +5396,7 @@ async function tkDuplicate(id){const p=(data.passions||[]).find(x=>(x.tasks||[])
   let withMedia=false;if((t.att||[]).length){const v=await aotChoose({title:"Duplicate \u201c"+t.title+"\u201d",text:"The copy starts fresh: no time logged and no deadline.",opts:[["with","Duplicate with media ("+t.att.length+")"],["without","Duplicate without media"]]});if(!v)return;withMedia=v==="with"}
   const c={id:uid(),title:t.title+" (copy)",created:Date.now(),runs:[]};["proj","planH","note","startOn"].forEach(k=>{if(t[k]!=null&&t[k]!=="")c[k]=t[k]});
   if(withMedia){c.att=[];for(const a of t.att){const n=Object.assign({},a,{id:uid(),at:Date.now(),src:a.src||a.id});delete n.path;
-    if(a.kind!=="yt"&&!a.flk){const bl=await MDB.get(a.id);if(!bl&&!(a.path&&typeof sbOn==="function"&&sbOn()))continue;if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(n.id,pth)}}).catch(()=>{})}}else n.path=a.path}
+    if(a.kind!=="yt"&&a.kind!=="aud"&&!a.flk){const bl=await MDB.get(a.id);if(!bl&&!(a.path&&typeof sbOn==="function"&&sbOn()))continue;if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(n.id,pth)}}).catch(()=>{})}}else n.path=a.path}
     c.att.push(n)}}
   const i=p.tasks.indexOf(t);p.tasks.splice(i+1,0,c);tkOpen.add(c.id);save();render();toast("Task duplicated"+(withMedia?" with media":""))}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tkdup]");if(!b)return;e.preventDefault();e.stopPropagation();tkDuplicate(b.dataset.tkdup)},true);
@@ -5480,8 +5481,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&attView){attView=nu
 /* compare: two media side by side (e.g. your dance next to the original) */
 let attCmp=null;
 const passOfTask=id=>(data.passions||[]).find(p=>(p.tasks||[]).some(t=>t.id===id));
-const attSame=a=>a.kind==="yt"?"yt:"+ytId(a.url):a.src?"id:"+a.src:(a.size&&a.name?"f:"+a.name+":"+a.size:"id:"+a.id);
-function cmpPool(tid){const t=findTaskAny(tid),p=passOfTask(tid);if(!t)return [];if(attCmp&&attCmp.cid&&attCmp.tid===tid&&attCmp.vs)return ["L","R"].map(k=>attCmp.vs[k]).filter(Boolean).map(a=>({a,t}));const out=(t.att||[]).map(a=>({a,t}));
+const attSame=a=>a.kind==="aud"?"aud:"+a.url:a.kind==="yt"?"yt:"+ytId(a.url):a.src?"id:"+a.src:(a.size&&a.name?"f:"+a.name+":"+a.size:"id:"+a.id);
+function cmpPool(tid){const t=findTaskAny(tid),p=passOfTask(tid);if(!t)return [];if(attCmp&&attCmp.cid&&attCmp.tid===tid&&attCmp.vs)return ["L","R"].map(k=>attCmp.vs[k]).filter(Boolean).map(a=>({a,t}));const out=(t.att||[]).filter(a=>a.kind!=="aud").map(a=>({a,t}));
   /* only this task's own media (was: every task in the passion) */
   /* the same video shows once, even if a duplicated task carries a copy of it */
   const seen=new Set();return out.filter(x=>{const k=attSame(x.a)+(x.a.t1!=null?"@"+(x.a.t0||0)+"-"+x.a.t1:"");if(seen.has(k))return false;seen.add(k);return true})}
@@ -5798,8 +5799,8 @@ async function run(tid,opts,ui){const t=findTaskAny(tid);if(!t)throw new Error("
   const nameSet=p=>{if(!names.has(p))names.set(p,new Set());return names.get(p)};
   const jobs=vis.map(a=>({a}));const mime=pickMime();let done=0;const N=jobs.length+(opts.orig?1:0);
   const upd=(txt,frac)=>ui.set(txt,(done+(frac||0))/Math.max(1,N));
-  for(const j of jobs){const a=j.a;if(ui.cancelled())throw new Error("cancel");const label=a.name||(a.kind==="img"?"Photo":a.kind==="yt"?"YouTube video":"Video"),dir=folderFor(a);
-    if(a.kind==="yt"){const s=S.find(x=>x.id===a.sec);links.push((s?s.name+" — ":"")+label+" — "+(a.url||""));done++;continue}
+  for(const j of jobs){const a=j.a;if(ui.cancelled())throw new Error("cancel");const label=a.name||(a.kind==="img"?"Photo":a.kind==="yt"?"YouTube video":a.kind==="aud"?"Album":"Video"),dir=folderFor(a);
+    if(a.kind==="yt"||a.kind==="aud"){const s=S.find(x=>x.id===a.sec);links.push((s?s.name+" — ":"")+label+" — "+(a.url||""));done++;continue}
     upd("Preparing “"+label+"”…",0);
     if(a.kind==="img"){const b=await blobOf(a);if(!b){notes.push(label+" (photo wasn't on this device)");done++;continue}const ext=extOf(b.type||a.type,a.name,"img");entries.push({path:root+"/"+dir+uniq(nameSet(dir),clean(stripExt(label),"Photo"),ext),blob:b});done++;continue}
     const base=clean(stripExt(label),"Video");
@@ -5854,7 +5855,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* ===== src/media/flickr.js ===== */
 /* v1607: a media section can pull in a Flickr album (section ⋮ → Import from Flickr). The section stays linked: new photos/videos in the album come in when you open it, and ones you delete here don't come back. */
 var FLK_IC=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>`;
-function flkMenu(t,x){if((typeof attRO==="function"&&attRO()))return "";const k=t.id+":"+x.id;return (typeof ytlMenu==="function"?ytlMenu(t,x):"")+(x.flk?`<button type="button" role="menuitem" data-secflk="${k}" data-flkdo="sync">${FLK_IC}<span>Sync from Flickr</span></button><button type="button" role="menuitem" data-secflk="${k}" data-flkdo="pick">${FLK_IC}<span>Change Flickr album</span></button><button type="button" role="menuitem" data-secflk="${k}" data-flkdo="off">${FLK_IC}<span>Unlink Flickr</span></button>`:`<button type="button" role="menuitem" data-secflk="${k}" data-flkdo="pick">${FLK_IC}<span>Import from Flickr</span></button>`)}
+function flkMenu(t,x){if((typeof attRO==="function"&&attRO()))return "";const k=t.id+":"+x.id;return (typeof ytlMenu==="function"?ytlMenu(t,x):"")+(typeof musMenu==="function"?musMenu(t,x):"")+(x.flk?`<button type="button" role="menuitem" data-secflk="${k}" data-flkdo="sync">${FLK_IC}<span>Sync from Flickr</span></button><button type="button" role="menuitem" data-secflk="${k}" data-flkdo="pick">${FLK_IC}<span>Change Flickr album</span></button><button type="button" role="menuitem" data-secflk="${k}" data-flkdo="off">${FLK_IC}<span>Unlink Flickr</span></button>`:`<button type="button" role="menuitem" data-secflk="${k}" data-flkdo="pick">${FLK_IC}<span>Import from Flickr</span></button>`)}
 function flkJsonp(u){return new Promise((ok,no)=>{const cb="__flk"+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement("script");const T=setTimeout(()=>{fin();no(new Error("Flickr didn't answer"))},15000);
   const fin=()=>{clearTimeout(T);delete window[cb];s.remove()};window[cb]=j=>{fin();ok(j)};s.onerror=()=>{fin();no(new Error("Couldn't reach Flickr"))};s.src=u.replace("nojsoncallback=1","jsoncallback="+cb);document.head.appendChild(s)})}
 async function flkCall(method,q){const P=data.prefs||{},u="https://api.flickr.com/services/rest/?"+new URLSearchParams(Object.assign({method,api_key:P.flkKey||"",format:"json",nojsoncallback:1},q));
@@ -5924,7 +5925,7 @@ async function flkImport(t){let uid=await flkAccount(false);if(!uid)return;let L
     const x={id:uid8(),name:nm,flk:{set:id,user:uid,title:nm},flkSeen:[]};t.secs.push(x);made.push(x)}
   save();render();toast("Importing "+made.length+" album"+(made.length>1?"s":"")+" from Flickr…");for(const x of made)await flkSync(t,x,true);toast("Imported "+made.length+" album"+(made.length>1?"s":"")+" from Flickr")}
 function uid8(){return Math.random().toString(36).slice(2,10)}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-flkimp]");if(!b)return;e.preventDefault();e.stopPropagation();const t=findTaskAny(b.dataset.flkimp);if(!t)return;aotChoose({title:"Import into Media",text:"Each album or playlist becomes its own section and stays linked.",opts:[["flk","Flickr albums"],["yt","YouTube playlists"]]}).then(v=>{if(v==="flk")flkImport(t);else if(v==="yt")ytlImport(t)})},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-flkimp]");if(!b)return;e.preventDefault();e.stopPropagation();const t=findTaskAny(b.dataset.flkimp);if(!t)return;aotChoose({title:"Import into Media",text:"Each album or playlist becomes its own section and stays linked.",opts:[["flk","Flickr albums"],["yt","YouTube playlists"],["mus","Spotify or SoundCloud links"]]}).then(v=>{if(v==="flk")flkImport(t);else if(v==="yt")ytlImport(t);else if(v==="mus")musImport(t,null)})},true);
 
 /* ===== src/media/ytlists.js ===== */
 /* v1608: YouTube playlists → media sections, like Flickr albums. Pick some or all of a channel's playlists (plus its uploads); each becomes a linked section of YouTube videos. Section ⋮ can import / sync / change / unlink. */
@@ -5981,6 +5982,37 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(d==="sync")ytlSync(t,x,false);else if(d==="off"){delete x.ytl;delete x.ytSeen;save();render();toast("Unlinked from YouTube · the videos stay")}else ytlPick(t,x)},true);
 const ytlDone=new Set();
 setInterval(()=>{if(!navigator.onLine||!(data.prefs||{}).ytKey)return;document.querySelectorAll(".att-strip [data-secadd]").forEach(el=>{const t=findTaskAny(el.dataset.secadd);if(!t)return;(t.secs||[]).forEach(x=>{if(x&&x.ytl&&!ytlDone.has(x.id)){ytlDone.add(x.id);ytlSync(t,x,true)}})})},4000);
+
+/* ===== src/media/music.js ===== */
+/* v1609: music albums/playlists from Spotify or SoundCloud. Paste a link (no account needed): the album becomes an item with its cover, and plays in Spotify's/SoundCloud's own player (tracklist inside). Pasted from Media's Import button each album becomes its own section; from a section's ⋮ it goes into that section. */
+var MUS_IC=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>`;
+function musEmbed(a){if(a.embed)return a.embed;const u=a.url||"";if(a.src==="spotify"){const m=u.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(album|playlist|track|artist|episode|show)\/([A-Za-z0-9]+)/);return m?"https://open.spotify.com/embed/"+m[1]+"/"+m[2]:""}
+  return "https://w.soundcloud.com/player/?url="+encodeURIComponent(u)+"&visual=true&show_comments=false&hide_related=true"}
+function musFrame(a,auto){let s=musEmbed(a);if(auto&&a.src==="soundcloud")s+=(s.includes("?")?"&":"?")+"auto_play=true";
+  return `<div class="mus-frame mus-${a.src}"><iframe src="${esc(s)}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="${esc(a.name||"Album")}" loading="lazy"></iframe></div>`}
+function musThumb(a){return `${a.cover?`<img src="${esc(a.cover)}" alt="${esc(a.name||"Album")}" loading="lazy">`:`<span class="mus-nocov">${MUS_IC}</span>`}<i class="att-vk mus-vk" aria-hidden="true">${MUS_IC.replace(/15/g,"12")}</i>`}
+function musMenu(t,x){return `<button type="button" role="menuitem" data-secmus="${t.id}:${x.id}">${MUS_IC}<span>Add Spotify / SoundCloud link</span></button>`}
+const musSrc=u=>/spotify\.(com|link)|spoti\.fi/i.test(u)?"spotify":/soundcloud\.com|snd\.sc/i.test(u)?"soundcloud":null;
+async function musLookup(u){const src=musSrc(u);if(!src)return null;const it={src,url:u};
+  try{const o=src==="spotify"?"https://open.spotify.com/oembed?url="+encodeURIComponent(u):"https://soundcloud.com/oembed?format=json&url="+encodeURIComponent(u);const r=await fetch(o);if(r.ok){const j=await r.json();
+    if(j.title)it.name=String(j.title).replace(/\s+by\s+.*$/i,m=>src==="soundcloud"?"":m).slice(0,80)||j.title;if(j.thumbnail_url)it.cover=j.thumbnail_url;const m=String(j.html||j.iframe_url||"").match(/src="([^"]+)"/);if(m)it.embed=m[1].replace(/&amp;/g,"&");else if(j.iframe_url)it.embed=j.iframe_url}}catch(_){}
+  if(!it.embed&&!musEmbed(it))return null;if(!it.name)it.name=src==="spotify"?"Spotify album":"SoundCloud";return it}
+function musForm(x){return new Promise(done=>{const w=document.createElement("div");w.className="attv aconf flk";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");
+  w.innerHTML=`<div class="aconf-box"><b>${x?"Add to “"+esc(x.name)+"”":"Add music"}</b><p>Paste Spotify or SoundCloud album / playlist links, one per line.${x?"":" Each album becomes its own section."}</p><p class="flk-err" hidden></p>
+  <label class="flk-f"><span>Links</span><textarea data-musin rows="4" placeholder="https://open.spotify.com/album/…\nhttps://soundcloud.com/artist/sets/…" autocapitalize="off" spellcheck="false"></textarea></label>
+  <div class="aconf-b aconf-col"><button type="button" class="aconf-ok" data-v="go">Add</button><button type="button" class="aconf-no" data-v="">Cancel</button></div></div>`;
+  document.body.appendChild(w);const ta=w.querySelector("textarea"),er=w.querySelector(".flk-err");setTimeout(()=>ta.focus(),50);
+  w.addEventListener("click",async e=>{e.stopPropagation();const b=e.target.closest("[data-v]");if(!b){if(e.target===w){w.remove();done(null)}return}if(!b.dataset.v){w.remove();done(null);return}
+    const L=(ta.value.match(/https?:\/\/\S+/g)||[]).map(s=>s.replace(/[)\],.]+$/,""));if(!L.length){er.hidden=false;er.textContent="Paste at least one link.";return}
+    const bad=L.filter(u=>!musSrc(u));if(bad.length===L.length){er.hidden=false;er.textContent="Those aren't Spotify or SoundCloud links.";return}
+    b.disabled=true;b.textContent="Adding…";const out=[];for(const u of L){const it=await musLookup(u);if(it)out.push(it)}
+    if(!out.length){b.disabled=false;b.textContent="Add";er.hidden=false;er.textContent="Couldn't open those links.";return}w.remove();done(out)})})}
+async function musImport(t,x){const L=await musForm(x);if(!L)return;t.secs=t.secs||[];const att=t.att=t.att||[];let n=0;
+  for(const it of L){let sec=x;if(!sec){sec={id:uid8(),name:it.name.slice(0,40)};t.secs.push(sec)}
+    if(att.some(a=>a.kind==="aud"&&a.url===it.url&&a.sec===sec.id))continue;att.push(Object.assign({id:uid(),kind:"aud",sec:sec.id,at:Date.now(),made:Date.now()},it));n++}
+  save();render();toast(n?"Added "+n+" album"+(n>1?"s":""):"Already here")}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-secmus]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
+  const [tid,sid]=b.dataset.secmus.split(":"),t=findTaskAny(tid),x=t&&(t.secs||[]).find(q=>q.id===sid);if(x)musImport(t,x)},true);
 
 /* ===== src/passions/projects.js ===== */
 /* ---------- projects inside a passion ---------- */
@@ -6051,7 +6083,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-catcolin]");if(!i)return;const c=cats().find(x=>x.id===i.dataset.catcolin);if(!c)return;c.color=i.value;save();render()});
 /* finished tasks can be opened to look back at them: read-only media, notes, and the comparison shown in the theater */
 const tkDoneSet=new Set(),tkdSaved=new Set(),tkdOrig=new Set();   /* tkdOrig: tasks switched to the original, unmodified videos */   /* finished tasks show the whole video unless you pick "Saved view" */
-function tkDoneView(t){const A=(t.att||[]).filter(a=>a.kind!=="yt"||ytId(a.url)),V=A.filter(a=>a.kind!=="yt");
+function tkDoneView(t){const A=(t.att||[]).filter(a=>a.kind!=="aud"&&(a.kind!=="yt"||ytId(a.url))),V=A.filter(a=>a.kind!=="yt");
   /* whole video shown, never cropped (was: the saved move/zoom applied, which cut the picture off); mirror is kept */
   /* two looks: "Saved view" = exactly how you left it in compare (move, zoom, mirror); "Whole video" = the full picture, nothing cut off */
   let first=true;const pane=a=>{if(!a)return "";const v=a.view||{},sv=`translate(${(v.x||0)*100}%,${(v.y||0)*100}%) scale(${v.s||1}) scaleX(${v.m?-1:1})`,wh="none",tf=tkdOrig.has(t.id)?wh:sv;
@@ -7493,7 +7525,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1608",APPT="Import YouTube playlists as sections";   /* APPT: when this update was made */
+const APPV="1609",APPT="Spotify and SoundCloud albums in Media";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

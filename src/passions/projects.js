@@ -66,7 +66,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("[data-catcolin]");if(!i)return;const c=cats().find(x=>x.id===i.dataset.catcolin);if(!c)return;c.color=i.value;save();render()});
 /* finished tasks can be opened to look back at them: read-only media, notes, and the comparison shown in the theater */
 const tkDoneSet=new Set(),tkdSaved=new Set(),tkdOrig=new Set();   /* tkdOrig: tasks switched to the original, unmodified videos */   /* finished tasks show the whole video unless you pick "Saved view" */
-function tkDoneView(t){const A=(t.att||[]).filter(a=>a.kind!=="yt"||ytId(a.url)),V=A.filter(a=>a.kind!=="yt");
+function tkDoneView(t){const A=(t.att||[]).filter(a=>a.kind!=="aud"&&(a.kind!=="yt"||ytId(a.url))),V=A.filter(a=>a.kind!=="yt");
   /* whole video shown, never cropped (was: the saved move/zoom applied, which cut the picture off); mirror is kept */
   /* two looks: "Saved view" = exactly how you left it in compare (move, zoom, mirror); "Whole video" = the full picture, nothing cut off */
   let first=true;const pane=a=>{if(!a)return "";const v=a.view||{},sv=`translate(${(v.x||0)*100}%,${(v.y||0)*100}%) scale(${v.s||1}) scaleX(${v.m?-1:1})`,wh="none",tf=tkdOrig.has(t.id)?wh:sv;

@@ -67,8 +67,8 @@ async function run(tid,opts,ui){const t=findTaskAny(tid);if(!t)throw new Error("
   const nameSet=p=>{if(!names.has(p))names.set(p,new Set());return names.get(p)};
   const jobs=vis.map(a=>({a}));const mime=pickMime();let done=0;const N=jobs.length+(opts.orig?1:0);
   const upd=(txt,frac)=>ui.set(txt,(done+(frac||0))/Math.max(1,N));
-  for(const j of jobs){const a=j.a;if(ui.cancelled())throw new Error("cancel");const label=a.name||(a.kind==="img"?"Photo":a.kind==="yt"?"YouTube video":"Video"),dir=folderFor(a);
-    if(a.kind==="yt"){const s=S.find(x=>x.id===a.sec);links.push((s?s.name+" — ":"")+label+" — "+(a.url||""));done++;continue}
+  for(const j of jobs){const a=j.a;if(ui.cancelled())throw new Error("cancel");const label=a.name||(a.kind==="img"?"Photo":a.kind==="yt"?"YouTube video":a.kind==="aud"?"Album":"Video"),dir=folderFor(a);
+    if(a.kind==="yt"||a.kind==="aud"){const s=S.find(x=>x.id===a.sec);links.push((s?s.name+" — ":"")+label+" — "+(a.url||""));done++;continue}
     upd("Preparing “"+label+"”…",0);
     if(a.kind==="img"){const b=await blobOf(a);if(!b){notes.push(label+" (photo wasn't on this device)");done++;continue}const ext=extOf(b.type||a.type,a.name,"img");entries.push({path:root+"/"+dir+uniq(nameSet(dir),clean(stripExt(label),"Photo"),ext),blob:b});done++;continue}
     const base=clean(stripExt(label),"Video");

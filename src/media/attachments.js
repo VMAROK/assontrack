@@ -133,7 +133,7 @@ function cmpOpenSaved(tid,cid,ro){const t=findTaskAny(tid),c=t&&(t.cmps||[]).fin
   cmpGalSt=null;const g=document.getElementById("cmpGal");g&&g.remove();cmpRender();attHydrate();if(ro){const w=document.getElementById("attCmp");if(w){w.classList.add("ro");cmpStyle()}}}
 let cmpGalSt=null;
 /* v1503: a video's title as shown on the comparison sides and in the picker (its name without the file extension) */
-function attTitle(a){return String(a&&a.name||(a&&a.kind==="yt"?"YouTube video":"Video")).replace(/\.[a-z0-9]{2,4}$/i,"")}
+function attTitle(a){return String(a&&a.name||(a&&a.kind==="yt"?"YouTube video":a&&a.kind==="aud"?"Album":"Video")).replace(/\.[a-z0-9]{2,4}$/i,"")}
 function cmpGal(tid,ro){cmpGalSt={tid,ro:!!ro,pick:null,ren:null};cmpGalR()}
 const cgId=()=>"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function cgThumb(a){return a?`<span class="cg-th">${attThumb(a)}</span>`:`<span class="cg-th cg-gone">Deleted</span>`}
@@ -572,7 +572,8 @@ function attComboPlay(m,a,play){const P=(a.combo||[]).map(id=>attFind(id)).filte
   load(0,!!play,null,true);return px}
 function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return attStageEls.get(k);const y=a.kind==="yt"?ytId(a.url):null;
   const w=document.createElement("div");w.className="att-stage-in";
-  if(a.kind==="yt")w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video" loading="lazy"></iframe>`;
+  if(a.kind==="aud")w.innerHTML=musFrame(a,false);
+  else if(a.kind==="yt")w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video" loading="lazy"></iframe>`;
   else{const m=document.createElement(a.kind==="vid"?"video":"img");if(a.kind==="vid"){m.dataset.attid=a.id;m.controls=true;m.playsInline=true;m.setAttribute("playsinline","");m.setAttribute("webkit-playsinline","");m.preload="auto"}else m.alt=a.name||"Photo";w.appendChild(m);
     if(a.combo){m.controls=true;attPoster(a).then(pu=>{if(pu)m.poster=pu});{const px=attComboPlay(m,a,false);if(px.__cmb)px.__cmb.onend=()=>attvOnEnd(tid,a,px);px.addEventListener("play",()=>{px.__ae=0});tvBar(px,m.parentNode,true);if(window.__attpAuto===a.id){window.__attpAuto=null;setTimeout(()=>{const q=px.play();q&&q.catch(()=>{})},60)}}attStageEls.set(k,w);return w}
     attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?"Sign in to load this video from your account.":!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video isn't stored on this device and was never backed up to your account. Open it on the device you added it from.")+'</p>';attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
@@ -612,7 +613,7 @@ const VP_SNAP=10;/* px: how close the bottom edge has to come before it snaps (1
     st.querySelectorAll("video").forEach(v=>v.pause());attSel[tid]=nx.id;render()},{passive:true})})();
 */
 (()=>{let g=null;
-  const peekSrc=a=>a.kind==="yt"?Promise.resolve(`https://i.ytimg.com/vi/${ytId(a.url)}/hqdefault.jpg`):a.kind==="vid"?attPoster(a):attURL(a);
+  const peekSrc=a=>a.kind==="aud"?Promise.resolve(a.cover||null):a.kind==="yt"?Promise.resolve(`https://i.ytimg.com/vi/${ytId(a.url)}/hqdefault.jpg`):a.kind==="vid"?attPoster(a):attURL(a);
   const mkPeek=(st,a,side)=>{const d=document.createElement("div");d.className="att-peek";d.style.transform=`translate3d(${side*100}%,0,0)`;const im=document.createElement("img");im.alt="";d.appendChild(im);
     peekSrc(a).then(u=>{if(u)im.src=u});st.appendChild(d);return d};
   document.addEventListener("touchstart",e=>{const st=e.target.closest&&e.target.closest(".att-stage");if(!st||e.touches.length>1||g)return;
@@ -636,7 +637,7 @@ const VP_SNAP=10;/* px: how close the bottom edge has to come before it snaps (1
   document.addEventListener("touchend",end,{passive:true});document.addEventListener("touchcancel",end,{passive:true})})();
 
 function attWarm(){document.querySelectorAll(".att-stage[data-atttid]").forEach(st=>{const tk=findTaskAny(st.dataset.atttid),A=(tk&&tk.att)||[];if(A.length<2)return;const ci=Math.max(0,A.findIndex(a=>a.id===(attSel[tk.id]||A[0].id))),n=A.length;
-  [A[(ci+1)%n],A[(ci-1+n)%n]].forEach(a=>{if(a.kind==="vid")attPoster(a);else if(a.kind==="img")attURL(a);else{const im=new Image();im.src=`https://i.ytimg.com/vi/${ytId(a.url)}/hqdefault.jpg`}})})}
+  [A[(ci+1)%n],A[(ci-1+n)%n]].forEach(a=>{if(a.kind==="vid")attPoster(a);else if(a.kind==="img")attURL(a);else if(a.kind==="yt"){const im=new Image();im.src=`https://i.ytimg.com/vi/${ytId(a.url)}/hqdefault.jpg`}})})}
 function attStages(){setTimeout(attWarm,60);/* no auto-scroll: picking a video never moves the Media list */
   document.querySelectorAll("[data-attstage]").forEach(st=>{const [tid,aid]=st.dataset.attstage.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);if(!a)return;
   const el=attStageEl(tid,a);if(el.parentNode!==st){st.innerHTML="";st.appendChild(el)}})}
@@ -660,7 +661,7 @@ function attMadeTxt(a){if(!a||!a.made)return "";const d=new Date(a.made),y=d.get
 /* v1322: a combined video carries every date it was filmed on (a.dates) — shown as one row you swipe sideways, not stacked */
 function attDates(a){const D=(a&&Array.isArray(a.dates)?a.dates:[]).filter(Boolean);return D.length>1?D.slice().sort((x,y)=>x-y):null}
 function attMadeSm(a){const D=attDates(a);return D?`<small class="att-dates" aria-label="Filmed on ${D.length} days">${D.map(d=>`<i>${attMadeTxt({made:d})}</i>`).join("")}</small>`:(a.made?`<small>${attMadeTxt(a)}</small>`:"")}
-function attThumb(a){const y=a.kind==="yt"?ytId(a.url):null;
+function attThumb(a){const y=a.kind==="yt"?ytId(a.url):null;if(a.kind==="aud")return musThumb(a);
   return a.kind==="img"?`<img draggable="false" data-attsrc="${a.id}" alt="${esc(a.name||"Photo")}"><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></i>`:a.kind==="vid"?`<img data-attposter="${a.id}" alt="Video"><i class="att-play">${ATT_PLAY}</i><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i>`:`<img src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="YouTube video" loading="lazy"><i class="att-play att-yt">${ATT_PLAY}</i><i class="att-vk" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i>`}
 /* v1238: media playlist sections — items grouped under named sections (t.secs = [{id,name}], each item's a.sec) */
 /* v1322: videos inside a section go newest (top) to oldest (bottom) by the date they were filmed (upload date if the file has none) */
@@ -676,10 +677,10 @@ const attVis=t=>(t.att||[]).filter(a=>!a.inCombo);/* v1323: clips folded into a 
 /* the playlist (also used inside the full-screen viewer) */
 /* v1353: the full-screen viewer's playlist is the page's own playlist (same markup, same 2 view types) */
 /* v1355: switching videos in the viewer is seamless: the next video loads on top, the old picture stays until the new one has a frame, then it fades in */
-function attvInHtml(a){const y=a.kind==="yt"?ytId(a.url):null;return a.kind==="yt"?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe>`:a.kind==="vid"?`<video playsinline preload="auto" data-attfull data-attid="${a.id}"></video>`:`<img data-attfull alt="${esc(a.name||"Photo")}">`}
+function attvInHtml(a){const y=a.kind==="yt"?ytId(a.url):null;if(a.kind==="aud")return musFrame(a,true);return a.kind==="yt"?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe>`:a.kind==="vid"?`<video playsinline preload="auto" data-attfull data-attid="${a.id}"></video>`:`<img data-attfull alt="${esc(a.name||"Photo")}">`}
 function attvWire(host,a){
   const tid=(attView||"").split(":")[0],auto=window.__attvAuto;window.__attvAuto=0;
-  if(a.combo){const m=host.querySelector("[data-attfull]");if(m){const px=attComboPlay(m,a,true);if(px.__cmb)px.__cmb.onend=()=>attvOnEnd(tid,a,px);tvBar(px,m.parentNode)}}else if(a.kind!=="yt")attURL(a).then(u=>{const m=host.querySelector("[data-attfull]");if(!m)return;
+  if(a.combo){const m=host.querySelector("[data-attfull]");if(m){const px=attComboPlay(m,a,true);if(px.__cmb)px.__cmb.onend=()=>attvOnEnd(tid,a,px);tvBar(px,m.parentNode)}}else if(a.kind!=="yt"&&a.kind!=="aud")attURL(a).then(u=>{const m=host.querySelector("[data-attfull]");if(!m)return;
     if(!u){m.replaceWith(Object.assign(document.createElement("p"),{className:"attv-miss",textContent:"This file isn't on this device yet."}));return}
     if(a.kind!=="vid"){m.src=u;return}
     /* iPhone needs the video's type spelled out to play it from the phone's storage */
@@ -751,7 +752,7 @@ function attStripHtml(t,A,cur,i){return `<div class="att-strip${(t.secs||[]).len
 function attHtml(t){const A=attVis(t);
   const PLAY='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,.55)"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>';
   const tile=a=>{const inner=attThumb(a);
-    return `<div class="att-t"><button type="button" class="att-open" data-attview="${t.id}:${a.id}" aria-label="Open ${a.kind==="img"?"photo":a.kind==="vid"?"video":"YouTube video"}">${inner}</button><button type="button" class="att-x" data-attdel="${t.id}:${a.id}" aria-label="Remove">×</button></div>`};
+    return `<div class="att-t"><button type="button" class="att-open" data-attview="${t.id}:${a.id}" aria-label="Open ${a.kind==="img"?"photo":a.kind==="vid"?"video":a.kind==="aud"?"album":"YouTube video"}">${inner}</button><button type="button" class="att-x" data-attdel="${t.id}:${a.id}" aria-label="Remove">×</button></div>`};
   const lost=attLost&&attLost.length?`<div class="att-lost"><b>${attLost.length} video${attLost.length>1?"s":""}/photo${attLost.length>1?"s":""} found on this device that aren't in any task.</b><button type="button" class="btn" data-attrecover="${t.id}">Put them back in this task</button></div>`:"";
   return lost+`<div class="att"><div class="att-h">${CLIP}<span>Media</span>${A.length?`<small>${A.length}</small>`:""}</div>
     ${A.length?(()=>{const cur=A.find(a=>a.id===attSel[t.id])||A[0],i=A.indexOf(cur);

@@ -32,7 +32,7 @@ window.pjDuplicate=async id=>{const x=prjById(id);if(!x)return;const P=data.proj
   for(const pp of (data.passions||[]))for(const t of [...(pp.tasks||[])]){if(!map[t.proj])continue;const c=JSON.parse(JSON.stringify(t));c.id=uid();c.proj=map[t.proj];c.created=Date.now();c.runs=[];delete c.doneAt;delete c.deadline;delete c.remAt;
     if(Array.isArray(c.notes))c.notes=c.notes.map(n=>Object.assign({},n,{id:uid()}));
     if(Array.isArray(t.att)&&t.att.length){c.att=[];for(const a of t.att){const n=Object.assign({},a,{id:uid(),src:a.src||a.id});delete n.path;
-      if(a.kind!=="yt"){try{const bl=await MDB.get(a.id);if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(n.id,pth)}}).catch(()=>{})}}else if(a.path)n.path=a.path;else continue}catch(_){if(a.path)n.path=a.path;else continue}}
+      if(a.kind!=="yt"&&a.kind!=="aud"){try{const bl=await MDB.get(a.id);if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(n.id,pth)}}).catch(()=>{})}}else if(a.path)n.path=a.path;else continue}catch(_){if(a.path)n.path=a.path;else continue}}
       c.att.push(n)}}
     pp.tasks.push(c)}
   try{save()}catch(_){}render();toast("Folder duplicated")};
