@@ -160,7 +160,7 @@ function projView2(d,p){
 
 /* clicks for the new views (the old handlers still run timer, done, undo, delete, duplicate, rename, project forms) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tk2],[data-tk2close],[data-tkorg],[data-tkgrp],[data-tkwk],[data-pjsel],[data-pjfold],[data-pjrt],[data-pjtl]");if(!b)return;e.preventDefault();e.stopPropagation();const ds=b.dataset;
-  if(ds.tk2){const t=findTaskAny(ds.tk2);if(!t)return;if(tkMedia(t)||!document.documentElement.classList.contains("phone")){tkSel=tkSel===t.id&&!b.classList.contains("tk2-btn")?false:t.id;render();requestAnimationFrame(()=>{const w=document.querySelector(`[data-tkthr="${t.id}"]`);void w})}else{tkOpen.has(t.id)?tkOpen.delete(t.id):tkOpen.add(t.id);render()}return}
+  if(ds.tk2){const t=findTaskAny(ds.tk2);if(!t)return;if(typeof pjView!=="undefined")pjView=null;/* v1602: opening a task closes a project overview */if(tkMedia(t)||!document.documentElement.classList.contains("phone")){tkSel=tkSel===t.id&&!b.classList.contains("tk2-btn")?false:t.id;render();requestAnimationFrame(()=>{const w=document.querySelector(`[data-tkthr="${t.id}"]`);void w})}else{tkOpen.has(t.id)?tkOpen.delete(t.id):tkOpen.add(t.id);render()}return}
   if(ds.tk2close!==undefined){document.querySelectorAll(".tk2-thr video").forEach(v=>v.pause());tkSel=false;render();return}
   if(ds.tkorg){tkOrg=ds.tkorg;render();return}
   if(ds.tkgrp){tkGrpOpen.has(ds.tkgrp)?tkGrpOpen.delete(ds.tkgrp):tkGrpOpen.add(ds.tkgrp);render();return}

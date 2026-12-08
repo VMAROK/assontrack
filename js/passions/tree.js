@@ -39,7 +39,8 @@ function workView(d,p){
   if(tkSel&&!T.some(t=>t.id===tkSel&&(tkMedia(t)||!document.documentElement.classList.contains("phone"))))tkSel=null;
   let right="";
   const curT=tkSel?T.find(t=>t.id===tkSel):null;
-  if(curT)right=tk2Theater(p,curT);
+  if(typeof pjView!=="undefined"&&pjView&&prjById(pjView)&&!curT)right=pjOverview(p,prjById(pjView));/* v1602: a picked project shows its overview */
+  else if(curT)right=tk2Theater(p,curT);
 
   else if(document.documentElement.classList.contains("phone")){right=""}   /* phone: nothing opens on its own above the list */
   else{const auto=T.filter(t=>!t.doneAt&&tkMedia(t)).sort(srt)[0];if(auto&&tkSel!==false)right=tk2Theater(p,auto)}
@@ -53,7 +54,7 @@ function workView(d,p){
 let __pjLastTap={id:null,t:0};
 window.addEventListener("click",e=>{if(window.__pjSwipeOpen){return}const b=e.target.closest&&e.target.closest(".tkw [data-pjsel]");if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.pjsel,x=prjById(id);if(!x)return;
   const now=Date.now(),dbl=__pjLastTap.id===id&&now-__pjLastTap.t<400;__pjLastTap={id,t:now};
-  if(!dbl){clearTimeout(window.__pjFoldT);window.__pjFoldT=setTimeout(()=>{if(__pjLastTap.id===id&&Date.now()-__pjLastTap.t>=380&&(kidsOf(x).length||(D().passions||[]).some(q=>(q.tasks||[]).some(t=>t.proj===id)))){pjToggle(id)}},400);return}   /* single tap = open/close the folder; double tap = rename */
+  if(!dbl){clearTimeout(window.__pjFoldT);window.__pjFoldT=setTimeout(()=>{if(__pjLastTap.id===id&&Date.now()-__pjLastTap.t>=380){if(typeof pjView!=="undefined"){pjView=id;tkSel=null;render()}else if(kidsOf(x).length||(D().passions||[]).some(q=>(q.tasks||[]).some(t=>t.proj===id)))pjToggle(id)}},400);return}   /* v1602: single tap = show the project's overview on the right (the left bar opens / closes it)   /* single tap = open/close the folder; double tap = rename */
   clearTimeout(window.__pjFoldT);__pjLastTap={id:null,t:0};
   /* tap the folder = rename it right there; Enter/tap away saves, Esc cancels, empty name = delete */
   const inp=document.createElement("input");inp.className="pjr-in";inp.value=x.title;inp.setAttribute("aria-label","Folder name");b.replaceWith(inp);inp.focus({preventScroll:true});inp.select();let done=false;

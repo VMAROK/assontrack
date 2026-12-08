@@ -113,3 +113,25 @@ function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s
 function ptpFixH(){const v=document.getElementById("view");if(!v)return;const h=Math.max(420,Math.round(v.clientHeight))+"px";const P=document.querySelector("#view .panel.ptp");if(P&&P.style.getPropertyValue("--ptpRow")!==h)P.style.setProperty("--ptpRow",h)}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{ptpFixH()}catch(_){}return x}}
 addEventListener("resize",()=>{try{ptpFixH()}catch(_){}});
+/* v1602: tapping a project in the projects panel opens its OVERVIEW in the second column (instead of nothing / only folding):
+   where it sits, its donut with the duration ring, tasks done, time put in, how long it's been going (or days left),
+   its sub-projects with progress bars, and every task inside (tap one to open it). The bar on the left still opens / closes the folder. */
+let pjView=null;
+function pjOverview(p,x){const T=p.tasks||[],st=prjStats(p,x),av=typeof pjAvg==="function"?pjAvg(x,T):null,f=av==null?0:Math.max(0,Math.min(1,av)),pc=Math.round(f*100),col=pcCol(pc);
+  const chain=prjChain(x).map(q=>q.title),kids=kidsOf(x),d=pjDays(x,T),sh=pjTerm(x)==="short";
+  const left=sh&&x.due?Math.round((+new Date(x.due+"T00:00")-+new Date(today()+"T00:00"))/864e5):null;
+  const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?h+"h "+r+"m":h+"h"):r+"m"};
+  const [tn,,k,seg]=pjTier(d),R=50,C=2*Math.PI*R;
+  const kidRow=q=>{const s=prjStats(p,q),a=typeof pjAvg==="function"?pjAvg(q,T):null,qp=a==null?0:Math.round(Math.max(0,Math.min(1,a))*100);return `<button type="button" class="pjo-kid" data-pjsel="${q.id}"><span class="pjo-kn">${esc(q.title)}</span><span class="pjo-bar"><i style="width:${qp}%;background:${pcCol(qp)}"></i></span><span class="pjo-kc">${s.done} / ${s.total}</span></button>`};
+  const own=T.filter(t=>t.proj===x.id&&!t.remOnly),inside=st.T;
+  const tRow=t=>{const tp=typeof tkCounts==="function"&&tkCounts(t)?Math.round(tkProg(t)*100):null;return `<button type="button" class="pjo-task${t.doneAt?" done":""}" data-tk2="${t.id}"><span class="pjo-tn">${t.doneAt?"✓ ":""}${esc(t.title)}</span><span class="pjo-tp" style="color:${tp==null?"var(--muted)":pcCol(tp)}">${t.doneAt?"Done":tp==null?"—":tp+"%"}</span></button>`};
+  return `<div class="pjo">
+  <div class="pjo-crumb">${esc((p.name||"").toUpperCase())}${chain.slice(0,-1).map(c=>" / "+esc(c.toUpperCase())).join("")}</div>
+  <div class="pjo-h"><b>${esc(x.title)}</b><span class="pjo-term">${sh?(left==null?"Short term":left<0?Math.abs(left)+"d over":left+"d left"):"Indefinite · "+tn+(seg>1?" "+k+"/"+seg:"")}</span></div>
+  <div class="pjo-top"><div class="pjo-ring">${sh?"":pjRingImg(d)}<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="11"/>${f>0?`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${col}" stroke-width="11" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>`:""}</svg><div><b>${av==null?"–":pc+"%"}</b><small>progress</small></div></div>
+    <div class="pjo-cards"><div><b>${st.done}<small> / ${st.total}</small></b><span>Tasks done</span></div><div><b style="color:#7cc4ff">${hm(st.ms/6e4)}</b><span>Time put in</span></div><div><b style="color:#c4b5fd">${pjAgeLbl(d)}</b><span>Going for</span></div><div><b style="color:${st.missed?"var(--red)":"#ffb547"}">${st.missed}</b><span>Late</span></div></div></div>
+  ${kids.length?`<div class="pjo-sec">Sub-projects <i>${kids.length}</i></div><div class="pjo-list">${kids.map(kidRow).join("")}</div>`:""}
+  <div class="pjo-sec">Tasks <i>${inside.length}</i></div><div class="pjo-list">${inside.length?inside.slice().sort((a,b)=>(!!a.doneAt-!!b.doneAt)||(b.created||0)-(a.created||0)).map(tRow).join(""):`<p class="pjo-empty">No tasks in here yet.</p>`}</div>
+  <div class="pjo-act"><button type="button" class="btn ghost" data-tknew="${p.id}" data-tknewprj="${x.id}">+ Task in ${esc(x.title)}</button></div></div>`}
+/* "+ Task in <project>" from the overview: open the new-task form with that project already picked */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tknewprj]");if(!b)return;const id=b.dataset.tknewprj;setTimeout(()=>{const s=document.getElementById("tkP");if(s){s.value=id;s.dispatchEvent(new Event("change",{bubbles:true}))}},90)},true);
