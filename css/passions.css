@@ -491,3 +491,18 @@ html:not(.phone) #view[data-tab="pass"] .panel.ptp :is(.g-pjs,.g-none-b,.tk2-thr
 
 /* v1606: full screen is the whole page now; keep the viewer solid black like before */
 html:fullscreen .attv,html:-webkit-full-screen .attv{background:#000}
+/* v1607: Flickr import dialogs */
+.aconf.flk .flk-f{display:grid;gap:4px;font-size:13px;color:rgba(255,255,255,.7)}
+.aconf.flk .flk-f input{font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);padding:9px 10px;border-radius:0;outline:none}
+.aconf.flk .flk-f input:focus{border-color:var(--acc,#6aa8ff)}
+.aconf.flk .flk-help{font-size:13px;color:var(--acc,#6aa8ff)}
+.aconf.flk .flk-err{color:#ff8a80;margin:0}
+.aconf.flk-list .aconf-col{max-height:min(60vh,520px);overflow-y:auto}
+.aconf.flk-list .flk-rows{display:grid;max-height:min(46vh,420px);overflow-y:auto;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1)}
+.aconf.flk .flk-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:9px 4px;font-size:15px;color:#fff;cursor:pointer}
+.aconf.flk .flk-row+.flk-row{border-top:1px solid rgba(255,255,255,.06)}
+.aconf.flk .flk-row input{width:18px;height:18px;margin:0;accent-color:var(--acc,#6aa8ff)}
+.aconf.flk .flk-row i{font-style:normal;font-size:12px;color:rgba(255,255,255,.5)}
+.aconf.flk .flk-row.on{opacity:.6;cursor:default}
+.aconf.flk .flk-all{font-weight:600}
+.aconf.flk .aconf-ok:disabled{opacity:.45}
