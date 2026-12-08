@@ -488,3 +488,6 @@ html:not(.phone) #view[data-tab="pass"]:has(.panel.ptp)>.scroll-keep{margin:0!im
 .tkw .pjrow:has([data-pjsel].pjo-on){background:rgba(91,140,255,.08)}
 /* v1604: when a box inside the panel reaches its top (or bottom), your swipe carries on and moves the whole page, so you can always scroll back up */
 html:not(.phone) #view[data-tab="pass"] .panel.ptp :is(.g-pjs,.g-none-b,.tk2-thr,.pjo,.tk2-empty){overscroll-behavior-y:auto!important}
+
+/* v1606: full screen is the whole page now; keep the viewer solid black like before */
+html:fullscreen .attv,html:-webkit-full-screen .attv{background:#000}

@@ -99,7 +99,8 @@ function tvBar(m,host,pg){if(!m||m.__tvb)return;m.__tvb=1;m.controls=false;m.rem
     if(host.closest&&host.closest("#attViewer")){try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}attView=null;attHydrate();return}
     if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}/* v1352: full screen = the full-screen viewer, with the playlist on the side */
     let vw=document.getElementById("attViewer");if(!vw){const st=host.closest("[data-attstage]");if(st&&st.dataset.attstage&&!st.querySelector(".acmp-p")){try{m.pause()}catch(_){}attView=st.dataset.attstage;attHydrate();vw=document.getElementById("attViewer")}}
-    const tgt=vw||host,r=tgt.requestFullscreen||tgt.webkitRequestFullscreen;if(r){try{const q=r.call(tgt);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(!vw&&m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
+    /* v1606: the viewer goes full screen as the WHOLE page (not just #attViewer), so menus and pop-ups added to the page (View menu: Side/Bottom panel, the clip ⋮ menu, rename, toasts) still show on top of it */
+    const tgt=vw?document.documentElement:host,r=tgt.requestFullscreen||tgt.webkitRequestFullscreen;if(r){try{const q=r.call(tgt);q&&q.catch&&q.catch(()=>{})}catch(_){}}else if(!vw&&m.webkitEnterFullscreen)m.webkitEnterFullscreen()});
   /* v1417: viewer only: sound / compare / play-all / full screen sit in a bar across the TOP (same look as the timeline: no solid fill, just a fade), and Play/Pause is one big button in the middle of the video that fades out while it plays, like YouTube */
   if(pg||(host.closest&&host.closest("#attViewer"))){host.classList.add("tvb-ht");const top=document.createElement("div");top.className="tvb-top";
     /* v1444: Free-form: fill the frame, drag with one finger, pinch with two (same feel as Align in comparison) */
@@ -342,6 +343,8 @@ function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.s
   document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".att-strip")){e.preventDefault();if(pend){menuOn(pend);window.__attNoClick=Date.now()}}},true);
   document.addEventListener("selectstart",e=>{if((d||pend)&&e.target.closest)e.preventDefault()},true)})();
 
+/* v1606: the whole page is what goes full screen for the viewer, so when the viewer closes by any route (×, Escape, swipe) leave full screen too */
+new MutationObserver(()=>{const d=document,f=d.fullscreenElement||d.webkitFullscreenElement;if(f===d.documentElement&&!d.getElementById("attViewer")){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}}}).observe(document.body,{childList:true});
 /* v1416: one "View" button in the Media tab header; the tile / panel-location / scroll-sideways buttons it replaces stay in the DOM (hidden) and the menu items press them.
    v1420: the menu now SURVIVES a redraw of the page (it used to close on every render, which made it blink shut), and finds the live button again when an item is chosen */
 (()=>{let M=null,B=null,VW=false;
