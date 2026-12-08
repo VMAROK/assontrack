@@ -5925,7 +5925,7 @@ async function flkImport(t){let uid=await flkAccount(false);if(!uid)return;let L
     const x={id:uid8(),name:nm,flk:{set:id,user:uid,title:nm},flkSeen:[]};t.secs.push(x);made.push(x)}
   save();render();toast("Importing "+made.length+" album"+(made.length>1?"s":"")+" from Flickr…");for(const x of made)await flkSync(t,x,true);toast("Imported "+made.length+" album"+(made.length>1?"s":"")+" from Flickr")}
 function uid8(){return Math.random().toString(36).slice(2,10)}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-flkimp]");if(!b)return;e.preventDefault();e.stopPropagation();const t=findTaskAny(b.dataset.flkimp);if(!t)return;aotChoose({title:"Import into Media",text:"Each album or playlist becomes its own section and stays linked.",opts:[["flk","Flickr albums"],["yt","YouTube playlists"],["mus","Spotify or SoundCloud links"]]}).then(v=>{if(v==="flk")flkImport(t);else if(v==="yt")ytlImport(t);else if(v==="mus")musImport(t,null)})},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-flkimp]");if(!b)return;e.preventDefault();e.stopPropagation();const t=findTaskAny(b.dataset.flkimp);if(!t)return;aotChoose({title:"Import into Media",text:"Each album or playlist becomes its own section.",opts:[["flk","Flickr albums"],["yt","YouTube playlists"],["mus","Spotify or SoundCloud links"]]}).then(v=>{if(v==="flk")flkImport(t);else if(v==="yt")ytlImport(t);else if(v==="mus")musImport(t,null)})},true);
 
 /* ===== src/media/ytlists.js ===== */
 /* v1608: YouTube playlists → media sections, like Flickr albums. Pick some or all of a channel's playlists (plus its uploads); each becomes a linked section of YouTube videos. Section ⋮ can import / sync / change / unlink. */
@@ -7525,7 +7525,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1609",APPT="Spotify and SoundCloud albums in Media";   /* APPT: when this update was made */
+const APPV="1610",APPT="Import on empty media too";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
