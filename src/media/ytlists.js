@@ -25,13 +25,13 @@ async function ytlLists(){let ch=await ytlAccount(false);if(!ch)return null;
   for(;;){try{const L=[];let pt="";do{const j=await ytlCall("playlists",{part:"snippet,contentDetails",channelId:ch.id,maxResults:50,pageToken:pt});(j.items||[]).forEach(p=>L.push({id:p.id,title:{_content:p.snippet&&p.snippet.title||"Playlist"},videos:p.contentDetails&&p.contentDetails.itemCount||0}));pt=j.nextPageToken||""}while(pt);
       if(ch.up)L.unshift({id:ch.up,title:{_content:"All uploads"},videos:"",n:"Every video",noall:1});return L}catch(e){ch=await ytlAccount(true,e.message);if(!ch)return null}}}
 /* reuse the Flickr album picker (same look), but for playlists */
-async function ytlChooseIn(L,t){const fake={secs:(t.secs||[]).map(x=>x&&x.ytl?{flk:{set:x.ytl.pl}}:{}).concat((t.mlinks||[]).filter(l=>l.ytl).map(l=>({flk:{set:l.ytl.pl}})))};const pr=flkChoose(L,fake,"playlist");const w=[...document.querySelectorAll(".attv.aconf.flk")].pop();
+async function ytlChooseIn(L,t){const fake={secs:(t.secs||[]).map(x=>x&&x.ytl?{flk:{set:x.ytl.pl}}:{})};const pr=flkChoose(L,fake,"playlist");const w=[...document.querySelectorAll(".attv.aconf.flk")].pop();
   if(w){w.querySelector("b").textContent="Import YouTube playlists";w.querySelector("p").textContent="Each playlist becomes a section of its videos. New videos in it come in by themselves later.";w.querySelector(".flk-all span").textContent="All playlists";const a=w.querySelector('[data-v="acct"]');if(a)a.textContent="Use a different YouTube channel"}return pr}
 async function ytlImport(t){const L=await ytlLists();if(!L)return;if(!L.length){toast("No public playlists on that channel");return}
   const v=await ytlChooseIn(L,t);if(!v)return;if(v==="acct"){if(await ytlAccount(true))ytlImport(t);return}
   t.secs=t.secs||[];const made=[];
-  if(v.attr){const ML=t.mlinks=t.mlinks||[];for(const id of v){const a=L.find(q=>q.id===id);if(!a||ML.some(x=>x.ytl&&x.ytl.pl===id))continue;const nm=(a.title._content||"YouTube playlist").slice(0,40);const x={id:uid8(),attr:v.attr,title:nm,ytl:{pl:id,title:nm},ytSeen:[]};ML.push(x);made.push(x)}
-    save();if(!made.length)return;toast("Importing from YouTube by “"+v.attr+"”…");for(const x of made)await ytlSync(t,x,true);toast("Imported "+made.length+" playlist"+(made.length>1?"s":"")+" into sections by “"+v.attr+"”");return}
+  if(v.attr){const sec=attrSec(t,null,v.val);const made=attrLinks(t,v,sec,id=>{const a=L.find(q=>q.id===id);const nm=(a&&a.title._content||"YouTube playlist").slice(0,40);return {title:nm,ytl:{pl:id,title:nm},ytSeen:[]}},l=>l.ytl&&l.ytl.pl);
+    save();render();if(!made.length){toast("Already linked");return}toast("Importing \u201c"+v.attr+": "+v.val+"\u201d from YouTube\u2026");for(const x of made)await ytlSync(t,x,true);toast((t.att||[]).filter(a=>a.sec===sec.id).length+" in \u201c"+sec.name+"\u201d");return}
   for(const id of v){const a=L.find(q=>q.id===id);if(!a||t.secs.some(x=>x&&x.ytl&&x.ytl.pl===id))continue;const nm=(a.title._content||"YouTube playlist").slice(0,40);const x={id:uid8(),name:nm,ytl:{pl:id,title:nm},ytSeen:[]};t.secs.push(x);made.push(x)}
   save();render();if(!made.length)return;toast("Importing "+made.length+" playlist"+(made.length>1?"s":"")+" from YouTube…");for(const x of made)await ytlSync(t,x,true);toast("Imported "+made.length+" playlist"+(made.length>1?"s":"")+" from YouTube")}
 async function ytlPick(t,x){const L=await ytlLists();if(!L)return;if(!L.length){toast("No public playlists on that channel");return}
@@ -43,9 +43,9 @@ const ytlBusy=new Set();
 async function ytlSync(t,x,quiet){if(!x.ytl||ytlBusy.has(x.id))return;ytlBusy.add(x.id);if(!quiet)toast("Importing from YouTube…");
   try{const seen=new Set(x.ytSeen||[]),have=new Set((t.att||[]).filter(a=>a.kind==="yt"&&(x.attr?a.ytl:a.sec===x.id)).map(a=>ytId(a.url))),add=[];let pt="";
     do{const j=await ytlCall("playlistItems",{part:"snippet,contentDetails",playlistId:x.ytl.pl,maxResults:50,pageToken:pt});pt=j.nextPageToken||"";
-      for(const it of j.items||[]){const v=it.contentDetails&&it.contentDetails.videoId||(it.snippet&&it.snippet.resourceId&&it.snippet.resourceId.videoId),ti=it.snippet&&it.snippet.title||"";if(!v||seen.has(v)||have.has(v))continue;seen.add(v);
+      for(const it of j.items||[]){const v=it.contentDetails&&it.contentDetails.videoId||(it.snippet&&it.snippet.resourceId&&it.snippet.resourceId.videoId),ti=it.snippet&&it.snippet.title||"";if(!v||seen.has(v)||have.has(v))continue;const sc=secPlace(t,x,it.snippet&&it.snippet.description);if(!sc)continue;seen.add(v);
         if(/^(Private|Deleted) video$/.test(ti))continue;
-        add.push({id:uid(),kind:"yt",url:"https://youtu.be/"+v,name:ti,sec:secPlace(t,x,it.snippet&&it.snippet.description),at:Date.now(),made:Date.parse(it.contentDetails&&it.contentDetails.videoPublishedAt||it.snippet&&it.snippet.publishedAt||"")||Date.now(),ytl:1})}}while(pt);
+        add.push({id:uid(),kind:"yt",url:"https://youtu.be/"+v,name:ti,sec:sc,at:Date.now(),made:Date.parse(it.contentDetails&&it.contentDetails.videoPublishedAt||it.snippet&&it.snippet.publishedAt||"")||Date.now(),ytl:1})}}while(pt);
     x.ytSeen=[...seen];t.att=(t.att||[]).concat(add);save();render();if(!quiet||add.length)toast(add.length?"Added "+add.length+" from “"+x.ytl.title+"”":"“"+x.ytl.title+"” is up to date")}
   catch(e){if(!quiet)toast(e.message||"Couldn't reach YouTube")}finally{ytlBusy.delete(x.id)}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ytimp],[data-secytl]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
