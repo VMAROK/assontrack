@@ -513,3 +513,4 @@ html:fullscreen .attv,html:-webkit-full-screen .attv{background:#000}
 .att-t .mus-nocov svg{width:26px;height:26px}
 .aconf.flk .flk-f textarea{font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);padding:9px 10px;border-radius:0;outline:none;resize:vertical;min-height:84px}
 .aconf.flk .flk-attr small{font-size:12px;color:rgba(255,255,255,.5);line-height:1.35}
+.aconf.flk .flk-note{font-size:12px;color:rgba(255,255,255,.55);line-height:1.4}
