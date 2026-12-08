@@ -30,8 +30,8 @@ async function ytlChooseIn(L,t){const fake={secs:(t.secs||[]).map(x=>x&&x.ytl?{f
 async function ytlImport(t){const L=await ytlLists();if(!L)return;if(!L.length){toast("No public playlists on that channel");return}
   const v=await ytlChooseIn(L,t);if(!v)return;if(v==="acct"){if(await ytlAccount(true))ytlImport(t);return}
   t.secs=t.secs||[];const made=[];
-  if(v.attr){const sec=attrSec(t,null,v.val);const made=attrLinks(t,v,sec,id=>{const a=L.find(q=>q.id===id);const nm=(a&&a.title._content||"YouTube playlist").slice(0,40);return {title:nm,ytl:{pl:id,title:nm},ytSeen:[]}},l=>l.ytl&&l.ytl.pl);
-    save();render();if(!made.length){toast("Already linked");return}toast("Importing \u201c"+v.attr+": "+v.val+"\u201d from YouTube\u2026");for(const x of made)await ytlSync(t,x,true);toast((t.att||[]).filter(a=>a.sec===sec.id).length+" in \u201c"+sec.name+"\u201d");return}
+  if(v.attr){const ML=t.mlinks=t.mlinks||[],made=[];for(const id of v){const a=L.find(q=>q.id===id);if(ML.some(l=>!l.secTo&&l.ytl&&l.ytl.pl===id&&l.attr.toLowerCase()===v.attr.toLowerCase()))continue;const nm=(a&&a.title._content||"YouTube playlist").slice(0,40);const l={id:uid8(),attr:v.attr,title:nm,ytl:{pl:id,title:nm},ytSeen:[]};ML.push(l);made.push(l)}
+    save();render();if(!made.length){toast("Already linked");return}toast("Importing from YouTube\u2026");for(const x of made)await ytlSync(t,x,true);toast("Divided into sections by \u201c"+v.attr+"\u201d");return}
   for(const id of v){const a=L.find(q=>q.id===id);if(!a||t.secs.some(x=>x&&x.ytl&&x.ytl.pl===id))continue;const nm=(a.title._content||"YouTube playlist").slice(0,40);const x={id:uid8(),name:nm,ytl:{pl:id,title:nm},ytSeen:[]};t.secs.push(x);made.push(x)}
   save();render();if(!made.length)return;toast("Importing "+made.length+" playlist"+(made.length>1?"s":"")+" from YouTube…");for(const x of made)await ytlSync(t,x,true);toast("Imported "+made.length+" playlist"+(made.length>1?"s":"")+" from YouTube")}
 async function ytlPick(t,x){const L=await ytlLists();if(!L)return;if(!L.length){toast("No public playlists on that channel");return}
