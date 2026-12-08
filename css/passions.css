@@ -454,7 +454,7 @@ html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list>.g-none{fle
 html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list>.g-none>.g-none-b{flex:1 1 auto;min-height:0;overflow-y:auto!important;height:auto!important;max-height:none!important}
 /* the side itself doesn't clip (the yellow grab handle hangs off its left edge); what's inside it scrolls */
 html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side{overflow:visible!important}
-html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side>:not(.tk2-grab){max-height:100%;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side>:not(.tk2-grab){max-height:100%;overflow-y:auto;overscroll-behavior-y:auto;box-sizing:border-box}
 /* v1603: up-and-down only. The task / overview box spans the side edge to edge (its inner edges carry the side's padding),
    so the pieces that reach out to the edges fit inside it and nothing can be dragged sideways */
 html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side>:is(.tk2-thr,.pjo,.tk2-empty){margin-left:-22px!important;margin-right:-40px!important;width:calc(100% + 62px)!important;max-width:none!important;padding-left:22px!important;padding-right:40px!important;overflow-x:hidden!important;touch-action:pan-y}
@@ -486,3 +486,5 @@ html:not(.phone) #view[data-tab="pass"]:has(.panel.ptp)>.scroll-keep{margin:0!im
 .pjo-empty{margin:0;color:var(--muted);font-size:13px}
 .pjo-act{display:flex}
 .tkw .pjrow:has([data-pjsel].pjo-on){background:rgba(91,140,255,.08)}
+/* v1604: when a box inside the panel reaches its top (or bottom), your swipe carries on and moves the whole page, so you can always scroll back up */
+html:not(.phone) #view[data-tab="pass"] .panel.ptp :is(.g-pjs,.g-none-b,.tk2-thr,.pjo,.tk2-empty){overscroll-behavior-y:auto!important}
