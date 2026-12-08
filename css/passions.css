@@ -455,6 +455,9 @@ html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list>.g-none>.g-
 /* the side itself doesn't clip (the yellow grab handle hangs off its left edge); what's inside it scrolls */
 html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side{overflow:visible!important}
 html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side>:not(.tk2-grab){max-height:100%;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+/* v1603: up-and-down only. The task / overview box spans the side edge to edge (its inner edges carry the side's padding),
+   so the pieces that reach out to the edges fit inside it and nothing can be dragged sideways */
+html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side>:is(.tk2-thr,.pjo,.tk2-empty){margin-left:-22px!important;margin-right:-40px!important;width:calc(100% + 62px)!important;max-width:none!important;padding-left:22px!important;padding-right:40px!important;overflow-x:hidden!important;touch-action:pan-y}
 html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c2>.tk2-side::after,html:not(.phone) #view[data-tab="pass"] .panel.ptp .ptp-c1>.tk2-list::after{display:none!important}/* the old "reach the panel bottom" fillers: not needed with a fixed height (they made the side scroll into empty space) */
 /* v1600: the passion panel runs to the very bottom of the screen (no empty band under it) */
 html:not(.phone) #view[data-tab="pass"]:has(.panel.ptp){padding-bottom:0!important}
