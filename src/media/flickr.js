@@ -45,7 +45,7 @@ async function flkSync(t,x,quiet){if(!x.flk||flkBusy.has(x.id))return;flkBusy.ad
         if(p.media==="video"){try{const s=await flkCall("flickr.photos.getSizes",{photo_id:p.id}),S=(s.sizes&&s.sizes.size)||[],pref=["1080p","720p","HD MP4","Site MP4","Mobile MP4","360p","Video Original"],v=pref.map(l=>S.find(z=>z.label===l)).find(Boolean);
           if(v){it.kind="vid";it.url=v.source;it.type="video/mp4";it.poster=pic}}catch(_){}}
         if(it.url)add.push(it);seen.add(p.id)}pg++}while(pg<=pages);
-    x.flkSeen=[...seen];t.att=(t.att||[]).concat(add);if(x.attr)divTidy(t,q=>q.flk&&q.flk.set===x.flk.set);save();render();if(x.attr&&(add.length||moved))toast("Divided by “"+x.attr+"” · "+(add.length+moved)+" sorted");else if(!quiet||add.length)toast(add.length?"Added "+add.length+" from “"+x.flk.title+"”":"“"+x.flk.title+"” is up to date")}
+    x.flkSeen=[...seen];t.att=(t.att||[]).concat(add);if(x.attr)divTidy(t,q=>q.flk&&q.flk.set===x.flk.set);save();if(add.length||moved||!quiet)render();/* background checks that find nothing new don't redraw */if(x.attr&&(add.length||moved))toast("Divided by “"+x.attr+"” · "+(add.length+moved)+" sorted");else if(!quiet||add.length)toast(add.length?"Added "+add.length+" from “"+x.flk.title+"”":"“"+x.flk.title+"” is up to date")}
   catch(e){if(!quiet)toast(e.message||"Couldn't reach Flickr")}finally{flkBusy.delete(x.id)}}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-secflk]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
   const [tid,sid]=b.dataset.secflk.split(":"),t=findTaskAny(tid),x=t&&(t.secs||[]).find(q=>q.id===sid);if(!x)return;const d=b.dataset.flkdo;

@@ -3,7 +3,7 @@
 const SEC_IC=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="11" width="18" height="9" rx="1.5"/></svg>`;
 const SEC_PIC=`<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>`;
 let secHere=null,secRen=null;
-function tkSecRows(t,dep){const S=(t.secs||[]).filter(x=>x&&x.id);if(!S.length)return "";const A=t.att||[];
+function tkSecRows(t,dep){if(t.secRowsHide)return "";const S=(t.secs||[]).filter(x=>x&&x.id);if(!S.length)return "";const A=t.att||[];
   return S.map(x=>{const n=A.filter(a=>a.sec===x.id).length,here=typeof tkSel!=="undefined"&&tkSel===t.id&&secHere===x.id;
     return `<div class="tk2-row tkin tksec${here?" here":""}" style="--dep:${dep}" data-tksec="${t.id}:${x.id}"${here?' aria-current="true"':""}><span class="tks-ic">${SEC_IC}</span>${secRen===x.id?`<span class="tks-renw"><input class="tks-ren" data-tksecren="${t.id}:${x.id}" value="${esc(x.name||"")}" maxlength="40" aria-label="Section name" enterkeyhint="done"></span>`:`<button type="button" class="tks-name" data-tksecgo="${t.id}:${x.id}">${esc(x.name||"Section")}</button>`}<span class="tks-n" aria-label="${n} items">${SEC_PIC}${n}</span></div>`}).join("")}
 function secJump(tid,sid){const t=findTaskAny(tid);if(!t)return;
@@ -12,8 +12,10 @@ function secJump(tid,sid){const t=findTaskAny(tid);if(!t)return;
   const go=()=>{/* the real header, not the pinned copy at the top of the list */const h=[...document.querySelectorAll(`.att-sec-h[data-secid="${sid}"]`)].find(e=>!e.closest(".att-pin"));if(!h)return;
     /* scroll only a box that is meant to scroll (the media list, the task panel, or the page). Never scrollIntoView: it also shifts boxes that are meant to stay put (overflow hidden), which jumbles the panel */
     /* bring it to the top of each box that is meant to scroll, innermost first (the media list, then the task panel); the page only if it's still off screen */
+    /* v1623: smooth. Work out where each box must end up (by moving them instantly), put them back, then glide each one there */const plan=[];
     for(let e=h.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowY;if(!/(auto|scroll)/.test(o)||e.scrollHeight<=e.clientHeight+2)continue;
-      const d=h.getBoundingClientRect().top-e.getBoundingClientRect().top-8;if(e.id==="view"){const r=h.getBoundingClientRect();if(r.top>=60&&r.bottom<=innerHeight)break}e.scrollTop=Math.max(0,Math.min(e.scrollHeight-e.clientHeight,e.scrollTop+d));if(e.id==="view")break}
+      const d=h.getBoundingClientRect().top-e.getBoundingClientRect().top-8;if(e.id==="view"){const r=h.getBoundingClientRect();if(r.top>=60&&r.bottom<=innerHeight)break}const from=e.scrollTop;e.scrollTop=Math.max(0,Math.min(e.scrollHeight-e.clientHeight,e.scrollTop+d));plan.push([e,from,e.scrollTop]);if(e.id==="view")break}
+    plan.forEach(([e,from])=>{e.scrollTop=from});window.__glide=Date.now();secGlide(plan.filter(([e,,to])=>Math.abs(to-e.scrollTop)>1));
     /* undo any shift of a box that should never scroll */for(let e=h.parentElement;e&&e.id!=="view";e=e.parentElement){if(e.scrollTop&&!/(auto|scroll)/.test(getComputedStyle(e).overflowY))e.scrollTop=0;if(e.scrollLeft&&!/(auto|scroll)/.test(getComputedStyle(e).overflowX))e.scrollLeft=0}
     h.classList.add("sec-here")};
   /* v1622: same task already open: no redraw at all, just move the highlight and scroll (the page doesn't refresh) */
@@ -32,3 +34,13 @@ document.addEventListener("keydown",e=>{const i=e.target;if(!i.matches||!i.match
 document.addEventListener("focusout",e=>{const i=e.target;if(i.matches&&i.matches("[data-tksecren]"))setTimeout(()=>secRenDone(i,true),80)});
 /* opening another task, or tapping the task row itself, clears the "you are here" mark */
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-tksec]"))return;if(secHere&&e.target.closest&&e.target.closest(".tk2-row:not(.tksec)"))secHere=null},true);
+
+/* our own glide (same feel on every device, and a redraw or tap can't cancel it halfway) */
+function secGlide(plan){if(!plan.length)return;const t0=performance.now(),D=420,ease=x=>1-Math.pow(1-x,3),st=plan.map(([e,from,to])=>[e,e.scrollTop,to]);
+  const step=now=>{const k=Math.min(1,(now-t0)/D),f=ease(k);st.forEach(([e,a,b])=>{e.scrollTop=a+(b-a)*f});window.__glide=Date.now();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+/* v1623: eye button in the Media header: show or hide this task's sections in the Projects panel */
+var SEC_EYE=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+var SEC_EYE_OFF=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-secvis]");if(!b)return;e.preventDefault();e.stopPropagation();const t=findTaskAny(b.dataset.secvis);if(!t)return;
+  if(t.secRowsHide)delete t.secRowsHide;else{t.secRowsHide=1;if(secHere)secHere=null}save();render();toast(t.secRowsHide?"Sections hidden from the Projects panel":"Sections shown in the Projects panel")},true);

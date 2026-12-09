@@ -538,3 +538,7 @@ html:fullscreen .attv,html:-webkit-full-screen .attv{background:#000}
 
 /* v1621: inside the fixed-height task panel the grid squeezed the player to 0 when the left column (challenge, long checklist) was tall, so the title sat on top of the timer and Media header. Rows now keep their full height and the panel scrolls instead */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1{grid-template-rows:max-content max-content max-content max-content max-content max-content 1fr!important}
+/* v1623: eye toggle for sections in the Projects panel */
+.att-secvis{opacity:.55}.att-secvis.on{opacity:1;color:var(--acc,#8ab4ff)}
+/* the eye lives in the View menu (the header row has no room for it in landscape) */
+.att-pl-h .att-secvis{display:none!important}
