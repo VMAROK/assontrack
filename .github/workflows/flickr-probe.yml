@@ -1,5 +1,7 @@
 name: flickr-probe
-on: workflow_dispatch
+on:
+  push:
+    branches: [flickr-probe]
 jobs:
   p:
     runs-on: ubuntu-latest
