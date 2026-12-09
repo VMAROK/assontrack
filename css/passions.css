@@ -535,3 +535,6 @@ html:fullscreen .attv,html:-webkit-full-screen .attv{background:#000}
 .tk2-row.tksec .tks-renw{flex:1}
 .tk2-row.tksec .tks-ren{width:100%;font:inherit;font-size:16px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);padding:6px 8px;outline:none}
 .att-sec-h.sec-here{box-shadow:inset 3px 0 0 var(--acc,#3b82f6);background:color-mix(in srgb,var(--acc,#3b82f6) 18%,transparent)}
+
+/* v1621: inside the fixed-height task panel the grid squeezed the player to 0 when the left column (challenge, long checklist) was tall, so the title sat on top of the timer and Media header. Rows now keep their full height and the panel scrolls instead */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-thr.mv1{grid-template-rows:max-content max-content max-content max-content max-content max-content 1fr!important}

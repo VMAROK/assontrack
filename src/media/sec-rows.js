@@ -10,9 +10,12 @@ function secJump(tid,sid){const t=findTaskAny(tid);if(!t)return;tkSel=t.id;if(ty
   if((t.secClosed||[]).includes(sid))t.secClosed=t.secClosed.filter(k=>k!==sid);
   const first=(t.att||[]).find(a=>a.sec===sid);if(first&&typeof attSel!=="undefined")attSel[t.id]=first.id;
   render();
-  const go=()=>{const h=document.querySelector(`.att-sec-h[data-secid="${sid}"]`);if(!h)return;
-    /* scroll whichever box actually scrolls (the media list in landscape, the page in portrait) */let sc=h.parentElement;while(sc&&sc!==document.body){const cs=getComputedStyle(sc);if(/(auto|scroll)/.test(cs.overflowY)&&sc.scrollHeight>sc.clientHeight+2)break;sc=sc.parentElement}
-    if(sc&&sc!==document.body){const top=sc.scrollTop+h.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;sc.scrollTop=Math.max(0,top)}else h.scrollIntoView({block:"start"});
+  const go=()=>{/* the real header, not the pinned copy at the top of the list */const h=[...document.querySelectorAll(`.att-sec-h[data-secid="${sid}"]`)].find(e=>!e.closest(".att-pin"));if(!h)return;
+    /* scroll only a box that is meant to scroll (the media list, the task panel, or the page). Never scrollIntoView: it also shifts boxes that are meant to stay put (overflow hidden), which jumbles the panel */
+    /* bring it to the top of each box that is meant to scroll, innermost first (the media list, then the task panel); the page only if it's still off screen */
+    for(let e=h.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowY;if(!/(auto|scroll)/.test(o)||e.scrollHeight<=e.clientHeight+2)continue;
+      const d=h.getBoundingClientRect().top-e.getBoundingClientRect().top-8;if(e.id==="view"){const r=h.getBoundingClientRect();if(r.top>=60&&r.bottom<=innerHeight)break}e.scrollTop=Math.max(0,Math.min(e.scrollHeight-e.clientHeight,e.scrollTop+d));if(e.id==="view")break}
+    /* undo any shift of a box that should never scroll */for(let e=h.parentElement;e&&e.id!=="view";e=e.parentElement){if(e.scrollTop&&!/(auto|scroll)/.test(getComputedStyle(e).overflowY))e.scrollTop=0;if(e.scrollLeft&&!/(auto|scroll)/.test(getComputedStyle(e).overflowX))e.scrollLeft=0}
     h.classList.add("sec-here")};
   setTimeout(()=>{/* put the section's first photo (as the list shows it) on the player */const T=findTaskAny(tid),ids=new Set((T&&T.att||[]).filter(a=>a.sec===sid).map(a=>a.id)),el=[...document.querySelectorAll(".att-strip [data-attsel]")].find(e=>ids.has(e.dataset.attsel.split(":")[1])),aid=el&&el.dataset.attsel.split(":")[1];
     if(aid&&T&&attSel[T.id]!==aid){attSel[T.id]=aid;render()}setTimeout(go,120)},40)}
