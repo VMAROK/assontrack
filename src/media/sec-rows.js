@@ -6,10 +6,9 @@ let secHere=null,secRen=null;
 function tkSecRows(t,dep){const S=(t.secs||[]).filter(x=>x&&x.id);if(!S.length)return "";const A=t.att||[];
   return S.map(x=>{const n=A.filter(a=>a.sec===x.id).length,here=typeof tkSel!=="undefined"&&tkSel===t.id&&secHere===x.id;
     return `<div class="tk2-row tkin tksec${here?" here":""}" style="--dep:${dep}" data-tksec="${t.id}:${x.id}"${here?' aria-current="true"':""}><span class="tks-ic">${SEC_IC}</span>${secRen===x.id?`<span class="tks-renw"><input class="tks-ren" data-tksecren="${t.id}:${x.id}" value="${esc(x.name||"")}" maxlength="40" aria-label="Section name" enterkeyhint="done"></span>`:`<button type="button" class="tks-name" data-tksecgo="${t.id}:${x.id}">${esc(x.name||"Section")}</button>`}<span class="tks-n" aria-label="${n} items">${SEC_PIC}${n}</span></div>`}).join("")}
-function secJump(tid,sid){const t=findTaskAny(tid);if(!t)return;tkSel=t.id;if(typeof pjView!=="undefined")pjView=null;secHere=sid;
-  if((t.secClosed||[]).includes(sid))t.secClosed=t.secClosed.filter(k=>k!==sid);
-  const first=(t.att||[]).find(a=>a.sec===sid);if(first&&typeof attSel!=="undefined")attSel[t.id]=first.id;
-  render();
+function secJump(tid,sid){const t=findTaskAny(tid);if(!t)return;
+  const same=typeof tkSel!=="undefined"&&tkSel===t.id&&!(typeof pjView!=="undefined"&&pjView)&&document.querySelector(`.att-sec-h[data-secid="${sid}"]`);
+  tkSel=t.id;if(typeof pjView!=="undefined")pjView=null;secHere=sid;
   const go=()=>{/* the real header, not the pinned copy at the top of the list */const h=[...document.querySelectorAll(`.att-sec-h[data-secid="${sid}"]`)].find(e=>!e.closest(".att-pin"));if(!h)return;
     /* scroll only a box that is meant to scroll (the media list, the task panel, or the page). Never scrollIntoView: it also shifts boxes that are meant to stay put (overflow hidden), which jumbles the panel */
     /* bring it to the top of each box that is meant to scroll, innermost first (the media list, then the task panel); the page only if it's still off screen */
@@ -17,8 +16,14 @@ function secJump(tid,sid){const t=findTaskAny(tid);if(!t)return;tkSel=t.id;if(ty
       const d=h.getBoundingClientRect().top-e.getBoundingClientRect().top-8;if(e.id==="view"){const r=h.getBoundingClientRect();if(r.top>=60&&r.bottom<=innerHeight)break}e.scrollTop=Math.max(0,Math.min(e.scrollHeight-e.clientHeight,e.scrollTop+d));if(e.id==="view")break}
     /* undo any shift of a box that should never scroll */for(let e=h.parentElement;e&&e.id!=="view";e=e.parentElement){if(e.scrollTop&&!/(auto|scroll)/.test(getComputedStyle(e).overflowY))e.scrollTop=0;if(e.scrollLeft&&!/(auto|scroll)/.test(getComputedStyle(e).overflowX))e.scrollLeft=0}
     h.classList.add("sec-here")};
-  setTimeout(()=>{/* put the section's first photo (as the list shows it) on the player */const T=findTaskAny(tid),ids=new Set((T&&T.att||[]).filter(a=>a.sec===sid).map(a=>a.id)),el=[...document.querySelectorAll(".att-strip [data-attsel]")].find(e=>ids.has(e.dataset.attsel.split(":")[1])),aid=el&&el.dataset.attsel.split(":")[1];
-    if(aid&&T&&attSel[T.id]!==aid){attSel[T.id]=aid;render()}setTimeout(go,120)},40)}
+  /* v1622: same task already open: no redraw at all, just move the highlight and scroll (the page doesn't refresh) */
+  if(same&&!(t.secClosed||[]).includes(sid)){document.querySelectorAll(".tksec.here").forEach(r=>{r.classList.remove("here");r.removeAttribute("aria-current")});
+    const row=document.querySelector(`.tksec[data-tksec="${tid}:${sid}"]`);if(row){row.classList.add("here");row.setAttribute("aria-current","true")}
+    document.querySelectorAll(".att-sec-h.sec-here").forEach(e=>e.classList.remove("sec-here"));go();return}
+  if((t.secClosed||[]).includes(sid))t.secClosed=t.secClosed.filter(k=>k!==sid);
+  /* another task: one redraw, with that section's first photo on the player */
+  const T=t.att||[],first=T.find(a=>a.sec===sid);if(first&&typeof attSel!=="undefined")attSel[t.id]=first.id;
+  render();setTimeout(go,120)}
 let secTap=0,secTapK="";
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tksec]");if(!b||e.target.closest(".tks-renw"))return;e.preventDefault();e.stopPropagation();const k=b.dataset.tksec,[tid,sid]=k.split(":");
   /* event time (when the finger touched), so a slow redraw after the 1st tap can't break the double tap */const now=e.timeStamp||performance.now();if(secTapK===k&&now-secTap<450){secTap=0;secRen=sid;render();setTimeout(()=>{const i=document.querySelector(".tks-ren");if(i){i.focus();i.select()}},30);return}secTap=now;secTapK=k;secJump(tid,sid)},true);
