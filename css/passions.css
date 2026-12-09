@@ -517,3 +517,10 @@ html:fullscreen .attv,html:-webkit-full-screen .attv{background:#000}
 /* v1613: Attribute + Value side by side */
 .aconf.flk .flk-av{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .aconf.flk .flk-note b{display:inline;font-size:inherit;margin:0;color:rgba(255,255,255,.85);font-weight:600}
+/* v1618: reminder category tabs */
+.rmp .rm-cats{margin:4px 0 14px;flex-wrap:wrap}
+.rmp .rm-cats .rmc-add{min-width:40px;justify-content:center;font-size:18px;line-height:1}
+.rmp .rm-cats .rmc-ed{display:inline-flex;align-items:center;gap:6px;padding:4px 6px}
+.rmp .rm-cats .rmc-ed input{font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);padding:5px 8px;width:140px;outline:none}
+.rmp .rm-cats .rmc-ed button{font:inherit;font-size:13px;color:#fff;background:rgba(255,255,255,.1);border:0;padding:5px 9px;cursor:pointer}
+.rmp .rm-cats .rmc-ed .rmc-del{color:#ff8a95}
