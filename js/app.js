@@ -5945,8 +5945,8 @@ async function flkImport(t){let uid=flkFree()?((data.prefs||{}).flkUser||{}).id|
   if(!L.length){toast("No public albums on that Flickr account");return}
   v=await flkChoose(L,t);if(!v)return;if(v==="acct"){if(await flkAccount(true))flkImport(t);return}}
   t.secs=t.secs||[];const made=[];
-  if(v.attr){const ML=t.mlinks=t.mlinks||[],made=[];for(const id of v){const a=L.find(q=>q.id===id);if(ML.some(l=>!l.secTo&&l.flk&&l.flk.set===id&&l.attr.toLowerCase()===v.attr.toLowerCase()))continue;const nm=(a&&a.title&&a.title._content||"Flickr album").slice(0,40);const l={id:uid8(),attr:v.attr,title:nm,flk:{set:id,user:a&&a.nsid||uid,title:nm,free:flkFree()?1:undefined},flkSeen:[]};ML.push(l);made.push(l)}
-    save();render();if(!made.length){toast("Already linked");return}toast("Importing from Flickr\u2026");for(const x of made)await flkSync(t,x,true);toast("Divided into sections by \u201c"+v.attr+"\u201d");return}
+  if(v.attr){const ML=t.mlinks=t.mlinks||[],made=[];for(const id of v){const a=L.find(q=>q.id===id);{const old=ML.find(l=>!l.secTo&&l.flk&&l.flk.set===id&&l.attr.toLowerCase()===v.attr.toLowerCase());if(old){old.flkSeen=[];old.ytSeen=[];made.push(old);continue}}const nm=(a&&a.title&&a.title._content||"Flickr album").slice(0,40);const l={id:uid8(),attr:v.attr,title:nm,flk:{set:id,user:a&&a.nsid||uid,title:nm,free:flkFree()?1:undefined},flkSeen:[]};ML.push(l);made.push(l)}
+    save();render();if(!made.length)return;toast("Importing from Flickr\u2026");for(const x of made)await flkSync(t,x,true);toast("Divided into sections by \u201c"+v.attr+"\u201d");return}
   for(const id of v){const a=L.find(q=>q.id===id);if(!a||t.secs.some(x=>x&&x.flk&&x.flk.set===id))continue;const nm=(a.title&&a.title._content||"Flickr album").slice(0,40);
     const x={id:uid8(),name:nm,flk:{set:id,user:a.nsid||uid,title:nm,free:flkFree()?1:undefined},flkSeen:[]};t.secs.push(x);made.push(x)}
   save();render();toast("Importing "+made.length+" album"+(made.length>1?"s":"")+" from Flickr…");for(const x of made)await flkSync(t,x,true);toast("Imported "+made.length+" album"+(made.length>1?"s":"")+" from Flickr")}
@@ -6033,8 +6033,8 @@ async function ytlChooseIn(L,t){const fake={secs:(t.secs||[]).map(x=>x&&x.ytl?{f
 async function ytlImport(t){const L=await ytlLists();if(!L)return;if(!L.length){toast("No public playlists on that channel");return}
   const v=await ytlChooseIn(L,t);if(!v)return;if(v==="acct"){if(await ytlAccount(true))ytlImport(t);return}
   t.secs=t.secs||[];const made=[];
-  if(v.attr){const ML=t.mlinks=t.mlinks||[],made=[];for(const id of v){const a=L.find(q=>q.id===id);if(ML.some(l=>!l.secTo&&l.ytl&&l.ytl.pl===id&&l.attr.toLowerCase()===v.attr.toLowerCase()))continue;const nm=(a&&a.title._content||"YouTube playlist").slice(0,40);const l={id:uid8(),attr:v.attr,title:nm,ytl:{pl:id,title:nm},ytSeen:[]};ML.push(l);made.push(l)}
-    save();render();if(!made.length){toast("Already linked");return}toast("Importing from YouTube\u2026");for(const x of made)await ytlSync(t,x,true);toast("Divided into sections by \u201c"+v.attr+"\u201d");return}
+  if(v.attr){const ML=t.mlinks=t.mlinks||[],made=[];for(const id of v){const a=L.find(q=>q.id===id);{const old=ML.find(l=>!l.secTo&&l.ytl&&l.ytl.pl===id&&l.attr.toLowerCase()===v.attr.toLowerCase());if(old){old.flkSeen=[];old.ytSeen=[];made.push(old);continue}}const nm=(a&&a.title._content||"YouTube playlist").slice(0,40);const l={id:uid8(),attr:v.attr,title:nm,ytl:{pl:id,title:nm},ytSeen:[]};ML.push(l);made.push(l)}
+    save();render();if(!made.length)return;toast("Importing from YouTube\u2026");for(const x of made)await ytlSync(t,x,true);toast("Divided into sections by \u201c"+v.attr+"\u201d");return}
   for(const id of v){const a=L.find(q=>q.id===id);if(!a||t.secs.some(x=>x&&x.ytl&&x.ytl.pl===id))continue;const nm=(a.title._content||"YouTube playlist").slice(0,40);const x={id:uid8(),name:nm,ytl:{pl:id,title:nm},ytSeen:[]};t.secs.push(x);made.push(x)}
   save();render();if(!made.length)return;toast("Importing "+made.length+" playlist"+(made.length>1?"s":"")+" from YouTube…");for(const x of made)await ytlSync(t,x,true);toast("Imported "+made.length+" playlist"+(made.length>1?"s":"")+" from YouTube")}
 async function ytlPick(t,x){const L=await ytlLists();if(!L)return;if(!L.length){toast("No public playlists on that channel");return}
@@ -7600,7 +7600,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1618",APPT="Reminder category tabs";   /* APPT: when this update was made */
+const APPV="1619",APPT="Re-dividing an album re-sorts it";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

@@ -73,8 +73,8 @@ async function flkImport(t){let uid=flkFree()?((data.prefs||{}).flkUser||{}).id|
   if(!L.length){toast("No public albums on that Flickr account");return}
   v=await flkChoose(L,t);if(!v)return;if(v==="acct"){if(await flkAccount(true))flkImport(t);return}}
   t.secs=t.secs||[];const made=[];
-  if(v.attr){const ML=t.mlinks=t.mlinks||[],made=[];for(const id of v){const a=L.find(q=>q.id===id);if(ML.some(l=>!l.secTo&&l.flk&&l.flk.set===id&&l.attr.toLowerCase()===v.attr.toLowerCase()))continue;const nm=(a&&a.title&&a.title._content||"Flickr album").slice(0,40);const l={id:uid8(),attr:v.attr,title:nm,flk:{set:id,user:a&&a.nsid||uid,title:nm,free:flkFree()?1:undefined},flkSeen:[]};ML.push(l);made.push(l)}
-    save();render();if(!made.length){toast("Already linked");return}toast("Importing from Flickr\u2026");for(const x of made)await flkSync(t,x,true);toast("Divided into sections by \u201c"+v.attr+"\u201d");return}
+  if(v.attr){const ML=t.mlinks=t.mlinks||[],made=[];for(const id of v){const a=L.find(q=>q.id===id);{const old=ML.find(l=>!l.secTo&&l.flk&&l.flk.set===id&&l.attr.toLowerCase()===v.attr.toLowerCase());if(old){old.flkSeen=[];old.ytSeen=[];made.push(old);continue}}const nm=(a&&a.title&&a.title._content||"Flickr album").slice(0,40);const l={id:uid8(),attr:v.attr,title:nm,flk:{set:id,user:a&&a.nsid||uid,title:nm,free:flkFree()?1:undefined},flkSeen:[]};ML.push(l);made.push(l)}
+    save();render();if(!made.length)return;toast("Importing from Flickr\u2026");for(const x of made)await flkSync(t,x,true);toast("Divided into sections by \u201c"+v.attr+"\u201d");return}
   for(const id of v){const a=L.find(q=>q.id===id);if(!a||t.secs.some(x=>x&&x.flk&&x.flk.set===id))continue;const nm=(a.title&&a.title._content||"Flickr album").slice(0,40);
     const x={id:uid8(),name:nm,flk:{set:id,user:a.nsid||uid,title:nm,free:flkFree()?1:undefined},flkSeen:[]};t.secs.push(x);made.push(x)}
   save();render();toast("Importing "+made.length+" album"+(made.length>1?"s":"")+" from Flickr…");for(const x of made)await flkSync(t,x,true);toast("Imported "+made.length+" album"+(made.length>1?"s":"")+" from Flickr")}
