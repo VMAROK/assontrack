@@ -29,6 +29,7 @@ media/export.js
 media/flickr.js
 media/ytlists.js
 media/music.js
+media/sec-rows.js
 passions/projects.js
 audio/ambient.js
 audio/ui-sounds.js

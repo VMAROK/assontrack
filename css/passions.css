@@ -524,3 +524,14 @@ html:fullscreen .attv,html:-webkit-full-screen .attv{background:#000}
 .rmp .rm-cats .rmc-ed input{font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);padding:5px 8px;width:140px;outline:none}
 .rmp .rm-cats .rmc-ed button{font:inherit;font-size:13px;color:#fff;background:rgba(255,255,255,.1);border:0;padding:5px 9px;cursor:pointer}
 .rmp .rm-cats .rmc-ed .rmc-del{color:#ff8a95}
+/* v1620: media sections as rows in the Projects panel */
+.tk2-row.tksec{display:flex;align-items:center;gap:12px;min-height:46px;padding-left:calc(14px + var(--dep,1)*28px);padding-right:44px;position:relative;cursor:pointer;background:rgba(0,0,0,.12)}
+.tk2-row.tksec::before,.tk2-row.tksec::after{display:none!important}
+.tk2-row.tksec .tks-ic{width:30px;display:grid;place-items:center;color:var(--acc,#8ab4ff);flex:0 0 auto}
+.tk2-row.tksec .tks-name{flex:1;min-width:0;text-align:left;font:inherit;font-size:16px;font-weight:500;color:rgba(255,255,255,.86);background:none;border:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tk2-row.tksec .tks-n{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--acc,#8ab4ff);flex:0 0 auto}
+#view .tk2-row.tksec.here{background:rgba(59,130,246,.24)!important;box-shadow:inset 3px 0 0 #3b82f6!important}
+.tk2-row.tksec.here .tks-name{color:#fff;font-weight:600}
+.tk2-row.tksec .tks-renw{flex:1}
+.tk2-row.tksec .tks-ren{width:100%;font:inherit;font-size:16px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);padding:6px 8px;outline:none}
+.att-sec-h.sec-here{box-shadow:inset 3px 0 0 var(--acc,#3b82f6);background:color-mix(in srgb,var(--acc,#3b82f6) 18%,transparent)}
