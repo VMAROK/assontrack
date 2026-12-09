@@ -1,0 +1,20 @@
+name: flickr-probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+          curl -sL -A "$UA" https://www.flickr.com/photos/205100593@N02/albums/72177720336726682 -o a.html; wc -c a.html
+          grep -o 'modelExport' a.html | head -2
+          grep -o '"description":{[^}]\{0,200\}' a.html | head -3
+          grep -o '"_content":"[^"]\{0,120\}' a.html | head -5
+          grep -o 'photo-list-photo-view[^>]\{0,200\}' a.html | head -2
+          grep -oE '"perPage":[0-9]+|"total":[0-9]+|"totalItems":[0-9]+|"count_photos":"?[0-9]+' a.html | sort | uniq | head
+          grep -oE 'root\.YUI_config\.flickr\.api\.site_key = "[^"]+"|"site_key":"[^"]+"|api_key[^,]{0,60}' a.html | head -3
+          curl -sL -A "$UA" https://www.flickr.com/photos/205100593@N02/55655494592/ -o p.html; wc -c p.html
+          grep -oE '<meta (property|name)="(og:)?description" content="[^"]{0,300}' p.html | head -3
+          grep -o '"description":"[^"]\{0,300\}' p.html | head -2
+          curl -sL -A "$UA" https://www.flickr.com/photos/205100593@N02/albums -o al.html; wc -c al.html
+          grep -oE '/albums/[0-9]{10,}' al.html | sort -u | head -20
