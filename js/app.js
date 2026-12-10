@@ -6125,7 +6125,13 @@ const secRenDone=(i,keep)=>{if(!i||!i.isConnected)return;const [tid,sid]=i.datas
 document.addEventListener("keydown",e=>{const i=e.target;if(!i.matches||!i.matches("[data-tksecren]"))return;if(e.key==="Enter"){e.preventDefault();secRenDone(i,true)}else if(e.key==="Escape"){e.preventDefault();secRenDone(i,false)}});
 document.addEventListener("focusout",e=>{const i=e.target;if(i.matches&&i.matches("[data-tksecren]"))setTimeout(()=>secRenDone(i,true),80)});
 /* opening another task, or tapping the task row itself, clears the "you are here" mark */
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-tksec]"))return;if(secHere&&e.target.closest&&e.target.closest(".tk2-row:not(.tksec)"))secHere=null},true);
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-tksec]"))return;
+  /* v1627: tapping the task itself while one of its sections is picked just goes back to the whole task (it used to close the task: blank panel) */
+  const b=secHere&&e.target.closest&&e.target.closest("[data-tk2]");
+  if(b&&typeof tkSel!=="undefined"&&b.dataset.tk2===tkSel&&!b.classList.contains("tk2-btn")){e.preventDefault();e.stopImmediatePropagation();secHere=null;
+    document.querySelectorAll(".tksec.here").forEach(r=>{r.classList.remove("here");r.removeAttribute("aria-current")});document.querySelectorAll(".att-sec-h.sec-here").forEach(x=>x.classList.remove("sec-here"));
+    const P=[];for(const sel of [".att-strip",".tk2-thr"]){const el=document.querySelector("#view "+sel);if(el&&el.scrollTop>0)P.push([el,el.scrollTop,0])}secGlide(P);return}
+  if(secHere&&e.target.closest&&e.target.closest(".tk2-row:not(.tksec)"))secHere=null},true);
 
 /* our own glide (same feel on every device, and a redraw or tap can't cancel it halfway) */
 function secGlide(plan){if(!plan.length)return;const t0=performance.now(),D=420,ease=x=>1-Math.pow(1-x,3),st=plan.map(([e,from,to])=>[e,e.scrollTop,to]);
@@ -7659,7 +7665,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1626",APPT="Section rows: count left of the icon";   /* APPT: when this update was made */
+const APPV="1627",APPT="Section to task no longer goes blank";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

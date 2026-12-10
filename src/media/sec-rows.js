@@ -33,7 +33,13 @@ const secRenDone=(i,keep)=>{if(!i||!i.isConnected)return;const [tid,sid]=i.datas
 document.addEventListener("keydown",e=>{const i=e.target;if(!i.matches||!i.matches("[data-tksecren]"))return;if(e.key==="Enter"){e.preventDefault();secRenDone(i,true)}else if(e.key==="Escape"){e.preventDefault();secRenDone(i,false)}});
 document.addEventListener("focusout",e=>{const i=e.target;if(i.matches&&i.matches("[data-tksecren]"))setTimeout(()=>secRenDone(i,true),80)});
 /* opening another task, or tapping the task row itself, clears the "you are here" mark */
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-tksec]"))return;if(secHere&&e.target.closest&&e.target.closest(".tk2-row:not(.tksec)"))secHere=null},true);
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-tksec]"))return;
+  /* v1627: tapping the task itself while one of its sections is picked just goes back to the whole task (it used to close the task: blank panel) */
+  const b=secHere&&e.target.closest&&e.target.closest("[data-tk2]");
+  if(b&&typeof tkSel!=="undefined"&&b.dataset.tk2===tkSel&&!b.classList.contains("tk2-btn")){e.preventDefault();e.stopImmediatePropagation();secHere=null;
+    document.querySelectorAll(".tksec.here").forEach(r=>{r.classList.remove("here");r.removeAttribute("aria-current")});document.querySelectorAll(".att-sec-h.sec-here").forEach(x=>x.classList.remove("sec-here"));
+    const P=[];for(const sel of [".att-strip",".tk2-thr"]){const el=document.querySelector("#view "+sel);if(el&&el.scrollTop>0)P.push([el,el.scrollTop,0])}secGlide(P);return}
+  if(secHere&&e.target.closest&&e.target.closest(".tk2-row:not(.tksec)"))secHere=null},true);
 
 /* our own glide (same feel on every device, and a redraw or tap can't cancel it halfway) */
 function secGlide(plan){if(!plan.length)return;const t0=performance.now(),D=420,ease=x=>1-Math.pow(1-x,3),st=plan.map(([e,from,to])=>[e,e.scrollTop,to]);
