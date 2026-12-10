@@ -542,3 +542,5 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .att-secvis{opacity:.55}.att-secvis.on{opacity:1;color:var(--acc,#8ab4ff)}
 /* the eye lives in the View menu (the header row has no room for it in landscape) */
 .att-pl-h .att-secvis{display:none!important}
+/* v1624: passions without a picture get a placeholder the same size, so every row lines up */
+#view .plrow .pl-pic.pl-pic-none{display:grid!important;place-items:center;background:rgba(255,255,255,.06);color:rgba(255,255,255,.45)}
