@@ -544,3 +544,8 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .att-pl-h .att-secvis{display:none!important}
 /* v1624: passions without a picture get a placeholder the same size, so every row lines up */
 #view .plrow .pl-pic.pl-pic-none{display:grid!important;place-items:center;background:rgba(255,255,255,.06);color:rgba(255,255,255,.45)}
+/* v1625: section eye on task / project rows */
+.tk2-row .sec-eye{width:28px;height:28px;display:grid;place-items:center;background:none;border:0;padding:0;margin:0;position:absolute;right:40px;top:50%;transform:translateY(-50%);z-index:3;color:rgba(255,255,255,.35);cursor:pointer}
+.tk2-row .sec-eye.on{color:var(--acc,#8ab4ff)}
+#view .tk2-row:has(>.sec-eye)>.pj-age{margin-right:58px!important}
+#view .tk2-row:has(>.sec-eye)>.tk2-main .tk2-meta{margin-right:30px!important}

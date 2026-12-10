@@ -44,3 +44,14 @@ var SEC_EYE=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke=
 var SEC_EYE_OFF=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-secvis]");if(!b)return;e.preventDefault();e.stopPropagation();const t=findTaskAny(b.dataset.secvis);if(!t)return;
   if(t.secRowsHide)delete t.secRowsHide;else{t.secRowsHide=1;if(secHere)secHere=null}save();render();toast(t.secRowsHide?"Sections hidden from the Projects panel":"Sections shown in the Projects panel")},true);
+
+/* v1625: the eye sits on the task / project rows in the Projects panel. A task's eye shows or hides its own sections; a project's eye does it for every task inside it (sub-projects too) */
+const secAllTasks=()=>(data.passions||[]).flatMap(p=>p.tasks||[]);
+const secHas=t=>(t.secs||[]).some(x=>x&&x.id);
+function secEyeBtn(k,id,shown){return `<button type="button" class="sec-eye${shown?" on":""}" data-seceye="${k}:${id}" aria-pressed="${shown}" aria-label="${shown?"Hide":"Show"} sections in the Projects panel" title="${shown?"Hide":"Show"} sections">${shown?SEC_EYE:SEC_EYE_OFF}</button>`}
+function secEyeT(t){return t&&secHas(t)?secEyeBtn("t",t.id,!t.secRowsHide):""}
+function secInProj(x){const ids=new Set(typeof treeIds==="function"?treeIds(x):[x.id]);return secAllTasks().filter(t=>ids.has(t.proj)&&secHas(t))}
+function secEyeP(x){const L=secInProj(x);return L.length?secEyeBtn("p",x.id,L.some(t=>!t.secRowsHide)):""}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-seceye]");if(!b)return;e.preventDefault();e.stopPropagation();const [k,id]=b.dataset.seceye.split(":");
+  let L=[];if(k==="t"){const t=findTaskAny(id);if(t)L=[t]}else{const x=typeof prjById==="function"?prjById(id):null;if(x)L=secInProj(x)}if(!L.length)return;
+  const show=L.every(t=>t.secRowsHide);L.forEach(t=>{if(show)delete t.secRowsHide;else t.secRowsHide=1});if(!show)secHere=null;save();render();toast(show?"Sections shown":"Sections hidden")},true);

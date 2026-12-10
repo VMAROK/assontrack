@@ -104,7 +104,7 @@ function tk2Row(p,t){const b=tkBucket(t),m=tkMedia(t),sd=m||!document.documentEl
   /* v1555: the selected task is marked "pick" (blue name), not "sel" (the old blue box that also made the row taller) */return `<div class="tk2-row b-${b}${open?" open":""}${sel?" pick":""}"${sel?' aria-current="true"':""}>
     <button type="button" class="tk2-main" data-tk2="${t.id}" aria-expanded="${m?sel:open}" aria-label="${esc(t.title)}">
       <span class="tk2-ic">${b==="rem"?ic:tkRing(t,b)}</span><span class="tk2-tx">${isRn("task",t.id)?"":`<b>${esc(t.title)}</b>`}${parts.length||t.remOnly?`<small>${t.remOnly?"Reminder only":""}${parts.length&&t.remOnly?" · ":""}${esc(parts.join(" › "))}</small>`:""}</span>
-      <span class="tk2-meta">${tags}${due}</span><span class="tk2-go">${m?I2.chev:open?I2.down:I2.chev}</span></button>${starBtn("t",t.id)}
+      <span class="tk2-meta">${tags}${due}</span><span class="tk2-go">${m?I2.chev:open?I2.down:I2.chev}</span></button>${(typeof secEyeT==="function"?secEyeT(t):"")+starBtn("t",t.id)}
     ${isRn("task",t.id)?`<div class="tk2-rn">${tk2Title(p,t,"b")}</div>`:""}${open?tk2Inline(p,t):""}</div>`}
 
 function tk2Week(p){const w=wkStats(p);
