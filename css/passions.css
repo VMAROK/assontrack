@@ -564,3 +564,5 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here) :is(.tk2-tx b,.tks-name){color:#fff!important}
 /* v1634: the age label ("23 days") next to a task or project lets taps through to its row */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row .pj-age{pointer-events:none!important}
+/* v1646: the little > arrow on task rows in the Projects list sat behind the star: hidden (its space kept, so nothing shifts) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-grp.g-pjs .tk2-row.tkin .tk2-go{visibility:hidden!important}
