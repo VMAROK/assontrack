@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{const q=new URLSearchParams(location.search).get("theme");if(q)document.documentElement.dataset.theme=q}catch(_){}</script><title>Recent Effort Weighting</title>
+<meta name="claude:search" content="Interactive demo of a progress score where recent days count more than old ones. Pick a scenario and how fast old days fade, then scrub through time to compare an every-day-equal score with a recent-weighs-more score. Looks like a line chart over a strip of daily done and missed marks for challenges, checklists and time slots.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}
+/* VOICE work: a scoring rule shown to its owner
+   IDEA a fading ledger: every day is still written down, older ink is lighter
+   PICTURE the two score lines over time, with the day-by-day ledger strip under them, faded by weight
+   COLOUR white / near-black, ink black, mint field for the live numbers, red for misses
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: controls + mint numbers field across the top, chart full width, ledger under it; phone: title, chart, controls, numbers */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0d0f12,#eef0f3);--mute:light-dark(#5b6270,#9aa2ae);--rule:light-dark(#e4e6ea,#24272d);--mint:light-dark(#b8f5d0,#123d27);--mintInk:light-dark(#0b3a22,#b8f5d0);--miss:light-dark(#e5484d,#ff6b70);--eq:light-dark(#9aa2ae,#5b6270);--rec:light-dark(#0d0f12,#b8f5d0);--panel:light-dark(#f4f5f7,#15171b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.2vw,46px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.lede{color:var(--mute);max-width:64ch;margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:22px;align-items:stretch}
+.ctl{background:var(--panel);border-radius:14px;padding:18px;display:grid;gap:16px;align-content:start}
+.ctl h2{font:600 13px/1.2 Inter,sans-serif;color:var(--mute);margin:0 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 14px Inter,sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible,input:focus-visible{outline:2px solid var(--mintInk);outline-offset:2px}
+.num{background:var(--mint);color:var(--mintInk);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;align-content:center}
+.num div small{display:block;font-size:13px;opacity:.85}
+.num b{font:700 clamp(34px,5vw,54px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.num .wide{grid-column:1/-1;font-size:15px;border-top:1px solid color-mix(in srgb,var(--mintInk) 25%,transparent);padding-top:10px}
+.fig{position:relative;height:clamp(260px,34vw,380px);margin-top:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.scrub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:14px;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.ledger{margin-top:18px}
+.ledger h3{font:600 15px Inter,sans-serif;margin:0 0 4px}
+.ledger p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.cells{display:grid;gap:2px}
+.cells span{height:14px;border-radius:2px}
+.k{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:10px}
+.k i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid var(--rule)}
+.how h3{font:700 19px/1.2 "Space Grotesk",sans-serif;margin:0 0 6px}
+.how p{margin:0;color:var(--mute);font-size:15px}
+.wfig{height:120px;position:relative;margin-top:10px}
+.wfig svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.num{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row{grid-template-columns:5.6em minmax(0,1fr)}.scrub{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+
+<section class="band"><div class="wrap">
+<h1>Recent days count more</h1>
+<p class="lede">How your passion scores work. Every challenge day, checklist item and time slot stays in the score forever. Older ones just count for less, so steady effort can bring you back to 100% while a slump still shows quickly.</p>
+
+<div class="top">
+  <div class="ctl">
+    <div><h2>Scenario</h2><div class="seg" id="sc"></div></div>
+    <div><h2>How fast old days fade: a day counts half as much after</h2><div class="seg" id="hl"></div></div>
+  </div>
+  <div class="num" aria-live="polite">
+    <div><small>Every day equal (old rule)</small><b id="nEq">–</b></div>
+    <div><small>Recent weighs more</small><b id="nRec">–</b></div>
+    <div class="wide" id="nBack">–</div>
+  </div>
+</div>
+
+<div class="fig" id="fig"><svg id="chart" role="img" aria-label="Score over time, two lines"></svg></div>
+<div class="legend"><span><i style="background:var(--eq)"></i>Every day equal (old rule)</span><span><i style="background:var(--rec);height:4px"></i>Recent weighs more</span><span><i style="background:var(--miss);width:3px;height:12px"></i>Missed day</span></div>
+
+<div class="scrub"><label for="t">Look at the score on</label><input id="t" type="range" min="0" max="119" value="45"><b id="tLab" style="white-space:nowrap"></b></div>
+
+<div class="ledger">
+  <h3>The ledger: nothing is erased</h3>
+  <p>Each square is one thing that came due. Its strength is how much it counts on the day you picked above.</p>
+  <div class="rows" id="rows"></div>
+  <div class="k"><span><i style="background:var(--ink)"></i>Done</span><span><i style="background:var(--miss)"></i>Missed</span><span><i style="background:var(--rule)"></i>Nothing due / not yet</span></div>
+</div>
+<p class="note">Sample data. Day 1 is Dec 3; “Your case” starts with the Slides | Glides challenge (4 of 7 days done).</p>
+</div></section>
+
+<section class="band"><div class="wrap how" style="padding-top:28px">
+  <div><h3>Each day gets a weight</h3><p>Weight = ½ for every “fade” period since it happened. AssOnTrack uses 60 days: yesterday counts almost fully, two months ago counts half, four months ago a quarter. Nothing ever reaches zero.</p><div class="wfig"><svg id="wsv"></svg></div></div>
+  <div><h3>Score = weighted done ÷ weighted due</h3><p>Same as the old “done out of due”, but each item is multiplied by its weight first. All challenges, checklist items and time slots go into the same sum.</p></div>
+  <div><h3>The trade-off</h3><p>A short fade forgives fast but also drops fast after a bad week. A long fade is steadier and slower to recover. Try each setting on the slipping scenario to feel the other side.</p></div>
+</div></section>
+
+<script>{
+const SC=[
+ {id:"you",name:"Your case: 3 misses, then steady"},
+ {id:"rough",name:"Rough first month, then steady"},
+ {id:"slip",name:"Great 2 months, then slipping"},
+ {id:"onoff",name:"On and off"}];
+const HL=[7,14,30,60];/* AssOnTrack uses 60 */
+let sc="you",hl=60,T=45;
+const N=120,KINDS=["Challenge","Checklist","Time slot"];
+/* items[kind][day] = 1 done, 0 missed, null nothing due */
+function build(id){const R=[[],[],[]];let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+ for(let d=0;d<N;d++){
+  let p;if(id==="you")p=d<7?([1,1,0,1,1,0,0][d]):1;
+  else if(id==="rough")p=d<30?(rnd()<.5?1:0):1;
+  else if(id==="slip")p=d<60?1:(rnd()<.45?1:0);
+  else p=(Math.floor(d/7)%2===0)?1:(rnd()<.3?1:0);
+  R[0][d]=d<7||id!=="you"?p:(d%1===0?1:null);
+  if(id==="you"&&d<7){R[0][d]=p;R[1][d]=null;R[2][d]=null;continue}
+  R[1][d]=d%2===0?(id==="you"||(id==="rough"&&d>=30)?1:(rnd()<.9?p:1-p)):null;
+  R[2][d]=d%7===2||d%7===5?(id==="you"||(id==="rough"&&d>=30)?1:p):null}
+ return R}
+let D=build(sc);
+const score=(t,h)=>{let a=0,b=0,c=0,e=0;for(let k=0;k<3;k++)for(let d=0;d<=t;d++){const v=D[k][d];if(v==null)continue;const w=h?Math.pow(.5,(t-d)/h):1;a+=w*v;b+=w;c+=v;e++}return {w:b?a/b:null,eq:e?c/e:null}};
+const pc=x=>x==null?"–":Math.round(x*100)+"%";
+const $=id=>document.getElementById(id);
+function seg(el,list,cur,lab,set){el.innerHTML=list.map(x=>{const v=x.id??x;return `<button type="button" data-v="${v}" aria-pressed="${v==cur}">${lab(x)}</button>`}).join("");el.onclick=e=>{const b=e.target.closest("button");if(!b)return;set(b.dataset.v);all()}}
+const day=d=>{const x=new Date(2026,11,3+d);return x.toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+function draw(){const s=$("chart"),W=s.clientWidth,H=s.clientHeight,m={l:46,r:16,t:16,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const X=d=>m.l+d/(N-1)*iw,Y=v=>m.t+(1-v)*ih;
+ const eq=[],rc=[];for(let d=0;d<N;d++){const r=score(d,hl);eq.push(r.eq);rc.push(score(d,hl).w)}
+ const path=a=>a.map((v,i)=>v==null?"":`${i&&a[i-1]!=null?"L":"M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+ let g="";[0,.25,.5,.75,1].forEach(v=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v*100}%</text>`});
+ const step=W<520?30:14;for(let d=0;d<N;d+=step)g+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle">${day(d)}</text>`;
+ let miss="";for(let k=0;k<3;k++)for(let d=0;d<N;d++)if(D[k][d]===0)miss+=`<rect x="${X(d)-1.5}" y="${H-m.b-10}" width="3" height="10" fill="var(--miss)"/>`;
+ const r=score(T,hl);
+ s.innerHTML=g+miss+`<path d="${path(eq)}" fill="none" stroke="var(--eq)" stroke-width="2.5" stroke-dasharray="6 4"/><path d="${path(rc)}" fill="none" stroke="var(--rec)" stroke-width="3.5"/>`+
+  `<line x1="${X(T)}" x2="${X(T)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1"/>`+
+  (r.w!=null?`<circle cx="${X(T)}" cy="${Y(r.w)}" r="5.5" fill="var(--rec)" stroke="var(--bg)" stroke-width="2"/>`:"")+
+  (r.eq!=null?`<circle cx="${X(T)}" cy="${Y(r.eq)}" r="4.5" fill="var(--eq)" stroke="var(--bg)" stroke-width="2"/>`:"")}
+function wfig(){const s=$("wsv"),W=s.clientWidth,H=s.clientHeight,m={l:6,r:6,t:8,b:22},iw=W-m.l-m.r,ih=H-m.t-m.b,days=120;
+ let p="";for(let i=0;i<=60;i++){const a=i/60*days,w=Math.pow(.5,a/hl);p+=`${i?"L":"M"}${(m.l+i/60*iw).toFixed(1)},${(m.t+(1-w)*ih).toFixed(1)}`}
+ s.innerHTML=`<path d="${p}L${m.l+iw},${m.t+ih}L${m.l},${m.t+ih}Z" fill="var(--mint)"/><path d="${p}" fill="none" stroke="var(--rec)" stroke-width="2.5"/><text x="${m.l}" y="${H-5}">today</text><text x="${m.l+iw}" y="${H-5}" text-anchor="end">${days} days ago</text><circle cx="${m.l+hl/days*iw}" cy="${m.t+ih/2}" r="4" fill="var(--rec)"/><text x="${m.l+hl/days*iw+9}" y="${m.t+ih/2-6}">counts ½ after ${hl} days</text>`}
+function rows(){$("rows").innerHTML=KINDS.map((n,k)=>`<div class="row"><span>${n}</span><div class="cells" style="grid-template-columns:repeat(${N},minmax(0,1fr))">${D[k].map((v,d)=>{if(v==null||d>T)return `<span style="background:var(--rule);opacity:${d>T?.35:1}"></span>`;const w=Math.pow(.5,(T-d)/hl);return `<span title="${day(d)}: ${v?"done":"missed"}, counts ${Math.round(w*100)}%" style="background:${v?"var(--ink)":"var(--miss)"};opacity:${(.12+.88*w).toFixed(2)}"></span>`}).join("")}</div></div>`).join("")}
+function nums(){const r=score(T,hl);$("nEq").textContent=pc(r.eq);$("nRec").textContent=pc(r.w);$("tLab").textContent=day(T);
+ let last=-1;for(let k=0;k<3;k++)for(let d=0;d<=T;d++)if(D[k][d]===0)last=Math.max(last,d);
+ let msg="";
+ if(sc==="slip"){const below=f=>{for(let d=60;d<N;d++){const x=f(d);if(x!=null&&x<.8)return d-60}return null},a=below(d=>score(d,hl).w),b=below(d=>score(d,0).eq);$("nBack").textContent=`The other side: once the slump starts (${day(60)}), recent-weighted drops under 80% in ${a==null?"over 2 months":a+" days"}; every day equal ${b==null?"never gets there in these 2 months":"in "+b+" days"}.`;return}
+ if(sc==="onoff"){let lo=1,hi=0,le=1,he=0;for(let d=28;d<N;d++){const x=score(d,hl),y=x.eq;lo=Math.min(lo,x.w);hi=Math.max(hi,x.w);le=Math.min(le,y);he=Math.max(he,y)}$("nBack").textContent=`Recent-weighted swings with your weeks, ${pc(lo)} to ${pc(hi)}; every day equal hardly moves, ${pc(le)} to ${pc(he)}.`;return}
+ if(last<0)msg="No misses so far: both rules show "+pc(r.w)+".";
+ else{let hit=-1;for(let d=last;d<N;d++){const x=score(d,hl).w;if(x!=null&&x>=.995){hit=d;break}}
+  let hitE=-1;for(let d=last;d<N;d++){const x=score(d,0).eq;if(x!=null&&x>=.995){hitE=d;break}}
+  const when=(f,lvl)=>{for(let d=last;d<N;d++){const x=f(d);if(x!=null&&x>=lvl)return d-last}return null},fw=d=>score(d,hl).w,fe=d=>score(d,0).eq,tx=n=>n==null?"over 4 months":n+" days";
+  msg=`After the last miss, steady effort reaches 90% in ${tx(when(fw,.9))} and shows 100% in ${tx(when(fw,.995))}. Every day equal: 90% in ${tx(when(fe,.9))}, 100% in ${tx(when(fe,.995))}.`}
+ $("nBack").textContent=msg}
+function all(){D=build(sc);seg($("sc"),SC,sc,x=>x.name,v=>sc=v);seg($("hl"),HL,hl,x=>x+" days"+(x===60?" (used)":""),v=>hl=+v);draw();wfig();rows();nums()}
+$("t").oninput=e=>{T=+e.target.value;draw();rows();nums()};
+const tell=()=>{try{parent.postMessage({aotH:document.documentElement.scrollHeight},"*")}catch(_){}};const ro=new ResizeObserver(()=>{draw();wfig();tell()});new ResizeObserver(tell).observe(document.body);ro.observe($("fig"));ro.observe($("wsv").parentElement);
+all()}
+</script>
+</body></html>

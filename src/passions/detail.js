@@ -43,6 +43,9 @@ function slotState(d,p,sl,ds){if(sl&&sl.chal)return chalState(sl,ds);
   if(now<=t.close)return "open";
   return "missed";
 }
+/* v1655: recent effort weighs more. Every day still counts; a day weighs half as much after REC_HL days, a quarter after twice that, and never reaches zero */
+const REC_HL=60;
+function recW(x){const t=typeof x==="number"?x:+new Date(String(x).slice(0,10)+"T12:00");if(!isFinite(t))return 1;const a=(+new Date(today()+"T12:00")-t)/864e5;return a<=0?1:Math.pow(.5,a/REC_HL)}
 function schedStats(d,p){
   const out={done:0,missed:0,occ:[]};if(!modesOf(p).includes("schedule"))return out;
   const t0=today();
@@ -54,7 +57,9 @@ function schedStats(d,p){
       if(st==="done"||st==="donelocked"){out.occ.push({ds,sl,st:"done"})}else if(st==="missed"){out.missed++;out.occ.push({ds,sl,st:"missed"})}}});
   // every scheduled session you checked off counts, from the very first one: also ones from before a slot had a start date, and ones whose slot was later changed or removed
   const seen={},byId={};(p.slots||[]).forEach(x=>byId[x.id]=x);d.sessions.forEach(x=>{if(x.pid===p.id&&x.slotId&&!x.planned&&!wkIds.has(x.slotId)){const k=x.slotId+"|"+x.d;seen[k]=(seen[k]||0)+(+x.mins||0)}});
-  out.done=Object.keys(seen).filter(k=>{const g=byId[k.split("|")[0]];return !(g&&g.dur)||seen[k]>=g.dur}).length+wkDone;   // a part-filled hours goal isn't done yet
+  const dk=Object.keys(seen).filter(k=>{const g=byId[k.split("|")[0]];return !(g&&g.dur)||seen[k]>=g.dur});out.done=dk.length+wkDone;   // a part-filled hours goal isn't done yet
+  /* weighted by how recent (recW): wd / wm are what the scores use; done / missed stay plain counts for display */
+  out.wd=dk.reduce((a,k)=>a+recW(k.split("|")[1]),0)+out.occ.filter(o=>o.st==="done"&&(isWk(o.sl)||isMo(o.sl))).reduce((a,o)=>a+recW(o.ds),0);out.wm=out.occ.filter(o=>o.st==="missed").reduce((a,o)=>a+recW(o.ds),0);
   return out;
 }
 const clock=ms=>new Date(ms).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});

@@ -41,5 +41,6 @@ health/apple-health.js
 passions/project-age.js
 habits/habits.js
 app/events.js
+app/set-tabs.js
 app/clock.js
 passions/profile-card.js

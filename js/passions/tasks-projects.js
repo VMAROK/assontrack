@@ -272,8 +272,9 @@ function tkChalDays(S,t){if(!S||S.endOnly)return null;const tod=today(),s=(t&&t.
   /* a day's daily checklist counts part-way too (3 of 5 items = 0.6 of that part), like sections */
   const part=c=>{if(ci<0||c.pips[ci])return 0;const q=c.d===tod?[ckn.d,ckn.n]:(s.ckd||{})[c.d];return q&&q[1]>0?q[0]/q[1]:0};
   const el=S.cells.filter(c=>c.d<tod||(c.d===tod&&(c.n>0||part(c)>0)));
-  return {el,earned:el.reduce((a,c)=>a+(c.of?(c.n+part(c))/c.of:0),0),parts:el.reduce((a,c)=>a+c.n,0),of:el.reduce((a,c)=>a+c.of,0)}}
-function tkChalScore(S,t){if(!S)return 0;if(S.endOnly)return Math.max(0,Math.min(1,S.frac||0));const D=tkChalDays(S,t);return D.el.length?D.earned/D.el.length:0}
+  const W=c=>typeof recW==="function"?recW(c.d):1,f=c=>c.of?(c.n+part(c))/c.of:0;
+  return {el,earned:el.reduce((a,c)=>a+f(c),0),we:el.reduce((a,c)=>a+W(c)*f(c),0),ws:el.reduce((a,c)=>a+W(c),0),parts:el.reduce((a,c)=>a+c.n,0),of:el.reduce((a,c)=>a+c.of,0)}}
+function tkChalScore(S,t){if(!S)return 0;if(S.endOnly)return Math.max(0,Math.min(1,S.frac||0));const D=tkChalDays(S,t);return D.el.length?(D.ws?D.we/D.ws:D.earned/D.el.length):0}/* v1655: days weighted by how recent they are */
 /* a checklist: items ticked ÷ items */
 function tkCkScore(t){const c=tkCk(t);return c.n?c.d/c.n:null}
 /* a task: the average of its parts (challenge, checklist). Done = 100%. A task with neither = 0 until it's done.
@@ -286,12 +287,12 @@ function tkProg0(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t
 /* v1470: a project (or sub-project) shows the AVERAGE of what sits directly inside it: its own counted tasks (tkProg, already calculated) + each sub-project's own average. A sub-project with nothing countable inside is ignored. null = nothing to average. */
 function pjAvg(x,T,dp){const v=[];(T||[]).forEach(t=>{if(t.proj===x.id&&tkCounts(t))v.push(tkProg(t))});if((dp||0)<20)kidsOf(x).forEach(k=>{const a=pjAvg(k,T,(dp||0)+1);if(a!=null)v.push(a)});return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
 function tkCounts(t){return !!t&&!t.remOnly&&(!!(t.streak&&t.streak.days&&t.streak.start)||tkCk(t).n>0)}
-function tkProgOf(ts){const L=(ts||[]).filter(tkCounts)/* was: .filter(t=>t&&!t.remOnly) */;return {n:L.length,dn:L.reduce((a,t)=>a+tkProg(t),0),pc:L.length?L.reduce((a,t)=>a+tkProg(t),0)/L.length:null}}
+function tkProgOf(ts){const L=(ts||[]).filter(tkCounts)/* was: .filter(t=>t&&!t.remOnly) */;/* v1655: tasks finished long ago weigh less than current ones */const W=t=>typeof recW==="function"&&t.doneAt?recW(t.doneAt):1;let a=0,b=0;L.forEach(t=>{const w=W(t);a+=w*tkProg(t);b+=w});return {n:L.length,dn:L.reduce((q,t)=>q+tkProg(t),0),pc:L.length&&b?a/b:null}}
 function passProg(p){return tkProgOf(p&&p.tasks)}
 /* the donut by a passion (list) and on the passion: % of its tasks done, or null when it has no tasks */
 /* v1467 progress colours (passion bar + donuts): ≤25% red, ≤50% orange, ≤75% yellow, above 75% green */
 function pcCol(pc){return pc<=25?"#ff6b7a":pc<=50?"#ff7a1a"/* amber orange (was #ff9f43) */:pc<=75?"#ffe135"/* bright yellow (was #f2c14e) */:"#3ddc84"}
-function passDonut(p){const g=passProg(p);if(g.n)return Math.round(g.pc*100);/* v1651: no projects or tasks: planned sessions (reminders to do it) are its progress, done vs missed */try{const S=schedStats(data,p),n=S.done+S.missed;if(n)return Math.round(S.done/n*100)}catch(_){}return null}
+function passDonut(p){const g=passProg(p);if(g.n)return Math.round(g.pc*100);/* v1651: no projects or tasks: planned sessions (reminders to do it) are its progress, done vs missed */try{const S=schedStats(data,p),a=S.wd??S.done,n=a+(S.wm??S.missed);if(n>0)return Math.round(a/n*100)}catch(_){}return null}
 /* video lengths: new uploads store a.dur; older ones are measured here once (the file is read on this device) */
 const tkMeasuring=new Map();
 function tkMeasure(t){if(typeof attURL!=="function")return;(t.att||[]).forEach(c=>{if(c&&c.combo){const ps=c.combo.map(id=>(t.att||[]).find(x=>x.id===id));if(ps.every(q=>q&&tkEff(q)!=null)){const sm=Math.round(ps.reduce((q,x)=>q+tkEff(x),0)*10)/10;if(Math.abs((c.dur||0)-sm)>.05)c.dur=sm}}});(t.att||[]).forEach(a=>{if(!a||a.kind!=="vid"||a.combo||a.dur>0||Date.now()-(tkMeasuring.get(a.id)||0)<20000)return;tkMeasuring.set(a.id,Date.now());
