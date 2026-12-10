@@ -4878,7 +4878,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   const nx=v==="1"?attSecGroups(t,attVis(t)):[],was=new Set(t.secClosed||[]),ch=attSecGroups(t,attVis(t)).filter(k=>was.has(k)!==nx.includes(k));
   {const f=()=>{t.secClosed=nx;save();render()};f.data=()=>{t.secClosed=nx};secAnim(b,tid,ch,v!=="1",f)}},true);
 /* v1281: tap a section header to collapse / expand it; renaming ends when the name field loses focus */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sectog]");if(!b)return;e.preventDefault();e.stopPropagation();const [tid,sid]=b.dataset.sectog.split(":"),t=findTaskAny(tid);if(!t)return;
+document.addEventListener("click",e=>{let b=e.target.closest&&e.target.closest("[data-sectog]");/* v1635: the whole header bar toggles, not just the 16px-tall name; its other buttons and the rename box keep their own jobs */if(!b&&e.target.closest){const h=e.target.closest(".att-sec-h");if(h&&!e.target.closest("button,input,a,[data-secgrip],[data-secmenu]"))b=h.querySelector("[data-sectog]")}if(!b)return;e.preventDefault();e.stopPropagation();const [tid,sid]=b.dataset.sectog.split(":"),t=findTaskAny(tid);if(!t)return;
   const C=new Set(t.secClosed||[]),open=C.has(sid);open?C.delete(sid):C.add(sid);{const f=()=>{t.secClosed=[...C];save();render()};f.data=()=>{t.secClosed=[...C]};secAnim(b,tid,[sid],open,f)}},true);
 /* smooth open / close: the section's videos fold away (or unfold) instead of jumping. A section's videos are whatever sits between its header and the next header */
 /* only the section's own videos (or its empty note / column body): the last section must not take the list's other rows with it */
@@ -5175,7 +5175,7 @@ function attPin(st){if(!st||!st.classList||!st.classList.contains("att-strip"))r
   const heads=[...st.querySelectorAll(":scope>.att-sec-h")];if(!heads.length){off();return}
   const hb=hd.getBoundingClientRect().bottom;let cur=null;heads.forEach(h=>{if(h.getBoundingClientRect().top<=hb+1)cur=h});
   if(!cur){off();return}
-  if(!pin){pin=document.createElement("div");pin.className="att-pin";hd.after(pin);pin.addEventListener("click",()=>{const c=pin.__h;if(c)st.scrollTo({top:Math.max(0,c.offsetTop-hd.offsetHeight),behavior:"smooth"})})}
+  if(!pin){pin=document.createElement("div");pin.className="att-pin";hd.after(pin);pin.addEventListener("click",()=>{const c=pin.__h,id=c&&c.dataset.secid,h=c&&(c.isConnected?c:[...st.querySelectorAll(":scope>.att-sec-h")].find(x=>x.dataset.secid===id)),b=h&&h.querySelector("[data-sectog]");if(b)b.click()})/* v1635: the pinned copy sits on top of the section header, so a tap on it opens / closes that section (it used to only scroll) */}
   if(pin.__h!==cur||pin.__n!==cur.innerHTML){pin.__h=cur;pin.__n=cur.innerHTML;const c=cur.cloneNode(true);[c,...c.querySelectorAll("*")].forEach(e=>{[...e.attributes].forEach(a=>{if(/^(data-|id$|draggable)/.test(a.name)&&a.name!=="data-secid")e.removeAttribute(a.name)})});c.classList.remove("closed");pin.replaceChildren(c)}
   pin.style.display="block";pin.style.top=hd.offsetHeight+"px";{const nx=heads[heads.indexOf(cur)+1],h0=cur.offsetHeight||36,gap=nx?hb+h0-nx.getBoundingClientRect().top:0;pin.style.transform=gap>0?"translateY("+(-Math.min(gap,h0))+"px)":""}pin.style.background=getComputedStyle(hd).backgroundColor;const h=cur.offsetHeight||36;pin.style.height=h+"px";pin.style.marginBottom=(-h)+"px"}
 document.addEventListener("scroll",e=>{const t=e.target;if(!t||!t.classList)return;if(t.classList.contains("att-strip"))attPin(t);else if(t.classList.contains("att-cols")&&t.parentNode)attPin(t.parentNode)},true);
@@ -7731,7 +7731,11 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
+<<<<<<< Updated upstream
 const APPV="1638",APPT="Section fold fixes, highlight fade, age label taps through";   /* APPT: when this update was made */
+=======
+const APPV="1635",APPT="Whole section header toggles";   /* APPT: when this update was made */
+>>>>>>> Stashed changes
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
