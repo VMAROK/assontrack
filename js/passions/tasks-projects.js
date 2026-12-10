@@ -278,7 +278,7 @@ function tkChalScore(S,t){if(!S)return 0;if(S.endOnly)return Math.max(0,Math.min
 function tkCkScore(t){const c=tkCk(t);return c.n?c.d/c.n:null}
 /* a task: the average of its parts (challenge, checklist). Done = 100%. A task with neither = 0 until it's done.
    A daily checklist is already part of each challenge day, so it isn't counted again. */
-function tkProg(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t),c=tkCkScore(t);if(SK)P.push(tkChalScore(SK,t));if(c!=null&&!(SK&&(SK.endOnly||SK.ck==="day")))P.push(c);return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
+function tkProg(t){if(!t)return 0;const SK=tkStreak(t);/* v1653: a task with a challenge scores by its challenge even once finished or marked done (4 of 7 days = 57%, not 100%); without one, done = 100% */if(t.doneAt&&!SK)return 1;const P=[],c0=tkCkScore(t),c=t.doneAt&&c0!=null?1:c0;if(SK)P.push(tkChalScore(SK,t));if(c!=null&&!(SK&&(SK.endOnly||SK.ck==="day")))P.push(c);return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
 /* (was the live rule before v1464:) */
 function tkProg0(t){if(!t)return 0;if(t.doneAt)return 1;const P=[],SK=tkStreak(t),c=tkCk(t);if(SK)P.push(Math.max(0,Math.min(1,SK.frac||0)));if(c.n&&!(SK&&SK.endOnly))P.push(c.d/c.n);return P.length?P.reduce((a,x)=>a+x,0)/P.length:0}
 /* a folder (with its sub-folders) or a whole passion: the average of every task inside, so tasks roll up into projects and projects into the passion */
