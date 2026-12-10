@@ -549,3 +549,5 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .tk2-row .sec-eye.on{color:var(--acc,#8ab4ff)}
 #view .tk2-row:has(>.sec-eye)>.pj-age{margin-right:58px!important}
 #view .tk2-row:has(>.sec-eye)>.tk2-main .tk2-meta{margin-right:30px!important}
+/* v1626: section rows: the count sits left of the section icon; no picture icon */
+.tk2-row.tksec .tks-cnt{flex:none;min-width:18px;text-align:right;font-size:14px;font-weight:600;color:var(--acc,#8ab4ff);font-variant-numeric:tabular-nums;margin-right:-4px}
