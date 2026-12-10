@@ -111,7 +111,8 @@ function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s
   document.addEventListener("focusout",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname&&pjSecEdit)done(i)})})();
 /* v1600: the passion panel's lower part (projects column + task side) has a fixed height = the screen's view height;
    what doesn't fit scrolls inside it instead of making the panel taller */
-function ptpFixH(){const v=document.getElementById("view");if(!v)return;const h=Math.max(420,Math.round(v.clientHeight))+"px";const P=document.querySelector("#view .panel.ptp");if(P&&P.style.getPropertyValue("--ptpRow")!==h)P.style.setProperty("--ptpRow",h)}
+/* #view height comes from a ResizeObserver, so a redraw never has to measure the page */let ptpVH=0,ptpRO=null;
+function ptpFixH(){const v=document.getElementById("view");if(!v)return;if(!ptpRO&&window.ResizeObserver){ptpRO=new ResizeObserver(es=>{const hh=es[0].contentRect.height+(parseFloat(getComputedStyle(v).paddingTop)||0)+(parseFloat(getComputedStyle(v).paddingBottom)||0);if(Math.round(hh)!==ptpVH){ptpVH=Math.round(hh);ptpFixH()}});ptpRO.observe(v);ptpVH=v.clientHeight}if(!ptpVH)ptpVH=v.clientHeight;const h=Math.max(420,ptpVH)+"px";const P=document.querySelector("#view .panel.ptp");if(P&&P.style.getPropertyValue("--ptpRow")!==h)P.style.setProperty("--ptpRow",h)}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{ptpFixH()}catch(_){}return x}}
 addEventListener("resize",()=>{try{ptpFixH()}catch(_){}});
 /* v1602: tapping a project in the projects panel opens its OVERVIEW in the second column (instead of nothing / only folding):

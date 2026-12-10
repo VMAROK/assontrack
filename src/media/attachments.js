@@ -194,7 +194,7 @@ function plCol(c){const m=c.match(/rgba?\(([^)]+)\)/);if(m){const v=m[1].split(/
   const k=c.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/);if(k)return [k[1]*255,k[2]*255,k[3]*255,k[4]!=null?+k[4]:1];return [0,0,0,0]}
 function plBg(el){const L=[];let p=el;while(p&&p.nodeType===1){const c=plCol(getComputedStyle(p).backgroundColor);if(c[3]>0)L.push(c);if(c[3]>=.99)break;p=p.parentElement}
   let r=[12,12,14];for(let i=L.length-1;i>=0;i--){const c=L[i],a=c[3];r=[c[0]*a+r[0]*(1-a),c[1]*a+r[1]*(1-a),c[2]*a+r[2]*(1-a)]}return `rgb(${r.map(x=>Math.round(x)).join(",")})`}
-function plTheme(){document.querySelectorAll(".att-strip").forEach(st=>{try{st.style.setProperty("--plbg",plBg(st))}catch(_){}})}
+function plTheme(){if(plTheme.c)document.querySelectorAll(".att-strip").forEach(st=>{if(!st.style.getPropertyValue("--plbg"))st.style.setProperty("--plbg",plTheme.c)});/* last colour straight away (no measuring), checked again after the frame */cancelAnimationFrame(plTheme.r);plTheme.r=requestAnimationFrame(()=>{const L=[...document.querySelectorAll(".att-strip")].map(st=>{try{return [st,plBg(st)]}catch(_){return null}}).filter(Boolean);L.forEach(([st,c])=>{plTheme.c=c;if(st.style.getPropertyValue("--plbg")!==c)st.style.setProperty("--plbg",c)})})}
 {const _ah=attHydrate;attHydrate=function(){const r=_ah.apply(this,arguments);try{plTheme()}catch(_){}return r}}
 
 /* v1277: reorder playlist sections by dragging the grip on the section header (up/down in View 1, left/right in View 2) */
@@ -420,7 +420,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* v1506: the title bar over the video hides after 2.5s without a touch while the video plays (shows again on any touch / mouse move, or when paused); --tk2-hh = its height so the player's own buttons sit just under it */
 (()=>{let T=0;const thr=()=>document.querySelector(".tk2-thr");
   const playing=t=>{const v=t&&t.querySelector(".att-stage video");return !!(v&&!v.paused&&!v.ended)};
-  const fit=t=>{if(t)t.classList.toggle("hasvid",!!t.querySelector(".att-stage"));const h=t&&t.querySelector(":scope>.tk2-thr-h");if(h&&t.querySelector(".att-stage"))t.style.setProperty("--tk2-hh",h.offsetHeight+"px")};
+  const fit=t=>{if(t)t.classList.toggle("hasvid",!!t.querySelector(".att-stage"));const h=t&&t.querySelector(":scope>.tk2-thr-h");if(h&&t.querySelector(".att-stage")){if(fit.v&&!t.style.getPropertyValue("--tk2-hh"))t.style.setProperty("--tk2-hh",fit.v);cancelAnimationFrame(fit.r);fit.r=requestAnimationFrame(()=>{const v=h.offsetHeight+"px";fit.v=v;if(t.style.getPropertyValue("--tk2-hh")!==v)t.style.setProperty("--tk2-hh",v)})}};/* measured after the frame and written only when it changed */
   /* v1539: like YouTube — tap the video and the title fades in; tap it again while it shows and it hides; it fades out by itself after 4 s without a touch */
   const IDLE=4000,hide=()=>{const u=thr();if(u&&playing(u))u.classList.add("hdr-idle")};
   const wake=()=>{const t=thr();if(!t)return;fit(t);t.classList.remove("hdr-idle");clearTimeout(T);T=setTimeout(hide,IDLE)};
@@ -790,7 +790,7 @@ const attFind=id=>{for(const p of data.passions||[])for(const tk of p.tasks||[])
 /* keep the bars matched to the panels whenever the look changes (sliders, template, borders…) — was only refreshed now and then */
 new MutationObserver(()=>{cancelAnimationFrame(window.__bsR);window.__bsR=requestAnimationFrame(()=>barsSync())}).observe(document.documentElement,{attributes:true,attributeFilter:["class","style"]});
 function barsSync(){const h=document.documentElement;if(!h.classList.contains("tpl-bars-pan"))return;const pn=document.querySelector("#view .panel:not(.kpan):not(.holopanel):not(.wallp)")||document.querySelector("#view .panel");if(!pn)return;
-  const c=getComputedStyle(pn),r=h.style;r.setProperty("--bar-bg",c.backgroundColor);r.setProperty("--bar-bi",c.backgroundImage==="none"?"none":c.backgroundImage);const bf=c.backdropFilter||c.webkitBackdropFilter||"none";r.setProperty("--bar-bf",bf)}
+  const c=getComputedStyle(pn),r=h.style,W=(k,v)=>{if(r.getPropertyValue(k)!==v)r.setProperty(k,v)};W("--bar-bg",c.backgroundColor);W("--bar-bi",c.backgroundImage==="none"?"none":c.backgroundImage);W("--bar-bf",c.backdropFilter||c.webkitBackdropFilter||"none")}
 /* safety net: files saved on this device that no task points to any more (e.g. after a sync replaced the task list) */
 let attLost=null,attLostBusy=false;
 async function attScanLost(){if(attLostBusy)return;attLostBusy=true;try{const used=new Set();(data.passions||[]).forEach(p=>(p.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>used.add(a.id))));
@@ -799,7 +799,7 @@ async function attScanLost(){if(attLostBusy)return;attLostBusy=true;try{const us
   const was=JSON.stringify(attLost);attLost=out;if(was!==JSON.stringify(out)&&document.querySelector(".att"))render()}finally{attLostBusy=false}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attrecover]");if(!b||!attLost)return;e.preventDefault();e.stopPropagation();const t=findTaskAny(b.dataset.attrecover);if(!t)return;
   t.att=t.att||[];attLost.forEach(x=>{t.att.push({id:x.id,kind:x.kind,type:x.kind==="vid"?(x.type||"video/mp4"):"image/jpeg",at:Date.now(),name:"Recovered"})});const n=attLost.length;attLost=[];save();render();toast(n+" put back")},true);
-function attHydrate(){barsSync();if(document.querySelector(".att"))setTimeout(attScanLost,300);try{tkDoneHydrate()}catch(_){}attStages();document.querySelectorAll("img[data-attposter]").forEach(el=>{if(el.src||el.dataset.pw)return;el.dataset.pw=1;const a=attFind(el.dataset.attposter);if(a)attPoster(a).then(u=>{if(u)el.src=u;else el.closest(".att-t")&&el.closest(".att-t").classList.add("noposter")})});document.querySelectorAll("[data-attsrc]").forEach(el=>{if(el.src)return;const id=el.dataset.attsrc;const t=[...document.querySelectorAll("[data-attview]")].length;
+function attHydrate(){cancelAnimationFrame(window.__bsR);window.__bsR=requestAnimationFrame(()=>barsSync());if(document.querySelector(".att"))setTimeout(attScanLost,300);try{tkDoneHydrate()}catch(_){}attStages();document.querySelectorAll("img[data-attposter]").forEach(el=>{if(el.src||el.dataset.pw)return;el.dataset.pw=1;const a=attFind(el.dataset.attposter);if(a)attPoster(a).then(u=>{if(u)el.src=u;else el.closest(".att-t")&&el.closest(".att-t").classList.add("noposter")})});document.querySelectorAll("[data-attsrc]").forEach(el=>{if(el.src)return;const id=el.dataset.attsrc;const t=[...document.querySelectorAll("[data-attview]")].length;
   for(const p of data.passions||[])for(const tk of p.tasks||[]){const a=(tk.att||[]).find(x=>x.id===id);if(a){attURL(a).then(u=>{if(u){el.src=u+(a.kind==="vid"?"#t="+((a.t0||0)+0.1).toFixed(1):"")}else el.closest(".att-t")&&el.closest(".att-t").classList.add("missing")});return}}});
   if(attView){const [tid,aid]=attView.split(":"),t=findTaskAny(tid),a=t&&(t.att||[]).find(x=>x.id===aid);let v=document.getElementById("attViewer");
     if(!a){attView=null;v&&v.remove();return}

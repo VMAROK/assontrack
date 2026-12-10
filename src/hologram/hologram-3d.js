@@ -442,7 +442,7 @@ float musAt(vec3 c,out float ed,out float dep,out vec3 mc){float id=-1.;ed=99.;d
     ren.render(scene,cam)}
   function start(){if(!raf){last=0;raf=requestAnimationFrame(frame)}}
   function stop(){cancelAnimationFrame(raf);raf=0}
-  return {canvas,cam,set,start,stop,fitPut,pick,setSel,fitHas:g=>!!fitData[g],mount(el){host=el;if(canvas.parentNode!==el)el.appendChild(canvas);size();start()},renderNow(){size();last=0;frame(performance.now());cancelAnimationFrame(raf);raf=0}}}
+  return {canvas,cam,set,start,stop,fitPut,pick,setSel,fitHas:g=>!!fitData[g],mount(el){host=el;if(canvas.parentNode!==el)el.appendChild(canvas);start()},renderNow(){size();last=0;frame(performance.now());cancelAnimationFrame(raf);raf=0}}}
 
 let H3=null,H3F=null/* the body hologram's own engine */,h3Load=null,h3Fail=false,holoPreview=null,holoPrevTimer=0;
 function h3Ensure(){if(h3Load||h3Fail)return;h3Load=import(new URL("lib/",document.baseURI).href+"three-r160.module.js").then(T=>{H3=h3Init(T);H3F=H3&&h3Init(T);/* was: one engine for both figures */if(!H3||!H3F)h3Fail=true;if(tab!=="set")render()}).catch(()=>{h3Fail=true;if(tab!=="set")render()})}
