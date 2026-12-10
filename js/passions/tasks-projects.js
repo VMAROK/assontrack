@@ -291,7 +291,7 @@ function passProg(p){return tkProgOf(p&&p.tasks)}
 /* the donut by a passion (list) and on the passion: % of its tasks done, or null when it has no tasks */
 /* v1467 progress colours (passion bar + donuts): ≤25% red, ≤50% orange, ≤75% yellow, above 75% green */
 function pcCol(pc){return pc<=25?"#ff6b7a":pc<=50?"#ff7a1a"/* amber orange (was #ff9f43) */:pc<=75?"#ffe135"/* bright yellow (was #f2c14e) */:"#3ddc84"}
-function passDonut(p){const g=passProg(p);return g.n?Math.round(g.pc*100):null}
+function passDonut(p){const g=passProg(p);if(g.n)return Math.round(g.pc*100);/* v1651: no projects or tasks: planned sessions (reminders to do it) are its progress, done vs missed */try{const S=schedStats(data,p),n=S.done+S.missed;if(n)return Math.round(S.done/n*100)}catch(_){}return null}
 /* video lengths: new uploads store a.dur; older ones are measured here once (the file is read on this device) */
 const tkMeasuring=new Map();
 function tkMeasure(t){if(typeof attURL!=="function")return;(t.att||[]).forEach(c=>{if(c&&c.combo){const ps=c.combo.map(id=>(t.att||[]).find(x=>x.id===id));if(ps.every(q=>q&&tkEff(q)!=null)){const sm=Math.round(ps.reduce((q,x)=>q+tkEff(x),0)*10)/10;if(Math.abs((c.dur||0)-sm)>.05)c.dur=sm}}});(t.att||[]).forEach(a=>{if(!a||a.kind!=="vid"||a.combo||a.dur>0||Date.now()-(tkMeasuring.get(a.id)||0)<20000)return;tkMeasuring.set(a.id,Date.now());
