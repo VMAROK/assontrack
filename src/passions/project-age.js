@@ -50,7 +50,7 @@ function pjAgeHtml(x,T){if(pjTerm(x)==="short"){if(!x.due)return "";const left=M
    --bx = where the donut starts in the row, measured after each draw; the bar and the darker fill behind it use it. */
 /* v1628: measure every row first, then write: reading a position right after a write forced a full page layout per row (most of the tap delay) */
 function pjBars(){const R=[...document.querySelectorAll(".tkw .tk2-list .tk2-row.pjrow,.tkw .tk2-list .tk2-row.tkin")].map(r=>{const ic=r.querySelector(".pjr-ring,.tk2-ic");return ic?[r,(ic.getBoundingClientRect().left-r.getBoundingClientRect().left).toFixed(1)+"px"]:null}).filter(Boolean);R.forEach(([r,v])=>{if(r.style.getPropertyValue("--bx")!==v)r.style.setProperty("--bx",v)})}
-{const _r=render;render=function(){const x=_r.apply(this,arguments);try{pjBars();requestAnimationFrame(pjBars)}catch(_){}return x}}
+{let q=0;const _r=render;render=function(){const x=_r.apply(this,arguments);/* v1630: once, in the next frame, after every add-on has written */if(!q)q=requestAnimationFrame(()=>{q=0;try{pjBars()}catch(_){}});return x}}
 addEventListener("resize",()=>{try{pjBars()}catch(_){}});
 /* tasks in the tree: add the duration ring to the task's donut (tasks have no end date, so they always count as indefinite) */
 function pjTaskRings(){document.querySelectorAll(".tkw .tk2-list .tk2-row.tkin").forEach(r=>{const ic=r.querySelector(".tk2-ic"),b=r.querySelector("[data-tk2]");if(!ic||!b)return;

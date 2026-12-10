@@ -36,6 +36,7 @@ audio/ui-sounds.js
 audio/affirmations.js
 themes/box-color.js
 themes/saved-themes.js
+app/morph.js
 health/apple-health.js
 passions/project-age.js
 habits/habits.js

@@ -7118,6 +7118,31 @@ document.addEventListener("change",async e=>{const inp=e.target;if(!inp.dataset|
     render();save();toast(n?`${n} theme${n===1?"":"s"} imported${skipW?" · some wallpapers skipped, you already have 6":""}`:"Those themes are already here")}catch(_){toast("That file isn't an AssOnTrack themes file")}});
 
 
+/* ===== src/app/morph.js ===== */
+/* v1630: on the Passions tab, a redraw only changes what actually changed instead of rebuilding the whole page.
+   The new HTML is built as before, then compared with what's on screen: unchanged parts (the banner, calendar, cards, playing video…) stay as they are. */
+function viewSet(v,soft,html){if(!soft||!v.firstChild){v.innerHTML=html;return}const T=document.createElement("template");T.innerHTML=html;try{morphKids(v,T.content)}catch(e){v.innerHTML=html}}
+function morphAttrs(a,b){const A=a.attributes,B=b.attributes;
+  for(let i=A.length-1;i>=0;i--){const n=A[i].name;if(!b.hasAttribute(n)&&!n.startsWith("data-"))a.removeAttribute(n)}/* data-* left alone: add-ons keep their own markers there */
+  for(let i=0;i<B.length;i++){const n=B[i].name,val=B[i].value;if(a.getAttribute(n)!==val)a.setAttribute(n,val)}}
+function morphSame(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName)return false;if(a.nodeType!==1)return true;const ai=a.id,bi=b.getAttribute("id");if((ai||bi)&&ai!==bi)return false;
+  const k=x=>x.getAttribute("data-tk2")||x.getAttribute("data-pjid")||x.getAttribute("data-tksec")||x.getAttribute("data-attsel")||x.getAttribute("data-secid")||"";return k(a)===k(b)}
+function morphNode(a,b){if(a.nodeType===3||a.nodeType===8){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+  const tag=a.nodeName;
+  /* what you're typing in stays put */if(a===document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(tag))return;
+  /* a playing video / embedded player keeps playing when its source is the same */if(/^(VIDEO|AUDIO|IFRAME)$/.test(tag)&&a.getAttribute("src")===b.getAttribute("src")){morphAttrs(a,b);return}
+  if(/^(svg|SVG)$/.test(tag)||a.namespaceURI==="http://www.w3.org/2000/svg"){if(a.outerHTML!==b.outerHTML)a.replaceWith(b.cloneNode(true));return}
+  morphAttrs(a,b);if(tag==="INPUT"||tag==="TEXTAREA"){const nv=b.getAttribute("value");if(tag==="TEXTAREA"){if(a.value!==b.textContent)a.value=b.textContent}else if(a.type!=="file"&&a.value!==(nv??"")&&a.type!=="checkbox"&&a.type!=="radio")a.value=nv??"";if(a.type==="checkbox"||a.type==="radio")a.checked=b.hasAttribute("checked")}
+  if(tag==="TEXTAREA")return;morphKids(a,b)}
+function morphKids(A,B){let a=A.firstChild,b=B.firstChild;
+  while(b){const nb=b.nextSibling;
+    if(a&&morphSame(a,b)){morphNode(a,b);a=a.nextSibling}
+    else{/* look a little ahead for a match (a row added or removed) */let m=a,n=0;while(m&&n<6&&!morphSame(m,b)){m=m.nextSibling;n++}
+      if(m&&n<6&&morphSame(m,b)){while(a!==m){const x=a.nextSibling;a.remove();a=x}morphNode(a,b);a=a.nextSibling}
+      else{A.insertBefore(b,a)}}
+    b=nb}
+  while(a){const x=a.nextSibling;a.remove();a=x}}
+
 /* ===== src/health/apple-health.js ===== */
 /* ---------- Apple Health: import the Health app's export (a website can't read HealthKit directly) ---------- */
 let hkBusy=null,hkMsg="";
@@ -7195,7 +7220,7 @@ document.documentElement.classList.add("launch");
 function render(){if(LAUNCH_HIDE.includes(tab))tab="dash";try{nwSync()}catch(_){}
   const v=$("#view"),y=v.scrollTop,tabNew=v.dataset.tab!==tab&&!!v.dataset.tab;v.dataset.tab=tab;if(tabNew){/* switching tabs: panels fade and rise in, one after another *//* hide the new panels until the tab has finished loading and painted, then bring them in one by one */v.classList.remove("tab-in");v.classList.add("tab-wait");clearTimeout(window.__tabInT);cancelAnimationFrame(window.__tabInR);window.__tabInR=requestAnimationFrame(()=>{window.__tabInR=requestAnimationFrame(()=>{window.__tabInT=setTimeout(()=>{/* the pieces that come in: each top-level child of the view — but where a child is only a wrapper around panels (Passions), its panels themselves. Animating the wrapper cut its panels off from the background behind it, so their frosted blur went see-through and snapped back on at the end (the blink) */const U=[];for(const c of v.children){if(!c.classList.contains("panel")&&c.querySelector(".panel"))c.querySelectorAll(".panel,.tkmerge").forEach(x=>{if(!x.parentElement.closest(".panel"))U.push(x)});else U.push(c)}U.map(x=>[x,x.getBoundingClientRect().top]).sort((a,b)=>a[1]-b[1]).forEach(([x],i)=>{x.style.setProperty("--tin",Math.min(i,5));x.classList.add("tin")});v.classList.remove("tab-wait");v.classList.add("tab-in");window.__tabInT=setTimeout(()=>{v.classList.remove("tab-in");v.querySelectorAll(".tin").forEach(x=>{x.classList.remove("tin");x.style.removeProperty("--tin")})},700)},60)})})}
   const SCR=".theme-strip,.fd-list,.lk-row,.cat-bar,.wgrid,.avbg,.av-tabs,.wa-grid,.rows",keep=[];SCR.split(",").forEach(q=>v.querySelectorAll(q).forEach((el,i)=>{if(el.scrollLeft||el.scrollTop)keep.push([q,i,el.scrollLeft,el.scrollTop])}));
-  v.innerHTML={dash:vDash,fuel:vFuel,kitchen:vKitchen,body:vBody,train:vTrain,pass:vPass,habit:vHabit,budget:vBudget,rem:vRem,set:vSet}[tab]()+`<footer class="foot sitefoot"><div class="sf-in"><div class="sf-brand"><b>Ass<span>On</span>Track</b><small>Progress &amp; diet tracker</small></div><nav class="sf-links" aria-label="Footer"><button type="button" data-go="dash">Dashboard</button><button type="button" data-go="fuel">Nutrition</button><button type="button" data-go="pass">Passions</button><button type="button" data-go="budget">Budget</button><button type="button" data-go="set">Settings</button></nav><div class="sf-legal"><span>Privacy</span><span>Terms</span><span>Support</span></div></div><p class="sf-note">This is not a replacement for measuring your true progress away from the screen. This app is designed for those preferring organization. Inspired by Lose It!</p><p class="sf-copy">© ${new Date().getFullYear()} AssOnTrack · Your data stays on this device · v${APPV}</p></footer>`;
+  viewSet(v,false&&tab==="pass"&&!tabNew,{dash:vDash,fuel:vFuel,kitchen:vKitchen,body:vBody,train:vTrain,pass:vPass,habit:vHabit,budget:vBudget,rem:vRem,set:vSet}[tab]()+`<footer class="foot sitefoot"><div class="sf-in"><div class="sf-brand"><b>Ass<span>On</span>Track</b><small>Progress &amp; diet tracker</small></div><nav class="sf-links" aria-label="Footer"><button type="button" data-go="dash">Dashboard</button><button type="button" data-go="fuel">Nutrition</button><button type="button" data-go="pass">Passions</button><button type="button" data-go="budget">Budget</button><button type="button" data-go="set">Settings</button></nav><div class="sf-legal"><span>Privacy</span><span>Terms</span><span>Support</span></div></div><p class="sf-note">This is not a replacement for measuring your true progress away from the screen. This app is designed for those preferring organization. Inspired by Lose It!</p><p class="sf-copy">© ${new Date().getFullYear()} AssOnTrack · Your data stays on this device · v${APPV}</p></footer>`);
   v.scrollTop=y;keep.forEach(([q,i,x,t])=>{const el=v.querySelectorAll(q)[i];if(el){const sb=el.style.scrollBehavior;el.style.scrollBehavior="auto";el.scrollLeft=x;el.scrollTop=t;el.style.scrollBehavior=sb}});
   $("#ttl").innerHTML=`${TITLES[tab][0]}<small>${TITLES[tab][1]}</small>`;
   document.querySelectorAll(".navbtn").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));navGrpSet();try{rBadge()}catch(_){}
@@ -7280,7 +7305,7 @@ function pjAgeHtml(x,T){if(pjTerm(x)==="short"){if(!x.due)return "";const left=M
    --bx = where the donut starts in the row, measured after each draw; the bar and the darker fill behind it use it. */
 /* v1628: measure every row first, then write: reading a position right after a write forced a full page layout per row (most of the tap delay) */
 function pjBars(){const R=[...document.querySelectorAll(".tkw .tk2-list .tk2-row.pjrow,.tkw .tk2-list .tk2-row.tkin")].map(r=>{const ic=r.querySelector(".pjr-ring,.tk2-ic");return ic?[r,(ic.getBoundingClientRect().left-r.getBoundingClientRect().left).toFixed(1)+"px"]:null}).filter(Boolean);R.forEach(([r,v])=>{if(r.style.getPropertyValue("--bx")!==v)r.style.setProperty("--bx",v)})}
-{const _r=render;render=function(){const x=_r.apply(this,arguments);try{pjBars();requestAnimationFrame(pjBars)}catch(_){}return x}}
+{let q=0;const _r=render;render=function(){const x=_r.apply(this,arguments);/* v1630: once, in the next frame, after every add-on has written */if(!q)q=requestAnimationFrame(()=>{q=0;try{pjBars()}catch(_){}});return x}}
 addEventListener("resize",()=>{try{pjBars()}catch(_){}});
 /* tasks in the tree: add the duration ring to the task's donut (tasks have no end date, so they always count as indefinite) */
 function pjTaskRings(){document.querySelectorAll(".tkw .tk2-list .tk2-row.tkin").forEach(r=>{const ic=r.querySelector(".tk2-ic"),b=r.querySelector("[data-tk2]");if(!ic||!b)return;
@@ -7666,7 +7691,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1629",APPT="Projects open on the first tap";   /* APPT: when this update was made */
+const APPV="1630",APPT="Fewer page re-measures per tap";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
