@@ -21,7 +21,7 @@ function bodyInfo(d){const g=d.goals,W=byDate(d.weights),lw=W.length?+W[W.length
 function fitInfo(d){const F=fitLevel(d),b=bodyInfo(d),wk=d.workouts.filter(w=>(Date.now()-new Date(w.d+"T12:00"))/864e5<7),col=F.i>=2?"#3ddc84":F.i>=1?"#ffb648":"#ff2b3d";
   return {small:"Fitness",label:F.name,col,pct:F.m,unit:"fitness",text:F.cap,stats:[[F.days,"Days in 2 weeks"],[wk.length,"Exercises this week"],[b.stats[0][0],"Weight"],[b.stats[1][0],"To goal"]]}}
 function passInfo(d){const sc=commitScore();const [label,col]=sc==null?["No score yet","var(--muted)"]:sc>=85?["Locked in","#3ddc84"]:sc>=65?["On track","#3ddc84"]:sc>=40?["Slipping","#ffb648"]:["Off track","#ff2b3d"];let done=0,missed=0;d.passions.forEach(p=>{const a=schedStats(d,p),t=taskStats(p);done+=a.done+t.done;missed+=a.missed+t.missed});const wkM=d.sessions.filter(x=>!x.planned&&weekKey(x.d)===weekKey(today())).reduce((a,x)=>a+(+x.mins||0),0);
-  return {small:"Passions",label,col,pct:sc==null?null:sc/100,unit:"score",text:sc==null?"Add a schedule, a task or a weekly goal to a passion to start scoring.":"Average across your passions. Priority counts 3×, Moderate 2×, Bonus 1×.",stats:[[done,"On time","#3ddc84"],[missed,"Missed",missed?"#ff5d6c":""],[fmtH(wkM),"This week"],[streak(d)+"d","Streak"]]}}
+  return {small:"Passions",label,col,pct:sc==null?null:sc/100,unit:"score",text:sc==null?"Add a schedule, a task or a weekly goal to a passion to start scoring.":"Average of your passions' progress rings. Priority counts 3×, Moderate 2×, Bonus 1×.",stats:[[done,"On time","#3ddc84"],[missed,"Missed",missed?"#ff5d6c":""],[fmtH(wkM),"This week"],[streak(d)+"d","Streak"]]}}
 const money=v=>"$"+(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 function budgetInfo(d){const b=B(),S=bStats(),out=S.subs+S.bills+S.spent,has=b.items.length>0||b.spends.length>0,inc=S.inc,pct=inc?out/inc:null;
   const m=today().slice(0,7),dim=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),day=+today().slice(8,10),left=S.left;
@@ -84,7 +84,7 @@ const OBCOL={pass:"#b99cff",fit:"#2ee6c5",diet:"#4cc9ff",budget:"#3ddc84"};/* sa
    Budget — spending within income scores 100%; past it, 1 − over ÷ income, with the dollars over in red. Passions unchanged for now. */
 const OB_TOL=.10;   /* nutrition target range = 90% of the calorie limit up to the limit (was ± 10%) */
 function obScore(k,raw){try{const t=today();
-  if(k==="pass"&&typeof commitWeekly==="function"){const w=commitWeekly();return w==null?{pct:null,over:"",note:"No plan this week"}:{pct:w,over:""}}   /* Weekly commitment: planned tasks done, Priority ×3 · Moderate ×2 · Bonus ×1 */
+  if(k==="pass"&&typeof commitScore==="function"){const w=commitScore();return w==null?{pct:null,over:"",note:"Nothing tracked yet"}:{pct:w/100,over:""}}/* v1652: overall progress = weighted average of each passion's own ring (was: this week's planned tasks, commitWeekly) */   /* Weekly commitment: planned tasks done, Priority ×3 · Moderate ×2 · Bonus ×1 */
   /* was: under the limit = eaten/limit, over = 1 − over/limit
   if(k==="diet"){const e=data.meals.filter(m=>m.d===t).reduce((a,m)=>a+(+m.kcal||0),0),L=+kLim(t)||0;if(!L)return {pct:raw,over:""};
     if(e<=L)return {pct:e/L,over:""};const ov=e-L;return {pct:Math.max(0,1-ov/L),over:`${Math.round(ov).toLocaleString()} cal over`}} */
@@ -252,7 +252,8 @@ function dashStats(d,ds){
   const PL=[...PP.values()],pf=PL.length?PL.reduce((a,o)=>a+Math.min(1,o.got/o.goal),0)/PL.length:done?1:0,pOk=PL.filter(o=>o.got>=o.goal).length;
   let out=0,inc=0;try{const S=bStats();out=S.subs+S.bills+S.spent;inc=S.inc}catch(_){}
   const N={k:"Nutrition",c:"#4cc9ff",d:"#1b86b8",f:L?k/L:0,v:L?[n0(k),n0(L)]:[n0(k)],over:L&&k>L},
-    P={k:"Passions",c:"#b99cff",d:"#7d5fd6",f:pf,v:PL.length?[pOk,PL.length]:done?fmtH(done)+" logged":"nothing planned",over:false},
+    sc=typeof commitScore==="function"?commitScore():null,nP=typeof passDonut==="function"?d.passions.filter(p=>passDonut(p)!=null).length:0,/* v1652: Passions = overall progress (the weighted average of each passion's own ring), not just today's plan */
+    P={k:"Passions",c:"#b99cff",d:"#7d5fd6",f:sc!=null?sc/100:pf,v:sc!=null?(nP?nP+" passion"+(nP===1?"":"s"):"overall"):PL.length?[pOk,PL.length]:done?fmtH(done)+" logged":"nothing planned",over:false},
     Bu={k:"Budget",c:"#3ddc84",d:"#1f9a55",f:inc?out/inc:0,v:inc?[bMoney(out,0),bMoney(inc,0)]:"no income set",over:inc&&out>inc};
   return [N,P,Bu]}
 /* the ? next to each name: how that bar is worked out */

@@ -448,7 +448,7 @@ let H3=null,H3F=null/* the body hologram's own engine */,h3Load=null,h3Fail=fals
 function h3Ensure(){if(h3Load||h3Fail)return;h3Load=import(new URL("lib/",document.baseURI).href+"three-r160.module.js").then(T=>{H3=h3Init(T);H3F=H3&&h3Init(T);/* was: one engine for both figures */if(!H3||!H3F)h3Fail=true;if(tab!=="set")render()}).catch(()=>{h3Fail=true;if(tab!=="set")render()})}
 function commitScore(only){const d=D(),P=only||d.passions,W={Priority:3,Moderate:2,Bonus:1};let sw=0,ss=0;
   P.forEach(p=>{const sc0=schedStats(d,p),tk=taskStats(p),dn=sc0.done+tk.done,ms=sc0.missed+tk.missed,gm=(p.goal||0)*60,tot=d.sessions.filter(s=>s.pid===p.id&&!s.planned).reduce((a,s)=>a+(+s.mins||0),0);
-    const pct=dn+ms>0?dn/(dn+ms):(gm?tot/gm:null);if(pct==null)return;const w=W[p.lvl]||2;sw+=w;ss+=w*Math.min(pct,1)});return sw?Math.round(ss/sw*100):null}
+    /* v1652: each passion counts with the same progress its own ring shows in the Passions list (projects and tasks, or its planned sessions); hours toward a weekly goal only when it has neither */const pr=typeof passDonut==="function"?passDonut(p):null;const pct=pr!=null?pr/100:dn+ms>0?dn/(dn+ms):(gm?tot/gm:null);if(pct==null)return;const w=W[p.lvl]||2;sw+=w;ss+=w*Math.min(pct,1)});return sw?Math.round(ss/sw*100):null}
 const SRANK={shadow:0,holo:1,real:2};
 const realStage=()=>{const s=commitScore();return s==null?"holo":s>=65?"real":s>=40?"holo":"shadow"};   // highest stage unlocked by the score
 const pickedStage=()=>{const top=realStage(),c=avatarOf().stage;return c&&SRANK[c]<=SRANK[top]?c:top};
