@@ -6141,7 +6141,7 @@ function secJump(tid,sid){const t=findTaskAny(tid);if(!t)return;
     /* scroll only a box that is meant to scroll (the media list, the task panel, or the page). Never scrollIntoView: it also shifts boxes that are meant to stay put (overflow hidden), which jumbles the panel */
     /* bring it to the top of each box that is meant to scroll, innermost first (the media list, then the task panel); the page only if it's still off screen */
     /* v1623: smooth. Work out where each box must end up (by moving them instantly), put them back, then glide each one there */const plan=[];
-    for(let e=h.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowY;if(!/(auto|scroll)/.test(o)||e.scrollHeight<=e.clientHeight+2)continue;
+    /* v1640: only the Media list itself scrolls; the task panel and the page stay put, so the player never slides out of view */for(let e=h.parentElement;e&&e!==document.body&&!e.classList.contains("tk2-thr")&&e.id!=="view";e=e.parentElement){const o=getComputedStyle(e).overflowY;if(!/(auto|scroll)/.test(o)||e.scrollHeight<=e.clientHeight+2)continue;
       const d=h.getBoundingClientRect().top-e.getBoundingClientRect().top-8;if(e.id==="view"){const r=h.getBoundingClientRect();if(r.top>=60&&r.bottom<=innerHeight)break}const from=e.scrollTop;e.scrollTop=Math.max(0,Math.min(e.scrollHeight-e.clientHeight,e.scrollTop+d));plan.push([e,from,e.scrollTop]);if(e.id==="view")break}
     plan.forEach(([e,from])=>{e.scrollTop=from});window.__glide=Date.now();secGlide(plan.filter(([e,,to])=>Math.abs(to-e.scrollTop)>1));
     /* undo any shift of a box that should never scroll */for(let e=h.parentElement;e&&e.id!=="view";e=e.parentElement){if(e.scrollTop&&!/(auto|scroll)/.test(getComputedStyle(e).overflowY))e.scrollTop=0;if(e.scrollLeft&&!/(auto|scroll)/.test(getComputedStyle(e).overflowX))e.scrollLeft=0}
@@ -6194,7 +6194,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const hlKey=()=>{const r=document.querySelector("#view .tk2-list .tk2-row:is(.pjpick,.tksec.here)")||document.querySelector("#view .tk2-list .tk2-row.pick");return !r?"":r.classList.contains("pick")?"t:"+tkSel:r.dataset.pjid||(r.querySelector("[data-tksecgo]")||{}).dataset?.tksecgo||""};
 {const _r=render;render=function(){const k=hlKey(),x=_r.apply(this,arguments);if(k&&k===hlKey())document.querySelectorAll("#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here)").forEach(r=>r.classList.add("hl-still"));return x}}
 /* v1634: a tap on the bare row (e.g. through the "23 days" label) counts as a tap on the row's own button */
-document.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classList.contains("tk2-row")||!r.closest(".tkw"))return;const b=r.querySelector(":scope>[data-pjsel],:scope>.tk2-main,:scope>[data-tksecgo]");if(b){e.preventDefault();e.stopPropagation();b.click()}},true);
+window.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classList.contains("tk2-row")||!r.closest(".tkw"))return;const b=r.querySelector(":scope>[data-pjsel],:scope>.tk2-main,:scope>[data-tksecgo]");if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}},true);/* on window and first in line, so the panel's own row handlers never see the bare-row tap */
 
 /* ===== src/passions/projects.js ===== */
 /* ---------- projects inside a passion ---------- */
@@ -7734,7 +7734,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1642",APPT="Whole section header toggles";   /* APPT: when this update was made */
+const APPV="1643",APPT="No jumping when picking projects, tasks, sections";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
