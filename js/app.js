@@ -4874,27 +4874,34 @@ function attSecAllBtn(t,A){if(!(t.secs||[]).length)return "";const G=attSecGroup
   return `<button type="button" class="att-seccols att-secall" data-secall="${t.id}:${all?0:1}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${all?'<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>':'<path d="M7 4l5 5 5-5M7 20l5-5 5 5"/>'}</svg></button>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-secall]");if(!b)return;e.preventDefault();e.stopPropagation();const [tid,v]=b.dataset.secall.split(":"),t=findTaskAny(tid);if(!t)return;
   const nx=v==="1"?attSecGroups(t,attVis(t)):[],was=new Set(t.secClosed||[]),ch=attSecGroups(t,attVis(t)).filter(k=>was.has(k)!==nx.includes(k));
-  secAnim(b,tid,ch,v!=="1",()=>{t.secClosed=nx;save();render()})},true);
+  {const f=()=>{t.secClosed=nx;save();render()};f.data=()=>{t.secClosed=nx};secAnim(b,tid,ch,v!=="1",f)}},true);
 /* v1281: tap a section header to collapse / expand it; renaming ends when the name field loses focus */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sectog]");if(!b)return;e.preventDefault();e.stopPropagation();const [tid,sid]=b.dataset.sectog.split(":"),t=findTaskAny(tid);if(!t)return;
-  const C=new Set(t.secClosed||[]),open=C.has(sid);open?C.delete(sid):C.add(sid);secAnim(b,tid,[sid],open,()=>{t.secClosed=[...C];save();render()})},true);
+  const C=new Set(t.secClosed||[]),open=C.has(sid);open?C.delete(sid):C.add(sid);{const f=()=>{t.secClosed=[...C];save();render()};f.data=()=>{t.secClosed=[...C]};secAnim(b,tid,[sid],open,f)}},true);
 /* smooth open / close: the section's videos fold away (or unfold) instead of jumping. A section's videos are whatever sits between its header and the next header */
 function secItems(h){const L=[];let n=h.nextElementSibling;while(n&&!n.classList.contains("att-sec-h")&&!n.classList.contains("secanim")){L.push(n);n=n.nextElementSibling}return L}
 function secWrap(h){const L=secItems(h);if(!L.length)return null;const w=document.createElement("div");w.className="secanim";w.style.cssText="display:inherit;flex-direction:inherit;flex-wrap:inherit;grid-template-columns:inherit;gap:inherit;row-gap:inherit;column-gap:inherit;grid-column:1/-1;flex:none;overflow:hidden;min-width:0";h.after(w);L.forEach(x=>w.appendChild(x));return w}
 function secUnwrap(w){if(!w||!w.isConnected)return;while(w.firstChild)w.before(w.firstChild);w.remove()}
 function secHead(root,tid,sid){return [...root.querySelectorAll("[data-sectog]")].find(b=>b.dataset.sectog===tid+":"+(sid||"_loose"))}
-function secAnim(btn,tid,ids,open,done){const root=btn.closest("#attViewer")||document.getElementById("view")||document;
-  if(!ids.length||matchMedia("(prefers-reduced-motion: reduce)").matches){done();return}
-  const E="cubic-bezier(.2,.7,.2,1)",D=240;const H0=document.documentElement;H0.classList.add("secanim-on");clearTimeout(secAnim.t);secAnim.t=setTimeout(()=>H0.classList.remove("secanim-on"),D+500);/* the browser must not shift the scroll while the videos fold */
-  if(!open){/* close: fold the videos up, then redraw */let n=0,fin=0;const end=()=>{if(fin++)return;done()};
-    ids.forEach(id=>{const b=secHead(root,tid,id==="_loose"?"":id),h=b&&b.closest(".att-sec-h");if(!h)return;h.classList.add("closed");const w=secWrap(h);if(!w)return;n++;const H=w.getBoundingClientRect().height;
+function secAnim(btn,tid,ids,open,done){const inV=!!btn.closest("#attViewer"),root=inV?document.getElementById("attViewer"):document.getElementById("view")||document;
+  const t=findTaskAny(tid),strip=btn.closest(".att-strip");
+  /* no redraw: only this Media list changes, so nothing else on the page flashes. (Full screen and odd cases still redraw) */
+  if(inV||!t||!strip||matchMedia("(prefers-reduced-motion: reduce)").matches||!ids.length){done();return}
+  const E="cubic-bezier(.2,.7,.2,1)",D=240,H0=document.documentElement;H0.classList.add("secanim-on");clearTimeout(secAnim.t);secAnim.t=setTimeout(()=>H0.classList.remove("secanim-on"),D+500);
+  const fresh=()=>{const A=attVis(t),cur=A.find(x=>x.id===(attSel||{})[t.id])||A[0];if(!cur)return null;const d=document.createElement("div");d.innerHTML=attStripHtml(t,A,cur,Math.max(0,A.indexOf(cur)));return d.firstElementChild};
+  const head=(r,id)=>{const b=secHead(r,tid,id==="_loose"?"":id);return b&&b.closest(".att-sec-h")};
+  const swapAll=F=>{const a=strip.querySelector("[data-secall]"),b=F&&F.querySelector("[data-secall]");if(a&&b)a.replaceWith(b)};
+  const saveOnly=()=>{const k=t.secClosed;done.data&&done.data();try{save()}catch(_){}};
+  if(!open){let n=0,fin=0;const end=()=>{if(fin++)return;done.data();try{save()}catch(_){}const F=fresh();ids.forEach(id=>{const h=head(strip,id),fh=F&&head(F,id);if(!h)return;const w=h.nextElementSibling&&h.nextElementSibling.classList.contains("secanim")?h.nextElementSibling:null;
+        if(w){if(fh){const fi=secItems(fh);fi.forEach(x=>w.before(x))}w.remove()}if(fh)h.replaceWith(fh)});swapAll(F);try{attHydrate()}catch(_){}};
+    ids.forEach(id=>{const h=head(strip,id);if(!h)return;h.classList.add("closed");const w=secWrap(h);if(!w)return;n++;const H=w.getBoundingClientRect().height;
       w.animate([{height:H+"px",opacity:1},{height:"0px",opacity:0}],{duration:D,easing:E,fill:"forwards"}).onfinish=()=>{if(--n===0)end()}});
-    if(!n)end();else setTimeout(end,D+120);return}
-  /* open: redraw, then unfold the videos from nothing */
-  const old={};ids.forEach(id=>{const b=secHead(root,tid,id==="_loose"?"":id);if(b)old[id]=1});done();
-  requestAnimationFrame(()=>{const r2=document.getElementById("attViewer")&&btn.closest("#attViewer")?document.getElementById("attViewer"):document.getElementById("view")||document;
-    ids.forEach(id=>{const b=secHead(r2,tid,id==="_loose"?"":id),h=b&&b.closest(".att-sec-h");if(!h)return;const cv=h.querySelector(".att-secchev");if(cv)cv.animate([{transform:"rotate(0deg)"},{transform:"rotate(90deg)"}],{duration:D,easing:E});
-      const w=secWrap(h);if(!w)return;const H=w.getBoundingClientRect().height;w.animate([{height:"0px",opacity:0},{height:H+"px",opacity:1}],{duration:D+40,easing:E}).onfinish=()=>secUnwrap(w);setTimeout(()=>secUnwrap(w),D+400)})})}
+    if(!n)end();else setTimeout(end,D+150);return}
+  done.data();try{save()}catch(_){}const F=fresh();if(!F){done();return}
+  ids.forEach(id=>{const h=head(strip,id),fh=head(F,id);if(!h||!fh)return;const fi=secItems(fh);secItems(h).forEach(x=>x.remove());const cv=fh.querySelector(".att-secchev");h.replaceWith(fh);
+    let last=fh;fi.forEach(x=>{last.after(x);last=x});if(cv)cv.animate([{transform:"rotate(0deg)"},{transform:"rotate(90deg)"}],{duration:D,easing:E});
+    const w=secWrap(fh);if(!w)return;const H=w.getBoundingClientRect().height;w.animate([{height:"0px",opacity:0},{height:H+"px",opacity:1}],{duration:D+40,easing:E}).onfinish=()=>secUnwrap(w);setTimeout(()=>secUnwrap(w),D+400)});
+  swapAll(F);try{attHydrate()}catch(_){}}
 document.addEventListener("focusout",e=>{const i=e.target;if(!i||!i.matches||!i.matches("[data-secname]"))return;setTimeout(()=>{if(window.secRen===i.dataset.secname){window.secRen=null;render()}},120)});
 
 /* v1281: the compare button goes straight into compare mode (last used comparison). No comparisons yet → the picker window. */
@@ -7710,7 +7717,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1632",APPT="Sections open and close smoothly";   /* APPT: when this update was made */
+const APPV="1633",APPT="No flash on section fold; one highlight for tapped rows";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

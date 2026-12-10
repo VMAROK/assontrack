@@ -554,3 +554,8 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 
 /* section open/close animation: keep the list still while it folds */
 html.secanim-on *{overflow-anchor:none!important}
+
+/* v1633: one highlight for whatever was tapped in the Projects panel (task, project or section): the theme's accent as a soft background with a bar on the left. A task whose section is picked hands the highlight to the section */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here){background:color-mix(in srgb,var(--accent,#5b9dff) 24%,transparent)!important;box-shadow:inset 3px 0 0 var(--accent,#5b9dff)!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row.pick:has(~ .tk2-row.tksec.here){background:transparent!important;box-shadow:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here) :is(.tk2-tx b,.tks-name){color:#fff!important}
