@@ -452,7 +452,7 @@ const OBCOL={pass:"#b99cff",fit:"#2ee6c5",diet:"#4cc9ff",budget:"#3ddc84"};/* sa
    Budget — spending within income scores 100%; past it, 1 − over ÷ income, with the dollars over in red. Passions unchanged for now. */
 const OB_TOL=.10;   /* nutrition target range = 90% of the calorie limit up to the limit (was ± 10%) */
 function obScore(k,raw){try{const t=today();
-  if(k==="pass"&&typeof commitWeekly==="function"){const w=commitWeekly();return w==null?{pct:null,over:"",note:"No plan this week"}:{pct:w,over:""}}   /* Weekly commitment: planned tasks done, Priority ×3 · Moderate ×2 · Bonus ×1 */
+  if(k==="pass"&&typeof commitScore==="function"){const w=commitScore();return w==null?{pct:null,over:"",note:"No score yet"}:{pct:w/100,over:""}}/* v1652: the Passions ring shows the commitment score (was: this week's planned tasks, commitWeekly) */   /* Weekly commitment: planned tasks done, Priority ×3 · Moderate ×2 · Bonus ×1 */
   /* was: under the limit = eaten/limit, over = 1 − over/limit
   if(k==="diet"){const e=data.meals.filter(m=>m.d===t).reduce((a,m)=>a+(+m.kcal||0),0),L=+kLim(t)||0;if(!L)return {pct:raw,over:""};
     if(e<=L)return {pct:e/L,over:""};const ov=e-L;return {pct:Math.max(0,1-ov/L),over:`${Math.round(ov).toLocaleString()} cal over`}} */
@@ -7737,7 +7737,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1651",APPT="Even indents; planned sessions count as progress";   /* APPT: when this update was made */
+const APPV="1652",APPT="Dashboard Passions ring shows the commitment score";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

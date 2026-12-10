@@ -84,7 +84,7 @@ const OBCOL={pass:"#b99cff",fit:"#2ee6c5",diet:"#4cc9ff",budget:"#3ddc84"};/* sa
    Budget — spending within income scores 100%; past it, 1 − over ÷ income, with the dollars over in red. Passions unchanged for now. */
 const OB_TOL=.10;   /* nutrition target range = 90% of the calorie limit up to the limit (was ± 10%) */
 function obScore(k,raw){try{const t=today();
-  if(k==="pass"&&typeof commitWeekly==="function"){const w=commitWeekly();return w==null?{pct:null,over:"",note:"No plan this week"}:{pct:w,over:""}}   /* Weekly commitment: planned tasks done, Priority ×3 · Moderate ×2 · Bonus ×1 */
+  if(k==="pass"&&typeof commitScore==="function"){const w=commitScore();return w==null?{pct:null,over:"",note:"No score yet"}:{pct:w/100,over:""}}/* v1652: the Passions ring shows the commitment score (was: this week's planned tasks, commitWeekly) */   /* Weekly commitment: planned tasks done, Priority ×3 · Moderate ×2 · Bonus ×1 */
   /* was: under the limit = eaten/limit, over = 1 − over/limit
   if(k==="diet"){const e=data.meals.filter(m=>m.d===t).reduce((a,m)=>a+(+m.kcal||0),0),L=+kLim(t)||0;if(!L)return {pct:raw,over:""};
     if(e<=L)return {pct:e/L,over:""};const ov=e-L;return {pct:Math.max(0,1-ov/L),over:`${Math.round(ov).toLocaleString()} cal over`}} */
