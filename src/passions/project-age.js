@@ -48,7 +48,8 @@ function pjAgeHtml(x,T){if(pjTerm(x)==="short"){if(!x.due)return "";const left=M
   return `<span class="pj-age st${st} t-${tn.toLowerCase()}" title="Indefinite · ${tn}${seg>1?" "+k+" of "+seg:""} · going for ${pjAgeLbl(d)}"><img alt="" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'+PJ_PLANTS[st]+'</svg>')}"><b>${pjAgeLbl(d)}</b></span>`}/* an image, so the panel's svg styles can't strip its colours */
 /* v1575: every project and task row in the tree gets a vertical bar just left of its donut (at its own level).
    --bx = where the donut starts in the row, measured after each draw; the bar and the darker fill behind it use it. */
-function pjBars(){document.querySelectorAll(".tkw .tk2-list .tk2-row.pjrow,.tkw .tk2-list .tk2-row.tkin").forEach(r=>{const ic=r.querySelector(".pjr-ring,.tk2-ic");if(!ic)return;const v=(ic.getBoundingClientRect().left-r.getBoundingClientRect().left).toFixed(1)+"px";if(r.style.getPropertyValue("--bx")!==v)r.style.setProperty("--bx",v)})}
+/* v1628: measure every row first, then write: reading a position right after a write forced a full page layout per row (most of the tap delay) */
+function pjBars(){const R=[...document.querySelectorAll(".tkw .tk2-list .tk2-row.pjrow,.tkw .tk2-list .tk2-row.tkin")].map(r=>{const ic=r.querySelector(".pjr-ring,.tk2-ic");return ic?[r,(ic.getBoundingClientRect().left-r.getBoundingClientRect().left).toFixed(1)+"px"]:null}).filter(Boolean);R.forEach(([r,v])=>{if(r.style.getPropertyValue("--bx")!==v)r.style.setProperty("--bx",v)})}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{pjBars();requestAnimationFrame(pjBars)}catch(_){}return x}}
 addEventListener("resize",()=>{try{pjBars()}catch(_){}});
 /* tasks in the tree: add the duration ring to the task's donut (tasks have no end date, so they always count as indefinite) */
