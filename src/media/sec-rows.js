@@ -61,3 +61,9 @@ function secEyeP(x){const L=secInProj(x);return L.length?secEyeBtn("p",x.id,L.so
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-seceye]");if(!b)return;e.preventDefault();e.stopPropagation();const [k,id]=b.dataset.seceye.split(":");
   let L=[];if(k==="t"){const t=findTaskAny(id);if(t)L=[t]}else{const x=typeof prjById==="function"?prjById(id):null;if(x)L=secInProj(x)}if(!L.length)return;
   const show=L.every(t=>t.secRowsHide);L.forEach(t=>{if(show)delete t.secRowsHide;else t.secRowsHide=1});if(!show)secHere=null;save();render();toast(show?"Sections shown":"Sections hidden")},true);
+
+/* v1634: the highlight fades in only when a different row is picked; a redraw that keeps the same row keeps it still (no flash) */
+const hlKey=()=>{const r=document.querySelector("#view .tk2-list .tk2-row:is(.pjpick,.tksec.here)")||document.querySelector("#view .tk2-list .tk2-row.pick");return !r?"":r.classList.contains("pick")?"t:"+tkSel:r.dataset.pjid||(r.querySelector("[data-tksecgo]")||{}).dataset?.tksecgo||""};
+{const _r=render;render=function(){const k=hlKey(),x=_r.apply(this,arguments);if(k&&k===hlKey())document.querySelectorAll("#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here)").forEach(r=>r.classList.add("hl-still"));return x}}
+/* v1634: a tap on the bare row (e.g. through the "23 days" label) counts as a tap on the row's own button */
+document.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classList.contains("tk2-row")||!r.closest(".tkw"))return;const b=r.querySelector(":scope>[data-pjsel],:scope>.tk2-main,:scope>[data-tksecgo]");if(b){e.preventDefault();e.stopPropagation();b.click()}},true);

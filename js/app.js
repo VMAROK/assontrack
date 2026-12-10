@@ -4879,28 +4879,34 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sectog]");if(!b)return;e.preventDefault();e.stopPropagation();const [tid,sid]=b.dataset.sectog.split(":"),t=findTaskAny(tid);if(!t)return;
   const C=new Set(t.secClosed||[]),open=C.has(sid);open?C.delete(sid):C.add(sid);{const f=()=>{t.secClosed=[...C];save();render()};f.data=()=>{t.secClosed=[...C]};secAnim(b,tid,[sid],open,f)}},true);
 /* smooth open / close: the section's videos fold away (or unfold) instead of jumping. A section's videos are whatever sits between its header and the next header */
-function secItems(h){const L=[];let n=h.nextElementSibling;while(n&&!n.classList.contains("att-sec-h")&&!n.classList.contains("secanim")){L.push(n);n=n.nextElementSibling}return L}
-function secWrap(h){const L=secItems(h);if(!L.length)return null;const w=document.createElement("div");w.className="secanim";w.style.cssText="display:inherit;flex-direction:inherit;flex-wrap:inherit;grid-template-columns:inherit;gap:inherit;row-gap:inherit;column-gap:inherit;grid-column:1/-1;flex:none;overflow:hidden;min-width:0";h.after(w);L.forEach(x=>w.appendChild(x));return w}
-function secUnwrap(w){if(!w||!w.isConnected)return;while(w.firstChild)w.before(w.firstChild);w.remove()}
+/* only the section's own videos (or its empty note / column body): the last section must not take the list's other rows with it */
+function secItems(h){const L=[];let n=h.nextElementSibling;while(n&&n.matches(".att-t,.att-sgrp-empty,.att-col-b,.att-sgrp-r")){L.push(n);n=n.nextElementSibling}return L}
 function secHead(root,tid,sid){return [...root.querySelectorAll("[data-sectog]")].find(b=>b.dataset.sectog===tid+":"+(sid||"_loose"))}
-function secAnim(btn,tid,ids,open,done){const inV=!!btn.closest("#attViewer"),root=inV?document.getElementById("attViewer"):document.getElementById("view")||document;
-  const t=findTaskAny(tid),strip=btn.closest(".att-strip");
+/* v1634: fold each video row itself (no wrapper box: the list's own styles keep applying, so thumbnails never change size mid-fold) */
+function secFold(L,open,D,E,fin){if(!L.length){fin&&fin();return}const par=L[0].parentElement,cs=par&&getComputedStyle(par),g=cs?(parseFloat(cs.rowGap)||parseFloat(cs.gap)||0):0;
+  /* the app's styles are !important, which beats CSS animations, so this drives the fold frame by frame with !important inline values. Everything is measured first, then written */
+  const M=L.map(el=>{const c=getComputedStyle(el);return {el,H:el.getBoundingClientRect().height,mt:parseFloat(c.marginTop)||0,mb:parseFloat(c.marginBottom)||0,pt:parseFloat(c.paddingTop)||0,pb:parseFloat(c.paddingBottom)||0}});
+  const P=["height","opacity","margin-top","margin-bottom","padding-top","padding-bottom","overflow","min-height","max-height"],ease=x=>1-Math.pow(1-x,3);
+  const put=k=>M.forEach(m=>{const st=m.el.style,f=1-k;st.setProperty("overflow","hidden","important");st.setProperty("min-height","0px","important");st.setProperty("max-height","none","important");st.setProperty("height",(m.H*f)+"px","important");st.setProperty("opacity",String(f),"important");st.setProperty("margin-top",(m.mt*f)+"px","important");st.setProperty("margin-bottom",(m.mb*f-g*k)+"px","important");st.setProperty("padding-top",(m.pt*f)+"px","important");st.setProperty("padding-bottom",(m.pb*f)+"px","important")});
+  const clear=()=>M.forEach(m=>P.forEach(q=>m.el.style.removeProperty(q)));
+  const t0=performance.now();put(open?1:0);const step=now=>{const x=Math.min(1,(now-t0)/D),k=open?1-ease(x):ease(x);put(k);if(x<1)requestAnimationFrame(step);else{if(open)clear();fin&&fin()}};requestAnimationFrame(step)}
+/* a tap during a fold waits for it to finish (two folds at once left the list out of step with what was saved) */
+function secAnim(btn,tid,ids,open,done){if(secAnim.busy&&performance.now()-secAnim.busy<600)return;secAnim.busy=performance.now();setTimeout(()=>secAnim.busy=0,320);try{secAnim0(btn,tid,ids,open,done)}catch(e){console.warn("section fold",e);secAnim.busy=0;done()}}
+function secAnim0(btn,tid,ids,open,done){const inV=!!btn.closest("#attViewer"),t=findTaskAny(tid),strip=btn.closest(".att-strip");
   /* no redraw: only this Media list changes, so nothing else on the page flashes. (Full screen and odd cases still redraw) */
   if(inV||!t||!strip||matchMedia("(prefers-reduced-motion: reduce)").matches||!ids.length){done();return}
   const E="cubic-bezier(.2,.7,.2,1)",D=240,H0=document.documentElement;H0.classList.add("secanim-on");clearTimeout(secAnim.t);secAnim.t=setTimeout(()=>H0.classList.remove("secanim-on"),D+500);
   const fresh=()=>{const A=attVis(t),cur=A.find(x=>x.id===(attSel||{})[t.id])||A[0];if(!cur)return null;const d=document.createElement("div");d.innerHTML=attStripHtml(t,A,cur,Math.max(0,A.indexOf(cur)));return d.firstElementChild};
   const head=(r,id)=>{const b=secHead(r,tid,id==="_loose"?"":id);return b&&b.closest(".att-sec-h")};
   const swapAll=F=>{const a=strip.querySelector("[data-secall]"),b=F&&F.querySelector("[data-secall]");if(a&&b)a.replaceWith(b)};
-  const saveOnly=()=>{const k=t.secClosed;done.data&&done.data();try{save()}catch(_){}};
-  if(!open){let n=0,fin=0;const end=()=>{if(fin++)return;done.data();try{save()}catch(_){}const F=fresh();ids.forEach(id=>{const h=head(strip,id),fh=F&&head(F,id);if(!h)return;const w=h.nextElementSibling&&h.nextElementSibling.classList.contains("secanim")?h.nextElementSibling:null;
-        if(w){if(fh){const fi=secItems(fh);fi.forEach(x=>w.before(x))}w.remove()}if(fh)h.replaceWith(fh)});swapAll(F);try{attHydrate()}catch(_){}};
-    ids.forEach(id=>{const h=head(strip,id);if(!h)return;h.classList.add("closed");const w=secWrap(h);if(!w)return;n++;const H=w.getBoundingClientRect().height;
-      w.animate([{height:H+"px",opacity:1},{height:"0px",opacity:0}],{duration:D,easing:E,fill:"forwards"}).onfinish=()=>{if(--n===0)end()}});
+  done.data();try{save()}catch(_){}
+  if(!open){let n=0,fin=0;const end=()=>{if(fin++)return;const F=fresh();ids.forEach(id=>{const h=head(strip,id),fh=F&&head(F,id);if(!h)return;const old=secItems(h);let last=old.length?old[old.length-1]:h;
+        if(fh)secItems(fh).forEach(x=>{last.after(x);last=x});old.forEach(x=>x.remove());if(fh)h.replaceWith(fh)});swapAll(F);try{attHydrate()}catch(_){}};
+    ids.forEach(id=>{const h=head(strip,id);if(!h)return;h.classList.add("closed");const L=secItems(h);if(!L.length)return;n++;secFold(L,false,D,E,()=>{if(--n===0)end()})});
     if(!n)end();else setTimeout(end,D+150);return}
-  done.data();try{save()}catch(_){}const F=fresh();if(!F){done();return}
+  const F=fresh();if(!F){render();return}
   ids.forEach(id=>{const h=head(strip,id),fh=head(F,id);if(!h||!fh)return;const fi=secItems(fh);secItems(h).forEach(x=>x.remove());const cv=fh.querySelector(".att-secchev");h.replaceWith(fh);
-    let last=fh;fi.forEach(x=>{last.after(x);last=x});if(cv)cv.animate([{transform:"rotate(0deg)"},{transform:"rotate(90deg)"}],{duration:D,easing:E});
-    const w=secWrap(fh);if(!w)return;const H=w.getBoundingClientRect().height;w.animate([{height:"0px",opacity:0},{height:H+"px",opacity:1}],{duration:D+40,easing:E}).onfinish=()=>secUnwrap(w);setTimeout(()=>secUnwrap(w),D+400)});
+    let last=fh;fi.forEach(x=>{last.after(x);last=x});if(cv)cv.animate([{transform:"rotate(0deg)"},{transform:"rotate(90deg)"}],{duration:D,easing:E});secFold(fi,true,D+40,E)});
   swapAll(F);try{attHydrate()}catch(_){}}
 document.addEventListener("focusout",e=>{const i=e.target;if(!i||!i.matches||!i.matches("[data-secname]"))return;setTimeout(()=>{if(window.secRen===i.dataset.secname){window.secRen=null;render()}},120)});
 
@@ -6178,6 +6184,12 @@ function secEyeP(x){const L=secInProj(x);return L.length?secEyeBtn("p",x.id,L.so
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-seceye]");if(!b)return;e.preventDefault();e.stopPropagation();const [k,id]=b.dataset.seceye.split(":");
   let L=[];if(k==="t"){const t=findTaskAny(id);if(t)L=[t]}else{const x=typeof prjById==="function"?prjById(id):null;if(x)L=secInProj(x)}if(!L.length)return;
   const show=L.every(t=>t.secRowsHide);L.forEach(t=>{if(show)delete t.secRowsHide;else t.secRowsHide=1});if(!show)secHere=null;save();render();toast(show?"Sections shown":"Sections hidden")},true);
+
+/* v1634: the highlight fades in only when a different row is picked; a redraw that keeps the same row keeps it still (no flash) */
+const hlKey=()=>{const r=document.querySelector("#view .tk2-list .tk2-row:is(.pjpick,.tksec.here)")||document.querySelector("#view .tk2-list .tk2-row.pick");return !r?"":r.classList.contains("pick")?"t:"+tkSel:r.dataset.pjid||(r.querySelector("[data-tksecgo]")||{}).dataset?.tksecgo||""};
+{const _r=render;render=function(){const k=hlKey(),x=_r.apply(this,arguments);if(k&&k===hlKey())document.querySelectorAll("#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here)").forEach(r=>r.classList.add("hl-still"));return x}}
+/* v1634: a tap on the bare row (e.g. through the "23 days" label) counts as a tap on the row's own button */
+document.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classList.contains("tk2-row")||!r.closest(".tkw"))return;const b=r.querySelector(":scope>[data-pjsel],:scope>.tk2-main,:scope>[data-tksecgo]");if(b){e.preventDefault();e.stopPropagation();b.click()}},true);
 
 /* ===== src/passions/projects.js ===== */
 /* ---------- projects inside a passion ---------- */
@@ -7717,7 +7729,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1633",APPT="No flash on section fold; one highlight for tapped rows";   /* APPT: when this update was made */
+const APPV="1634",APPT="Section fold fixes, highlight fade, age label taps through";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

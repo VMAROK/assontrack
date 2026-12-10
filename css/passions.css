@@ -555,7 +555,12 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* section open/close animation: keep the list still while it folds */
 html.secanim-on *{overflow-anchor:none!important}
 
-/* v1633: one highlight for whatever was tapped in the Projects panel (task, project or section): the theme's accent as a soft background with a bar on the left. A task whose section is picked hands the highlight to the section */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here){background:color-mix(in srgb,var(--accent,#5b9dff) 24%,transparent)!important;box-shadow:inset 3px 0 0 var(--accent,#5b9dff)!important}
+/* v1633/v1634: one highlight for whatever was tapped in the Projects panel (task, project or section): the theme's accent as a soft background with a bar on the left, faded in. --hl drives the fade (the colour rules are !important, which a plain animation can't change). A task whose section is picked hands the highlight to the section; .hl-still = same row as before the redraw, so it doesn't fade again */
+@property --hl{syntax:"<number>";inherits:false;initial-value:1}
+@keyframes hlIn{from{--hl:0}}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here){background:color-mix(in srgb,var(--accent,#5b9dff) calc(var(--hl)*24%),transparent)!important;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent,#5b9dff) calc(var(--hl)*100%),transparent)!important;animation:hlIn .3s ease-out}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row.hl-still:is(.pick,.pjpick,.tksec.here){animation:none}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row.pick:has(~ .tk2-row.tksec.here){background:transparent!important;box-shadow:none!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here) :is(.tk2-tx b,.tks-name){color:#fff!important}
+/* v1634: the age label ("23 days") next to a task or project lets taps through to its row */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-list .tk2-row .pj-age{pointer-events:none!important}
