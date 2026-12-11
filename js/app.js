@@ -6256,6 +6256,10 @@ const hlKey=()=>{const r=document.querySelector("#view .tk2-list .tk2-row:is(.pj
 {const _r=render;render=function(){const k=hlKey(),x=_r.apply(this,arguments);if(k&&k===hlKey())document.querySelectorAll("#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here)").forEach(r=>r.classList.add("hl-still"));return x}}
 /* v1634: a tap on the bare row (e.g. through the "23 days" label) counts as a tap on the row's own button */
 window.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classList.contains("tk2-row")||!r.closest(".tkw"))return;const b=r.querySelector(":scope>[data-pjsel],:scope>.tk2-main,:scope>[data-tksecgo]");if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}},true);/* on window and first in line, so the panel's own row handlers never see the bare-row tap */
+/* v1679: the task panel fades in only when you open a different task. Any other redraw (ticking a checklist item,
+   a star, a section) used to replay the fade, so the whole panel blinked. */
+(function(){let last=null,q=0;const mark=()=>{q=0;const el=document.querySelector(".tk2-thr[data-tkthr]");if(!el)return;const id=el.dataset.tkthr;if(el.__seen)return;el.__seen=1;if(id!==last){el.classList.add("tk2-fresh");last=id}};
+  new MutationObserver(()=>{if(!q){q=1;mark()}}).observe(document.documentElement,{childList:true,subtree:true})})();
 
 /* ===== src/passions/projects.js ===== */
 /* ---------- projects inside a passion ---------- */
@@ -7805,9 +7809,11 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1678",APPT="Every video kept in your account, any size";   /* APPT: when this update was made */
+const APPV="1679",APPT="2026-12-11T22:40:03Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
-(function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
+(function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e);
+  /* keep the stamp above the bottom tab bar (iPad portrait, phone) instead of on top of its buttons */
+  const lift=()=>{const st=document.getElementById("upd-stamp"),nb=document.querySelector(".navbtn");if(!st)return;const bar=nb&&nb.parentElement,r=bar&&bar.getBoundingClientRect();const low=r&&r.height>0&&r.top>innerHeight*.6;st.style.bottom=low?Math.round(innerHeight-r.top+6)+"px":""};lift();addEventListener("resize",lift);setInterval(lift,2000)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
 const updStamp=()=>{try{return new Date(APPT).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return APPT.slice(0,16).replace("T"," ")}};if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
 /* pick up a new version without being asked: check when the app opens, when you come back to it, and every few minutes */
@@ -7902,7 +7908,8 @@ function tick(){const d=new Date();$("#clk").textContent=d.toLocaleTimeString(un
   $("#sd").textContent=d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}
 tick();setInterval(tick,15000);
 setInterval(()=>{document.querySelectorAll("[data-timer]").forEach(el=>{const[pid,tid]=el.dataset.timer.split(":");const p=data.passions.find(x=>x.id===pid);const t=p&&(p.tasks||[]).find(x=>x.id===tid);if(t)el.textContent=fmtClock(taskMs(t))})},1000);
-setInterval(()=>{if(typing())return;if([...document.querySelectorAll("video")].some(v=>!v.paused&&!v.ended))return;/* v1421: no minute-redraw while a video plays (iPad blinks/pauses the player when it is pulled out and put back) */if(tab==="dash"||(tab==="pass"&&selP))render()},60000);
+setInterval(()=>{if(typing())return;if([...document.querySelectorAll("video")].some(v=>!v.paused&&!v.ended))return;/* v1421: no minute-redraw while a video plays (iPad blinks/pauses the player when it is pulled out and put back) */if(tab==="dash")render();else if(tab==="pass"&&selP&&clkDay!==today()){clkDay=today();render()}},60000);/* v1679: Passions is no longer rebuilt every minute (that made every panel blink); it redraws once when the date changes, which is when its day counts change. The stopwatch updates by itself every second. */
+let clkDay=today();
 
 
 /* phones: the page is drawn 1180px wide and shrunk, so make the CSS behave as if the screen were 1180px wide

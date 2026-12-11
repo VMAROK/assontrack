@@ -67,3 +67,7 @@ const hlKey=()=>{const r=document.querySelector("#view .tk2-list .tk2-row:is(.pj
 {const _r=render;render=function(){const k=hlKey(),x=_r.apply(this,arguments);if(k&&k===hlKey())document.querySelectorAll("#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here)").forEach(r=>r.classList.add("hl-still"));return x}}
 /* v1634: a tap on the bare row (e.g. through the "23 days" label) counts as a tap on the row's own button */
 window.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classList.contains("tk2-row")||!r.closest(".tkw"))return;const b=r.querySelector(":scope>[data-pjsel],:scope>.tk2-main,:scope>[data-tksecgo]");if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}},true);/* on window and first in line, so the panel's own row handlers never see the bare-row tap */
+/* v1679: the task panel fades in only when you open a different task. Any other redraw (ticking a checklist item,
+   a star, a section) used to replay the fade, so the whole panel blinked. */
+(function(){let last=null,q=0;const mark=()=>{q=0;const el=document.querySelector(".tk2-thr[data-tkthr]");if(!el)return;const id=el.dataset.tkthr;if(el.__seen)return;el.__seen=1;if(id!==last){el.classList.add("tk2-fresh");last=id}};
+  new MutationObserver(()=>{if(!q){q=1;mark()}}).observe(document.documentElement,{childList:true,subtree:true})})();
