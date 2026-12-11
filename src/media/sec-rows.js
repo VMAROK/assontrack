@@ -71,3 +71,10 @@ window.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classLi
    a star, a section) used to replay the fade, so the whole panel blinked. */
 (function(){let last=null,q=0;const mark=()=>{q=0;const el=document.querySelector(".tk2-thr[data-tkthr]");if(!el)return;const id=el.dataset.tkthr;if(el.__seen)return;el.__seen=1;if(id!==last){el.classList.add("tk2-fresh");last=id}};
   new MutationObserver(()=>{if(!q){q=1;mark()}}).observe(document.documentElement,{childList:true,subtree:true})})();
+/* v1680: safety net for the Passions layout. If the Projects list or the task/Media side ever ends up collapsed
+   (0 height) on a browser that lays the grid out differently, switch that panel to the plain stacked layout
+   so nothing disappears. */
+(function(){let q=0;const chk=()=>{q=0;const B=document.querySelector(".tk2-body");if(!B||document.documentElement.classList.contains("ptp-safe"))return;
+  const h=s=>{const e=B.querySelector(s);return e?e.getBoundingClientRect().height:-1};const L=h(".tk2-list"),S=h(".ptp-c2>.tk2-side");
+  if((L>=0&&L<40)||(S>=0&&S<40)){document.documentElement.classList.add("ptp-safe");console.error("Passions layout fell back to the safe layout",L,S)}};
+  new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(chk)}}).observe(document.documentElement,{childList:true,subtree:true})})();

@@ -6260,6 +6260,13 @@ window.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classLi
    a star, a section) used to replay the fade, so the whole panel blinked. */
 (function(){let last=null,q=0;const mark=()=>{q=0;const el=document.querySelector(".tk2-thr[data-tkthr]");if(!el)return;const id=el.dataset.tkthr;if(el.__seen)return;el.__seen=1;if(id!==last){el.classList.add("tk2-fresh");last=id}};
   new MutationObserver(()=>{if(!q){q=1;mark()}}).observe(document.documentElement,{childList:true,subtree:true})})();
+/* v1680: safety net for the Passions layout. If the Projects list or the task/Media side ever ends up collapsed
+   (0 height) on a browser that lays the grid out differently, switch that panel to the plain stacked layout
+   so nothing disappears. */
+(function(){let q=0;const chk=()=>{q=0;const B=document.querySelector(".tk2-body");if(!B||document.documentElement.classList.contains("ptp-safe"))return;
+  const h=s=>{const e=B.querySelector(s);return e?e.getBoundingClientRect().height:-1};const L=h(".tk2-list"),S=h(".ptp-c2>.tk2-side");
+  if((L>=0&&L<40)||(S>=0&&S<40)){document.documentElement.classList.add("ptp-safe");console.error("Passions layout fell back to the safe layout",L,S)}};
+  new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(chk)}}).observe(document.documentElement,{childList:true,subtree:true})})();
 
 /* ===== src/passions/projects.js ===== */
 /* ---------- projects inside a passion ---------- */
@@ -6699,7 +6706,7 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
     if(!body||!L||!S)return h;
     body.classList.add("row","g-0");const c1=document.createElement("div"),c2=document.createElement("div");c1.className="col-3 ptp-c1";c2.className="col-9 ptp-c2";
     body.insertBefore(c1,L);body.insertBefore(c2,S);
-    const cards=(()=>{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");if(!n)return "";let dp=null;try{dp=passDonut(q)}catch(_){}const pc=dp==null?0:Math.max(0,Math.min(100,Math.round(dp))),col=dp==null?"var(--acc,#8b7cf6)":pcCol(pc);return '<div class="ptp-pbar"><div class="ptp-pbar-h"><small>Passion progress</small><b style="color:'+col+'">'+(dp==null?"–":pc+"%")+'</b></div><i class="ptp-pbar-t"><i style="width:'+pc+'%;background:'+col+'"></i></i></div>'+n.outerHTML})();/* v1675: the six stats sit as slim bars under the + Task / + Project / + Section buttons */
+    const cards=(()=>{try{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");if(!n)return "";let dp=null;try{dp=passDonut(q)}catch(_){}const pc=dp==null?0:Math.max(0,Math.min(100,Math.round(dp))),col=dp==null?"var(--acc,#8b7cf6)":pcCol(pc);return '<div class="ptp-pbar"><div class="ptp-pbar-h"><small>Passion progress</small><b style="color:'+col+'">'+(dp==null?"–":pc+"%")+'</b></div><i class="ptp-pbar-t"><i style="width:'+pc+'%;background:'+col+'"></i></i></div>'+n.outerHTML}catch(e){console.error("passion stats",e);return ""}})();/* v1675: the six stats sit as slim bars under the + Task / + Project / + Section buttons */
     c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt||cards)L.insertAdjacentHTML("afterbegin",(bt||"")+(cards?'<div class="ptp-bars">'+cards+'</div>':''));c1.appendChild(L);
     c2.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-hcol"><div class="ptp-head">'+nm(q)+'</div></div>');/* v1673: the big tasks-done ring and the six cards beside it are gone; the name still moves onto the picture */S.classList.add("row","g-0");c2.appendChild(S);
     return T.innerHTML};
@@ -7464,12 +7471,12 @@ const pjSecs=p=>{if(!Array.isArray(p.secs)||!p.secs.length)p.secs=[{id:"s0",name
 function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s.id===x.sec)?x.sec:first;
   /* v1675: sections are tabs, like the passion categories: one tab per section, only the open tab's projects show.
      Tap a tab to open it, tap the open tab to rename it, drag a project onto a tab to move it there. */
-  window.__pjSecTab=window.__pjSecTab||{};let cur=window.__pjSecTab[p.id];if(!S.some(s=>s.id===cur))cur=first;
+  try{window.__pjSecTab=window.__pjSecTab||{};let cur=window.__pjSecTab[p.id];if(!S.some(s=>s.id===cur))cur=first;
   const tabs=`<div class="cat-bar pjsec-tabs">${S.map(s=>{const n=tops.filter(x=>of(x)===s.id).length,on=s.id===cur;
     return pjSecEdit===s.id?`<span class="cat-tab on" data-pjsec="${s.id}"><input class="pjsec-in" data-pjsecname="${s.id}" maxlength="40" value="${esc(s.name)}" aria-label="Section name"></span>`
       :`<button type="button" class="cat-tab${on?" on":""}" data-pjsec="${s.id}" ${on?`data-pjsecren="${s.id}" title="Tap to rename"`:`data-pjsectab="${s.id}"`}>${esc(s.name)}<i>${n}</i>${on&&!n&&S.length>1?`<b class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</b>`:""}</button>`}).join("")}</div>`;
   const mine=tops.filter(x=>of(x)===cur);
-  return tabs+(mine.length?mine.map(row).join(""):`<div class="pjsec-empty">Drag a project onto this tab</div>`);
+  return tabs+(mine.length?mine.map(row).join(""):`<div class="pjsec-empty">Drag a project onto this tab</div>`)}catch(e){console.error("section tabs",e)}
   return S.map(s=>{const mine=tops.filter(x=>of(x)===s.id),ed=pjSecEdit===s.id;
     return `<div class="tk2-gh pjsec" data-pjsec="${s.id}">${ed?`<input class="pjsec-in" data-pjsecname="${s.id}" maxlength="40" value="${esc(s.name)}" aria-label="Section name">`:`<button type="button" class="pjn-t pjsec-t" data-pjsecren="${s.id}" title="Tap to rename">${esc(s.name)}</button>`}${!mine.length&&S.length>1?`<button type="button" class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</button>`:""}</div>${mine.length?mine.map(row).join(""):`<div class="pjsec-empty">Drag a project here</div>`}`}).join("")}
 (()=>{const done=inp=>{const p=(data.passions||[]).find(q=>q.id===selP);if(!p)return;const s=pjSecs(p).find(x=>x.id===inp.dataset.pjsecname);if(s){const v=inp.value.trim();if(v)s.name=v}pjSecEdit=null;try{save()}catch(_){}render()};
@@ -7809,7 +7816,11 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1679",APPT="2026-12-11T22:40:03Z";   /* APPT: when this update was made */
+const APPV="1680",APPT="2026-12-11T22:50:29Z";   /* APPT: when this update was made */
+/* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
+(function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
+  addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
+  addEventListener("unhandledrejection",e=>{const r=e.reason;const m=r&&r.message||String(r);if(m&&!/abort|Failed to fetch|NetworkError|Load failed|cancel/i.test(m))show(m)})})();
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e);
   /* keep the stamp above the bottom tab bar (iPad portrait, phone) instead of on top of its buttons */
