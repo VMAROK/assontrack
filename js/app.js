@@ -4462,7 +4462,18 @@ const MDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{try{con
   async del(k){try{const db=await this.open();db.transaction("f","readwrite").objectStore("f").delete(k)}catch(e){}}};
 const attURLs=new Map();
 /* v1263: set a video's account link by its id in the current data (after a sync merge the old object is no longer the live one, so the link was being lost) */
-function attSetPath(id,pth){let hit=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>{if(a.id===id&&a.path!==pth){a.path=pth;hit=true}})));if(hit)save();return hit}
+function attSetPath(id,pth,parts){let hit=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>{if(a.id===id&&(a.path!==pth||(a.parts||0)!==(parts||0))){a.path=pth;if(parts)a.parts=parts;else delete a.parts;hit=true}})));if(hit)save();return hit}
+/* v1678: every photo/video is kept in your account, whatever its size: files over 40 MB go up in 40 MB pieces
+   (the account storage refuses single files that big) and are joined back together when they come down. */
+const ATT_PART=40*1024*1024;
+async function attUpload(id,blob,ext,type){const base=sbUser.id+"/att/"+id+"."+ext,ct=blob.type||type||"application/octet-stream";
+  if(blob.size<=ATT_PART){const {error}=await sb.storage.from("models").upload(base,blob,{upsert:true,contentType:ct});if(error)throw error;attSetPath(id,base,0);return base}
+  const n=Math.ceil(blob.size/ATT_PART);for(let i=0;i<n;i++){let err=null;for(let k=0;k<3;k++){const {error}=await sb.storage.from("models").upload(base+".p"+i,blob.slice(i*ATT_PART,Math.min(blob.size,(i+1)*ATT_PART)),{upsert:true,contentType:"application/octet-stream"});err=error;if(!error)break;await new Promise(r=>setTimeout(r,3000))}if(err)throw err}
+  attSetPath(id,base,n);return base}
+async function attDownParts(a){const L=[];for(let i=0;i<a.parts;i++){let d=null;for(let k=0;k<3&&!d;k++){try{const r=await sb.storage.from("models").download(a.path+".p"+i);d=r.data}catch(_){}if(!d)await new Promise(r=>setTimeout(r,2000))}if(!d)return null;L.push(d)}return new Blob(L,{type:a.type||(a.kind==="vid"?"video/mp4":"image/jpeg")})}
+/* remove an item's file from your account only when no other item (a duplicate) still uses it */
+function attCloudRm(a){if(!a||!a.path||typeof sbOn!=="function"||!sbOn())return;let shared=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(x=>{if(x!==a&&x.id!==a.id&&x.path===a.path)shared=true})));if(shared)return;
+  const P=[a.path];for(let i=0;i<(a.parts||0);i++)P.push(a.path+".p"+i);try{sb.storage.from("models").remove(P)}catch(_){}}
 let attCloudAt=0;
 const attWhy=new Map();   /* v1270: why a video could not be loaded, shown on the player */
 
@@ -5015,9 +5026,10 @@ function attURL(a){if(attURLs.has(a.id))return Promise.resolve(attURLs.get(a.id)
 function attKeep(a,pth){/* save a copy on this device in the background, once */if(attDLp.has(a.id))return;attDLp.set(a.id,(async()=>{for(let i=0;i<3;i++){try{const {data:d}=await sb.storage.from("models").download(pth);if(d){const bl=a.type&&d.type!==a.type?new Blob([d],{type:a.type}):d;await MDB.put(a.id,bl);return}}catch(_){}await new Promise(r=>setTimeout(r,4000))}})().finally(()=>attDLp.delete(a.id)))}
 async function attStream(a,pth,why){try{const {data:sd,error:se}=await sb.storage.from("models").createSignedUrl(pth,21600);if(se){why.dl=String(se.message||se.error||se.statusCode||"error");return null}const u=sd&&(sd.signedUrl||sd.signedURL);if(!u)return null;attURLs.set(a.id,u);setTimeout(()=>{if(attURLs.get(a.id)===u)attURLs.delete(a.id)},21000000);attKeep(a,pth);return u}catch(e){why.dl=String(e&&e.message||e||"network error");return null}}
 async function attURL0(a){if(a.flk&&a.url)return a.url;if(attURLs.has(a.id))return attURLs.get(a.id);let blob=await MDB.get(a.id);const why={local:!!blob,path:!!a.path,online:navigator.onLine,signed:!!(typeof sbOn==="function"&&sbOn())};
-  if(!blob&&a.path&&typeof sbOn==="function"&&sbOn()){if(sb.storage.from("models").createSignedUrl){const u=await attStream(a,a.path,why);if(u)return u}else{try{const {data,error:de}=await sb.storage.from("models").download(a.path);if(de)why.dl=String(de.message||de.error||de.statusCode||"error");if(data){blob=a.type&&data.type!==a.type?new Blob([data],{type:a.type}):data;MDB.put(a.id,blob)}}catch(e){why.dl=String(e&&e.message||"network error")}}}
+  if(!blob&&a.parts&&a.path&&typeof sbOn==="function"&&sbOn()){blob=await attDownParts(a);if(blob)MDB.put(a.id,blob);else why.dl="couldn't download all of it"}
+  if(!blob&&a.path&&!a.parts&&typeof sbOn==="function"&&sbOn()){if(sb.storage.from("models").createSignedUrl){const u=await attStream(a,a.path,why);if(u)return u}else{try{const {data,error:de}=await sb.storage.from("models").download(a.path);if(de)why.dl=String(de.message||de.error||de.statusCode||"error");if(data){blob=a.type&&data.type!==a.type?new Blob([data],{type:a.type}):data;MDB.put(a.id,blob)}}catch(e){why.dl=String(e&&e.message||"network error")}}}
   /* not on this device and no saved link: look in your account's backup folder for a file with this video's name (the upload can finish after the link was lost) */
-  if(!blob&&typeof sbOn==="function"&&sbOn()&&sbUser){try{let L=await attCloudList(),hit=L.find(f=>f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src));if(!hit&&Date.now()-attCloudAt>15000){attCloudL=null;attCloudAt=Date.now();L=await attCloudList();hit=L.find(f=>f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src))}
+  if(!blob&&typeof sbOn==="function"&&sbOn()&&sbUser){try{let L=await attCloudList(),hit=L.find(f=>!/\.p\d+$/.test(f.name)&&(f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src)));if(!hit&&Date.now()-attCloudAt>15000){attCloudL=null;attCloudAt=Date.now();L=await attCloudList();hit=L.find(f=>!/\.p\d+$/.test(f.name)&&(f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src)))}
     if(hit&&sb.storage.from("models").createSignedUrl){const pth=sbUser.id+"/att/"+hit.name;if(!a.path){a.path=pth;attSetPath(a.id,pth)}const u=await attStream(a,pth,why);if(u)return u}
     else if(hit){const pth=sbUser.id+"/att/"+hit.name,{data:dl}=await sb.storage.from("models").download(pth);if(dl){blob=a.type&&dl.type!==a.type?new Blob([dl],{type:a.type}):dl;MDB.put(a.id,blob);if(!a.path){a.path=pth;attSetPath(a.id,pth)}}}}catch(e){}}
   if(!blob){why.cloud=typeof attCloudL!=="undefined";attWhy.set(a.id,why);return null}if(a.kind==="vid"&&!a.made&&!a.__mk){a.__mk=1;attMade(blob).then(md=>{if(md&&md.src!=="file"){let hit=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(x=>{if(x.id===a.id&&!x.made){x.made=md.at;x.madeSrc=md.src;hit=true}})));if(hit){save();if(typeof softRender==="function")softRender()}}})}
@@ -5329,14 +5341,16 @@ document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest
    unless it was uploaded. Uploads used to happen only once, right after adding (and never again if that failed),
    so clips could stay stuck in one place. This runs a few seconds after start and every 10 minutes while signed in. */
 let attBfRun=false;
+/* ask the browser to keep this app's storage instead of clearing it when space runs low */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 async function attBackfill(){if(attBfRun||typeof sbOn!=="function"||!sbOn()||!window.sbUser&&typeof sbUser==="undefined")return;if(!sbUser||!navigator.onLine)return;attBfRun=true;
   try{const todo=[];(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>{if((a.kind==="vid"||a.kind==="img")&&!a.path&&!a.flk&&!a.url)todo.push(a)})));if(!todo.length)return;
     let L=[];try{attCloudL=null;L=await attCloudList()}catch(_){}
     let up=0,fail=0,tooBig=0;
-    for(const a of todo){const hit=L.find(f=>f.name.split(".")[0]===a.id);if(hit){attSetPath(a.id,sbUser.id+"/att/"+hit.name);continue}
+    for(const a of todo){const hit=L.find(f=>f.name.split(".")[0]===a.id&&!/\.p\d+$/.test(f.name));if(hit){attSetPath(a.id,sbUser.id+"/att/"+hit.name);continue}
       const bl=await MDB.get(a.id);if(!bl)continue;
       const ext=a.kind==="vid"?(((a.name||"").split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4"):"jpg",pth=sbUser.id+"/att/"+a.id+"."+ext;
-      try{const {error}=await sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||a.type||"application/octet-stream"});if(!error){attSetPath(a.id,pth);up++}else{fail++;if(/size|large|413|exceed/i.test(error.message||""))tooBig++}}catch(_){fail++}}
+      try{await attUpload(a.id,bl,ext,a.type);up++}catch(e){fail++;if(/size|large|413|exceed/i.test((e&&e.message)||""))tooBig++}}
     if(up)toast("Backed up "+up+" video"+(up===1?"":"s")+" to your account");
     if(tooBig)toast(tooBig+" video"+(tooBig===1?" is":"s are")+" too big to back up · trim "+(tooBig===1?"it":"them")+" shorter");
   }finally{attBfRun=false}}
@@ -5496,13 +5510,13 @@ async function tkDuplicate(id){const p=(data.passions||[]).find(x=>(x.tasks||[])
   let withMedia=false;if((t.att||[]).length){const v=await aotChoose({title:"Duplicate \u201c"+t.title+"\u201d",text:"The copy starts fresh: no time logged and no deadline.",opts:[["with","Duplicate with media ("+t.att.length+")"],["without","Duplicate without media"]]});if(!v)return;withMedia=v==="with"}
   const c={id:uid(),title:t.title+" (copy)",created:Date.now(),runs:[]};["proj","planH","note","startOn"].forEach(k=>{if(t[k]!=null&&t[k]!=="")c[k]=t[k]});
   if(withMedia){c.att=[];for(const a of t.att){const n=Object.assign({},a,{id:uid(),at:Date.now(),src:a.src||a.id});delete n.path;
-    if(a.kind!=="yt"&&a.kind!=="aud"&&!a.flk){const bl=await MDB.get(a.id);if(!bl&&!(a.path&&typeof sbOn==="function"&&sbOn()))continue;if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(n.id,pth)}}).catch(()=>{})}}else n.path=a.path}
+    if(a.kind!=="yt"&&a.kind!=="aud"&&!a.flk){const bl=await MDB.get(a.id);if(!bl&&!(a.path&&typeof sbOn==="function"&&sbOn()))continue;if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;attUpload(n.id,bl,ext,bl.type).catch(()=>{})}}else n.path=a.path}
     c.att.push(n)}}
   const i=p.tasks.indexOf(t);p.tasks.splice(i+1,0,c);tkOpen.add(c.id);save();render();toast("Task duplicated"+(withMedia?" with media":""))}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tkdup]");if(!b)return;e.preventDefault();e.stopPropagation();tkDuplicate(b.dataset.tkdup)},true);
 /* replace: the new item takes the old one's place */
 let attRepl=null;
-function attDrop(a){if(!a)return;MDB.del(a.id);MDB.del(a.id+":p"+(a.t0||0));if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}[...attStageEls.keys()].forEach(k=>{if(k.endsWith(":"+a.id))attStageEls.delete(k)})}
+function attDrop(a){if(!a)return;MDB.del(a.id);MDB.del(a.id+":p"+(a.t0||0));attCloudRm(a);if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}[...attStageEls.keys()].forEach(k=>{if(k.endsWith(":"+a.id))attStageEls.delete(k)})}
 /* v1404: Delete in the item menu is instant; an Undo bar keeps the video for 8 seconds before its file is really removed */
 function attUndoDel(t,a,idx){const old=document.getElementById("undoBar");if(old&&old._fin)old._fin();const bar=document.createElement("div");bar.id="undoBar";bar.setAttribute("role","status");bar.innerHTML='<span>Deleted</span><button type="button">Undo</button>';document.body.appendChild(bar);
   const fin=()=>{clearTimeout(bar._t);bar._fin=null;bar.remove();attDrop(a)};bar._fin=fin;bar._t=setTimeout(fin,8000);
@@ -5544,7 +5558,7 @@ async function attAddFiles(tid,files){const t=findTaskAny(tid);if(!t)return;attB
     if(vid&&!cut){save();render();await attTrimEdit(t.id,a.id,true)}
     /* upload in the background so the screen never waits on it */
     if(typeof sbOn==="function"&&sbOn()){const ext=vid?((f.name||"").split(".").pop()||"mp4").toLowerCase():"jpg",pth=sbUser.id+"/att/"+id+"."+ext;
-      const nm=a.name||"video";sb.storage.from("models").upload(pth,blob,{upsert:true,contentType:blob.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(id,pth)}else toast("Couldn't back up "+nm+" to your account"+(/size|large|413|exceed/i.test(error.message||"")?" · the file is too big (try trimming it shorter)":" · it stays on this device"))}).catch(()=>toast("Couldn't back up "+nm+" right now · it stays on this device"))}}}
+      const nm=a.name||"video";attUpload(id,blob,ext,blob.type).catch(()=>toast("Couldn't back up "+nm+" right now · it will retry by itself"))}}}
   finally{attBusy=null;attRepl=null;save();render()}}
 /* one file picker that lives outside the redrawn screen — the screen redraws while the phone's photo picker is open,
    which threw away the old picker, so tapping the check mark did nothing */
@@ -5574,7 +5588,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.attclose!==undefined){attView=null;attHydrate();return}
   if(b.dataset.attdel){const [tid,aid]=b.dataset.attdel.split(":"),t=findTaskAny(tid);if(!t)return;
     const inMenuDel=!!b.closest(".fmenu,.tk2-menu");if(b.dataset.armed!=="1"&&!inMenuDel){const inM=false;b.dataset.orig=b.innerHTML;b.dataset.armed="1";b.dataset.armedAt=Date.now();b.textContent=inM?"Tap again to delete":"Remove?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.innerHTML=b.dataset.orig||"×";b.classList.remove("armed")}},3500);return}
-    const a=(t.att||[]).find(x=>x.id===aid),idx0=(t.att||[]).findIndex(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&!a.combo&&inMenuDel){save();render();attUndoDel(t,a,idx0);return}if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
+    const a=(t.att||[]).find(x=>x.id===aid),idx0=(t.att||[]).findIndex(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&!a.combo&&inMenuDel){save();render();attUndoDel(t,a,idx0);return}if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);attCloudRm(a);if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
     save();render()}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&attView){attView=null;attHydrate()}});
 
@@ -7791,7 +7805,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1677",APPT="Reconnect missing videos from Photos, trims kept";   /* APPT: when this update was made */
+const APPV="1678",APPT="Every video kept in your account, any size";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
@@ -8076,7 +8090,7 @@ window.attRen=null;
     if(b.dataset.attren){window.attRen=b.dataset.attren;render();setTimeout(()=>{const i=document.querySelector(`[data-attrenin="${b.dataset.attren}"]`);if(i){i.focus();i.select()}},40);return}
     const [tid,aid]=b.dataset.attdup.split(":"),t=findTaskAny(tid),A=t&&t.att||[],a=A.find(x=>x.id===aid);if(!a)return;
     (async()=>{const n=Object.assign(JSON.parse(JSON.stringify(a)),{id:uid(),at:Date.now(),src:a.src||a.id});delete n.path;if(a.name)n.name=a.name.replace(/(\.[a-z0-9]+)?$/i,m=>" (copy)"+m);
-      if(a.kind!=="yt"){const bl=await MDB.get(a.id);if(bl){await MDB.put(n.id,bl);try{attURLs.set(n.id,URL.createObjectURL(bl))}catch(_){}if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error)attSetPath(n.id,pth)}).catch(()=>{})}}else if(a.path)n.path=a.path;else{toast("This file isn't on this device, so it can't be copied here");return}}
+      if(a.kind!=="yt"){const bl=await MDB.get(a.id);if(bl){await MDB.put(n.id,bl);try{attURLs.set(n.id,URL.createObjectURL(bl))}catch(_){}if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;attUpload(n.id,bl,ext,bl.type).catch(()=>{})}}else if(a.path)n.path=a.path;else{toast("This file isn't on this device, so it can't be copied here");return}}
       const live=findTaskAny(tid),L=live&&live.att||[];const j=L.findIndex(x=>x.id===aid);L.splice(j<0?L.length:j+1,0,n);try{save()}catch(_){}render();toast("Duplicated")})()},true);
   /* v1410: "Move to <section>" in the item menu: the same move as dragging, for when a drag is awkward */
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attmove]");if(!b)return;e.preventDefault();e.stopPropagation();document.querySelectorAll(".tk2-more.open").forEach(m=>m.classList.remove("open"));

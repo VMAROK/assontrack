@@ -13,7 +13,18 @@ const MDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{try{con
   async del(k){try{const db=await this.open();db.transaction("f","readwrite").objectStore("f").delete(k)}catch(e){}}};
 const attURLs=new Map();
 /* v1263: set a video's account link by its id in the current data (after a sync merge the old object is no longer the live one, so the link was being lost) */
-function attSetPath(id,pth){let hit=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>{if(a.id===id&&a.path!==pth){a.path=pth;hit=true}})));if(hit)save();return hit}
+function attSetPath(id,pth,parts){let hit=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>{if(a.id===id&&(a.path!==pth||(a.parts||0)!==(parts||0))){a.path=pth;if(parts)a.parts=parts;else delete a.parts;hit=true}})));if(hit)save();return hit}
+/* v1678: every photo/video is kept in your account, whatever its size: files over 40 MB go up in 40 MB pieces
+   (the account storage refuses single files that big) and are joined back together when they come down. */
+const ATT_PART=40*1024*1024;
+async function attUpload(id,blob,ext,type){const base=sbUser.id+"/att/"+id+"."+ext,ct=blob.type||type||"application/octet-stream";
+  if(blob.size<=ATT_PART){const {error}=await sb.storage.from("models").upload(base,blob,{upsert:true,contentType:ct});if(error)throw error;attSetPath(id,base,0);return base}
+  const n=Math.ceil(blob.size/ATT_PART);for(let i=0;i<n;i++){let err=null;for(let k=0;k<3;k++){const {error}=await sb.storage.from("models").upload(base+".p"+i,blob.slice(i*ATT_PART,Math.min(blob.size,(i+1)*ATT_PART)),{upsert:true,contentType:"application/octet-stream"});err=error;if(!error)break;await new Promise(r=>setTimeout(r,3000))}if(err)throw err}
+  attSetPath(id,base,n);return base}
+async function attDownParts(a){const L=[];for(let i=0;i<a.parts;i++){let d=null;for(let k=0;k<3&&!d;k++){try{const r=await sb.storage.from("models").download(a.path+".p"+i);d=r.data}catch(_){}if(!d)await new Promise(r=>setTimeout(r,2000))}if(!d)return null;L.push(d)}return new Blob(L,{type:a.type||(a.kind==="vid"?"video/mp4":"image/jpeg")})}
+/* remove an item's file from your account only when no other item (a duplicate) still uses it */
+function attCloudRm(a){if(!a||!a.path||typeof sbOn!=="function"||!sbOn())return;let shared=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(x=>{if(x!==a&&x.id!==a.id&&x.path===a.path)shared=true})));if(shared)return;
+  const P=[a.path];for(let i=0;i<(a.parts||0);i++)P.push(a.path+".p"+i);try{sb.storage.from("models").remove(P)}catch(_){}}
 let attCloudAt=0;
 const attWhy=new Map();   /* v1270: why a video could not be loaded, shown on the player */
 
@@ -566,9 +577,10 @@ function attURL(a){if(attURLs.has(a.id))return Promise.resolve(attURLs.get(a.id)
 function attKeep(a,pth){/* save a copy on this device in the background, once */if(attDLp.has(a.id))return;attDLp.set(a.id,(async()=>{for(let i=0;i<3;i++){try{const {data:d}=await sb.storage.from("models").download(pth);if(d){const bl=a.type&&d.type!==a.type?new Blob([d],{type:a.type}):d;await MDB.put(a.id,bl);return}}catch(_){}await new Promise(r=>setTimeout(r,4000))}})().finally(()=>attDLp.delete(a.id)))}
 async function attStream(a,pth,why){try{const {data:sd,error:se}=await sb.storage.from("models").createSignedUrl(pth,21600);if(se){why.dl=String(se.message||se.error||se.statusCode||"error");return null}const u=sd&&(sd.signedUrl||sd.signedURL);if(!u)return null;attURLs.set(a.id,u);setTimeout(()=>{if(attURLs.get(a.id)===u)attURLs.delete(a.id)},21000000);attKeep(a,pth);return u}catch(e){why.dl=String(e&&e.message||e||"network error");return null}}
 async function attURL0(a){if(a.flk&&a.url)return a.url;if(attURLs.has(a.id))return attURLs.get(a.id);let blob=await MDB.get(a.id);const why={local:!!blob,path:!!a.path,online:navigator.onLine,signed:!!(typeof sbOn==="function"&&sbOn())};
-  if(!blob&&a.path&&typeof sbOn==="function"&&sbOn()){if(sb.storage.from("models").createSignedUrl){const u=await attStream(a,a.path,why);if(u)return u}else{try{const {data,error:de}=await sb.storage.from("models").download(a.path);if(de)why.dl=String(de.message||de.error||de.statusCode||"error");if(data){blob=a.type&&data.type!==a.type?new Blob([data],{type:a.type}):data;MDB.put(a.id,blob)}}catch(e){why.dl=String(e&&e.message||"network error")}}}
+  if(!blob&&a.parts&&a.path&&typeof sbOn==="function"&&sbOn()){blob=await attDownParts(a);if(blob)MDB.put(a.id,blob);else why.dl="couldn't download all of it"}
+  if(!blob&&a.path&&!a.parts&&typeof sbOn==="function"&&sbOn()){if(sb.storage.from("models").createSignedUrl){const u=await attStream(a,a.path,why);if(u)return u}else{try{const {data,error:de}=await sb.storage.from("models").download(a.path);if(de)why.dl=String(de.message||de.error||de.statusCode||"error");if(data){blob=a.type&&data.type!==a.type?new Blob([data],{type:a.type}):data;MDB.put(a.id,blob)}}catch(e){why.dl=String(e&&e.message||"network error")}}}
   /* not on this device and no saved link: look in your account's backup folder for a file with this video's name (the upload can finish after the link was lost) */
-  if(!blob&&typeof sbOn==="function"&&sbOn()&&sbUser){try{let L=await attCloudList(),hit=L.find(f=>f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src));if(!hit&&Date.now()-attCloudAt>15000){attCloudL=null;attCloudAt=Date.now();L=await attCloudList();hit=L.find(f=>f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src))}
+  if(!blob&&typeof sbOn==="function"&&sbOn()&&sbUser){try{let L=await attCloudList(),hit=L.find(f=>!/\.p\d+$/.test(f.name)&&(f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src)));if(!hit&&Date.now()-attCloudAt>15000){attCloudL=null;attCloudAt=Date.now();L=await attCloudList();hit=L.find(f=>!/\.p\d+$/.test(f.name)&&(f.name.split(".")[0]===a.id||(a.src&&f.name.split(".")[0]===a.src)))}
     if(hit&&sb.storage.from("models").createSignedUrl){const pth=sbUser.id+"/att/"+hit.name;if(!a.path){a.path=pth;attSetPath(a.id,pth)}const u=await attStream(a,pth,why);if(u)return u}
     else if(hit){const pth=sbUser.id+"/att/"+hit.name,{data:dl}=await sb.storage.from("models").download(pth);if(dl){blob=a.type&&dl.type!==a.type?new Blob([dl],{type:a.type}):dl;MDB.put(a.id,blob);if(!a.path){a.path=pth;attSetPath(a.id,pth)}}}}catch(e){}}
   if(!blob){why.cloud=typeof attCloudL!=="undefined";attWhy.set(a.id,why);return null}if(a.kind==="vid"&&!a.made&&!a.__mk){a.__mk=1;attMade(blob).then(md=>{if(md&&md.src!=="file"){let hit=false;(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(x=>{if(x.id===a.id&&!x.made){x.made=md.at;x.madeSrc=md.src;hit=true}})));if(hit){save();if(typeof softRender==="function")softRender()}}})}
@@ -880,14 +892,16 @@ document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest
    unless it was uploaded. Uploads used to happen only once, right after adding (and never again if that failed),
    so clips could stay stuck in one place. This runs a few seconds after start and every 10 minutes while signed in. */
 let attBfRun=false;
+/* ask the browser to keep this app's storage instead of clearing it when space runs low */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 async function attBackfill(){if(attBfRun||typeof sbOn!=="function"||!sbOn()||!window.sbUser&&typeof sbUser==="undefined")return;if(!sbUser||!navigator.onLine)return;attBfRun=true;
   try{const todo=[];(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>{if((a.kind==="vid"||a.kind==="img")&&!a.path&&!a.flk&&!a.url)todo.push(a)})));if(!todo.length)return;
     let L=[];try{attCloudL=null;L=await attCloudList()}catch(_){}
     let up=0,fail=0,tooBig=0;
-    for(const a of todo){const hit=L.find(f=>f.name.split(".")[0]===a.id);if(hit){attSetPath(a.id,sbUser.id+"/att/"+hit.name);continue}
+    for(const a of todo){const hit=L.find(f=>f.name.split(".")[0]===a.id&&!/\.p\d+$/.test(f.name));if(hit){attSetPath(a.id,sbUser.id+"/att/"+hit.name);continue}
       const bl=await MDB.get(a.id);if(!bl)continue;
       const ext=a.kind==="vid"?(((a.name||"").split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4"):"jpg",pth=sbUser.id+"/att/"+a.id+"."+ext;
-      try{const {error}=await sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||a.type||"application/octet-stream"});if(!error){attSetPath(a.id,pth);up++}else{fail++;if(/size|large|413|exceed/i.test(error.message||""))tooBig++}}catch(_){fail++}}
+      try{await attUpload(a.id,bl,ext,a.type);up++}catch(e){fail++;if(/size|large|413|exceed/i.test((e&&e.message)||""))tooBig++}}
     if(up)toast("Backed up "+up+" video"+(up===1?"":"s")+" to your account");
     if(tooBig)toast(tooBig+" video"+(tooBig===1?" is":"s are")+" too big to back up · trim "+(tooBig===1?"it":"them")+" shorter");
   }finally{attBfRun=false}}

@@ -131,13 +131,13 @@ async function tkDuplicate(id){const p=(data.passions||[]).find(x=>(x.tasks||[])
   let withMedia=false;if((t.att||[]).length){const v=await aotChoose({title:"Duplicate \u201c"+t.title+"\u201d",text:"The copy starts fresh: no time logged and no deadline.",opts:[["with","Duplicate with media ("+t.att.length+")"],["without","Duplicate without media"]]});if(!v)return;withMedia=v==="with"}
   const c={id:uid(),title:t.title+" (copy)",created:Date.now(),runs:[]};["proj","planH","note","startOn"].forEach(k=>{if(t[k]!=null&&t[k]!=="")c[k]=t[k]});
   if(withMedia){c.att=[];for(const a of t.att){const n=Object.assign({},a,{id:uid(),at:Date.now(),src:a.src||a.id});delete n.path;
-    if(a.kind!=="yt"&&a.kind!=="aud"&&!a.flk){const bl=await MDB.get(a.id);if(!bl&&!(a.path&&typeof sbOn==="function"&&sbOn()))continue;if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(n.id,pth)}}).catch(()=>{})}}else n.path=a.path}
+    if(a.kind!=="yt"&&a.kind!=="aud"&&!a.flk){const bl=await MDB.get(a.id);if(!bl&&!(a.path&&typeof sbOn==="function"&&sbOn()))continue;if(bl){await MDB.put(n.id,bl);if(typeof sbOn==="function"&&sbOn()){const ext=(a.path||"").split(".").pop()||(a.kind==="vid"?"mp4":"jpg"),pth=sbUser.id+"/att/"+n.id+"."+ext;attUpload(n.id,bl,ext,bl.type).catch(()=>{})}}else n.path=a.path}
     c.att.push(n)}}
   const i=p.tasks.indexOf(t);p.tasks.splice(i+1,0,c);tkOpen.add(c.id);save();render();toast("Task duplicated"+(withMedia?" with media":""))}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tkdup]");if(!b)return;e.preventDefault();e.stopPropagation();tkDuplicate(b.dataset.tkdup)},true);
 /* replace: the new item takes the old one's place */
 let attRepl=null;
-function attDrop(a){if(!a)return;MDB.del(a.id);MDB.del(a.id+":p"+(a.t0||0));if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}[...attStageEls.keys()].forEach(k=>{if(k.endsWith(":"+a.id))attStageEls.delete(k)})}
+function attDrop(a){if(!a)return;MDB.del(a.id);MDB.del(a.id+":p"+(a.t0||0));attCloudRm(a);if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}[...attStageEls.keys()].forEach(k=>{if(k.endsWith(":"+a.id))attStageEls.delete(k)})}
 /* v1404: Delete in the item menu is instant; an Undo bar keeps the video for 8 seconds before its file is really removed */
 function attUndoDel(t,a,idx){const old=document.getElementById("undoBar");if(old&&old._fin)old._fin();const bar=document.createElement("div");bar.id="undoBar";bar.setAttribute("role","status");bar.innerHTML='<span>Deleted</span><button type="button">Undo</button>';document.body.appendChild(bar);
   const fin=()=>{clearTimeout(bar._t);bar._fin=null;bar.remove();attDrop(a)};bar._fin=fin;bar._t=setTimeout(fin,8000);
@@ -179,7 +179,7 @@ async function attAddFiles(tid,files){const t=findTaskAny(tid);if(!t)return;attB
     if(vid&&!cut){save();render();await attTrimEdit(t.id,a.id,true)}
     /* upload in the background so the screen never waits on it */
     if(typeof sbOn==="function"&&sbOn()){const ext=vid?((f.name||"").split(".").pop()||"mp4").toLowerCase():"jpg",pth=sbUser.id+"/att/"+id+"."+ext;
-      const nm=a.name||"video";sb.storage.from("models").upload(pth,blob,{upsert:true,contentType:blob.type||"application/octet-stream"}).then(({error})=>{if(!error){attSetPath(id,pth)}else toast("Couldn't back up "+nm+" to your account"+(/size|large|413|exceed/i.test(error.message||"")?" · the file is too big (try trimming it shorter)":" · it stays on this device"))}).catch(()=>toast("Couldn't back up "+nm+" right now · it stays on this device"))}}}
+      const nm=a.name||"video";attUpload(id,blob,ext,blob.type).catch(()=>toast("Couldn't back up "+nm+" right now · it will retry by itself"))}}}
   finally{attBusy=null;attRepl=null;save();render()}}
 /* one file picker that lives outside the redrawn screen — the screen redraws while the phone's photo picker is open,
    which threw away the old picker, so tapping the check mark did nothing */
@@ -209,7 +209,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.attclose!==undefined){attView=null;attHydrate();return}
   if(b.dataset.attdel){const [tid,aid]=b.dataset.attdel.split(":"),t=findTaskAny(tid);if(!t)return;
     const inMenuDel=!!b.closest(".fmenu,.tk2-menu");if(b.dataset.armed!=="1"&&!inMenuDel){const inM=false;b.dataset.orig=b.innerHTML;b.dataset.armed="1";b.dataset.armedAt=Date.now();b.textContent=inM?"Tap again to delete":"Remove?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.innerHTML=b.dataset.orig||"×";b.classList.remove("armed")}},3500);return}
-    const a=(t.att||[]).find(x=>x.id===aid),idx0=(t.att||[]).findIndex(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&!a.combo&&inMenuDel){save();render();attUndoDel(t,a,idx0);return}if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);if(a.path&&typeof sbOn==="function"&&sbOn())try{sb.storage.from("models").remove([a.path])}catch(_){}if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
+    const a=(t.att||[]).find(x=>x.id===aid),idx0=(t.att||[]).findIndex(x=>x.id===aid);t.att=(t.att||[]).filter(x=>x.id!==aid);if(a&&!a.combo&&inMenuDel){save();render();attUndoDel(t,a,idx0);return}if(a&&a.combo){(t.att||[]).forEach(x=>{if(x.inCombo===a.id)delete x.inCombo});save();render();return}if(a){MDB.del(a.id);attCloudRm(a);if(attURLs.has(a.id)){URL.revokeObjectURL(attURLs.get(a.id));attURLs.delete(a.id)}}
     save();render()}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&attView){attView=null;attHydrate()}});
 
