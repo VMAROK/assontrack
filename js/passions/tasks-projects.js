@@ -216,7 +216,7 @@ function tkChecks(t,bs){const C=(t.checks||[]).filter(x=>x&&x.id),{n,d}=tkCk(t),
   if(bs)return DT?`<div class="col-12 tk-chal"><div class="tk-top">${tkStreakHtml(t,"head")}</div></div><div class="col-12 tk-day tk-2l">${tkStreakHtml(t,"body")}</div><div class="col-12 tk-ck tk-2r">${CK}</div>`:`<div class="col-12 tk-ck tk-2r">${CK}${RS}</div>`;
   return DT?`<div class="tk-top">${tkStreakHtml(t,"head")}</div><div class="tk-2c"><div class="tk-2l">${tkStreakHtml(t,"body")}</div><div class="tk-2r">${CK}</div></div>`:CK+RS}
 (()=>{const T=id=>findTaskAny(id),K=k=>{const [tid,cid]=k.split(":"),t=T(tid);return {t,x:t&&(t.checks||[]).find(q=>q.id===cid)}};
-  const refocus=tid=>setTimeout(()=>{const i=document.querySelector(`[data-tcadd="${tid}"]`);if(i){i.focus()}},30);
+  const refocus=tid=>setTimeout(()=>{const i=document.querySelector(`[data-tcadd="${tid}"]`);if(i){i.focus({preventScroll:true})}},30);
   document.addEventListener("keydown",e=>{const a=e.target.closest&&e.target.closest("[data-tcadd]");if(a&&e.key==="Enter"){e.preventDefault();const v=a.value.trim();if(!v)return;const t=T(a.dataset.tcadd);if(!t)return;
       t.checks=(t.checks||[]).concat([{id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:v,done:false}]);a.value="";save();render();refocus(t.id);return}
     const r=e.target.closest&&e.target.closest("[data-tcren]");if(r){if(e.key==="Enter"){e.preventDefault();r.blur()}else if(e.key==="Escape"){e.preventDefault();window.tcRen=null;render()}}},true);
@@ -224,7 +224,7 @@ function tkChecks(t,bs){const C=(t.checks||[]).filter(x=>x&&x.id),{n,d}=tkCk(t),
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tcchk],[data-tcedit],[data-tcdel]");if(!b)return;e.preventDefault();e.stopPropagation();try{fmClose()}catch(_){}
     const k=b.dataset.tcchk||b.dataset.tcedit||b.dataset.tcdel,{t,x}=K(k);if(!x)return;
     if(b.dataset.tcchk){x.done=!x.done;x.at=x.done?Date.now():null/* when it was ticked (for deadlines) */;save();render();return}
-    if(b.dataset.tcedit){window.tcRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-tcren="${k}"]`);if(i){i.focus();i.select()}},40);return}
+    if(b.dataset.tcedit){window.tcRen=k;render();setTimeout(()=>{const i=document.querySelector(`[data-tcren="${k}"]`);if(i){i.focus({preventScroll:true});i.select()}},40);return}
     if(b.dataset.tcdel){t.checks=(t.checks||[]).filter(q=>q.id!==x.id);save();render()}},true)})();
 
 /* v1316: daily challenge. t.streak={days,start:"YYYY-MM-DD",vid:bool,secs:[section ids],ck:"day"|"end",ckDate,ckd:{date:[done,total]},tm:{mode:"day"|"run"|"total",mins},have:[],settled,result}.
@@ -416,7 +416,7 @@ ${DOTS}`,BODY=`    ${S.endOnly?(S.rows.length&&!S.over&&!t.doneAt?tkSwRows(t,S):
   document.addEventListener("click",e=>{const k=e.target.closest&&e.target.closest(".tk-chal");if(!k||e.target.closest("[data-tsday]"))return;const b=k.querySelector("[data-tstid]"),id=b&&b.dataset.tstid;if(id&&window.tsDay[id]!=null){delete window.tsDay[id];tsPatch(id)||render()}});
   document.addEventListener("click",e=>{const dd=e.target.closest&&e.target.closest("[data-tsday]");if(dd){e.preventDefault();e.stopPropagation();const [id,i]=dd.dataset.tsday.split("|");window.tsDay[id]=+i;tsPatch(id)||render();return}const b=e.target.closest&&e.target.closest("[data-tsopen],[data-tsno],[data-tsgo],[data-tsdel]");if(!b)return;e.preventDefault();e.stopPropagation();
     const id=b.dataset.tsopen||b.dataset.tsno||b.dataset.tsgo||b.dataset.tsdel,t=findTaskAny(id);if(!t)return;
-    if(b.dataset.tsopen){window.tsOpen=id;render();setTimeout(()=>{const i=document.querySelector(`[data-tsdays="${id}"]`);i&&i.focus()},40);return}
+    if(b.dataset.tsopen){window.tsOpen=id;render();setTimeout(()=>{const i=document.querySelector(`[data-tsdays="${id}"]`);i&&i.focus({preventScroll:true})},40);return}
     if(b.dataset.tsno){window.tsOpen=null;if(window.tsF)delete window.tsF[id];render();return}
     if(b.dataset.tsgo){const F=FS(id),box=b.closest("[data-tstid]"),di=box&&box.querySelector("[data-tsdays]");if(!F)return;
       const n=Math.max(2,Math.min(365,parseInt(di&&di.value,10)||F.days||7)),SCn=(t.secs||[]).filter(x=>x&&x.id).length;

@@ -53,7 +53,7 @@
     if(par)try{pjFold.delete(par.id)}catch(_){}
     try{save()}catch(_){}render()}
   function end(apply){if(!st)return;clearTimeout(st.timer);if(st.raf)cancelAnimationFrame(st.raf);const drop=st.drop,was=st.on,over=st.over,kind=st.kind,id=st.id,held=st.on&&!st.moved&&st.pt!=="mouse",hEl=st.srcEl;if(st.ghost)st.ghost.remove();st.srcEl&&st.srcEl.classList.remove("pj-src");over&&over.classList.remove("pj-drop-on");document.documentElement.classList.remove("pj-dragging");if(line){line.remove();line=null}st=null;
-    if(!was)return;swallow=true;setTimeout(()=>swallow=false,400);if(held&&kind==="prj"&&window.pjHoldMenu){pjHoldMenu(id,hEl);return}if(line){line.remove();line=null}if(apply&&kind==="prj"&&drop){reorder(id,drop);return}if(!apply||!over)return;const tid=tidOf(over);
+    if(!was)return;if(held&&kind!=="prj")return;/* v1680: holding a task still without dragging it is just a slow tap: let it open (it used to be swallowed and nothing happened) */swallow=true;setTimeout(()=>swallow=false,400);if(held&&kind==="prj"&&window.pjHoldMenu){pjHoldMenu(id,hEl);return}if(line){line.remove();line=null}if(apply&&kind==="prj"&&drop){reorder(id,drop);return}if(!apply||!over)return;const tid=tidOf(over);
     if(kind==="task"){const t=findTaskAny(id);if(!t)return;if(tid)t.proj=tid;else delete t.proj}
     else{const A=prjById(id);if(!A)return;if(over.dataset&&over.dataset.pjsec!=null){A.parent=null;A.sec=over.dataset.pjsec}else if(!tid){A.parent=null}else{const B=prjById(tid);if(!B||treeIds(A).includes(B.id))return;A.parent=B.id;A.pid=B.pid;try{pjFold.delete(B.id)}catch(_){}}}   /* the dragged project keeps everything inside it */
     try{save()}catch(_){}render()}
