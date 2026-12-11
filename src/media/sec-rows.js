@@ -25,7 +25,7 @@ function secJump(tid,sid){const t=findTaskAny(tid);if(!t)return;
   if((t.secClosed||[]).includes(sid))t.secClosed=t.secClosed.filter(k=>k!==sid);
   /* another task: one redraw, with that section's first photo on the player */
   const T=t.att||[],first=T.find(a=>a.sec===sid);if(first&&typeof attSel!=="undefined")attSel[t.id]=first.id;
-  paneRender();setTimeout(go,120)}
+  render();setTimeout(go,120)}
 let secTap=0,secTapK="";
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tksec]");if(!b||e.target.closest(".tks-renw"))return;e.preventDefault();e.stopPropagation();const k=b.dataset.tksec,[tid,sid]=k.split(":");
   /* event time (when the finger touched), so a slow redraw after the 1st tap can't break the double tap */const now=e.timeStamp||performance.now();if(secTapK===k&&now-secTap<450){secTap=0;secRen=sid;render();setTimeout(()=>{const i=document.querySelector(".tks-ren");if(i){i.focus();i.select()}},30);return}secTap=now;secTapK=k;secJump(tid,sid)},true);
@@ -67,16 +67,4 @@ const hlKey=()=>{const r=document.querySelector("#view .tk2-list .tk2-row:is(.pj
 {const _r=render;render=function(){const k=hlKey(),sel0=typeof tkSel!=="undefined"?tkSel:null,tab0=typeof tab!=="undefined"?tab:null,open0=typeof tkOpen!=="undefined"?[...tkOpen].join():"",x=_r.apply(this,arguments);/* v1662: the task panel fades in only when a different task opens; any other redraw keeps it still (it used to blink on every tap) */if(sel0&&sel0===(typeof tkSel!=="undefined"?tkSel:null)&&tab0===(typeof tab!=="undefined"?tab:null))document.querySelectorAll("#view .tk2-thr").forEach(e=>e.classList.add("same"));if(open0&&open0===(typeof tkOpen!=="undefined"?[...tkOpen].join():""))document.querySelectorAll("#view .tk2-in").forEach(e=>e.classList.add("same"));if(k&&k===hlKey())document.querySelectorAll("#view .tk2-list .tk2-row:is(.pick,.pjpick,.tksec.here)").forEach(r=>r.classList.add("hl-still"));return x}}
 /* v1634: a tap on the bare row (e.g. through the "23 days" label) counts as a tap on the row's own button */
 window.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classList.contains("tk2-row")||!r.closest(".tkw"))return;/* v1662: a tap in a task's left gutter (left of its ring) folds its section rows, like a project's */if(r.classList.contains("tkin")&&!r.classList.contains("tksec")){const m=r.querySelector(":scope>.tk2-main"),t=m&&findTaskAny(m.dataset.tk2),bx=parseFloat(r.style.getPropertyValue("--bx"))||0;if(t&&(t.secs||[]).some(x=>x&&x.id)&&bx&&e.clientX-r.getBoundingClientRect().left<bx+2){e.preventDefault();e.stopImmediatePropagation();t.secRowsHide=!t.secRowsHide;save();render();return}}const b=r.querySelector(":scope>[data-pjsel],:scope>.tk2-main,:scope>[data-tksecgo]");if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}},true);/* on window and first in line, so the panel's own row handlers never see the bare-row tap */
-/* v1663: picking a project, task or section redraws only the right side (.ptp-c2). Everything else on the page, the Projects list included, stays the same nodes: only its row highlight is updated. Falls back to the normal full redraw whenever the layout itself changes */
-function paneRender(){const v=document.getElementById("view");if(!v||!v.querySelector(".ptp-c2")||!v.querySelector(".ptp-c1")){render();return}
-  const keep=[...v.querySelectorAll("*")].filter(e=>e.scrollTop||e.scrollLeft).map(e=>[e,e.scrollTop,e.scrollLeft]),vs=v.scrollTop,ws=(document.scrollingElement||document.documentElement).scrollTop;
-  const old=document.createDocumentFragment();while(v.firstChild)old.appendChild(v.firstChild);
-  render();
-  const nc2=v.querySelector(".ptp-c2"),nc1=v.querySelector(".ptp-c1"),oc2=old.querySelector(".ptp-c2"),oc1=old.querySelector(".ptp-c1");
-  if(!nc2||!nc1||!oc2||!oc1)return/* the layout changed: keep the full redraw */
-  const nR=[...nc1.querySelectorAll(".tk2-row")],oR=[...oc1.querySelectorAll(".tk2-row")];
-  if(nR.length!==oR.length||nR.some((r,i)=>r.dataset.pjid!==oR[i].dataset.pjid))return/* rows were added or removed: keep the full redraw */
-  [...v.childNodes].forEach(n=>n.remove());v.appendChild(old);oc2.replaceWith(nc2);
-  oR.forEach((r,i)=>{const n=nR[i];if(r.className!==n.className)r.className=n.className;["aria-current"].forEach(a=>{const x=n.getAttribute(a);if(x==null)r.removeAttribute(a);else r.setAttribute(a,x)})});
-  keep.forEach(([e,t,l])=>{if(e.isConnected){if(Math.abs(e.scrollTop-t)>1)e.scrollTop=t;if(Math.abs(e.scrollLeft-l)>1)e.scrollLeft=l}});if(Math.abs(v.scrollTop-vs)>1)v.scrollTop=vs;const se=document.scrollingElement||document.documentElement;if(Math.abs(se.scrollTop-ws)>1)se.scrollTop=ws;
-  try{attHydrate()}catch(_){}}
+/* v1670: the v1663 "redraw only the right side" was removed: it threw the page back to the top and lost panels */
