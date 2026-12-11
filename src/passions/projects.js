@@ -435,7 +435,8 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
     if(!body||!L||!S)return h;
     body.classList.add("row","g-0");const c1=document.createElement("div"),c2=document.createElement("div");c1.className="col-3 ptp-c1";c2.className="col-9 ptp-c2";
     body.insertBefore(c1,L);body.insertBefore(c2,S);
-    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt)L.insertAdjacentHTML("afterbegin",bt);c1.appendChild(L);
+    const cards=(()=>{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");return n?n.outerHTML:""})();/* v1674: the six cards (going for, challenges, time, in progress, done this week, due) sit on the picture */
+    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+(cards?'<div class="ptp-cards">'+cards+'</div>':'')+'</div>');L.classList.add("row","g-0");if(bt)L.insertAdjacentHTML("afterbegin",bt);c1.appendChild(L);
     c2.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-hcol"><div class="ptp-head">'+nm(q)+'</div></div>');/* v1673: the big tasks-done ring and the six cards beside it are gone; the name still moves onto the picture */S.classList.add("row","g-0");c2.appendChild(S);
     return T.innerHTML};
   if(cur)return lay(passDetail(d),cur);
