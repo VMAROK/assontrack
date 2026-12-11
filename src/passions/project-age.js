@@ -115,7 +115,7 @@ function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s
     if(b.hasAttribute("data-addsec")){const id="s"+uid();pjSecs(p).push({id,name:"New section"});pjSecEdit=id;window.__pjSecTab=window.__pjSecTab||{};window.__pjSecTab[p.id]=id}
     else if(b.dataset.pjsecren)pjSecEdit=b.dataset.pjsecren;
     else if(b.dataset.pjsecdel)p.secs=pjSecs(p).filter(x=>x.id!==b.dataset.pjsecdel);
-    try{save()}catch(_){}render();setTimeout(()=>{const i=document.querySelector("[data-pjsecname]");if(i){i.focus();i.select()}},40)},true);
+    try{save()}catch(_){}render();setTimeout(()=>{const i=document.querySelector("[data-pjsecname]");if(i){i.focus({preventScroll:true});i.select()}},40)},true);
   document.addEventListener("keydown",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname){if(e.key==="Enter"){e.preventDefault();done(i)}if(e.key==="Escape"){pjSecEdit=null;render()}}});
   document.addEventListener("focusout",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname&&pjSecEdit)done(i)})})();
 /* v1600: the passion panel's lower part (projects column + task side) has a fixed height = the screen's view height;

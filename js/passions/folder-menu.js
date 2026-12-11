@@ -17,7 +17,7 @@
 })();
 /* v1255: folders work like cloud storage — ⋮ on each folder opens its menu; New sub-project appears right below and its name is typed in place; Rename edits the name in place */
 window.pjRen=null;
-window.pjRenStart=id=>{window.pjRen=id;render();setTimeout(()=>{const i=document.querySelector(`[data-pjren="${id}"]`);if(i){i.focus();i.select();try{i.scrollIntoView({block:"nearest"})}catch(_){}}},40)};
+window.pjRenStart=id=>{window.pjRen=id;render();setTimeout(()=>{const i=document.querySelector(`[data-pjren="${id}"]`);if(i){i.focus({preventScroll:true});i.select();try{i.scrollIntoView({block:"nearest"})}catch(_){}}},40)};
 (function(){let st=null;const end=i=>{const x=prjById(i.dataset.pjren);window.pjRen=null;if(x){x.title=(i.value||"").trim()||x.title||"New folder";try{save()}catch(_){}}render()};
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pjdots]");if(!b)return;e.preventDefault();e.stopPropagation();window.pjHoldMenu&&pjHoldMenu(b.dataset.pjdots,b)},true);
   document.addEventListener("input",e=>{const i=e.target;if(!i.matches||!i.matches("[data-pjren]"))return;const x=prjById(i.dataset.pjren);if(x&&i.value.trim()){x.title=i.value.trim();clearTimeout(st);st=setTimeout(()=>{try{save()}catch(_){}},600)}},true);

@@ -6300,7 +6300,7 @@ function sortStart(g,e,cap){
     for(let i=0;i<rows.length;i++){if(i===from)continue;const mid=R[i].top+R[i].height/2;if(i>from&&c>mid)t=Math.max(t,i);if(i<from&&c<mid)t=Math.min(t,i)}
     to=t;rows.forEach((r,i)=>{if(i===from)return;const o=(i>from&&i<=to)?-shift:(i<from&&i>=to)?shift:0;r.style.transform=o?`translate3d(0,${o}px,0)`:""})};
   const move=ev=>{dy=Math.max(minDy,Math.min(maxDy,ev.clientY-y0));if(!raf)raf=requestAnimationFrame(paint)};
-  const up=()=>{cap.removeEventListener("pointermove",move);cap.removeEventListener("pointerup",up);cap.removeEventListener("pointercancel",up);if(cap!==g){sortLive=false;sortEat=Date.now()+500}if(raf){cancelAnimationFrame(raf);paint()}
+  const up=()=>{cap.removeEventListener("pointermove",move);cap.removeEventListener("pointerup",up);cap.removeEventListener("pointercancel",up);if(cap!==g){sortLive=false;if(Math.abs(dy)>6)sortEat=Date.now()+500}/* v1680: a long press that never moved is still a tap (it used to be thrown away) */if(raf){cancelAnimationFrame(raf);paint()}
     const final=to>from?R[to].bottom-h-R[from].top:to<from?R[to].top-R[from].top:0;
     row.classList.add("settling");row.style.transform=`translate3d(0,${final}px,0) scale(1)`;document.body.classList.remove("grabbing");
     setTimeout(()=>{const ids=rows.map(r=>r.dataset.id),[m]=ids.splice(from,1);ids.splice(to,0,m);rows.forEach(r=>r.style.transform="");list.classList.remove("sorting");row.classList.remove("dragging","settling");if(to!==from){sortCommit(g.dataset.sort,ids);toast("Order saved")}},240)};
@@ -7478,7 +7478,7 @@ function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s
     if(b.hasAttribute("data-addsec")){const id="s"+uid();pjSecs(p).push({id,name:"New section"});pjSecEdit=id;window.__pjSecTab=window.__pjSecTab||{};window.__pjSecTab[p.id]=id}
     else if(b.dataset.pjsecren)pjSecEdit=b.dataset.pjsecren;
     else if(b.dataset.pjsecdel)p.secs=pjSecs(p).filter(x=>x.id!==b.dataset.pjsecdel);
-    try{save()}catch(_){}render();setTimeout(()=>{const i=document.querySelector("[data-pjsecname]");if(i){i.focus();i.select()}},40)},true);
+    try{save()}catch(_){}render();setTimeout(()=>{const i=document.querySelector("[data-pjsecname]");if(i){i.focus({preventScroll:true});i.select()}},40)},true);
   document.addEventListener("keydown",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname){if(e.key==="Enter"){e.preventDefault();done(i)}if(e.key==="Escape"){pjSecEdit=null;render()}}});
   document.addEventListener("focusout",e=>{const i=e.target;if(i.dataset&&i.dataset.pjsecname&&pjSecEdit)done(i)})})();
 /* v1600: the passion panel's lower part (projects column + task side) has a fixed height = the screen's view height;
@@ -7695,8 +7695,8 @@ document.addEventListener("click",e=>{if(e.target.closest("select"))return;
   else if(b.dataset.tkopen){const id=b.dataset.tkopen;tkOpen.has(id)?tkOpen.delete(id):tkOpen.add(id);render()}
   else if(b.dataset.tknew!==undefined){if(b.dataset.tknew)selP=b.dataset.tknew;tkNew=!tkNew;render();if(tkNew)setTimeout(()=>{const i=$("#tkT");if(i){i.focus({preventScroll:true})}},60)}
   else if(b.dataset.tkall!==undefined){const p=data.passions.find(x=>x.id===selP);const ids=(p&&p.tasks||[]).filter(t=>!t.doneAt).map(t=>t.id);const all=ids.length&&ids.every(i=>tkOpen.has(i));ids.forEach(i=>all?tkOpen.delete(i):tkOpen.add(i));render()}
-  else if(b.dataset.addprj!==undefined){addingPrj=!addingPrj;render();if(addingPrj){const i=$("#pjT");i&&i.focus()}}
-  else if(b.dataset.rn){renaming=b.dataset.rn;const [k,id]=renaming.split(":");if(k==="task")tkOpen.add(id);render();const i=$("#rnIn");if(i){i.focus();i.select()}}
+  else if(b.dataset.addprj!==undefined){addingPrj=!addingPrj;render();if(addingPrj){const i=$("#pjT");i&&i.focus({preventScroll:true})}}
+  else if(b.dataset.rn){renaming=b.dataset.rn;const [k,id]=renaming.split(":");if(k==="task")tkOpen.add(id);render();const i=$("#rnIn");if(i){i.focus({preventScroll:true});i.select()}}
   else if(b.dataset.rncancel!==undefined){renaming=null;render()}
   else if(b.dataset.delopen!==undefined){delOpen=!delOpen;render();if(delOpen){const i=$("#delIn");i&&(i.focus({preventScroll:true}),$("#delForm").scrollIntoView({behavior:"smooth",block:"center"}))}}
   else if(b.dataset.delgrp){const p=data.passions.find(x=>x.id===selP);if(!p)return;if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Remove all 7?";b.classList.add("armed");return}p.slots=(p.slots||[]).filter(x=>x.grp!==b.dataset.delgrp);render();save();toast("Daily time slot removed")}
@@ -7739,7 +7739,7 @@ document.addEventListener("click",e=>{if(e.target.closest("select"))return;
   else if(b.dataset.theme!==undefined){themeOpen=!themeOpen;render();if(themeOpen&&mainOnly())toast("Main theme everywhere is on in Settings, so this theme is hidden for now")}
   else if(b.dataset.pwall!==undefined){const p=data.passions.find(x=>x.id===selP);if(p){if(b.dataset.pwall)p.wall=b.dataset.pwall;else delete p.wall;themeOpen=false;render();save();toast(p.wall?p.name+" · "+allWalls().find(w=>w.id===p.wall).name+" theme":p.name+" uses the main wallpaper")}}
   else if(b.dataset.wall){data.profile=Object.assign({},data.profile,{wallpaper:b.dataset.wall});render();save();toast(wallOf().name+" wallpaper")}
-  else if(b.dataset.addsub){addingSub=addingSub===b.dataset.addsub?null:b.dataset.addsub;render();if(addingSub){const i=$("#sbT");i&&i.focus()}}
+  else if(b.dataset.addsub){addingSub=addingSub===b.dataset.addsub?null:b.dataset.addsub;render();if(addingSub){const i=$("#sbT");i&&i.focus({preventScroll:true})}}
   else if(b.dataset.tkf){tkFilter=b.dataset.tkf;render()}
   else if(b.dataset.prjgo){tkFilter=b.dataset.prjgo;pTab="tasks";render()}
   else if(b.dataset.prjadd){tkFilter=b.dataset.prjadd;prjFocus=b.dataset.prjadd;pTab="tasks";tkNew=true;render();const f=$("#tkForm");if(f){setTimeout(()=>{const i=$("#tkT");i&&i.focus({preventScroll:true})},350)}}
@@ -7757,7 +7757,7 @@ document.addEventListener("click",e=>{if(e.target.closest("select"))return;
   else if(b.dataset.editslot){editSlot=editSlot===b.dataset.editslot?null:b.dataset.editslot;render();const f=$("#slotEditForm");f&&f.scrollIntoView({behavior:"smooth",block:"center"})}
   else if(b.dataset.delslot){const p=data.passions.find(x=>(x.slots||[]).some(q=>q.id===b.dataset.delslot))||data.passions.find(x=>x.id===selP);if(p){if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Remove?";b.classList.add("armed");return}p.slots=(p.slots||[]).filter(x=>x.id!==b.dataset.delslot);/* v1563: close the slot window too (it lives outside the page, so it stayed on screen and the remove looked like it did nothing) */try{selSlot=null;editSlot=null;document.querySelectorAll("body>.sdwin").forEach(x=>x.remove())}catch(_){}render();save();toast("Time slot removed")}}
   else if(b.dataset.slay){data.profile=Object.assign({},data.profile,{schedView:b.dataset.slay});render();save()}
-  else if(b.dataset.tkadd){addTimeFor=addTimeFor===b.dataset.tkadd?null:b.dataset.tkadd;render();const h=$("#taH");h&&h.focus()}
+  else if(b.dataset.tkadd){addTimeFor=addTimeFor===b.dataset.tkadd?null:b.dataset.tkadd;render();const h=$("#taH");h&&h.focus({preventScroll:true})}
   else if(b.dataset.tkreset){const p=data.passions.find(x=>x.id===selP),t=p&&(p.tasks||[]).find(x=>x.id===b.dataset.tkreset);if(!t)return;
     if(b.dataset.armed!=="1"){b.dataset.armed="1";b.classList.add("armed");b.insertAdjacentHTML("beforeend",`<span>Reset ${fmtH(Math.round(taskMs(t)/6e4))}?</span>`);return}
     (t.runs||[]).forEach(r=>canceledRuns.add(t.id+":"+r.s));const n=data.sessions.length;data.sessions=data.sessions.filter(x=>x.taskId!==t.id);t.runs=[];render();save();toast("Timer reset to 0"+(n>data.sessions.length?" · logged hours removed":""))}
@@ -7776,10 +7776,10 @@ document.addEventListener("click",e=>{if(e.target.closest("select"))return;
         const tk=pp.tasks.find(x=>x.id===id);(tk&&tk.att||[]).forEach(a=>{try{attDrop(a)}catch(_){}});pp.tasks=pp.tasks.filter(x=>x.id!==id);toast("Task deleted");render();save()});return}
     render();save()}
   else if(b.dataset.donesess){const x=data.sessions.find(s=>s.id===b.dataset.donesess);if(x){x.planned=false;render();save();toast("Marked done")}}
-  else if(b.hasAttribute("data-addproj")){addingProj=!addingProj;render();if(addingProj){const n=$("#prT");n&&n.focus()}}
+  else if(b.hasAttribute("data-addproj")){addingProj=!addingProj;render();if(addingProj){const n=$("#prT");n&&n.focus({preventScroll:true})}}
   else if(b.dataset.pf){projFilter=b.dataset.pf;render()}
   else if(b.dataset.mv){const[id,k]=b.dataset.mv.split(":");const x=(data.projects||[]).find(q=>q.id===id);if(x){const i=STAT.findIndex(s=>s[0]===x.status);x.status=STAT[Math.max(0,Math.min(2,i+ +k))][0];render();save();if(x.status==="done")toast("Project done")}}
-  else if(b.hasAttribute("data-addp")){addingP=!addingP;render();if(addingP){const n=$("#pName");n&&n.focus()}}
+  else if(b.hasAttribute("data-addp")){addingP=!addingP;render();if(addingP){const n=$("#pName");n&&n.focus({preventScroll:true})}}
   else if(b.dataset.sex){const a=avatarOf();a.body=b.dataset.sex;data.profile=Object.assign({},data.profile,{avatar:a,figure:a.body});render();save()}
   else if(b.dataset.hstage){const k=b.dataset.hstage;clearTimeout(holoPrevTimer);if(SRANK[k]<=SRANK[realStage()]){holoPreview=null;const a=avatarOf();a.stage=k;data.profile=Object.assign({},data.profile,{avatar:a});render();save()}}
   else if(b.hasAttribute("data-avedit")){if(avEdit){avRevert();avEdit=false}else{avSnap=JSON.stringify({a:(data.profile||{}).avatar||null,f:(data.profile||{}).figure||null});avEdit=true}render()}
@@ -7809,7 +7809,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1679",APPT="2026-12-11T22:40:03Z";   /* APPT: when this update was made */
+const APPV="1680",APPT="2026-12-11T22:44:40Z";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e);
   /* keep the stamp above the bottom tab bar (iPad portrait, phone) instead of on top of its buttons */

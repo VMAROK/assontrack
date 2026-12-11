@@ -36,7 +36,7 @@ function sortStart(g,e,cap){
     for(let i=0;i<rows.length;i++){if(i===from)continue;const mid=R[i].top+R[i].height/2;if(i>from&&c>mid)t=Math.max(t,i);if(i<from&&c<mid)t=Math.min(t,i)}
     to=t;rows.forEach((r,i)=>{if(i===from)return;const o=(i>from&&i<=to)?-shift:(i<from&&i>=to)?shift:0;r.style.transform=o?`translate3d(0,${o}px,0)`:""})};
   const move=ev=>{dy=Math.max(minDy,Math.min(maxDy,ev.clientY-y0));if(!raf)raf=requestAnimationFrame(paint)};
-  const up=()=>{cap.removeEventListener("pointermove",move);cap.removeEventListener("pointerup",up);cap.removeEventListener("pointercancel",up);if(cap!==g){sortLive=false;sortEat=Date.now()+500}if(raf){cancelAnimationFrame(raf);paint()}
+  const up=()=>{cap.removeEventListener("pointermove",move);cap.removeEventListener("pointerup",up);cap.removeEventListener("pointercancel",up);if(cap!==g){sortLive=false;if(Math.abs(dy)>6)sortEat=Date.now()+500}/* v1680: a long press that never moved is still a tap (it used to be thrown away) */if(raf){cancelAnimationFrame(raf);paint()}
     const final=to>from?R[to].bottom-h-R[from].top:to<from?R[to].top-R[from].top:0;
     row.classList.add("settling");row.style.transform=`translate3d(0,${final}px,0) scale(1)`;document.body.classList.remove("grabbing");
     setTimeout(()=>{const ids=rows.map(r=>r.dataset.id),[m]=ids.splice(from,1);ids.splice(to,0,m);rows.forEach(r=>r.style.transform="");list.classList.remove("sorting");row.classList.remove("dragging","settling");if(to!==from){sortCommit(g.dataset.sort,ids);toast("Order saved")}},240)};
