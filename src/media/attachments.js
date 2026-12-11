@@ -1,13 +1,15 @@
 /* ===== task attachments: photos, videos and YouTube links ===== */
 const CLIP='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg>';
 const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/);return m?m[1]:null};
-const MDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{try{const r=indexedDB.open("aot-media",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
+const MDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{try{const r=indexedDB.open("aot-media",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>{const d=r.result;/* iPad Safari can close this connection on its own (after the app was in the background): forget it so the next read opens a fresh one */d.onclose=()=>{if(MDB.db)MDB.db=null};d.onversionchange=()=>{try{d.close()}catch(_){}MDB.db=null};ok(d)};r.onerror=()=>{MDB.db=null;no(r.error)}}catch(e){MDB.db=null;no(e)}}))},
+  /* v1672: every read/write retries once on a fresh connection if the old one was closed by Safari (clips then looked missing until the app was restarted) */
+  async tx(fn){for(let i=0;i<2;i++){try{const db=await this.open();return await fn(db)}catch(e){this.db=null;if(i)throw e}}},
   /* stored as raw bytes + type: iPhone Safari can't play a video Blob that was read back from IndexedDB */
-  async put(k,v){try{const rec=v instanceof Blob?{t:v.type||"",b:await v.arrayBuffer()}:v;const db=await this.open();await new Promise((ok,no)=>{const x=db.transaction("f","readwrite");x.objectStore("f").put(rec,k);x.oncomplete=ok;x.onerror=()=>no(x.error);x.onabort=()=>no(x.error)});return true}catch(e){return false}},
-  async get(k){try{const db=await this.open();const r=await new Promise(ok=>{const q=db.transaction("f").objectStore("f").get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)});
+  async put(k,v){try{const rec=v instanceof Blob?{t:v.type||"",b:await v.arrayBuffer()}:v;await this.tx(db=>new Promise((ok,no)=>{const x=db.transaction("f","readwrite");x.objectStore("f").put(rec,k);x.oncomplete=ok;x.onerror=()=>no(x.error);x.onabort=()=>no(x.error)}));return true}catch(e){return false}},
+  async get(k){try{const r=await this.tx(db=>new Promise((ok,no)=>{const q=db.transaction("f").objectStore("f").get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)}));
     if(!r)return null;if(r.b)return new Blob([r.b],{type:r.t||""});if(r instanceof Blob){const b=new Blob([await r.arrayBuffer()],{type:r.type||""});this.put(k,b);return b}return null}catch(e){return null}},
-  async keys(){try{const db=await this.open();return await new Promise(ok=>{const q=db.transaction("f").objectStore("f").getAllKeys();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(e){return []}},
-  async rec(k){try{const db=await this.open();return await new Promise(ok=>{const q=db.transaction("f").objectStore("f").get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}},
+  async keys(){try{return await this.tx(db=>new Promise((ok,no)=>{const q=db.transaction("f").objectStore("f").getAllKeys();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error)}))}catch(e){return []}},
+  async rec(k){try{return await this.tx(db=>new Promise((ok,no)=>{const q=db.transaction("f").objectStore("f").get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)}))}catch(e){return null}},
   async del(k){try{const db=await this.open();db.transaction("f","readwrite").objectStore("f").delete(k)}catch(e){}}};
 const attURLs=new Map();
 /* v1263: set a video's account link by its id in the current data (after a sync merge the old object is no longer the live one, so the link was being lost) */
