@@ -6644,8 +6644,8 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
     if(!body||!L||!S)return h;
     body.classList.add("row","g-0");const c1=document.createElement("div"),c2=document.createElement("div");c1.className="col-3 ptp-c1";c2.className="col-9 ptp-c2";
     body.insertBefore(c1,L);body.insertBefore(c2,S);
-    const cards=(()=>{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");return n?n.outerHTML:""})();/* v1674: the six cards (going for, challenges, time, in progress, done this week, due) sit on the picture */
-    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+(cards?'<div class="ptp-cards">'+cards+'</div>':'')+'</div>');L.classList.add("row","g-0");if(bt)L.insertAdjacentHTML("afterbegin",bt);c1.appendChild(L);
+    const cards=(()=>{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");if(!n)return "";let dp=null;try{dp=passDonut(q)}catch(_){}const pc=dp==null?0:Math.max(0,Math.min(100,Math.round(dp))),col=dp==null?"var(--acc,#8b7cf6)":pcCol(pc);return '<div class="ptp-pbar"><div class="ptp-pbar-h"><small>Passion progress</small><b style="color:'+col+'">'+(dp==null?"–":pc+"%")+'</b></div><i class="ptp-pbar-t"><i style="width:'+pc+'%;background:'+col+'"></i></i></div>'+n.outerHTML})();/* v1675: the six stats sit as slim bars under the + Task / + Project / + Section buttons */
+    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt||cards)L.insertAdjacentHTML("afterbegin",(bt||"")+(cards?'<div class="ptp-bars">'+cards+'</div>':''));c1.appendChild(L);
     c2.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-hcol"><div class="ptp-head">'+nm(q)+'</div></div>');/* v1673: the big tasks-done ring and the six cards beside it are gone; the name still moves onto the picture */S.classList.add("row","g-0");c2.appendChild(S);
     return T.innerHTML};
   if(cur)return lay(passDetail(d),cur);
@@ -7407,11 +7407,20 @@ function passPfp(){const ph=Object.assign({pic:""},((data.profile||{}).photo)||{
 let pjSecEdit=null;
 const pjSecs=p=>{if(!Array.isArray(p.secs)||!p.secs.length)p.secs=[{id:"s0",name:"Projects"}];return p.secs};
 function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s.id===x.sec)?x.sec:first;
+  /* v1675: sections are tabs, like the passion categories: one tab per section, only the open tab's projects show.
+     Tap a tab to open it, tap the open tab to rename it, drag a project onto a tab to move it there. */
+  window.__pjSecTab=window.__pjSecTab||{};let cur=window.__pjSecTab[p.id];if(!S.some(s=>s.id===cur))cur=first;
+  const tabs=`<div class="cat-bar pjsec-tabs">${S.map(s=>{const n=tops.filter(x=>of(x)===s.id).length,on=s.id===cur;
+    return pjSecEdit===s.id?`<span class="cat-tab on" data-pjsec="${s.id}"><input class="pjsec-in" data-pjsecname="${s.id}" maxlength="40" value="${esc(s.name)}" aria-label="Section name"></span>`
+      :`<button type="button" class="cat-tab${on?" on":""}" data-pjsec="${s.id}" ${on?`data-pjsecren="${s.id}" title="Tap to rename"`:`data-pjsectab="${s.id}"`}>${esc(s.name)}<i>${n}</i>${on&&!n&&S.length>1?`<b class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</b>`:""}</button>`}).join("")}</div>`;
+  const mine=tops.filter(x=>of(x)===cur);
+  return tabs+(mine.length?mine.map(row).join(""):`<div class="pjsec-empty">Drag a project onto this tab</div>`);
   return S.map(s=>{const mine=tops.filter(x=>of(x)===s.id),ed=pjSecEdit===s.id;
     return `<div class="tk2-gh pjsec" data-pjsec="${s.id}">${ed?`<input class="pjsec-in" data-pjsecname="${s.id}" maxlength="40" value="${esc(s.name)}" aria-label="Section name">`:`<button type="button" class="pjn-t pjsec-t" data-pjsecren="${s.id}" title="Tap to rename">${esc(s.name)}</button>`}${!mine.length&&S.length>1?`<button type="button" class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</button>`:""}</div>${mine.length?mine.map(row).join(""):`<div class="pjsec-empty">Drag a project here</div>`}`}).join("")}
 (()=>{const done=inp=>{const p=(data.passions||[]).find(q=>q.id===selP);if(!p)return;const s=pjSecs(p).find(x=>x.id===inp.dataset.pjsecname);if(s){const v=inp.value.trim();if(v)s.name=v}pjSecEdit=null;try{save()}catch(_){}render()};
-  document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const b=t.closest("[data-addsec],[data-pjsecren],[data-pjsecdel]");if(!b)return;const p=(data.passions||[]).find(q=>q.id===selP);if(!p)return;e.preventDefault();e.stopPropagation();
-    if(b.hasAttribute("data-addsec")){const id="s"+uid();pjSecs(p).push({id,name:"New section"});pjSecEdit=id}
+  document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const tb=t.closest("[data-pjsectab]");if(tb){const p0=(data.passions||[]).find(q=>q.id===selP);if(p0){e.preventDefault();e.stopPropagation();window.__pjSecTab=window.__pjSecTab||{};window.__pjSecTab[p0.id]=tb.dataset.pjsectab;render()}return}
+    const b=t.closest("[data-pjsecdel]")||t.closest("[data-addsec],[data-pjsecren]");if(!b)return;const p=(data.passions||[]).find(q=>q.id===selP);if(!p)return;e.preventDefault();e.stopPropagation();
+    if(b.hasAttribute("data-addsec")){const id="s"+uid();pjSecs(p).push({id,name:"New section"});pjSecEdit=id;window.__pjSecTab=window.__pjSecTab||{};window.__pjSecTab[p.id]=id}
     else if(b.dataset.pjsecren)pjSecEdit=b.dataset.pjsecren;
     else if(b.dataset.pjsecdel)p.secs=pjSecs(p).filter(x=>x.id!==b.dataset.pjsecdel);
     try{save()}catch(_){}render();setTimeout(()=>{const i=document.querySelector("[data-pjsecname]");if(i){i.focus();i.select()}},40)},true);
@@ -7745,7 +7754,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1674",APPT="Passion cards centered on the picture";   /* APPT: when this update was made */
+const APPV="1675",APPT="Passion progress bar, stats strip, section tabs";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);

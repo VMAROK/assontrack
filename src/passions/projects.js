@@ -435,8 +435,8 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
     if(!body||!L||!S)return h;
     body.classList.add("row","g-0");const c1=document.createElement("div"),c2=document.createElement("div");c1.className="col-3 ptp-c1";c2.className="col-9 ptp-c2";
     body.insertBefore(c1,L);body.insertBefore(c2,S);
-    const cards=(()=>{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");return n?n.outerHTML:""})();/* v1674: the six cards (going for, challenges, time, in progress, done this week, due) sit on the picture */
-    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+(cards?'<div class="ptp-cards">'+cards+'</div>':'')+'</div>');L.classList.add("row","g-0");if(bt)L.insertAdjacentHTML("afterbegin",bt);c1.appendChild(L);
+    const cards=(()=>{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");if(!n)return "";let dp=null;try{dp=passDonut(q)}catch(_){}const pc=dp==null?0:Math.max(0,Math.min(100,Math.round(dp))),col=dp==null?"var(--acc,#8b7cf6)":pcCol(pc);return '<div class="ptp-pbar"><div class="ptp-pbar-h"><small>Passion progress</small><b style="color:'+col+'">'+(dp==null?"–":pc+"%")+'</b></div><i class="ptp-pbar-t"><i style="width:'+pc+'%;background:'+col+'"></i></i></div>'+n.outerHTML})();/* v1675: the six stats sit as slim bars under the + Task / + Project / + Section buttons */
+    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt||cards)L.insertAdjacentHTML("afterbegin",(bt||"")+(cards?'<div class="ptp-bars">'+cards+'</div>':''));c1.appendChild(L);
     c2.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-hcol"><div class="ptp-head">'+nm(q)+'</div></div>');/* v1673: the big tasks-done ring and the six cards beside it are gone; the name still moves onto the picture */S.classList.add("row","g-0");c2.appendChild(S);
     return T.innerHTML};
   if(cur)return lay(passDetail(d),cur);

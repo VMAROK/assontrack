@@ -99,11 +99,20 @@ function passPfp(){const ph=Object.assign({pic:""},((data.profile||{}).photo)||{
 let pjSecEdit=null;
 const pjSecs=p=>{if(!Array.isArray(p.secs)||!p.secs.length)p.secs=[{id:"s0",name:"Projects"}];return p.secs};
 function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s.id===x.sec)?x.sec:first;
+  /* v1675: sections are tabs, like the passion categories: one tab per section, only the open tab's projects show.
+     Tap a tab to open it, tap the open tab to rename it, drag a project onto a tab to move it there. */
+  window.__pjSecTab=window.__pjSecTab||{};let cur=window.__pjSecTab[p.id];if(!S.some(s=>s.id===cur))cur=first;
+  const tabs=`<div class="cat-bar pjsec-tabs">${S.map(s=>{const n=tops.filter(x=>of(x)===s.id).length,on=s.id===cur;
+    return pjSecEdit===s.id?`<span class="cat-tab on" data-pjsec="${s.id}"><input class="pjsec-in" data-pjsecname="${s.id}" maxlength="40" value="${esc(s.name)}" aria-label="Section name"></span>`
+      :`<button type="button" class="cat-tab${on?" on":""}" data-pjsec="${s.id}" ${on?`data-pjsecren="${s.id}" title="Tap to rename"`:`data-pjsectab="${s.id}"`}>${esc(s.name)}<i>${n}</i>${on&&!n&&S.length>1?`<b class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</b>`:""}</button>`}).join("")}</div>`;
+  const mine=tops.filter(x=>of(x)===cur);
+  return tabs+(mine.length?mine.map(row).join(""):`<div class="pjsec-empty">Drag a project onto this tab</div>`);
   return S.map(s=>{const mine=tops.filter(x=>of(x)===s.id),ed=pjSecEdit===s.id;
     return `<div class="tk2-gh pjsec" data-pjsec="${s.id}">${ed?`<input class="pjsec-in" data-pjsecname="${s.id}" maxlength="40" value="${esc(s.name)}" aria-label="Section name">`:`<button type="button" class="pjn-t pjsec-t" data-pjsecren="${s.id}" title="Tap to rename">${esc(s.name)}</button>`}${!mine.length&&S.length>1?`<button type="button" class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</button>`:""}</div>${mine.length?mine.map(row).join(""):`<div class="pjsec-empty">Drag a project here</div>`}`}).join("")}
 (()=>{const done=inp=>{const p=(data.passions||[]).find(q=>q.id===selP);if(!p)return;const s=pjSecs(p).find(x=>x.id===inp.dataset.pjsecname);if(s){const v=inp.value.trim();if(v)s.name=v}pjSecEdit=null;try{save()}catch(_){}render()};
-  document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const b=t.closest("[data-addsec],[data-pjsecren],[data-pjsecdel]");if(!b)return;const p=(data.passions||[]).find(q=>q.id===selP);if(!p)return;e.preventDefault();e.stopPropagation();
-    if(b.hasAttribute("data-addsec")){const id="s"+uid();pjSecs(p).push({id,name:"New section"});pjSecEdit=id}
+  document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const tb=t.closest("[data-pjsectab]");if(tb){const p0=(data.passions||[]).find(q=>q.id===selP);if(p0){e.preventDefault();e.stopPropagation();window.__pjSecTab=window.__pjSecTab||{};window.__pjSecTab[p0.id]=tb.dataset.pjsectab;render()}return}
+    const b=t.closest("[data-pjsecdel]")||t.closest("[data-addsec],[data-pjsecren]");if(!b)return;const p=(data.passions||[]).find(q=>q.id===selP);if(!p)return;e.preventDefault();e.stopPropagation();
+    if(b.hasAttribute("data-addsec")){const id="s"+uid();pjSecs(p).push({id,name:"New section"});pjSecEdit=id;window.__pjSecTab=window.__pjSecTab||{};window.__pjSecTab[p.id]=id}
     else if(b.dataset.pjsecren)pjSecEdit=b.dataset.pjsecren;
     else if(b.dataset.pjsecdel)p.secs=pjSecs(p).filter(x=>x.id!==b.dataset.pjsecdel);
     try{save()}catch(_){}render();setTimeout(()=>{const i=document.querySelector("[data-pjsecname]");if(i){i.focus();i.select()}},40)},true);
