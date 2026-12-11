@@ -5058,7 +5058,7 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
   else if(a.kind==="yt")w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video" loading="lazy"></iframe>`;
   else{const m=document.createElement(a.kind==="vid"?"video":"img");if(a.kind==="vid"){m.dataset.attid=a.id;m.controls=true;m.playsInline=true;m.setAttribute("playsinline","");m.setAttribute("webkit-playsinline","");m.preload="auto"}else m.alt=a.name||"Photo";w.appendChild(m);
     if(a.combo){m.controls=true;attPoster(a).then(pu=>{if(pu)m.poster=pu});{const px=attComboPlay(m,a,false);if(px.__cmb)px.__cmb.onend=()=>attvOnEnd(tid,a,px);px.addEventListener("play",()=>{px.__ae=0});tvBar(px,m.parentNode,true);if(window.__attpAuto===a.id){window.__attpAuto=null;setTimeout(()=>{const q=px.play();q&&q.catch(()=>{})},60)}}attStageEls.set(k,w);return w}
-    attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?"Sign in to load this video from your account.":!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video isn't stored on this device and was never backed up to your account. Open it on the device you added it from.")+'</p>';attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
+    attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?"Sign in to load this video from your account.":!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video isn't in this app's storage and isn't in your account yet. On iPad, Safari and the home-screen app keep separate storage: open AssOnTrack where you added it (Safari or the home-screen icon), signed in, and it backs up to your account by itself. Then it loads here.")+'</p>';attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
       if(a.kind!=="vid"){m.src=u;return}/* same as the full-screen player (which plays on iPhone): plain file address, no "#t=" on it — iPhone won't play a saved video addressed that way */
       attPoster(a).then(pu=>{if(pu)m.poster=pu});
       const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";m.appendChild(so);tvBar(m,m.parentNode,true);attWarmNext(findTaskAny(tid),a);
@@ -5324,6 +5324,24 @@ document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest
   const all=()=>document.querySelectorAll(".psched>.week:not(.rows)").forEach(mark);
   document.addEventListener("scroll",e=>{const w=e.target;if(w&&w.matches&&w.matches(".psched>.week"))mark(w)},true);
   new MutationObserver(()=>requestAnimationFrame(all)).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",all)})();
+/* v1676: back up every photo/video that is on this device but not yet in your account.
+   On iPad, Safari and the home-screen app keep separate storage: a clip added in one is invisible to the other
+   unless it was uploaded. Uploads used to happen only once, right after adding (and never again if that failed),
+   so clips could stay stuck in one place. This runs a few seconds after start and every 10 minutes while signed in. */
+let attBfRun=false;
+async function attBackfill(){if(attBfRun||typeof sbOn!=="function"||!sbOn()||!window.sbUser&&typeof sbUser==="undefined")return;if(!sbUser||!navigator.onLine)return;attBfRun=true;
+  try{const todo=[];(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>{if((a.kind==="vid"||a.kind==="img")&&!a.path&&!a.flk&&!a.url)todo.push(a)})));if(!todo.length)return;
+    let L=[];try{attCloudL=null;L=await attCloudList()}catch(_){}
+    let up=0,fail=0,tooBig=0;
+    for(const a of todo){const hit=L.find(f=>f.name.split(".")[0]===a.id);if(hit){attSetPath(a.id,sbUser.id+"/att/"+hit.name);continue}
+      const bl=await MDB.get(a.id);if(!bl)continue;
+      const ext=a.kind==="vid"?(((a.name||"").split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4"):"jpg",pth=sbUser.id+"/att/"+a.id+"."+ext;
+      try{const {error}=await sb.storage.from("models").upload(pth,bl,{upsert:true,contentType:bl.type||a.type||"application/octet-stream"});if(!error){attSetPath(a.id,pth);up++}else{fail++;if(/size|large|413|exceed/i.test(error.message||""))tooBig++}}catch(_){fail++}}
+    if(up)toast("Backed up "+up+" video"+(up===1?"":"s")+" to your account");
+    if(tooBig)toast(tooBig+" video"+(tooBig===1?" is":"s are")+" too big to back up · trim "+(tooBig===1?"it":"them")+" shorter");
+  }finally{attBfRun=false}}
+setTimeout(()=>{attBackfill()},8000);setInterval(()=>{attBackfill()},600000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(()=>attBackfill(),3000)});
 
 /* ===== src/media/trimmer.js ===== */
 /* ===== trimmer like the iPhone Photos app: a strip of frames, a yellow frame with a handle on each end, the rest dimmed, a white playhead ===== */
@@ -7754,7 +7772,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1675",APPT="Passion progress bar, stats strip, section tabs";   /* APPT: when this update was made */
+const APPV="1676",APPT="Clips on this device back up to your account by themselves";   /* APPT: when this update was made */
 /* v1196: small sticky stamp with the version and when it was pushed, so you can see how up to date the app is */
 (function(){const put=()=>{if(document.getElementById("upd-stamp"))return;const d=new Date(APPT);const t=d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});const e=document.createElement("div");e.id="upd-stamp";e.textContent="v"+APPV+" · "+t;e.title="Last update";document.body.appendChild(e)};if(document.body)put();else addEventListener("DOMContentLoaded",put)})();
 setTimeout(()=>{const b=document.getElementById("updTop");if(b){b.textContent=updStamp();b.title="Updated "+updStamp()+" (version "+APPV+"). Tap to get the newest version"}},0);
