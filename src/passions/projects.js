@@ -436,7 +436,7 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
     body.classList.add("row","g-0");const c1=document.createElement("div"),c2=document.createElement("div");c1.className="col-3 ptp-c1";c2.className="col-9 ptp-c2";
     body.insertBefore(c1,L);body.insertBefore(c2,S);
     c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt)L.insertAdjacentHTML("afterbegin",bt);c1.appendChild(L);
-    c2.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-hcol"><div class="ptp-head">'+nm(q)+PG(q)+'</div></div>');S.classList.add("row","g-0");c2.appendChild(S);
+    c2.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-hcol"><div class="ptp-head">'+nm(q)+'</div></div>');/* v1673: the big tasks-done ring and the six cards beside it are gone; the name still moves onto the picture */S.classList.add("row","g-0");c2.appendChild(S);
     return T.innerHTML};
   if(cur)return lay(passDetail(d),cur);
   const f=sortPass(P)[0],keep=selP;selP=f.id;let h="",pg="";try{h=passDetail(d);pg=PG(f)}finally{selP=keep}
