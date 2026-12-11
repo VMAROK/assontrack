@@ -609,7 +609,7 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
   else if(a.kind==="yt")w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video" loading="lazy"></iframe>`;
   else{const m=document.createElement(a.kind==="vid"?"video":"img");if(a.kind==="vid"){m.dataset.attid=a.id;m.controls=true;m.playsInline=true;m.setAttribute("playsinline","");m.setAttribute("webkit-playsinline","");m.preload="auto"}else m.alt=a.name||"Photo";w.appendChild(m);
     if(a.combo){m.controls=true;attPoster(a).then(pu=>{if(pu)m.poster=pu});{const px=attComboPlay(m,a,false);if(px.__cmb)px.__cmb.onend=()=>attvOnEnd(tid,a,px);px.addEventListener("play",()=>{px.__ae=0});tvBar(px,m.parentNode,true);if(window.__attpAuto===a.id){window.__attpAuto=null;setTimeout(()=>{const q=px.play();q&&q.catch(()=>{})},60)}}attStageEls.set(k,w);return w}
-    attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?"Sign in to load this video from your account.":!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video isn't in this app's storage and isn't in your account yet. On iPad, Safari and the home-screen app keep separate storage: open AssOnTrack where you added it (Safari or the home-screen icon), signed in, and it backs up to your account by itself. Then it loads here.")+'</p>';attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
+    attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?"Sign in to load this video from your account.":!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video file isn't on this device or in your account. Pick it again from your Photos and it goes back in place, with its trim, name and section kept.")+'</p>'+(!wy.dl&&!wy.path?'<button type="button" class="attv-relink" data-attrelink>Find my videos in Photos</button>':"");attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
       if(a.kind!=="vid"){m.src=u;return}/* same as the full-screen player (which plays on iPhone): plain file address, no "#t=" on it — iPhone won't play a saved video addressed that way */
       attPoster(a).then(pu=>{if(pu)m.poster=pu});
       const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";m.appendChild(so);tvBar(m,m.parentNode,true);attWarmNext(findTaskAny(tid),a);
@@ -893,3 +893,22 @@ async function attBackfill(){if(attBfRun||typeof sbOn!=="function"||!sbOn()||!wi
   }finally{attBfRun=false}}
 setTimeout(()=>{attBackfill()},8000);setInterval(()=>{attBackfill()},600000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(()=>attBackfill(),3000)});
+
+/* v1677: reconnect videos whose file is missing on this device (e.g. after the home-screen app was deleted, which erases its storage).
+   Pick any number of videos from Photos at once: each one is matched to its missing entry by file size (then by name) and stored under
+   that entry, so its trims, name, section and order stay exactly as they were. Then it backs up to your account. */
+let attRlEl=null;
+function attRelinkPick(){if(!attRlEl){attRlEl=document.createElement("input");attRlEl.type="file";attRlEl.multiple=true;attRlEl.accept="video/*,image/*";attRlEl.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";document.body.appendChild(attRlEl);attRlEl.addEventListener("change",()=>{const F=[...(attRlEl.files||[])];attRlEl.value="";if(F.length)attRelink(F)})}attRlEl.click()}
+async function attRelink(F){const have=new Set(await MDB.keys()),miss=[];(data.passions||[]).forEach(pp=>(pp.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>{if((a.kind==="vid"||a.kind==="img")&&!a.flk&&!a.url&&!have.has(a.id))miss.push(a)})));
+  if(!miss.length){toast("Nothing is missing · every video is on this device");return}
+  const used=new Set();let n=0;const base=x=>String(x||"").toLowerCase().replace(/\s*\(copy\)/g,"").replace(/\.[a-z0-9]+$/,"");
+  for(const f of F){const vid=/^video/.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name||"");
+    let hit=miss.filter(a=>!used.has(a.id)&&(a.kind==="vid")===vid&&a.size&&a.size===f.size);
+    if(!hit.length)hit=miss.filter(a=>!used.has(a.id)&&(a.kind==="vid")===vid&&f.name&&base(a.name)===base(f.name));
+    if(!hit.length)continue;
+    let bl=f;if(!vid&&typeof attShrink==="function"){try{bl=await attShrink(f)}catch(_){}}else if(!f.type)bl=new Blob([f],{type:hit[0].type||"video/mp4"});
+    for(const a of hit){if(await MDB.put(a.id,bl)){used.add(a.id);n++;attURLs.delete(a.id);try{attURLs.set(a.id,URL.createObjectURL(bl))}catch(_){}}}}
+  try{attStageEls&&attStageEls.clear()}catch(_){}
+  const left=miss.length-used.size;toast(n?"Reconnected "+n+" video"+(n===1?"":"s")+(left?" · "+left+" still missing":" · all back"):"None of those matched a missing video");
+  try{save()}catch(_){}render();setTimeout(()=>{try{attBackfill()}catch(_){}},1500)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attrelink]");if(!b)return;e.preventDefault();e.stopPropagation();attRelinkPick()},true);
