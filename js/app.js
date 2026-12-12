@@ -6718,7 +6718,14 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
        const nCh=T.filter(t=>t.streak).length,nDone=T.filter(t=>had(t)&&fin(t)).length,nAct=T.filter(t=>had(t)&&!fin(t)).length;
        const set=(re,label,val,col)=>{[...n.children].forEach(c=>{const lb=c.querySelector("small"),v=c.querySelector("b");if(lb&&re.test(lb.textContent)){lb.textContent=label;if(v){v.textContent=val;if(col)v.style.color=col}}})};
        set(/^Challenges/i,"Total Challenges",nCh,"#ffd60a");set(/^In progress/i,"Total Active",nAct,"#4cc3ff")/* same cyan as "● Active" in the passions list */;set(/Done this week/i,"Total Completed",nDone)}/* v1681: Total time and Due in 3 days removed from the strip */let dp=null;try{dp=passDonut(q)}catch(_){}const pc=dp==null?0:Math.max(0,Math.min(100,Math.round(dp))),col=dp==null?"var(--acc,#8b7cf6)":pcCol(pc);return '<div class="ptp-pbar"><div class="ptp-pbar-h"><small>Passion progress</small><b style="color:'+col+'">'+(dp==null?"–":pc+"%")+'</b></div><i class="ptp-pbar-t"><i style="width:'+pc+'%;background:'+col+'"></i></i></div>'+n.outerHTML}catch(e){console.error("passion stats",e);return ""}})();/* v1675: the six stats sit as slim bars under the + Task / + Project / + Section buttons */
-    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt||cards)L.insertAdjacentHTML("afterbegin",(bt||"")+(cards?'<div class="ptp-bars">'+cards+'</div>':''));c1.appendChild(L);
+    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt||cards)L.insertAdjacentHTML("afterbegin",(bt||"")+(cards?'<div class="ptp-bars">'+cards+'</div>':''));
+    /* v1682: + Task / + Project sit between the section tabs and the Projects list */
+    try{const tb=L.querySelector(".pjsec-tabs"),bx=L.querySelector(".ptp-bars");const top=bx&&bx.previousElementSibling&&bx.previousElementSibling.querySelector(".tk2-org")?bx.previousElementSibling:null;if(tb&&top){top.classList.add("ptp-adds");tb.after(top);
+      /* v1682: icon-only buttons, right-aligned: a task with a plus, a folder with a plus */
+      const sv=d=>'<svg viewBox="0.8 1.95 23 23" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+      const bT=top.querySelector("[data-tknew]"),bP=top.querySelector("[data-addprj]");
+      if(bT){bT.innerHTML=sv('<rect x="2" y="5" width="13" height="12.5" rx="2.5"/><path d="M5.5 11.2l2.2 2.2 4-4.4"/><path d="M18.5 14v8M14.5 18h8"/>');bT.setAttribute("aria-label","New task");bT.title="New task"}
+      if(bP){const cl=/Close/.test(bP.textContent);bP.innerHTML=cl?sv('<path d="M6 6l12 12M18 6L6 18"/>'):sv('<path d="M2 6.5A1.5 1.5 0 0 1 3.5 5H8l2 2h5.5A1.5 1.5 0 0 1 17 8.5V11"/><path d="M2 6.5V16a1.5 1.5 0 0 0 1.5 1.5H12"/><path d="M18.5 14v8M14.5 18h8"/>');bP.setAttribute("aria-label",cl?"Close new project":"New project");bP.title=cl?"Close":"New project"}}}catch(e){console.error("move add buttons",e)}c1.appendChild(L);
     c2.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-hcol"><div class="ptp-head">'+nm(q)+'</div></div>');/* v1673: the big tasks-done ring and the six cards beside it are gone; the name still moves onto the picture */S.classList.add("row","g-0");c2.appendChild(S);
     return T.innerHTML};
   if(cur)return lay(passDetail(d),cur);
@@ -6915,7 +6922,7 @@ let AC=null,acOut=null,fxOut=null,ambBuilt=false,soundArmed=false,fxNoise=null,s
 const audioMix=()=>{const m=(data.profile||{}).audioMix;return m==="app"||m==="music"?m:"mix"};
 const sfxOn=()=>(data.profile||{}).sfx!==false&&audioMix()!=="music";
 function applyAudioSession(){try{const a=navigator.audioSession;if(a)a.type=audioMix()==="app"?"playback":"ambient"}catch(e){}}
-function acGet(){if(AC)return AC;try{const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;AC=new K();acOut=AC.createGain();acOut.gain.value=0;acOut.connect(AC.destination);fxOut=AC.createGain();fxOut.gain.value=.5;fxOut.connect(AC.destination)}catch(e){AC=null}return AC}
+function acGet(){if(AC)return AC;applyAudioSession()/* v1682: mixing mode set before the audio starts, so opening the app doesn't pause your music */;try{const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;AC=new K();acOut=AC.createGain();acOut.gain.value=0;acOut.connect(AC.destination);fxOut=AC.createGain();fxOut.gain.value=.5;fxOut.connect(AC.destination)}catch(e){AC=null}return AC}
 function soundApply(){applyAudioSession();const vis=document.visibilityState==="visible",here=vis&&(typeof document.hasFocus!=="function"||document.hasFocus()||("ontouchstart" in window)),on=soundOn()&&soundArmed&&here;
   if(soundArmed&&(soundOn()||sfxOn()))acGet();if(!AC)return;
   if(on&&!ambBuilt){try{buildAmbient(AC,acOut);ambBuilt=true}catch(e){}}
@@ -7827,7 +7834,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1681",APPT="2026-12-12T22:29:14Z";   /* APPT: when this update was made */
+const APPV="1682",APPT="2026-12-12T22:52:23Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

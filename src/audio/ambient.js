@@ -18,7 +18,7 @@ let AC=null,acOut=null,fxOut=null,ambBuilt=false,soundArmed=false,fxNoise=null,s
 const audioMix=()=>{const m=(data.profile||{}).audioMix;return m==="app"||m==="music"?m:"mix"};
 const sfxOn=()=>(data.profile||{}).sfx!==false&&audioMix()!=="music";
 function applyAudioSession(){try{const a=navigator.audioSession;if(a)a.type=audioMix()==="app"?"playback":"ambient"}catch(e){}}
-function acGet(){if(AC)return AC;try{const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;AC=new K();acOut=AC.createGain();acOut.gain.value=0;acOut.connect(AC.destination);fxOut=AC.createGain();fxOut.gain.value=.5;fxOut.connect(AC.destination)}catch(e){AC=null}return AC}
+function acGet(){if(AC)return AC;applyAudioSession()/* v1682: mixing mode set before the audio starts, so opening the app doesn't pause your music */;try{const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;AC=new K();acOut=AC.createGain();acOut.gain.value=0;acOut.connect(AC.destination);fxOut=AC.createGain();fxOut.gain.value=.5;fxOut.connect(AC.destination)}catch(e){AC=null}return AC}
 function soundApply(){applyAudioSession();const vis=document.visibilityState==="visible",here=vis&&(typeof document.hasFocus!=="function"||document.hasFocus()||("ontouchstart" in window)),on=soundOn()&&soundArmed&&here;
   if(soundArmed&&(soundOn()||sfxOn()))acGet();if(!AC)return;
   if(on&&!ambBuilt){try{buildAmbient(AC,acOut);ambBuilt=true}catch(e){}}

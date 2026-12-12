@@ -1,5 +1,12 @@
 /* opening sounds: made live in code (no audio files). iPhone/iPad only allow sound after a touch, so it plays on the first touch */
-(()=>{let ac=null;const ctx=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}if(ac.state==="suspended")ac.resume();return ac};
+/* v1682: set how this app's sound mixes with your own music BEFORE any audio starts. iPhone/iPad otherwise give a web page
+   the "playback" audio session as soon as it makes a sound, which pauses whatever you're listening to (like opening YouTube).
+   "ambient" mixes in under your music instead. Only "App first" in Settings asks for the old pausing behaviour; "My music first"
+   also skips the opening sound. Needs iOS/iPadOS 16.4 or newer (older versions have no way for a web page to ask this). */
+let __aotMix="mix";try{const P=(JSON.parse(localStorage.getItem("aot")||"{}").profile)||{};if(P.audioMix==="app"||P.audioMix==="music")__aotMix=P.audioMix}catch(_){}
+try{if(navigator.audioSession)navigator.audioSession.type=__aotMix==="app"?"playback":"ambient"}catch(_){}
+window.__aotMix=__aotMix;
+(()=>{let ac=null;const ctx=()=>{if(window.__aotMix==="music")return null;if(!ac){try{if(navigator.audioSession)navigator.audioSession.type=window.__aotMix==="app"?"playback":"ambient"}catch(_){}const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}if(ac.state==="suspended")ac.resume();return ac};
   const env=(g,t,a,h,r,v)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+a+h);g.gain.exponentialRampToValueAtTime(.0001,t+a+h+r)};
   const verb=(c)=>{const len=c.sampleRate*3.2,b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const v=c.createConvolver();v.buffer=b;return v};
   const SND={
