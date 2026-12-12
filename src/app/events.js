@@ -148,7 +148,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1680",APPT="2026-12-11T22:50:29Z";   /* APPT: when this update was made */
+const APPV="1681",APPT="2026-12-12T22:29:14Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -224,7 +224,7 @@ document.addEventListener("submit",e=>{
   else if(f==="projForm"){data.projects=data.projects||[];data.projects.push({id:uid(),title:$("#prT").value.trim(),pid:$("#prP").value,due:$("#prD").value||"",status:"todo"});addingProj=false;toast("Project added")}
   else if(f==="catAddForm"){const v=$("#catAddIn").value.trim();if(!v){catAdding=false;render();return}catAddBusy=true;setTimeout(()=>catAddBusy=false,300);if(cats().some(c=>c.name.toLowerCase()===v.toLowerCase())){toast("You already have that category");return}const id="k_"+uid();data.categories=[...cats(),{id,name:v}];catAdding=false;passCat=id;catThemeOpen=false;try{localStorage.setItem("aot-pcat",id)}catch(_){}toast(v+" added")}
   else if(f==="catEditForm"){const v=$("#catEditIn").value.trim(),c=cats().find(x=>x.id===e.target.dataset.cid);if(!v){toast("Give the category a name");return}if(c)c.name=v;catEditing=null;toast("Saved")}
-  else if(f==="pForm"){const pc=$("#pCat")?$("#pCat").value:"";data.passions.push(Object.assign({id:uid(),name:$("#pName").value.trim(),lvl:$("#pLvl").value},pc?{cat:pc}:{}));addingP=false;toast("Passion added")}
+  else if(f==="pForm"){const pc=$("#pCat")?$("#pCat").value:"";data.passions.push(Object.assign({id:uid(),created:Date.now(),name:$("#pName").value.trim(),lvl:$("#pLvl").value},pc?{cat:pc}:{}));addingP=false;toast("Passion added")}
   else if(f==="sForm"){const mins=(num("#sH")||0)*60+(num("#sM")||0);if(mins<=0){toast("Enter some time first");return}
     data.sessions.push({id:uid(),pid:$("#sP").value,d:$("#sD").value||today(),mins});toast(fmtH(mins)+" logged")}
   else if(f==="gForm"){Object.assign(data.goals,{kcal:num("#gK")||0,protein:num("#gP")||0,weight:num("#gW"),unit:$("#gU").value,len:$("#gL").value});toast("Goals saved")}

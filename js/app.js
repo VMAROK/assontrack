@@ -6706,7 +6706,18 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
     if(!body||!L||!S)return h;
     body.classList.add("row","g-0");const c1=document.createElement("div"),c2=document.createElement("div");c1.className="col-3 ptp-c1";c2.className="col-9 ptp-c2";
     body.insertBefore(c1,L);body.insertBefore(c2,S);
-    const cards=(()=>{try{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");if(!n)return "";let dp=null;try{dp=passDonut(q)}catch(_){}const pc=dp==null?0:Math.max(0,Math.min(100,Math.round(dp))),col=dp==null?"var(--acc,#8b7cf6)":pcCol(pc);return '<div class="ptp-pbar"><div class="ptp-pbar-h"><small>Passion progress</small><b style="color:'+col+'">'+(dp==null?"–":pc+"%")+'</b></div><i class="ptp-pbar-t"><i style="width:'+pc+'%;background:'+col+'"></i></i></div>'+n.outerHTML}catch(e){console.error("passion stats",e);return ""}})();/* v1675: the six stats sit as slim bars under the + Task / + Project / + Section buttons */
+    const cards=(()=>{try{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");if(!n)return "";[...n.children].forEach(c=>{if(/Total time|Due in/i.test(c.textContent))c.remove()});
+      /* v1681: "Going for" now shows the date the passion started; the day count stays */
+      [...n.children].forEach(c=>{const lb=c.querySelector("small");if(!lb||!/Going for/i.test(lb.textContent))return;let st=null;try{st=q.created||passFirstAt(q)}catch(_){}if(!st)return;
+        if(q.created){const dd=Math.max(0,Math.floor((Date.now()-q.created)/864e5)),v=c.querySelector("b");if(v)v.textContent=dd+(dd===1?" day":" days")}
+        lb.textContent=new Date(st).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})});
+      /* v1681: totals for the passion, counted over every task (projects are just folders of tasks).
+         Completed = nothing left to do: marked done, or its challenge is over and its checklist is all ticked (same rule as the check mark).
+         Active = has had progress and isn't completed. Challenges = every task that has or had a challenge. */
+      {const T=q.tasks||[],had=t=>{try{return tkHadProg(t)}catch(_){return false}},fin=t=>{if(t.doneAt)return true;let SK=null,ck={n:0,d:0};try{SK=tkStreak(t)}catch(_){}try{ck=tkCk(t)}catch(_){}const has=!!SK||ck.n>0;return has&&(!SK||SK.over)&&(!ck.n||ck.d>=ck.n)};
+       const nCh=T.filter(t=>t.streak).length,nDone=T.filter(t=>had(t)&&fin(t)).length,nAct=T.filter(t=>had(t)&&!fin(t)).length;
+       const set=(re,label,val,col)=>{[...n.children].forEach(c=>{const lb=c.querySelector("small"),v=c.querySelector("b");if(lb&&re.test(lb.textContent)){lb.textContent=label;if(v){v.textContent=val;if(col)v.style.color=col}}})};
+       set(/^Challenges/i,"Total Challenges",nCh,"#ffd60a");set(/^In progress/i,"Total Active",nAct,"#4cc3ff")/* same cyan as "● Active" in the passions list */;set(/Done this week/i,"Total Completed",nDone)}/* v1681: Total time and Due in 3 days removed from the strip */let dp=null;try{dp=passDonut(q)}catch(_){}const pc=dp==null?0:Math.max(0,Math.min(100,Math.round(dp))),col=dp==null?"var(--acc,#8b7cf6)":pcCol(pc);return '<div class="ptp-pbar"><div class="ptp-pbar-h"><small>Passion progress</small><b style="color:'+col+'">'+(dp==null?"–":pc+"%")+'</b></div><i class="ptp-pbar-t"><i style="width:'+pc+'%;background:'+col+'"></i></i></div>'+n.outerHTML}catch(e){console.error("passion stats",e);return ""}})();/* v1675: the six stats sit as slim bars under the + Task / + Project / + Section buttons */
     c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt||cards)L.insertAdjacentHTML("afterbegin",(bt||"")+(cards?'<div class="ptp-bars">'+cards+'</div>':''));c1.appendChild(L);
     c2.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-hcol"><div class="ptp-head">'+nm(q)+'</div></div>');/* v1673: the big tasks-done ring and the six cards beside it are gone; the name still moves onto the picture */S.classList.add("row","g-0");c2.appendChild(S);
     return T.innerHTML};
@@ -7474,7 +7485,7 @@ function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s
   try{window.__pjSecTab=window.__pjSecTab||{};let cur=window.__pjSecTab[p.id];if(!S.some(s=>s.id===cur))cur=first;
   const tabs=`<div class="cat-bar pjsec-tabs">${S.map(s=>{const n=tops.filter(x=>of(x)===s.id).length,on=s.id===cur;
     return pjSecEdit===s.id?`<span class="cat-tab on" data-pjsec="${s.id}"><input class="pjsec-in" data-pjsecname="${s.id}" maxlength="40" value="${esc(s.name)}" aria-label="Section name"></span>`
-      :`<button type="button" class="cat-tab${on?" on":""}" data-pjsec="${s.id}" ${on?`data-pjsecren="${s.id}" title="Tap to rename"`:`data-pjsectab="${s.id}"`}>${esc(s.name)}<i>${n}</i>${on&&!n&&S.length>1?`<b class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</b>`:""}</button>`}).join("")}</div>`;
+      :`<button type="button" class="cat-tab${on?" on":""}" data-pjsec="${s.id}" ${on?`data-pjsecren="${s.id}" title="Tap to rename"`:`data-pjsectab="${s.id}"`}>${esc(s.name)}<i>${n}</i>${on&&!n&&S.length>1?`<b class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</b>`:""}</button>`}).join("")}<button type="button" class="pjsec-add" data-addsec aria-label="Add section" title="Add section">+</button></div>`;
   const mine=tops.filter(x=>of(x)===cur);
   return tabs+(mine.length?mine.map(row).join(""):`<div class="pjsec-empty">Drag a project onto this tab</div>`)}catch(e){console.error("section tabs",e)}
   return S.map(s=>{const mine=tops.filter(x=>of(x)===s.id),ed=pjSecEdit===s.id;
@@ -7816,7 +7827,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1680",APPT="2026-12-11T22:50:29Z";   /* APPT: when this update was made */
+const APPV="1681",APPT="2026-12-12T22:29:14Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -7892,7 +7903,7 @@ document.addEventListener("submit",e=>{
   else if(f==="projForm"){data.projects=data.projects||[];data.projects.push({id:uid(),title:$("#prT").value.trim(),pid:$("#prP").value,due:$("#prD").value||"",status:"todo"});addingProj=false;toast("Project added")}
   else if(f==="catAddForm"){const v=$("#catAddIn").value.trim();if(!v){catAdding=false;render();return}catAddBusy=true;setTimeout(()=>catAddBusy=false,300);if(cats().some(c=>c.name.toLowerCase()===v.toLowerCase())){toast("You already have that category");return}const id="k_"+uid();data.categories=[...cats(),{id,name:v}];catAdding=false;passCat=id;catThemeOpen=false;try{localStorage.setItem("aot-pcat",id)}catch(_){}toast(v+" added")}
   else if(f==="catEditForm"){const v=$("#catEditIn").value.trim(),c=cats().find(x=>x.id===e.target.dataset.cid);if(!v){toast("Give the category a name");return}if(c)c.name=v;catEditing=null;toast("Saved")}
-  else if(f==="pForm"){const pc=$("#pCat")?$("#pCat").value:"";data.passions.push(Object.assign({id:uid(),name:$("#pName").value.trim(),lvl:$("#pLvl").value},pc?{cat:pc}:{}));addingP=false;toast("Passion added")}
+  else if(f==="pForm"){const pc=$("#pCat")?$("#pCat").value:"";data.passions.push(Object.assign({id:uid(),created:Date.now(),name:$("#pName").value.trim(),lvl:$("#pLvl").value},pc?{cat:pc}:{}));addingP=false;toast("Passion added")}
   else if(f==="sForm"){const mins=(num("#sH")||0)*60+(num("#sM")||0);if(mins<=0){toast("Enter some time first");return}
     data.sessions.push({id:uid(),pid:$("#sP").value,d:$("#sD").value||today(),mins});toast(fmtH(mins)+" logged")}
   else if(f==="gForm"){Object.assign(data.goals,{kcal:num("#gK")||0,protein:num("#gP")||0,weight:num("#gW"),unit:$("#gU").value,len:$("#gL").value});toast("Goals saved")}

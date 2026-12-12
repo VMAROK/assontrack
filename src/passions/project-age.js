@@ -104,7 +104,7 @@ function pjSecRows(p,tops,row){const S=pjSecs(p),first=S[0].id,of=x=>S.some(s=>s
   try{window.__pjSecTab=window.__pjSecTab||{};let cur=window.__pjSecTab[p.id];if(!S.some(s=>s.id===cur))cur=first;
   const tabs=`<div class="cat-bar pjsec-tabs">${S.map(s=>{const n=tops.filter(x=>of(x)===s.id).length,on=s.id===cur;
     return pjSecEdit===s.id?`<span class="cat-tab on" data-pjsec="${s.id}"><input class="pjsec-in" data-pjsecname="${s.id}" maxlength="40" value="${esc(s.name)}" aria-label="Section name"></span>`
-      :`<button type="button" class="cat-tab${on?" on":""}" data-pjsec="${s.id}" ${on?`data-pjsecren="${s.id}" title="Tap to rename"`:`data-pjsectab="${s.id}"`}>${esc(s.name)}<i>${n}</i>${on&&!n&&S.length>1?`<b class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</b>`:""}</button>`}).join("")}</div>`;
+      :`<button type="button" class="cat-tab${on?" on":""}" data-pjsec="${s.id}" ${on?`data-pjsecren="${s.id}" title="Tap to rename"`:`data-pjsectab="${s.id}"`}>${esc(s.name)}<i>${n}</i>${on&&!n&&S.length>1?`<b class="pjsec-x" data-pjsecdel="${s.id}" aria-label="Remove empty section" title="Remove section">×</b>`:""}</button>`}).join("")}<button type="button" class="pjsec-add" data-addsec aria-label="Add section" title="Add section">+</button></div>`;
   const mine=tops.filter(x=>of(x)===cur);
   return tabs+(mine.length?mine.map(row).join(""):`<div class="pjsec-empty">Drag a project onto this tab</div>`)}catch(e){console.error("section tabs",e)}
   return S.map(s=>{const mine=tops.filter(x=>of(x)===s.id),ed=pjSecEdit===s.id;
