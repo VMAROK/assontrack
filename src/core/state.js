@@ -43,7 +43,7 @@ function reconcile(cur,nxt){if(cur===nxt)return cur;
   if(isObj(cur)&&isObj(nxt)){Object.keys(cur).forEach(k=>{if(!(k in nxt))delete cur[k]});Object.keys(nxt).forEach(k=>{cur[k]=reconcile(cur[k],nxt[k])});return cur}
   if(Array.isArray(cur)&&Array.isArray(nxt)){const byId=new Map(cur.filter(x=>isObj(x)&&x.id!=null).map(x=>[x.id,x])),res=nxt.map(x=>isObj(x)&&x.id!=null&&byId.has(x.id)?reconcile(byId.get(x.id),x):x);cur.length=0;res.forEach(x=>cur.push(x));return cur}
   return nxt}
-function adopt(inc){const nx=JSON.parse(SJ(Object.assign(EMPTY(),inc)));reconcile(data,nx);stripCanceled(data);try{localStorage.setItem("aot",SJ(data))}catch(e){}}
+function adopt(inc){const nx=JSON.parse(SJ(Object.assign(EMPTY(),inc)));reconcile(data,nx);stripCanceled(data);try{localStorage.setItem("aot",SJ(data))}catch(e){}try{soundApply()}catch(_){}/* v1702: settings that came in from your account (like Ambient sound off) take effect at once */}
 const SYNCV=1276,aotLegacy=d=>!!d&&!((+d._ver||0)>=SYNCV);/* SYNCV = first version that saves safely; _ver = version that wrote it */
 function mergeIn(inc){const before=SJ(data);const m=JSON.parse(SJ(merge3(syncBase===null?undefined:syncBase,data,inc,aotLegacy(inc))));m._rev=Math.max(Date.now(),(inc._rev||0)+1,(data._rev||0)+1);adopt(m);return SJ(data)!==before}
 

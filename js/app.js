@@ -46,7 +46,7 @@ function reconcile(cur,nxt){if(cur===nxt)return cur;
   if(isObj(cur)&&isObj(nxt)){Object.keys(cur).forEach(k=>{if(!(k in nxt))delete cur[k]});Object.keys(nxt).forEach(k=>{cur[k]=reconcile(cur[k],nxt[k])});return cur}
   if(Array.isArray(cur)&&Array.isArray(nxt)){const byId=new Map(cur.filter(x=>isObj(x)&&x.id!=null).map(x=>[x.id,x])),res=nxt.map(x=>isObj(x)&&x.id!=null&&byId.has(x.id)?reconcile(byId.get(x.id),x):x);cur.length=0;res.forEach(x=>cur.push(x));return cur}
   return nxt}
-function adopt(inc){const nx=JSON.parse(SJ(Object.assign(EMPTY(),inc)));reconcile(data,nx);stripCanceled(data);try{localStorage.setItem("aot",SJ(data))}catch(e){}}
+function adopt(inc){const nx=JSON.parse(SJ(Object.assign(EMPTY(),inc)));reconcile(data,nx);stripCanceled(data);try{localStorage.setItem("aot",SJ(data))}catch(e){}try{soundApply()}catch(_){}/* v1702: settings that came in from your account (like Ambient sound off) take effect at once */}
 const SYNCV=1276,aotLegacy=d=>!!d&&!((+d._ver||0)>=SYNCV);/* SYNCV = first version that saves safely; _ver = version that wrote it */
 function mergeIn(inc){const before=SJ(data);const m=JSON.parse(SJ(merge3(syncBase===null?undefined:syncBase,data,inc,aotLegacy(inc))));m._rev=Math.max(Date.now(),(inc._rev||0)+1,(data._rev||0)+1);adopt(m);return SJ(data)!==before}
 
@@ -108,6 +108,8 @@ async function pull(){
     else if(!isEmpty(data))save();
     try{localStorage.setItem("aot-owner",sbUser.id)}catch(e){}
     applyPrefs();pulledOnce=true;
+    /* v1702: a pull can change your sound settings (e.g. Ambient sound turned off on another device or before this copy synced). Apply them right away, otherwise the sound that was already playing keeps going while Settings says Off. */
+    try{soundApply()}catch(_){}
   }catch(e){storeNote=navigator.onLine?"Couldn't reach your account. Changes are kept on this device and will sync later.":"You're offline. Changes are kept on this device and will sync when you're back online.";syncDirty=true}
   pulling=false;softRender();
 }
@@ -6696,17 +6698,8 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
   const PJ=p=>{try{if(!p||!window.projView2||!projOf(d,p).length)return "";const h=projView2(d,p),i=h.indexOf('<div class="pj2-rt">');return i<0?"":`<div class="ptp-pj"><div class="pj2 solo">${h.slice(i,h.length-6)}</div></div>`}catch(_){return ""}};   /* old Projects tab content (folder progress, sub-projects, next tasks) under the donut */
   const PG=p=>(window.__passProg||"");   /* folder block removed - the tree shows progress; + menu handles add/rename/delete */
   /* v1504 (iPad / computer): the passion's picture sits on top of the projects (with New task / New project under it), and the name, donut and stats sit on top of the task panel */
-  const lay=(h,q,top)=>{if(document.documentElement.classList.contains("phone")||h.indexOf('<div class="tk2-side">')<0||h.indexOf('<div class="tk2-body"><div class="tk2-list">')<0)return h.replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp"'+(top||"")+'>'+nm(q)+PG(q));
-    const a=h.indexOf('<div class="tk2-top">'),b=a<0?-1:h.indexOf("</div></div>",a);const bt=a<0||b<0?"":h.slice(a,b+12);if(bt)h=h.slice(0,a)+h.slice(b+12);
-    const pic=`<div class="ptp-pic${q.img?"":" none"}" style="overflow:hidden;box-sizing:border-box">${q.img?`<img src="${q.img}" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`:`<button type="button" data-ppic="${q.id}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span>Add picture</span></button>`}</div>`;
-    /* v1524: Bootstrap layout. One row on top: the picture column (col-3) and the Dancing column (col-9) — a Bootstrap row makes both columns the same height, so they always end on one line. The projects and the task sit underneath in the same 3 : 9 split. */
-    /* v1529: two Bootstrap columns, each holding two rows. Column 1 (col-3) = picture row + projects row, and it opens / closes as one. Column 2 (col-9) = Dancing row + task row. */
-    h=h.replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp ptp2 ptp3 bs"'+(top||"")+'>');
-    const T=document.createElement("template");T.innerHTML=h;const body=T.content.querySelector(".tk2-body"),L=body&&body.querySelector(":scope>.tk2-list"),S=body&&body.querySelector(":scope>.tk2-side");
-    if(!body||!L||!S)return h;
-    body.classList.add("row","g-0");const c1=document.createElement("div"),c2=document.createElement("div");c1.className="col-3 ptp-c1";c2.className="col-9 ptp-c2";
-    body.insertBefore(c1,L);body.insertBefore(c2,S);
-    const cards=(()=>{try{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");if(!n)return "";[...n.children].forEach(c=>{if(/Total time|Due in/i.test(c.textContent))c.remove()});
+  /* v1699: the progress bar + four-stat strip, shared by the iPad and phone layouts */
+  const strip=q=>{try{const t=document.createElement("div");t.innerHTML=PG(q);const n=t.querySelector(".psm-n");if(!n)return "";[...n.children].forEach(c=>{if(/Total time|Due in/i.test(c.textContent))c.remove()});
       /* v1681: "Going for" now shows the date the passion started; the day count stays */
       [...n.children].forEach(c=>{const lb=c.querySelector("small");if(!lb||!/Going for/i.test(lb.textContent))return;let st=null;try{st=q.created||passFirstAt(q)}catch(_){}if(!st)return;
         if(q.created){const dd=Math.max(0,Math.floor((Date.now()-q.created)/864e5)),v=c.querySelector("b");if(v)v.textContent=dd+(dd===1?" day":" days")}
@@ -6717,15 +6710,33 @@ function passTP(d){const P=d.passions||[];if(!P.length)return "";const cur=P.fin
       {const T=q.tasks||[],had=t=>{try{return tkHadProg(t)}catch(_){return false}},fin=t=>{if(t.doneAt)return true;let SK=null,ck={n:0,d:0};try{SK=tkStreak(t)}catch(_){}try{ck=tkCk(t)}catch(_){}const has=!!SK||ck.n>0;return has&&(!SK||SK.over)&&(!ck.n||ck.d>=ck.n)};
        const nCh=T.filter(t=>t.streak).length,nDone=T.filter(t=>had(t)&&fin(t)).length,nAct=T.filter(t=>had(t)&&!fin(t)).length;
        const set=(re,label,val,col)=>{[...n.children].forEach(c=>{const lb=c.querySelector("small"),v=c.querySelector("b");if(lb&&re.test(lb.textContent)){lb.textContent=label;if(v){v.textContent=val;if(col)v.style.color=col}}})};
-       set(/^Challenges/i,"Total Challenges",nCh,"#ffd60a");set(/^In progress/i,"Total Active",nAct,"#4cc3ff")/* same cyan as "● Active" in the passions list */;set(/Done this week/i,"Total Completed",nDone)}/* v1681: Total time and Due in 3 days removed from the strip */let dp=null;try{dp=passDonut(q)}catch(_){}const pc=dp==null?0:Math.max(0,Math.min(100,Math.round(dp))),col=dp==null?"var(--acc,#8b7cf6)":pcCol(pc);return '<div class="ptp-pbar"><div class="ptp-pbar-h"><small>Passion progress</small><b style="color:'+col+'">'+(dp==null?"–":pc+"%")+'</b></div><i class="ptp-pbar-t"><i style="width:'+pc+'%;background:'+col+'"></i></i></div>'+n.outerHTML}catch(e){console.error("passion stats",e);return ""}})();/* v1675: the six stats sit as slim bars under the + Task / + Project / + Section buttons */
-    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt||cards)L.insertAdjacentHTML("afterbegin",(bt||"")+(cards?'<div class="ptp-bars">'+cards+'</div>':''));
-    /* v1682: + Task / + Project sit between the section tabs and the Projects list */
-    try{const tb=L.querySelector(".pjsec-tabs"),bx=L.querySelector(".ptp-bars");const top=bx&&bx.previousElementSibling&&bx.previousElementSibling.querySelector(".tk2-org")?bx.previousElementSibling:null;if(tb&&top){top.classList.add("ptp-adds");tb.after(top);
+       set(/^Challenges/i,"Total Challenges",nCh,"#ffd60a");set(/^In progress/i,"Total Active",nAct,"#4cc3ff")/* same cyan as "● Active" in the passions list */;set(/Done this week/i,"Total Completed",nDone)}/* v1681: Total time and Due in 3 days removed from the strip */let dp=null;try{dp=passDonut(q)}catch(_){}const pc=dp==null?0:Math.max(0,Math.min(100,Math.round(dp))),col=dp==null?"var(--acc,#8b7cf6)":pcCol(pc);return '<div class="ptp-pbar"><div class="ptp-pbar-h"><small>Passion progress</small><b style="color:'+col+'">'+(dp==null?"–":pc+"%")+'</b></div><i class="ptp-pbar-t"><i style="width:'+pc+'%;background:'+col+'"></i></i></div>'+n.outerHTML}catch(e){console.error("passion stats",e);return ""}};
+  /* v1699: + Task / + Project as icons under the section tabs, shared by the iPad and phone layouts */
+  const moveAdds=(root,top)=>{try{const tb=root.querySelector(".pjsec-tabs");top=top||[...root.querySelectorAll(".tk2-top")].find(x=>x.querySelector(".tk2-org"));if(tb&&top){top.classList.add("ptp-adds");tb.after(top);
       /* v1682: icon-only buttons, right-aligned: a task with a plus, a folder with a plus */
       const sv=d=>'<svg viewBox="0.8 1.95 23 23" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
       const bT=top.querySelector("[data-tknew]"),bP=top.querySelector("[data-addprj]");
       if(bT){bT.innerHTML=sv('<rect x="2" y="5" width="13" height="12.5" rx="2.5"/><path d="M5.5 11.2l2.2 2.2 4-4.4"/><path d="M18.5 14v8M14.5 18h8"/>');bT.setAttribute("aria-label","New task");bT.title="New task"}
-      if(bP){const cl=/Close/.test(bP.textContent);bP.innerHTML=cl?sv('<path d="M6 6l12 12M18 6L6 18"/>'):sv('<path d="M2 6.5A1.5 1.5 0 0 1 3.5 5H8l2 2h5.5A1.5 1.5 0 0 1 17 8.5V11"/><path d="M2 6.5V16a1.5 1.5 0 0 0 1.5 1.5H12"/><path d="M18.5 14v8M14.5 18h8"/>');bP.setAttribute("aria-label",cl?"Close new project":"New project");bP.title=cl?"Close":"New project"}}}catch(e){console.error("move add buttons",e)}c1.appendChild(L);
+      if(bP){const cl=/Close/.test(bP.textContent);bP.innerHTML=cl?sv('<path d="M6 6l12 12M18 6L6 18"/>'):sv('<path d="M2 6.5A1.5 1.5 0 0 1 3.5 5H8l2 2h5.5A1.5 1.5 0 0 1 17 8.5V11"/><path d="M2 6.5V16a1.5 1.5 0 0 0 1.5 1.5H12"/><path d="M18.5 14v8M14.5 18h8"/>');bP.setAttribute("aria-label",cl?"Close new project":"New project");bP.title=cl?"Close":"New project"}}}catch(e){console.error("move add buttons",e)}};
+  const lay=(h,q,top)=>{if(document.documentElement.classList.contains("phone")||h.indexOf('<div class="tk2-side">')<0||h.indexOf('<div class="tk2-body"><div class="tk2-list">')<0){/* v1699: phones get the same progress bar, four stats and icon buttons as the iPad */
+      if(!document.documentElement.classList.contains("phone"))return h.replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp"'+(top||"")+'>'+nm(q)+PG(q));
+      /* v1702: the passion's picture on top, with its name over it, like the iPad */
+      const pic=`<div class="ptp-pic${q.img?"":" none"}">${q.img?`<img src="${q.img}" alt="">`:`<button type="button" data-ppic="${q.id}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span>Add picture</span></button>`}</div>`;
+      const st=strip(q),T2=document.createElement("template");T2.innerHTML=h.replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp ptp-phone"'+(top||"")+'><div class="ptp-phpic">'+pic+nm(q)+'</div>'+(st?'<div class="ptp-bars">'+st+'</div>':''));moveAdds(T2.content);
+      return T2.innerHTML}
+    const a=h.indexOf('<div class="tk2-top">'),b=a<0?-1:h.indexOf("</div></div>",a);const bt=a<0||b<0?"":h.slice(a,b+12);if(bt)h=h.slice(0,a)+h.slice(b+12);
+    const pic=`<div class="ptp-pic${q.img?"":" none"}" style="overflow:hidden;box-sizing:border-box">${q.img?`<img src="${q.img}" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`:`<button type="button" data-ppic="${q.id}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span>Add picture</span></button>`}</div>`;
+    /* v1524: Bootstrap layout. One row on top: the picture column (col-3) and the Dancing column (col-9) — a Bootstrap row makes both columns the same height, so they always end on one line. The projects and the task sit underneath in the same 3 : 9 split. */
+    /* v1529: two Bootstrap columns, each holding two rows. Column 1 (col-3) = picture row + projects row, and it opens / closes as one. Column 2 (col-9) = Dancing row + task row. */
+    h=h.replace('class="panel pdetail" style="margin-top:18px">','class="panel pdetail ptp ptp2 ptp3 bs"'+(top||"")+'>');
+    const T=document.createElement("template");T.innerHTML=h;const body=T.content.querySelector(".tk2-body"),L=body&&body.querySelector(":scope>.tk2-list"),S=body&&body.querySelector(":scope>.tk2-side");
+    if(!body||!L||!S)return h;
+    body.classList.add("row","g-0");const c1=document.createElement("div"),c2=document.createElement("div");c1.className="col-3 ptp-c1";c2.className="col-9 ptp-c2";
+    body.insertBefore(c1,L);body.insertBefore(c2,S);
+    const cards=strip(q);/* v1675: the six stats sit as slim bars under the + Task / + Project / + Section buttons */
+    c1.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-pcol">'+pic+'</div>');L.classList.add("row","g-0");if(bt||cards)L.insertAdjacentHTML("afterbegin",(bt||"")+(cards?'<div class="ptp-bars">'+cards+'</div>':''));
+    /* v1682: + Task / + Project sit between the section tabs and the Projects list */
+    {const bx=L.querySelector(".ptp-bars");moveAdds(L,bx&&bx.previousElementSibling&&bx.previousElementSibling.querySelector(".tk2-org")?bx.previousElementSibling:null)}c1.appendChild(L);
     c2.insertAdjacentHTML("beforeend",'<div class="row g-0 ptp-hcol"><div class="ptp-head">'+nm(q)+'</div></div>');/* v1673: the big tasks-done ring and the six cards beside it are gone; the name still moves onto the picture */S.classList.add("row","g-0");c2.appendChild(S);
     return T.innerHTML};
   if(cur)return lay(passDetail(d),cur);
@@ -7834,7 +7845,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1701",APPT="2026-12-16T21:32:12Z";   /* APPT: when this update was made */
+const APPV="1702",APPT="2026-12-16T23:57:17Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

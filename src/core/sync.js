@@ -21,6 +21,8 @@ async function pull(){
     else if(!isEmpty(data))save();
     try{localStorage.setItem("aot-owner",sbUser.id)}catch(e){}
     applyPrefs();pulledOnce=true;
+    /* v1702: a pull can change your sound settings (e.g. Ambient sound turned off on another device or before this copy synced). Apply them right away, otherwise the sound that was already playing keeps going while Settings says Off. */
+    try{soundApply()}catch(_){}
   }catch(e){storeNote=navigator.onLine?"Couldn't reach your account. Changes are kept on this device and will sync later.":"You're offline. Changes are kept on this device and will sync when you're back online.";syncDirty=true}
   pulling=false;softRender();
 }
