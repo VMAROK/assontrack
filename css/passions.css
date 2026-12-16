@@ -678,3 +678,6 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 
 /* v1693: the blue line on a TOP-LEVEL project row sits flush with the left edge (nested projects keep their indent) */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row.pjrow:is([style*="--dep: 0"],[style*="--dep:0"])::after{left:-1px!important}
+
+/* v1696: Projects tab strip runs the full width of the panel */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tk2-grp.g-pjs .cat-bar.pjsec-tabs{margin-left:0!important;margin-right:0!important;width:100%!important;max-width:none!important;border-radius:0!important;border-left-width:0!important;border-right-width:0!important}
