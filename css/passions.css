@@ -68,6 +68,7 @@ html.show-grid #view[data-tab="pass"] .tk-lc>[class*="col-"]::before{content:"";
 .gg-btn[hidden]{display:none}
 .gg-btn[aria-pressed="true"]{color:#ffd60a;border-color:#ffd60a;box-shadow:0 0 0 1px #ffd60a,0 0 14px rgba(255,214,10,.45)}
 html.phone .gg-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
+html.tablet .gg-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 
 /* ---------- video title bar (v1536) ----------
    No dark block over the video: the title bar's background is gone (app.css, .tk2-thr.hasvid>.tk2-thr-h), it stays inside the

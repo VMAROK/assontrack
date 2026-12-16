@@ -1722,7 +1722,7 @@ html:not(.tpl-spa) .tkq-add{color:#04101f;background:linear-gradient(180deg,#7fd
 */
 
 /* My passions gear: top-left corner, sticking out */
-.pleft .pmine>.ph .gear{right:auto!important;left:-15px!important;top:-15px!important}
+.pleft .pmine>.ph .gear{right:auto!important;left:6px!important;top:-15px!important}
 .pleft .pmine:not(.has-tabs)>.ph .gear{top:-15px!important}
 
 .pcatp .ph{display:flex;align-items:center;justify-content:space-between}
