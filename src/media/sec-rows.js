@@ -78,3 +78,13 @@ window.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classLi
   const h=s=>{const e=B.querySelector(s);return e?e.getBoundingClientRect().height:-1};const L=h(".tk2-list"),S=h(".ptp-c2>.tk2-side");
   if((L>=0&&L<40)||(S>=0&&S<40)){document.documentElement.classList.add("ptp-safe");console.error("Passions layout fell back to the safe layout",L,S)}};
   new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(chk)}}).observe(document.documentElement,{childList:true,subtree:true})})();
+/* v1708: the add-passion button's bottom edge lines up with the bottom of the calendar on every screen size.
+   It stays where it is in the page and is only nudged into place, at the right edge of the passion column
+   (or of the page on phones, where the columns stack). */
+(function(){let q=0;const place=()=>{q=0;document.querySelectorAll("#view .addp-fab").forEach(f=>{const C=document.querySelector("#view .pg-next"),P=f.offsetParent;if(!C||!P)return;
+  const c=C.getBoundingClientRect(),o=P.getBoundingClientRect(),L=f.closest(".pcol-l"),l=L?L.getBoundingClientRect():null;
+  const right=(l&&l.width>40&&l.right<=c.left+4)?l.right:c.right;
+  const k=(f.getBoundingClientRect().width/f.offsetWidth)||1;/* the passion column is drawn scaled down on some screens */
+  const top=Math.round((c.bottom-o.top)/k-f.offsetHeight),left=Math.round((right-o.left)/k-f.offsetWidth-16/k);
+  if(f.style.top!==top+"px")f.style.top=top+"px";if(f.style.left!==left+"px")f.style.left=left+"px"})};
+  const kick=()=>{if(!q){q=1;requestAnimationFrame(place)}};new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",kick);document.addEventListener("scroll",kick,true);setInterval(kick,1500)})();
