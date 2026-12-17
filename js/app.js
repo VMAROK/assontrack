@@ -6338,7 +6338,7 @@ function passDrag(g,e,cap){
   const r0=row.getBoundingClientRect(),gx=e.clientX-r0.left,gy=e.clientY-r0.top;
   const ghost=row.cloneNode(true);ghost.classList.add("pl-ghost");ghost.classList.remove("on","pressing");Object.assign(ghost.style,{position:"fixed",left:r0.left+"px",top:r0.top+"px",width:r0.width+"px",height:r0.height+"px",margin:"0",zIndex:"9999",pointerEvents:"none"});list.appendChild(ghost);
   const line=document.createElement("div");line.className="pl-dropline";document.body.appendChild(line);
-  row.classList.add("pl-lifted");document.body.classList.add("grabbing");try{cap.setPointerCapture(e.pointerId)}catch(_){}
+  row.classList.add("pl-lifted");document.body.classList.add("grabbing");window.__dragHold=true;window.__dragRedraw=0;try{cap.setPointerCapture(e.pointerId)}catch(_){}
   let tgt=null,lastTab=null,raf=0,px=e.clientX,py=e.clientY;
   const pick=()=>{raf=0;ghost.style.left=(px-gx)+"px";ghost.style.top=(py-gy)+"px";
     const el=document.elementFromPoint(px,py),tab=el&&el.closest&&el.closest(".cat-tab[data-cat]");
@@ -6352,17 +6352,20 @@ function passDrag(g,e,cap){
     else{grp=it.dataset.group;const mates=items.filter(x=>x.classList.contains("plrow")&&x.dataset.group===grp),k=mates.indexOf(it),b=it.getBoundingClientRect(),below=py>b.top+b.height/2;at=k+(below?1:0);ref=below?it:(k>0?mates[k-1]:items.find(x=>x.classList.contains("pl-gh")&&x.dataset.lvl===grp)||it)}
     const rb=ref.getBoundingClientRect();Object.assign(line.style,{display:"block",left:L.left+"px",width:L.width+"px",top:(rb.bottom-1)+"px"});tgt={grp,at}};
   const move=ev=>{px=ev.clientX;py=ev.clientY;if(!raf)raf=requestAnimationFrame(pick)};
-  const done=()=>{cap.removeEventListener("pointermove",move);cap.removeEventListener("pointerup",done);cap.removeEventListener("pointercancel",done);if(raf){cancelAnimationFrame(raf);raf=0}
-    sortLive=false;sortEat=Date.now()+500;ghost.remove();line.remove();ghosts.forEach(h=>h.remove());if(lastTab)lastTab.classList.remove("pl-droptab");row.classList.remove("pl-lifted");document.body.classList.remove("grabbing");
-    if(!tgt)return;
-    if(tgt.cat){const C=cats(),none=tgt.cat==="none";if(none?!q.cat:q.cat===tgt.cat)return;if(none)delete q.cat;else q.cat=tgt.cat;render();save();toast(none?`${q.name}: no category`:`${q.name} moved to ${(C.find(c=>c.id===tgt.cat)||{}).name||tgt.name}`);return}
+  /* v1712: Safari can cancel a long press on its own; a finger drag keeps going on the touch events and only ends when the finger lifts */
+  let fin=false;const tmove=ev=>{const t=ev.touches&&ev.touches[0];if(!t)return;px=t.clientX;py=t.clientY;if(!raf)raf=requestAnimationFrame(pick)};
+  const cancel=ev=>{if(ev.pointerType==="touch")return;done()};
+  const done=()=>{if(fin)return;fin=true;cap.removeEventListener("pointermove",move);cap.removeEventListener("pointerup",done);cap.removeEventListener("pointercancel",cancel);document.removeEventListener("pointermove",move,true);document.removeEventListener("pointerup",done,true);document.removeEventListener("touchmove",tmove,true);document.removeEventListener("touchend",done,true);document.removeEventListener("touchcancel",done,true);if(raf){cancelAnimationFrame(raf);raf=0}
+    window.__dragHold=false;const owed=window.__dragRedraw;window.__dragRedraw=0;sortLive=false;sortEat=Date.now()+500;ghost.remove();line.remove();ghosts.forEach(h=>h.remove());if(lastTab)lastTab.classList.remove("pl-droptab");row.classList.remove("pl-lifted");document.body.classList.remove("grabbing");
+    if(!tgt){if(owed)render();return}
+    if(tgt.cat){const C=cats(),none=tgt.cat==="none";if(none?!q.cat:q.cat===tgt.cat){if(owed)render();return}if(none)delete q.cat;else q.cat=tgt.cat;render();save();toast(none?`${q.name}: no category`:`${q.name} moved to ${(C.find(c=>c.id===tgt.cat)||{}).name||tgt.name}`);return}
     const lv=tgt.grp==="none"?"":tgt.grp,old=q.lvl||"";
     const ids=data.passions.filter(x=>x.id!==q.id&&(x.lvl||"")===lv&&list.querySelector(`:scope > .plrow[data-id="${x.id}"]`)).sort((a,b)=>(a.order??1e9)-(b.order??1e9)).map(x=>x.id);
     const before=data.passions.filter(x=>(x.lvl||"")===lv).sort((a,b)=>(a.order??1e9)-(b.order??1e9)).map(x=>x.id).join();
     ids.splice(Math.min(tgt.at,ids.length),0,q.id);
-    if(lv===old&&ids.join()===before)return;
+    if(lv===old&&ids.join()===before){if(owed)render();return}
     if(lv)q.lvl=lv;else delete q.lvl;setPassOrder(ids);toast(lv!==old?`${q.name} is now ${lv||"unlabelled"}`:"Order saved")};
-  cap.addEventListener("pointermove",move);cap.addEventListener("pointerup",done);cap.addEventListener("pointercancel",done);pick()}
+  cap.addEventListener("pointermove",move);cap.addEventListener("pointerup",done);cap.addEventListener("pointercancel",cancel);document.addEventListener("pointermove",move,true);document.addEventListener("pointerup",done,true);document.addEventListener("touchmove",tmove,true);document.addEventListener("touchend",done,true);document.addEventListener("touchcancel",done,true);pick()}
 /* was: the New task form, always open beside the list:
    <form class="f addform" id="tkForm"><div class="ph" style="margin-bottom:0"><span>New task</span></div>
      <label>Task<input id="tkT" required placeholder="Describe the task" autocomplete="off"></label>
@@ -6960,6 +6963,9 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(!isField(document.a
 function liveOff(){const c=$("#bglive");if(c)c.classList.remove("on");const k=liveRAF;setTimeout(()=>{if(liveRAF===k)cancelAnimationFrame(k)},450)}
 let wallTok=0,bgFront=0;
 const mainBlur=()=>Math.max(0,Math.min(3,+((data.profile||{}).wallBlur)||0));
+/* v1712: no Safari press-and-hold menu or text selection on a passion row (it would cut a drag short) */
+document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".plrow"))e.preventDefault()},true);
+document.addEventListener("selectstart",e=>{if(e.target.closest&&e.target.closest(".plrow")&&!e.target.closest("input,textarea"))e.preventDefault()},true);
 
 /* ===== src/audio/ambient.js ===== */
 /* ---------- ambient sound: a deep, slow, spacious drone made in the browser (no audio file) ---------- */
@@ -7410,7 +7416,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(renderWait&&!typing(
 /* launch build: these tabs are hidden (their data stays). To bring one back, take it out of this list. */
 const LAUNCH_HIDE=["kitchen","train","body"];/* v1450: Reminders is back (was ["rem","kitchen","train","body"]) */
 document.documentElement.classList.add("launch");
-function render(){if(LAUNCH_HIDE.includes(tab))tab="dash";try{nwSync()}catch(_){}
+function render(){if(window.__dragHold){window.__dragRedraw=1;return}/* v1712: no redraw while a passion is being dragged; it runs on drop */if(LAUNCH_HIDE.includes(tab))tab="dash";try{nwSync()}catch(_){}
   const v=$("#view"),y=v.scrollTop,tabNew=v.dataset.tab!==tab&&!!v.dataset.tab;v.dataset.tab=tab;if(tabNew){/* switching tabs: panels fade and rise in, one after another *//* hide the new panels until the tab has finished loading and painted, then bring them in one by one */v.classList.remove("tab-in");v.classList.add("tab-wait");clearTimeout(window.__tabInT);cancelAnimationFrame(window.__tabInR);window.__tabInR=requestAnimationFrame(()=>{window.__tabInR=requestAnimationFrame(()=>{window.__tabInT=setTimeout(()=>{/* the pieces that come in: each top-level child of the view — but where a child is only a wrapper around panels (Passions), its panels themselves. Animating the wrapper cut its panels off from the background behind it, so their frosted blur went see-through and snapped back on at the end (the blink) */const U=[];for(const c of v.children){if(!c.classList.contains("panel")&&c.querySelector(".panel"))c.querySelectorAll(".panel,.tkmerge").forEach(x=>{if(!x.parentElement.closest(".panel"))U.push(x)});else U.push(c)}U.map(x=>[x,x.getBoundingClientRect().top]).sort((a,b)=>a[1]-b[1]).forEach(([x],i)=>{x.style.setProperty("--tin",Math.min(i,5));x.classList.add("tin")});v.classList.remove("tab-wait");v.classList.add("tab-in");window.__tabInT=setTimeout(()=>{v.classList.remove("tab-in");v.querySelectorAll(".tin").forEach(x=>{x.classList.remove("tin");x.style.removeProperty("--tin")})},700)},60)})})}
   const SCR=".theme-strip,.fd-list,.lk-row,.cat-bar,.wgrid,.avbg,.av-tabs,.wa-grid,.rows",keep=[];SCR.split(",").forEach(q=>v.querySelectorAll(q).forEach((el,i)=>{if(el.scrollLeft||el.scrollTop)keep.push([q,i,el.scrollLeft,el.scrollTop])}));
   viewSet(v,false&&tab==="pass"&&!tabNew,{dash:vDash,fuel:vFuel,kitchen:vKitchen,body:vBody,train:vTrain,pass:vPass,habit:vHabit,budget:vBudget,rem:vRem,set:vSet}[tab]()+`<footer class="foot sitefoot"><div class="sf-in"><div class="sf-brand"><b>Ass<span>On</span>Track</b><small>Progress &amp; diet tracker</small></div><nav class="sf-links" aria-label="Footer"><button type="button" data-go="dash">Dashboard</button><button type="button" data-go="fuel">Nutrition</button><button type="button" data-go="pass">Passions</button><button type="button" data-go="budget">Budget</button><button type="button" data-go="set">Settings</button></nav><div class="sf-legal"><span>Privacy</span><span>Terms</span><span>Support</span></div></div><p class="sf-note">This is not a replacement for measuring your true progress away from the screen. This app is designed for those preferring organization. Inspired by Lose It!</p><p class="sf-copy">© ${new Date().getFullYear()} AssOnTrack · Your data stays on this device · v${APPV}</p></footer>`);
@@ -7894,7 +7900,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1711",APPT="2026-12-17T22:32:09Z";   /* APPT: when this update was made */
+const APPV="1712",APPT="2026-12-17T22:56:16Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

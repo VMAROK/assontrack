@@ -53,7 +53,7 @@ function passDrag(g,e,cap){
   const r0=row.getBoundingClientRect(),gx=e.clientX-r0.left,gy=e.clientY-r0.top;
   const ghost=row.cloneNode(true);ghost.classList.add("pl-ghost");ghost.classList.remove("on","pressing");Object.assign(ghost.style,{position:"fixed",left:r0.left+"px",top:r0.top+"px",width:r0.width+"px",height:r0.height+"px",margin:"0",zIndex:"9999",pointerEvents:"none"});list.appendChild(ghost);
   const line=document.createElement("div");line.className="pl-dropline";document.body.appendChild(line);
-  row.classList.add("pl-lifted");document.body.classList.add("grabbing");try{cap.setPointerCapture(e.pointerId)}catch(_){}
+  row.classList.add("pl-lifted");document.body.classList.add("grabbing");window.__dragHold=true;window.__dragRedraw=0;try{cap.setPointerCapture(e.pointerId)}catch(_){}
   let tgt=null,lastTab=null,raf=0,px=e.clientX,py=e.clientY;
   const pick=()=>{raf=0;ghost.style.left=(px-gx)+"px";ghost.style.top=(py-gy)+"px";
     const el=document.elementFromPoint(px,py),tab=el&&el.closest&&el.closest(".cat-tab[data-cat]");
@@ -67,17 +67,20 @@ function passDrag(g,e,cap){
     else{grp=it.dataset.group;const mates=items.filter(x=>x.classList.contains("plrow")&&x.dataset.group===grp),k=mates.indexOf(it),b=it.getBoundingClientRect(),below=py>b.top+b.height/2;at=k+(below?1:0);ref=below?it:(k>0?mates[k-1]:items.find(x=>x.classList.contains("pl-gh")&&x.dataset.lvl===grp)||it)}
     const rb=ref.getBoundingClientRect();Object.assign(line.style,{display:"block",left:L.left+"px",width:L.width+"px",top:(rb.bottom-1)+"px"});tgt={grp,at}};
   const move=ev=>{px=ev.clientX;py=ev.clientY;if(!raf)raf=requestAnimationFrame(pick)};
-  const done=()=>{cap.removeEventListener("pointermove",move);cap.removeEventListener("pointerup",done);cap.removeEventListener("pointercancel",done);if(raf){cancelAnimationFrame(raf);raf=0}
-    sortLive=false;sortEat=Date.now()+500;ghost.remove();line.remove();ghosts.forEach(h=>h.remove());if(lastTab)lastTab.classList.remove("pl-droptab");row.classList.remove("pl-lifted");document.body.classList.remove("grabbing");
-    if(!tgt)return;
-    if(tgt.cat){const C=cats(),none=tgt.cat==="none";if(none?!q.cat:q.cat===tgt.cat)return;if(none)delete q.cat;else q.cat=tgt.cat;render();save();toast(none?`${q.name}: no category`:`${q.name} moved to ${(C.find(c=>c.id===tgt.cat)||{}).name||tgt.name}`);return}
+  /* v1712: Safari can cancel a long press on its own; a finger drag keeps going on the touch events and only ends when the finger lifts */
+  let fin=false;const tmove=ev=>{const t=ev.touches&&ev.touches[0];if(!t)return;px=t.clientX;py=t.clientY;if(!raf)raf=requestAnimationFrame(pick)};
+  const cancel=ev=>{if(ev.pointerType==="touch")return;done()};
+  const done=()=>{if(fin)return;fin=true;cap.removeEventListener("pointermove",move);cap.removeEventListener("pointerup",done);cap.removeEventListener("pointercancel",cancel);document.removeEventListener("pointermove",move,true);document.removeEventListener("pointerup",done,true);document.removeEventListener("touchmove",tmove,true);document.removeEventListener("touchend",done,true);document.removeEventListener("touchcancel",done,true);if(raf){cancelAnimationFrame(raf);raf=0}
+    window.__dragHold=false;const owed=window.__dragRedraw;window.__dragRedraw=0;sortLive=false;sortEat=Date.now()+500;ghost.remove();line.remove();ghosts.forEach(h=>h.remove());if(lastTab)lastTab.classList.remove("pl-droptab");row.classList.remove("pl-lifted");document.body.classList.remove("grabbing");
+    if(!tgt){if(owed)render();return}
+    if(tgt.cat){const C=cats(),none=tgt.cat==="none";if(none?!q.cat:q.cat===tgt.cat){if(owed)render();return}if(none)delete q.cat;else q.cat=tgt.cat;render();save();toast(none?`${q.name}: no category`:`${q.name} moved to ${(C.find(c=>c.id===tgt.cat)||{}).name||tgt.name}`);return}
     const lv=tgt.grp==="none"?"":tgt.grp,old=q.lvl||"";
     const ids=data.passions.filter(x=>x.id!==q.id&&(x.lvl||"")===lv&&list.querySelector(`:scope > .plrow[data-id="${x.id}"]`)).sort((a,b)=>(a.order??1e9)-(b.order??1e9)).map(x=>x.id);
     const before=data.passions.filter(x=>(x.lvl||"")===lv).sort((a,b)=>(a.order??1e9)-(b.order??1e9)).map(x=>x.id).join();
     ids.splice(Math.min(tgt.at,ids.length),0,q.id);
-    if(lv===old&&ids.join()===before)return;
+    if(lv===old&&ids.join()===before){if(owed)render();return}
     if(lv)q.lvl=lv;else delete q.lvl;setPassOrder(ids);toast(lv!==old?`${q.name} is now ${lv||"unlabelled"}`:"Order saved")};
-  cap.addEventListener("pointermove",move);cap.addEventListener("pointerup",done);cap.addEventListener("pointercancel",done);pick()}
+  cap.addEventListener("pointermove",move);cap.addEventListener("pointerup",done);cap.addEventListener("pointercancel",cancel);document.addEventListener("pointermove",move,true);document.addEventListener("pointerup",done,true);document.addEventListener("touchmove",tmove,true);document.addEventListener("touchend",done,true);document.addEventListener("touchcancel",done,true);pick()}
 /* was: the New task form, always open beside the list:
    <form class="f addform" id="tkForm"><div class="ph" style="margin-bottom:0"><span>New task</span></div>
      <label>Task<input id="tkT" required placeholder="Describe the task" autocomplete="off"></label>
@@ -675,3 +678,6 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(!isField(document.a
 function liveOff(){const c=$("#bglive");if(c)c.classList.remove("on");const k=liveRAF;setTimeout(()=>{if(liveRAF===k)cancelAnimationFrame(k)},450)}
 let wallTok=0,bgFront=0;
 const mainBlur=()=>Math.max(0,Math.min(3,+((data.profile||{}).wallBlur)||0));
+/* v1712: no Safari press-and-hold menu or text selection on a passion row (it would cut a drag short) */
+document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".plrow"))e.preventDefault()},true);
+document.addEventListener("selectstart",e=>{if(e.target.closest&&e.target.closest(".plrow")&&!e.target.closest("input,textarea"))e.preventDefault()},true);
