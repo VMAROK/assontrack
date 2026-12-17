@@ -517,7 +517,7 @@ function vPass(){
      was: <div class="stack pleft">figure + My passions</div><div class="stack">theme + score/schedule</div> */
   /* v1525: the whole Passions page is laid out with Bootstrap rows and columns (css/bootstrap-grid.scoped.min.css) */
   return banner()+`<div class="passtop pgrid row g-3">
-    <div class="col-12 col-md-auto pcol pcol-l"><div class="pg-cell pg-fig">${figurePanel()}</div><div class="stack pleft">${passList(d,P,wk)}</div><button type="button" class="addp-fab" data-addp aria-label="Add a passion" title="Add a passion"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="col-12 col-md-auto pcol pcol-l"><div class="pg-cell pg-fig">${figurePanel()}</div><div class="stack pleft">${passList(d,P,wk)}</div>${addingP?`<button type="button" class="addp-fab is-cancel" data-addp aria-label="Cancel new passion" title="Cancel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:`<button type="button" class="addp-fab" data-addp aria-label="Add a passion" title="Add a passion"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`}</div>
     <div class="col-12 col-md pcol pcol-r"><div class="pg-cell pg-right">${passThemePanel(d)}<div class="panel cs-combo">${commitPanel(d,P,wk).replace('<div class="panel cs">','<div class="cs">')}<div class="cs-split"></div>${passSched(d).replace('class="panel pdetail psched"','class="psched panel"')}</div></div>
     <div class="pg-cell pg-next">${catMgr?passCatPanel(d):passSummary(d)}</div></div>
   </div>
@@ -681,3 +681,5 @@ const mainBlur=()=>Math.max(0,Math.min(3,+((data.profile||{}).wallBlur)||0));
 /* v1712: no Safari press-and-hold menu or text selection on a passion row (it would cut a drag short) */
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".plrow"))e.preventDefault()},true);
 document.addEventListener("selectstart",e=>{if(e.target.closest&&e.target.closest(".plrow")&&!e.target.closest("input,textarea"))e.preventDefault()},true);
+/* v1714: the orange x cancels: keep the name box from saving on the way out */
+["pointerdown","mousedown"].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest(".addp-fab.is-cancel"))e.preventDefault()},true));
