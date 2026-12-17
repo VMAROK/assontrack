@@ -477,7 +477,7 @@ function vPass(){
      was: <div class="stack pleft">figure + My passions</div><div class="stack">theme + score/schedule</div> */
   /* v1525: the whole Passions page is laid out with Bootstrap rows and columns (css/bootstrap-grid.scoped.min.css) */
   return banner()+`<div class="passtop pgrid row g-3">
-    <div class="col-12 col-md-auto pcol pcol-l"><div class="pg-cell pg-fig">${figurePanel()}</div><div class="stack pleft">${passList(d,P,wk)}</div></div>
+    <div class="col-12 col-md-auto pcol pcol-l"><div class="pg-cell pg-fig">${figurePanel()}</div><div class="stack pleft">${passList(d,P,wk)}</div><button type="button" class="addp-fab" data-addp aria-label="Add a passion" title="Add a passion"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <div class="col-12 col-md pcol pcol-r"><div class="pg-cell pg-right">${passThemePanel(d)}<div class="panel cs-combo">${commitPanel(d,P,wk).replace('<div class="panel cs">','<div class="cs">')}<div class="cs-split"></div>${passSched(d).replace('class="panel pdetail psched"','class="psched panel"')}</div></div>
     <div class="pg-cell pg-next">${catMgr?passCatPanel(d):passSummary(d)}</div></div>
   </div>
