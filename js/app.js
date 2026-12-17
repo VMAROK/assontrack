@@ -6312,6 +6312,7 @@ document.addEventListener("pointerdown",e=>{if(e.button>0||!e.target.closest)ret
   row.addEventListener("pointermove",mv);row.addEventListener("pointerup",off);row.addEventListener("pointercancel",off);row.classList.add("pressing");
   t=setTimeout(()=>{off();sortLive=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}sortStart(g,e,row)},380)});
 function sortStart(g,e,cap){
+  if(g.dataset.sort==="pass")return passDrag(g,e,cap);/* v1711: passions drag anywhere: into another group (label) or onto a category tab */
   const {row,rows}=sortRows(g),list=row.parentElement,from=rows.indexOf(row);if(rows.length<2){sortLive=false;row.classList.add("nomove");setTimeout(()=>row.classList.remove("nomove"),400);return}
   const R=rows.map(r=>r.getBoundingClientRect()),h=R[from].height,gap=Math.max(0,from<rows.length-1?R[from+1].top-R[from].bottom:R[from].top-R[from-1].bottom),shift=h+gap;
   const minDy=R[0].top-R[from].top-6,maxDy=R[R.length-1].bottom-R[from].bottom+6,y0=e.clientY;let dy=0,to=from,raf=0;
@@ -6326,6 +6327,42 @@ function sortStart(g,e,cap){
     row.classList.add("settling");row.style.transform=`translate3d(0,${final}px,0) scale(1)`;document.body.classList.remove("grabbing");
     setTimeout(()=>{const ids=rows.map(r=>r.dataset.id),[m]=ids.splice(from,1);ids.splice(to,0,m);rows.forEach(r=>r.style.transform="");list.classList.remove("sorting");row.classList.remove("dragging","settling");if(to!==from){sortCommit(g.dataset.sort,ids);toast("Order saved")}},240)};
   cap.addEventListener("pointermove",move);cap.addEventListener("pointerup",up);cap.addEventListener("pointercancel",up)}
+/* v1711: drag a passion to change its label (drop it in Priority / Moderate / Bonus) or its category (drop it on a category tab) */
+function passDrag(g,e,cap){
+  const row=g.closest(".plrow"),list=row&&row.parentElement,q=row&&data.passions.find(x=>x.id===row.dataset.id);
+  if(!row||!list||!q){sortLive=false;return}
+  const LV=["Priority","Moderate","Bonus"],hdrs=()=>[...list.querySelectorAll(":scope > .pl-gh")];
+  /* groups with no passions get a drop header while dragging */
+  const ghosts=[];LV.forEach((lv,k)=>{if(hdrs().some(h=>h.dataset.lvl===lv))return;const h=document.createElement("div");h.className="pl-gh pl-gh-ghost";h.dataset.lvl=lv;h.innerHTML=`<span>${lv}</span><b>drop here</b>`;
+    const later=hdrs().find(x=>LV.indexOf(x.dataset.lvl)>k);list.insertBefore(h,later||null);ghosts.push(h)});
+  const r0=row.getBoundingClientRect(),gx=e.clientX-r0.left,gy=e.clientY-r0.top;
+  const ghost=row.cloneNode(true);ghost.classList.add("pl-ghost");ghost.classList.remove("on","pressing");Object.assign(ghost.style,{position:"fixed",left:r0.left+"px",top:r0.top+"px",width:r0.width+"px",height:r0.height+"px",margin:"0",zIndex:"9999",pointerEvents:"none"});list.appendChild(ghost);
+  const line=document.createElement("div");line.className="pl-dropline";document.body.appendChild(line);
+  row.classList.add("pl-lifted");document.body.classList.add("grabbing");try{cap.setPointerCapture(e.pointerId)}catch(_){}
+  let tgt=null,lastTab=null,raf=0,px=e.clientX,py=e.clientY;
+  const pick=()=>{raf=0;ghost.style.left=(px-gx)+"px";ghost.style.top=(py-gy)+"px";
+    const el=document.elementFromPoint(px,py),tab=el&&el.closest&&el.closest(".cat-tab[data-cat]");
+    if(lastTab&&lastTab!==tab)lastTab.classList.remove("pl-droptab");line.style.display="none";tgt=null;
+    ghost.classList.toggle("pl-ghost-tab",!!(tab&&tab.dataset.cat!=="all"));if(tab&&tab.dataset.cat!=="all"){ghost.style.left=(px-24)+"px";ghost.style.top=(py+18)+"px";tab.classList.add("pl-droptab");lastTab=tab;tgt={cat:tab.dataset.cat,name:tab.textContent.replace(/\d+$/,"").trim()};return}
+    lastTab=null;const L=list.getBoundingClientRect();if(px<L.left||px>L.right||py<L.top-30||py>L.bottom+60)return;
+    const items=[...list.querySelectorAll(":scope > .pl-gh, :scope > .plrow[data-id]:not(.pl-ghost)")].filter(x=>x!==row);if(!items.length)return;
+    let it=null;for(const x of items){if(x.getBoundingClientRect().top<=py)it=x;else break}it=it||items[0];
+    let grp,at,ref;
+    if(it.classList.contains("pl-gh")){grp=it.dataset.lvl;at=0;ref=it}
+    else{grp=it.dataset.group;const mates=items.filter(x=>x.classList.contains("plrow")&&x.dataset.group===grp),k=mates.indexOf(it),b=it.getBoundingClientRect(),below=py>b.top+b.height/2;at=k+(below?1:0);ref=below?it:(k>0?mates[k-1]:items.find(x=>x.classList.contains("pl-gh")&&x.dataset.lvl===grp)||it)}
+    const rb=ref.getBoundingClientRect();Object.assign(line.style,{display:"block",left:L.left+"px",width:L.width+"px",top:(rb.bottom-1)+"px"});tgt={grp,at}};
+  const move=ev=>{px=ev.clientX;py=ev.clientY;if(!raf)raf=requestAnimationFrame(pick)};
+  const done=()=>{cap.removeEventListener("pointermove",move);cap.removeEventListener("pointerup",done);cap.removeEventListener("pointercancel",done);if(raf){cancelAnimationFrame(raf);raf=0}
+    sortLive=false;sortEat=Date.now()+500;ghost.remove();line.remove();ghosts.forEach(h=>h.remove());if(lastTab)lastTab.classList.remove("pl-droptab");row.classList.remove("pl-lifted");document.body.classList.remove("grabbing");
+    if(!tgt)return;
+    if(tgt.cat){const C=cats(),none=tgt.cat==="none";if(none?!q.cat:q.cat===tgt.cat)return;if(none)delete q.cat;else q.cat=tgt.cat;render();save();toast(none?`${q.name}: no category`:`${q.name} moved to ${(C.find(c=>c.id===tgt.cat)||{}).name||tgt.name}`);return}
+    const lv=tgt.grp==="none"?"":tgt.grp,old=q.lvl||"";
+    const ids=data.passions.filter(x=>x.id!==q.id&&(x.lvl||"")===lv&&list.querySelector(`:scope > .plrow[data-id="${x.id}"]`)).sort((a,b)=>(a.order??1e9)-(b.order??1e9)).map(x=>x.id);
+    const before=data.passions.filter(x=>(x.lvl||"")===lv).sort((a,b)=>(a.order??1e9)-(b.order??1e9)).map(x=>x.id).join();
+    ids.splice(Math.min(tgt.at,ids.length),0,q.id);
+    if(lv===old&&ids.join()===before)return;
+    if(lv)q.lvl=lv;else delete q.lvl;setPassOrder(ids);toast(lv!==old?`${q.name} is now ${lv||"unlabelled"}`:"Order saved")};
+  cap.addEventListener("pointermove",move);cap.addEventListener("pointerup",done);cap.addEventListener("pointercancel",done);pick()}
 /* was: the New task form, always open beside the list:
    <form class="f addform" id="tkForm"><div class="ph" style="margin-bottom:0"><span>New task</span></div>
      <label>Task<input id="tkT" required placeholder="Describe the task" autocomplete="off"></label>
@@ -7857,7 +7894,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1710",APPT="2026-12-17T22:21:58Z";   /* APPT: when this update was made */
+const APPV="1711",APPT="2026-12-17T22:32:09Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
