@@ -604,7 +604,8 @@ function bSelWhen(){const k=bSelKey(),u=bSelUnit(),t=today();
   if(u==="D"){const d=bDate(k);return {txt:bFmtD(d,{weekday:"long",month:"long",day:"numeric",year:"numeric"}),now:k===t,ph:k===t?"today":"that day",tag:"Today"}}
   if(u==="M"){const d=new Date(+k.slice(0,4),+k.slice(5)-1,1);return {txt:bFmtD(d,{month:"long",year:"numeric"}),now:k===t.slice(0,7),ph:k===t.slice(0,7)?"this month":"that month",tag:"This month"}}
   return {txt:k,now:k===t.slice(0,4),ph:k===t.slice(0,4)?"this year":"that year",tag:"This year"}}
-function bSelWrap(fn,S,after){const u=bSelUnit(),W=bSelWhen(),k=bSelKey(),t=today();bSelF=u==="Y"?12:1;let h;try{h=fn(u==="D"?bStatsFor(k.slice(0,7),"M"):bStatsFor(k,u))}finally{bSelF=0}if(u==="D")W.ph=k.slice(0,7)===t.slice(0,7)?"this month":"that month";
+function bSelWrap(fn,S,after){try{return bSelWrap0(fn,S,after)}catch(e){console.error(e);bSelF=0;return fn(S)}}
+function bSelWrap0(fn,S,after){const u=bSelUnit(),W=bSelWhen(),k=bSelKey(),t=today();bSelF=u==="Y"?12:1;let h;try{h=fn(u==="D"?bStatsFor(k.slice(0,7),"M"):bStatsFor(k,u))}finally{bSelF=0}if(u==="D")W.ph=k.slice(0,7)===t.slice(0,7)?"this month":"that month";
   h=h.replace(/this month/g,W.ph);
   const head=`<div class="bsel-when" aria-live="polite"><b>${esc(W.txt)}</b>${W.now?`<span>${W.tag}</span>`:""}</div>`;
   h=bPaidMark(h);const m=h.match(after);return m?h.replace(after,m[0]+head):head+h}
@@ -633,7 +634,8 @@ function bPPKeys(it){let [a,z]=bSelRange();const C=bCycRange(it,a);if(C[0]<a)a=C
   /* no due dates known (no start date): one check per billing period of the item inside the picked range */
   const K=[];let cur=a;for(let n=0;n<60&&cur<=z;n++){const R=bCycRange(it,cur);K.push(it.id+"|P:"+R[2]);cur=ymd(bAddD(bDate(R[1]),1))}return K}
 function bPPState(it){const b=B(),K=bPPKeys(it),n=K.filter(k=>b.paid&&b.paid[k]).length;return {n,of:K.length}}
-function bPaidMark(h){h=bPLabel(h);const b=B();return h.replace(/<button type="button" class="(bco-r|bi-card|bl-row|bpx-r)([^"]*)"([^>]*?)data-bedit="([^"]+)"([^>]*)>/g,(all,c1,c2,mid,id,rest)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const st=bPPState(it),on=st.n>=st.of,part=st.n>0&&!on,inc=it.kind==="inc",lab=on?(inc?"Received. Tap to undo":"Paid. Tap to undo"):part?`${st.n} of ${st.of} ${inc?"received":"paid"}. Tap to check off the rest`:(inc?"Mark as received":"Mark as paid");
+function bPaidMark(h){try{return bPaidMark0(h)}catch(e){console.error(e);return h}}
+function bPaidMark0(h){try{h=bPLabel(h)}catch(e){console.error(e)}const b=B();return h.replace(/<button type="button" class="(bco-r|bi-card|bl-row|bpx-r)([^"]*)"([^>]*?)data-bedit="([^"]+)"([^>]*)>/g,(all,c1,c2,mid,id,rest)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const st=bPPState(it),on=st.n>=st.of,part=st.n>0&&!on,inc=it.kind==="inc",lab=on?(inc?"Received. Tap to undo":"Paid. Tap to undo"):part?`${st.n} of ${st.of} ${inc?"received":"paid"}. Tap to check off the rest`:(inc?"Mark as received":"Mark as paid");
   return `<button type="button" class="${c1}${c2}${on?" is-paid":""}"${mid}data-bedit="${id}"${rest}><span class="bpaid${on?" on":part?" part":""}" role="checkbox" tabindex="0" aria-checked="${on?"true":part?"mixed":"false"}" data-bpp="${id}" aria-label="${esc(lab)}" title="${esc(lab)}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`})}
 /* v1740: tapping the check writes the same check-offs as the calendar (every due date of that item in the picked period) */
 function bPaidToggle(id){const b=B(),it=b.items.find(i=>String(i.id)===String(id));if(!it)return;b.paid=b.paid||{};const K=bPPKeys(it),all=K.every(k=>b.paid[k]);K.forEach(k=>{if(all)delete b.paid[k];else if(!b.paid[k])b.paid[k]=Date.now()});try{save()}catch(_){}bSelRe()}
