@@ -85,6 +85,6 @@ window.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classLi
   const c=C.getBoundingClientRect(),o=P.getBoundingClientRect(),L=f.closest(".pcol-l"),l=L?L.getBoundingClientRect():null;
   const right=(l&&l.width>40&&l.right<=c.left+4)?l.right:c.right;
   const k=(f.getBoundingClientRect().width/f.offsetWidth)||1;/* the passion column is drawn scaled down on some screens */
-  const top=Math.round((c.bottom-o.top)/k-f.offsetHeight),left=Math.round((right-o.left)/k-f.offsetWidth-16/k);
+  const top=Math.round((c.bottom-o.top)/k-f.offsetHeight),left=Math.round((right-o.left)/k-f.offsetWidth-16/k-(f.classList.contains("is-ok")?f.offsetWidth+10:0));/* v1716: the check sits just left of the orange x */
   if(f.style.top!==top+"px")f.style.top=top+"px";if(f.style.left!==left+"px")f.style.left=left+"px"})};
   const kick=()=>{if(!q){q=1;requestAnimationFrame(place)}};new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",kick);document.addEventListener("scroll",kick,true);setInterval(kick,1500)})();
