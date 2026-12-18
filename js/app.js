@@ -3845,7 +3845,9 @@ function bDropOL(node,K){let o=document.getElementById("bdrop-ol");if(!node){if(
   let r=node.getBoundingClientRect(),L=r.left,T=r.top,R=r.right,Bt=r.bottom;
   if(node.classList.contains("bco-c")){/* v1746: list view - outline just the group's items (under its title), edge to edge */let f=0;for(let n=node.nextElementSibling;n&&!n.classList.contains("bco-c")&&!n.matches("[data-bsec],.bco-h,h3,section");n=n.nextElementSibling){const q=n.getBoundingClientRect();if(!q.height)continue;if(!f){L=q.left;T=q.top;R=q.right;Bt=q.bottom;f=1}else{L=Math.min(L,q.left);R=Math.max(R,q.right);Bt=Math.max(Bt,q.bottom)}}}
   if(!o){o=document.createElement("div");o.id="bdrop-ol";o.style.setProperty("margin","0","important");(document.getElementById("view")||document.body).appendChild(o)}
-  const k=(K&&K.k)||1,x=(K&&K.x)||0,y=(K&&K.y)||0;o.style.left=((L-x)/k-4)+"px";o.style.top=((T-y)/k-4)+"px";o.style.width=((R-L)/k+8)+"px";o.style.height=((Bt-T)/k+8)+"px";o.classList.add("on")}
+  const k=(K&&K.k)||1,x=(K&&K.x)||0,y=(K&&K.y)||0;o.style.left=((L-x)/k-4)+"px";o.style.top=((T-y)/k-4)+"px";o.style.width=((R-L)/k+8)+"px";o.style.height=((Bt-T)/k+8)+"px";
+  /* v1747: same ring, glow and corners as the item being dragged, in the target group's colour */const C=(getComputedStyle(node).getPropertyValue("--cc")||"").trim()||"#5b8cff",gh=document.querySelector(".bdrag-ghost"),rad=gh?getComputedStyle(gh).borderRadius:"12px";
+  o.style.setProperty("border","0","important");o.style.borderRadius=rad;o.style.boxShadow=`0 0 0 2px ${C}, 0 0 26px color-mix(in srgb, ${C} 60%, transparent)`;o.style.background=`color-mix(in srgb, ${C} 7%, transparent)`;o.classList.add("on")}
 
 /* ===== src/hologram/hologram.js ===== */
 /* ---------- hologram: blue body with a black fedora, black trench coat and black boots ---------- */
@@ -8197,7 +8199,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1746",APPT="2026-12-18T22:46:39Z";   /* APPT: when this update was made */
+const APPV="1747",APPT="2026-12-18T22:51:19Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
