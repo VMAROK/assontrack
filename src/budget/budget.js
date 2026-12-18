@@ -1,7 +1,7 @@
 /* ---------- budget: income, subscriptions, bills, spending. One calendar month at a time ---------- */
 const BDEF=[["Housing","#7c8cff"],["Utilities","#4cc9ff"],["Food","#3ddc84"],["Transport","#ffb648"],["Subscriptions","#ff6fb5"],["Entertainment","#b48cff"],["Health","#ff7a85"],["Shopping","#ffd166"],["Other","#9db0d0"]];
 const BPAL=["#7c8cff","#4cc9ff","#3ddc84","#ffb648","#ff6fb5","#b48cff","#ff7a85","#ffd166","#5ee3d0","#9db0d0","#ff8a4c","#a3e635"];
-const BCYC=[["wk","Weekly",52/12],["mo","Monthly",1],["qtr","Every 3 months",1/3],["yr","Yearly",1/12]];
+const BCYC=[["wk","Weekly",52/12],["bw","Biweekly",26/12]/* v1728: biweekly pay */,["mo","Monthly",1],["qtr","Every 3 months",1/3],["yr","Yearly",1/12]];
 const BKN={sub:["Subscription","Subscriptions"],bill:["Bill","Bills"],inc:["Income","Income"]};
 let bTapped=false,bDayShown=null,bNoSel=false,bDayWin=null,bTab="all",bEdit=null,bSel=null,bMon=0,bAddCat="Food",bAddSg="",bSgNew=false,bFlash=null,bAddCur=null;
 /* v1727: a mockup copy of the budget ("what if") - while it is on, everything on the Budget tab reads and writes data.budgetMock, never the real data.budget */
@@ -28,7 +28,7 @@ const bAddM=(ds,k)=>{const x=bDate(ds),d=x.getDate();x.setDate(1);x.setMonth(x.g
 function bEndDate(it){if(it.endMode==="date"&&it.until)return it.until;if(it.endMode==="total"&&+it.total>0&&+it.amt>0&&it.start){const n=Math.ceil(+it.total/+it.amt-1e-9),f=it.from||it.start,x=bDate(f);x.setFullYear(x.getFullYear()+40);const L=bOcc0(it,f,ymd(x));return L[n-1]||null}return null}
 function bOcc(it,from,to){let L=bOcc0(it,from,to);const f0=it.from||(it.endMode==="total"&&+it.total>0?it.start:"");if(f0)L=L.filter(d=>d>=f0);const e=bEndDate(it);if(e)L=L.filter(d=>d<=e);return L}
 function bActiveMonth(it,M){const e=bEndDate(it);return !(it.from&&it.from.slice(0,7)>M)&&!(e&&e.slice(0,7)<M)}
-function bOcc0(it,from,to){if(!it.start)return [];const out=[];if(it.cyc==="wk"){const s=bDate(it.start),k0=Math.floor((bDate(from)-s)/6048e5);for(let k=k0;k<k0+60;k++){const x=new Date(s);x.setDate(x.getDate()+7*k);const ds=ymd(x);if(ds>to)break;if(ds>=from)out.push(ds)}return out}
+function bOcc0(it,from,to){if(!it.start)return [];const out=[];if(it.cyc==="wk"||it.cyc==="bw"){const st=it.cyc==="bw"?14:7,s=bDate(it.start),k0=Math.floor((bDate(from)-s)/(864e5*st));for(let k=k0;k<k0+60;k++){const x=new Date(s);x.setDate(x.getDate()+st*k);const ds=ymd(x);if(ds>to)break;if(ds>=from)out.push(ds)}return out}
   const m=it.cyc==="qtr"?3:it.cyc==="yr"?12:1,s=bDate(it.start),f=bDate(from),k0=Math.floor(((f.getFullYear()-s.getFullYear())*12+f.getMonth()-s.getMonth())/m)-1;for(let k=k0;k<k0+40;k++){const ds=bAddM(it.start,k*m);if(ds>to)break;if(ds>=from)out.push(ds)}return out}
 const bNext=it=>{const T=today(),x=bDate(T);x.setDate(x.getDate()+400);return bOcc(it,T,ymd(x))[0]||null};
 const bDays=ds=>Math.round((bDate(ds)-bDate(today()))/864e5);
