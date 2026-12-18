@@ -3521,7 +3521,7 @@ function bPPKeys(it){let [a,z]=bSelRange();const C=bCycRange(it,a);if(C[0]<a)a=C
   /* no due dates known (no start date): one check per billing period of the item inside the picked range */
   const K=[];let cur=a;for(let n=0;n<60&&cur<=z;n++){const R=bCycRange(it,cur);K.push(it.id+"|P:"+R[2]);cur=ymd(bAddD(bDate(R[1]),1))}return K}
 function bPPState(it){const b=B(),K=bPPKeys(it),n=K.filter(k=>b.paid&&b.paid[k]).length;return {n,of:K.length}}
-function bPaidMark(h){const b=B();return h.replace(/<button type="button" class="(bco-r|bi-card|bl-row|bpx-r)([^"]*)"([^>]*?)data-bedit="([^"]+)"([^>]*)>/g,(all,c1,c2,mid,id,rest)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const st=bPPState(it),on=st.n>=st.of,part=st.n>0&&!on,inc=it.kind==="inc",lab=on?(inc?"Received. Tap to undo":"Paid. Tap to undo"):part?`${st.n} of ${st.of} ${inc?"received":"paid"}. Tap to check off the rest`:(inc?"Mark as received":"Mark as paid");
+function bPaidMark(h){h=bPLabel(h);const b=B();return h.replace(/<button type="button" class="(bco-r|bi-card|bl-row|bpx-r)([^"]*)"([^>]*?)data-bedit="([^"]+)"([^>]*)>/g,(all,c1,c2,mid,id,rest)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const st=bPPState(it),on=st.n>=st.of,part=st.n>0&&!on,inc=it.kind==="inc",lab=on?(inc?"Received. Tap to undo":"Paid. Tap to undo"):part?`${st.n} of ${st.of} ${inc?"received":"paid"}. Tap to check off the rest`:(inc?"Mark as received":"Mark as paid");
   return `<button type="button" class="${c1}${c2}${on?" is-paid":""}"${mid}data-bedit="${id}"${rest}><span class="bpaid${on?" on":part?" part":""}" role="checkbox" tabindex="0" aria-checked="${on?"true":part?"mixed":"false"}" data-bpp="${id}" aria-label="${esc(lab)}" title="${esc(lab)}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`})}
 /* v1740: tapping the check writes the same check-offs as the calendar (every due date of that item in the picked period) */
 function bPaidToggle(id){const b=B(),it=b.items.find(i=>String(i.id)===String(id));if(!it)return;b.paid=b.paid||{};const K=bPPKeys(it),all=K.every(k=>b.paid[k]);K.forEach(k=>{if(all)delete b.paid[k];else if(!b.paid[k])b.paid[k]=Date.now()});try{save()}catch(_){}bSelRe()}
@@ -3533,6 +3533,26 @@ document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.tar
 const bCycF=it=>{const c=(BCYC.find(x=>x[0]===it.cyc)||[0,0,1])[2];return it.cyc==="cus"?((+it.cn||1)*({wk:52/12,mo:1,yr:1/12}[it.cp||"mo"]||1)):c};
 function bPXi(it,v){return bSelF?v/(bCycF(it)||1):bPX(v)}
 function bPerLblI(it){if(!bSelF)return bPerLbl();if(it.cyc==="cus"){const n=+it.cn||1;return `${n}× a ${({wk:"week",mo:"month",yr:"year"})[it.cp||"mo"]}`}return (BCYC.find(x=>x[0]===it.cyc)||[0,"Monthly"])[1]}
+
+/* v1743: a label under each item saying WHICH payment the check is about, and where it stands:
+   "December · paid", "December · due Dec 22", "December · overdue since Dec 1", plus "January paid ahead" or "November still open" */
+const bFmtS=ds=>bFmtD(bDate(ds),{month:"short",day:"numeric"});
+function bCycName(it,C){const c=it.cyc==="cus"?(it.cp||"mo"):it.cyc,d=bDate(C[0]);if(c==="yr")return String(d.getFullYear());if(c==="qtr")return bFmtD(d,{month:"short"})+"–"+bFmtD(bDate(C[1]),{month:"short"});if(c==="wk"||c==="bw")return "Week of "+bFmtS(C[0]);return bFmtD(d,{month:"long"})}
+function bCycKeys(it,C){let L=[];try{L=bOcc(it,C[0],C[1])}catch(_){}if(it.cyc==="bw"&&L.length>1)L=[L[0]];return L.length?L.map(d=>it.id+"|"+d):[it.id+"|P:"+C[2]]}
+function bPPInfo(it){const P=B().paid||{},T=today(),K=bPPKeys(it),n=K.filter(k=>P[k]).length,inc=it.kind==="inc",PD=inc?"received":"paid";
+  if(it.paused)return null;
+  if(K.length>1){const u=bSelUnit(),k=bSelKey(),pn=u==="Y"?k:u==="M"?bFmtD(bDate(k+"-01"),{month:"long"}):"";return {t:`${pn?pn+" · ":""}${n} of ${K.length} ${PD}`,c:n===K.length?"ok":n?"part":"open",x:[]}}
+  const [a]=bSelRange(),C=bCycRange(it,a),occ=K[0].split("|")[1],due=occ.startsWith("P:")?null:occ,per=bCycName(it,C),out={x:[]};
+  if(P[K[0]]){out.t=`${per} · ${PD}`;out.c="ok"}
+  else if(due&&due<T){out.t=`${per} · ${inc?"expected":"overdue since"} ${bFmtS(due)}`;out.c="late"}
+  else if(due){out.t=`${per} · ${inc?"expected":"due"} ${bFmtS(due)}`;out.c="due"}
+  else{out.t=`${per} · not ${PD} yet`;out.c="open"}
+  const nx=bCycRange(it,ymd(bAddD(bDate(C[1]),1))),nk=bCycKeys(it,nx);if(nk.every(k=>P[k]))out.x.push({t:`${bCycName(it,nx)} ${PD} ahead`,c:"ahead"});
+  const pv=bCycRange(it,ymd(bAddD(bDate(C[0]),-1))),st=it.from||it.start||"";let pk=[];try{pk=bOcc(it,pv[0],pv[1])}catch(_){}
+  if(pk.length&&(!st||pk[0]>=st)&&pk[pk.length-1]<T&&pk.some(d=>!P[it.id+"|"+d]))out.x.push({t:`${bCycName(it,pv)} still open`,c:"late"});
+  return out}
+function bPLabel(h){const b=B();return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?<\/b>)/g,(all,open,id,body)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const I=bPPInfo(it);if(!I)return all;
+  return open+body+`<span class="bpl"><em class="bpl-${I.c}">${esc(I.t)}</em>${(I.x||[]).map(x=>`<em class="bpl-${x.c}">${esc(x.t)}</em>`).join("")}</span>`})}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8166,7 +8186,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1742",APPT="2026-12-18T18:52:09Z";   /* APPT: when this update was made */
+const APPV="1743",APPT="2026-12-18T19:01:49Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
