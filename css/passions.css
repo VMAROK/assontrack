@@ -988,3 +988,14 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row.tkswp.swiped>*:not(.pjr-del),html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row.tkswp.swiping>*:not(.pjr-del){transition:transform .18s ease}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row.tkswp.swiped>*:not(.pjr-del){transform:translateX(-84px)}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .tkw .tk2-row.tkswp.swiping>*:not(.pjr-del){transition:none;transform:translateX(var(--swx,0px))}
+/* v1735: the shared timeline under every graph view, always in the same spot */
+.bch-tl{display:flex;justify-content:center;gap:4px;margin:4px auto 14px;padding:4px;border-radius:12px;background:rgba(255,255,255,.05);width:max-content}
+.bch-tl button{border:0;background:transparent;color:inherit;opacity:.7;font:600 13px/1 inherit;padding:8px 16px;border-radius:9px;cursor:pointer}
+.bch-tl button[aria-selected="true"]{background:#3a6df0;color:#fff;opacity:1}
+html.tpl-light .bch-tl{background:rgba(10,20,40,.06)}
+html.bmock .bch-tl button[aria-selected="true"]{background:#8b6cf0}
+.bx{padding-bottom:6px}.bc{padding-bottom:6px}.btr{padding-bottom:6px}
+html body #view .panel.bchart{position:relative;display:flex;flex-direction:column;overflow:hidden}
+html body #view .panel.bchart > .bch-body{flex:1 1 auto;min-height:0}
+html body #view .panel.bchart > .bch-tl{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0}
+html body #view .panel.bchart > .bch-body{padding-bottom:58px}
