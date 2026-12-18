@@ -29,13 +29,16 @@ const isIdArr=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==="object"
 function merge3(b,l,r,kd){if(SJ(l)===SJ(r))return l;
   /* v1276: kd = the other copy was written by an old app version that saves blindly. It can add and change things, but anything missing from it
      was simply never there in its stale copy, so a missing thing is NOT a deletion */
-  const la=Array.isArray(l),ra=Array.isArray(r),idA=la&&ra&&(isIdArr(l)||isIdArr(r))&&l.every(x=>x&&x.id!=null)&&r.every(x=>x&&x.id!=null),ob=!la&&!ra&&l&&r&&typeof l==="object"&&typeof r==="object";
+  /* v1749: lists without ids but with a unique name (budget groups: {n:"Pets",...}) merge item by item too, keyed by name.
+     Before, two devices that both touched the groups list meant one whole list won - and a newly added group could vanish */
+  const K=x=>x&&typeof x==="object"&&!Array.isArray(x)?(x.id!=null?x.id:(typeof x.n==="string"&&x.n?"\u0000n:"+x.n:null)):null;
+  const la=Array.isArray(l),ra=Array.isArray(r),idA=la&&ra&&(l.length+r.length>0)&&l.every(x=>K(x)!=null)&&r.every(x=>K(x)!=null)&&new Set(l.map(K)).size===l.length&&new Set(r.map(K)).size===r.length,ob=!la&&!ra&&l&&r&&typeof l==="object"&&typeof r==="object";
   if(kd&&r===undefined)return l;
   if(b!==undefined&&SJ(l)===SJ(b)&&!(kd&&(idA||ob)))return r;if(b!==undefined&&SJ(r)===SJ(b))return l;
   if(l===undefined)return r;if(r===undefined)return l;
-  if(idA){const B=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id!=null).map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),R=new Map(r.map(x=>[x.id,x])),out=[];
-    for(const x of l){const id=x.id,bb=B.get(id);if(R.has(id))out.push(merge3(bb,x,R.get(id),kd));else if(kd||!bb||SJ(bb)!==SJ(x))out.push(x)}
-    r.forEach((x,i)=>{const id=x.id;if(L.has(id))return;const bb=B.get(id);if(bb&&SJ(bb)===SJ(x))return;let at=out.length;const prev=i>0?r[i-1].id:null;if(prev!=null){const j=out.findIndex(q=>q.id===prev);if(j>=0)at=j+1}out.splice(at,0,x)});return out}
+  if(idA){const B=new Map((Array.isArray(b)?b:[]).filter(x=>K(x)!=null).map(x=>[K(x),x])),L=new Map(l.map(x=>[K(x),x])),R=new Map(r.map(x=>[K(x),x])),out=[];
+    for(const x of l){const id=K(x),bb=B.get(id);if(R.has(id))out.push(merge3(bb,x,R.get(id),kd));else if(kd||!bb||SJ(bb)!==SJ(x))out.push(x)}
+    r.forEach((x,i)=>{const id=K(x);if(L.has(id))return;const bb=B.get(id);if(bb&&SJ(bb)===SJ(x))return;let at=out.length;const prev=i>0?K(r[i-1]):null;if(prev!=null){const j=out.findIndex(q=>K(q)===prev);if(j>=0)at=j+1}out.splice(at,0,x)});return out}
   if(ob){const bo=(b&&typeof b==="object"&&!Array.isArray(b))?b:{},o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=merge3(bo[k],l[k],r[k],kd);if(v!==undefined)o[k]=v});return o}
   if(b!==undefined&&SJ(l)===SJ(b))return r;
   return l}
@@ -8199,7 +8202,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1748",APPT="2026-12-18T22:56:14Z";   /* APPT: when this update was made */
+const APPV="1749",APPT="2026-12-18T23:01:06Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
