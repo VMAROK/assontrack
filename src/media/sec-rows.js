@@ -81,7 +81,7 @@ window.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classLi
 /* v1708: the add-passion button's bottom edge lines up with the bottom of the calendar on every screen size.
    It stays where it is in the page and is only nudged into place, at the right edge of the passion column
    (or of the page on phones, where the columns stack). */
-(function(){let q=0;const place=()=>{q=0;document.querySelectorAll("#view .addp-fab").forEach(f=>{const C=document.querySelector("#view .pg-next"),P=f.offsetParent;if(!C||!P)return;
+(function(){let q=0;const place=()=>{q=0;try{const cp=document.querySelector("#view .pg-next > *"),pm=document.querySelector("#view .pcol-l .pmine");if(cp&&pm&&!document.documentElement.classList.contains("phone")){const col=getComputedStyle(cp).borderBottomColor;if(pm.style.getPropertyValue("border-bottom")!=="1px solid "+col)pm.style.setProperty("border-bottom","1px solid "+col,"important")}}catch(_){}/* v1723: a line under the passion panel, same colour as the calendar's border */document.querySelectorAll("#view .addp-fab").forEach(f=>{const C=document.querySelector("#view .pg-next"),P=f.offsetParent;if(!C||!P)return;
   const c=C.getBoundingClientRect(),o=P.getBoundingClientRect(),L=f.closest(".pcol-l"),l=L?L.getBoundingClientRect():null;
   const right=(l&&l.width>40&&l.right<=c.left+4)?l.right:c.right;
   const k=(f.getBoundingClientRect().width/f.offsetWidth)||1;/* the passion column is drawn scaled down on some screens */
