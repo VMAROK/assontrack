@@ -3334,9 +3334,9 @@ function bTrendSeries(r){const b=B(),fmtM=M=>new Date(+M.slice(0,4),+M.slice(5)-
       const inc=act.filter(i=>i.kind==="inc").reduce((s,i)=>s+bMo(i),0)*f,fix=act.filter(i=>i.kind!=="inc").reduce((s,i)=>s+bMo(i),0)*f,sp=b.spends.filter(x=>(x.d||"")>=a&&(x.d||"")<=z).reduce((s,x)=>s+bSpAmt(x),0);
       L.push({inc,exp:fix+sp,sp,lab:ws.toLocaleDateString(undefined,{month:"short",day:"numeric"}),title:"Week of "+ws.toLocaleDateString(undefined,{month:"long",day:"numeric"})})}return L}
   if(r==="Y"){const y1=+today().slice(0,4),starts=b.items.map(i=>(i.from||i.start||"").slice(0,4)).concat(b.spends.map(x=>(x.d||"").slice(0,4))).filter(Boolean).map(Number),y0=Math.max(y1-5,Math.min(y1-1,...(starts.length?starts:[y1-1]))),L=[],cur=today().slice(0,7);
-    for(let y=y0;y<=y1;y++){let inc=0,exp=0,sp=0;for(let m=1;m<=12;m++){const M=`${y}-${String(m).padStart(2,"0")}`;if(M>cur)break;const S=bStatsM(M);inc+=S.inc;exp+=S.exp;sp+=S.sp}L.push({inc,exp,sp,lab:String(y),title:y===y1?`${y} so far`:String(y)})}return L}
+    for(let y=y0;y<=y1;y++){let inc=0,exp=0,sp=0;for(let m=1;m<=12;m++){const M=`${y}-${String(m).padStart(2,"0")}`;if(M>cur)break;const S=bStatsM(M);inc+=S.inc;exp+=S.exp;sp+=S.sp}L.push({d:new Date(y,0,1),inc,exp,sp,lab:String(y),title:y===y1?`${y} so far`:String(y)})}return L}
   let MS=bMonthsBack(12);if(r==="A"){const starts=b.items.map(i=>(i.from||i.start||"").slice(0,7)).concat(b.spends.map(x=>(x.d||"").slice(0,7))).filter(Boolean).sort(),first=starts[0]||MS[0];let n=0;const c=today().slice(0,7);{const [y0,m0]=first.split("-").map(Number),[y1,m1]=c.split("-").map(Number);n=(y1-y0)*12+(m1-m0)+1}MS=bMonthsBack(Math.max(2,Math.min(60,n)))}
-  return MS.map(M=>{const S=bStatsM(M),d=fmtM(M);return {inc:S.inc,exp:S.exp,sp:S.sp,lab:d.toLocaleString(undefined,{month:"short"})+(r==="A"&&MS.length>12?" '"+M.slice(2,4):""),title:d.toLocaleString(undefined,{month:"long",year:"numeric"})}})}
+  return MS.map(M=>{const S=bStatsM(M),d=fmtM(M);return {d,inc:S.inc,exp:S.exp,sp:S.sp,lab:d.toLocaleString(undefined,{month:"short"})+(r==="A"&&MS.length>12?" '"+M.slice(2,4):""),title:d.toLocaleString(undefined,{month:"long",year:"numeric"})}})}
 function bSmooth(P){if(P.length<2)return P.length?`M${P[0][0]} ${P[0][1]}`:"";let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2,t=.18;d+=` C${(p1[0]+(p2[0]-p0[0])*t).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])*t).toFixed(1)},${(p2[0]-(p3[0]-p1[0])*t).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])*t).toFixed(1)},${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}return d}
 function bTrend(){const MK=bMockLive(),r=bTL(),D=MK?bFutureSeries(r):bTrendSeries(r),PH=document.documentElement.classList.contains("phone"),W=PH?400:720,H=bchHv("trend",200),L=12,R=12,T=14,Bt=30,mx=Math.max(1,...D.map(d=>Math.max(d.inc,d.exp)))*1.12,X=i=>D.length<2?W/2:L+(W-L-R)*i/(D.length-1),Y=v=>T+(H-T-Bt)*(1-v/mx);
   const PI=D.map((d,i)=>[X(i),Y(d.inc)]),PE=D.map((d,i)=>[X(i),Y(d.exp)]),base=(H-Bt).toFixed(1),si=bSmooth(PI),se=bSmooth(PE);
@@ -3464,8 +3464,8 @@ function bPeriodStat(unit,d){const b=B();if(unit==="M"){const S=bStatsM(bMonKey(
 /* the Months view: periods around today (6 back, 5 ahead; 2 back, 2 ahead for years) - or all ahead in the mockup */
 function bPeriodsAround(TL,MK){const t=bDate(today()),L=[];
   if(TL==="W")return bWeekDays(0);
-  if(TL==="Y"){for(let k=MK?0:-2;k<=(MK?4:2);k++){const d=new Date(t.getFullYear()+k,0,1),S=bPeriodStat("Y",d);L.push({...S,lab:String(d.getFullYear()),title:String(d.getFullYear()),now:k===0})}return L}
-  for(let k=MK?0:-6;k<=(MK?11:5);k++){const d=new Date(t.getFullYear(),t.getMonth()+k,1),S=bPeriodStat("M",d);L.push({...S,lab:bFmtD(d,{month:"short"}),title:bFmtD(d,{month:"long",year:"numeric"}),now:k===0})}return L}
+  if(TL==="Y"){for(let k=MK?0:-2;k<=(MK?4:2);k++){const d=new Date(t.getFullYear()+k,0,1),S=bPeriodStat("Y",d);L.push({...S,d,lab:String(d.getFullYear()),title:String(d.getFullYear()),now:k===0})}return L}
+  for(let k=MK?0:-6;k<=(MK?11:5);k++){const d=new Date(t.getFullYear(),t.getMonth()+k,1),S=bPeriodStat("M",d);L.push({...S,d,lab:bFmtD(d,{month:"short"}),title:bFmtD(d,{month:"long",year:"numeric"}),now:k===0})}return L}
 const bTLBar=()=>`<div class="bch-tl" role="tablist" aria-label="Timeline">${BTL.map(([k,n])=>`<button type="button" role="tab" data-btl="${k}" aria-selected="${k===bTL()}">${n}</button>`).join("")}</div>`;
 
 /* v1737: "Week" always means one week, Sunday to Saturday, one point per day - in every view (and in the mockup) */
@@ -3495,7 +3495,7 @@ function bSelWhen(){const k=bSelKey(),u=bSelUnit(),t=today();
 function bSelWrap(fn,S,after){const u=bSelUnit(),W=bSelWhen();bSelF=u==="D"?12/365:u==="Y"?12:1;let h;try{h=fn(bStatsFor(bSelKey(),u))}finally{bSelF=0}
   h=h.replace(/this month/g,W.ph);
   const head=`<div class="bsel-when" aria-live="polite"><b>${esc(W.txt)}</b>${W.now?`<span>${W.tag}</span>`:""}</div>`;
-  const m=h.match(after);return m?h.replace(after,m[0]+head):head+h}
+  h=bPaidMark(h);const m=h.match(after);return m?h.replace(after,m[0]+head):head+h}
 function bCombined(S){return bSelWrap(bCombined0,S,/<div class="bstrip bmock-strip">[\s\S]*?<\/div>/)}
 function bPhoneSel(S){return bSelWrap(bPhone,S,/^<div class="panel bpan bpx[^"]*">/)}
 function bSelRe(){const p=document.querySelector("#view .panel.bco.bstrip-p")||document.querySelector("#view .panel.bpx");if(!p)return;const ph=p.classList.contains("bpx");const t=document.createElement("div");t.innerHTML=ph?bPhoneSel(bStats()):bCombined(bStats());const n=t.firstElementChild;if(!n)return;n.classList.add("bsel-in");const y=scrollY;p.replaceWith(n);if(Math.abs(scrollY-y)>1)scrollTo(0,y)}
@@ -3503,6 +3503,15 @@ function bSelPick(w,i){if(!bSelDown)return;try{const K=JSON.parse(w.dataset.keys
 /* after any graph draws: put its marker on the picked period */
 function bSelMark(){document.querySelectorAll("#view .panel.bchart [data-keys]").forEach(w=>{try{const K=JSON.parse(w.dataset.keys),i=K.indexOf(bSelKey());if(i<0)return;w.__i=-1;(w.classList.contains("btr-wrap")?btrShow:w.classList.contains("bch-wrap")?bchShow:bxShow)(w,i)}catch(_){}})}
 let bSelDown=false;window.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#view .panel.bchart .bch-body"))bSelDown=true},true);["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>setTimeout(()=>{bSelDown=false},0)));
+
+/* v1739: a "paid" check on every income and expense item, for the day / month / year picked on the graph.
+   Uses the same check-offs as the budget calendar (b.paid["id|date"]), one per due date in that period.
+   An item with no due dates in the period (no start date, custom repeat) gets one check for the whole period. */
+function bSelRange(){const k=bSelKey(),u=bSelUnit();return u==="D"?[k,k]:u==="M"?[k+"-01",k+"-31"]:[k+"-01-01",k+"-12-31"]}
+function bPPKeys(it){const [a,z]=bSelRange();let L=[];try{L=bOcc(it,a,z)}catch(_){}return L.length?L.map(d=>it.id+"|"+d):[it.id+"|P:"+bSelKey()]}
+function bPPState(it){const b=B(),K=bPPKeys(it),n=K.filter(k=>b.paid&&b.paid[k]).length;return {n,of:K.length}}
+function bPaidMark(h){const b=B();return h.replace(/<button type="button" class="(bco-r|bi-card|bl-row|bpx-r)([^"]*)"([^>]*?)data-bedit="([^"]+)"([^>]*)>/g,(all,c1,c2,mid,id,rest)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const st=bPPState(it),on=st.n>=st.of,part=st.n>0&&!on,inc=it.kind==="inc",lab=on?(inc?"Received (checked off in the calendar)":"Paid (checked off in the calendar)"):part?`${st.n} of ${st.of} ${inc?"received":"paid"} in the calendar`:"";
+  return `<button type="button" class="${c1}${c2}${on?" is-paid":""}"${mid}data-bedit="${id}"${rest}><span class="bpaid${on?" on":part?" part":""}"${lab?` role="img" aria-label="${esc(lab)}" title="${esc(lab)}"`:` aria-hidden="true"`}><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`})}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8136,7 +8145,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1738",APPT="2026-12-18T17:39:57Z";   /* APPT: when this update was made */
+const APPV="1739",APPT="2026-12-18T18:16:02Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
