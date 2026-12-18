@@ -440,7 +440,7 @@ addEventListener("resize",()=>document.querySelectorAll(".bch-wrap").forEach(w=>
 const BTR_R=[["W","Week"],["M","Month"],["Y","Year"],["A","All"]];
 const bLS=(k,d)=>{try{return localStorage.getItem(k)||d}catch(_){return d}},bLSset=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 function bMonthsBack(n){const [y,m]=today().slice(0,7).split("-").map(Number),L=[];for(let k=n-1;k>=0;k--){const d=new Date(y,m-1-k,1);L.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`)}return L}
-function bTrendSeries(r){const b=B(),fmtM=M=>new Date(+M.slice(0,4),+M.slice(5)-1,1);
+function bTrendSeries(r){const b=B(),fmtM=M=>new Date(+M.slice(0,4),+M.slice(5)-1,1);if(r==="W")return bWeekDays(0);
   if(r==="W"){const t=bDate(today()),dow=(t.getDay()+6)%7,mon=new Date(t);mon.setDate(t.getDate()-dow);const L=[];
     for(let k=11;k>=0;k--){const ws=new Date(mon);ws.setDate(mon.getDate()-7*k);const we=new Date(ws);we.setDate(ws.getDate()+6);const a=ymd(ws),z=ymd(we),M=a.slice(0,7),act=b.items.filter(i=>!i.paused&&!i.muted&&bActiveMonth(i,M)),f=12/52;
       const inc=act.filter(i=>i.kind==="inc").reduce((s,i)=>s+bMo(i),0)*f,fix=act.filter(i=>i.kind!=="inc").reduce((s,i)=>s+bMo(i),0)*f,sp=b.spends.filter(x=>(x.d||"")>=a&&(x.d||"")<=z).reduce((s,x)=>s+bSpAmt(x),0);
@@ -456,7 +456,7 @@ function bTrend(){const MK=bMockLive(),r=bTL(),D=MK?bFutureSeries(r):bTrendSerie
   const every=Math.max(1,Math.ceil(D.length/(PH?6:12))),last=D.length-1,lab=D.map((d,i)=>(i===last||(i%every===0&&last-i>=every*.75))?`<text class="btr-x" x="${X(i).toFixed(1)}" y="${H-9}" text-anchor="middle">${esc(d.lab)}</text>`:"").join("");
   const dots=D.map((d,i)=>`<circle class="btr-d btr-di" data-i="${i}" cx="${PI[i][0].toFixed(1)}" cy="${PI[i][1].toFixed(1)}" r="3.4"/><circle class="btr-d btr-de" data-i="${i}" cx="${PE[i][0].toFixed(1)}" cy="${PE[i][1].toFixed(1)}" r="3.4"/>`).join("");
   const info=D.map(d=>({t:d.title,i:bMoney(d.inc,0),e:bMoney(d.exp,0),l:bMoney(Math.abs(d.inc-d.exp),0),neg:d.inc-d.exp<0,sp:d.sp?bMoney(d.sp,0):""}));
-  setTimeout(()=>document.querySelectorAll(".btr-wrap").forEach(w=>btrShow(w,+w.dataset.n-1)),0);
+  const at=(i=>i<0?D.length-1:i)(D.findIndex(d=>d.now));setTimeout(()=>document.querySelectorAll(".btr-wrap").forEach(w=>btrShow(w,Math.min(at,+w.dataset.n-1))),0);
   return `<div class="btr"><div class="btr-head" aria-live="polite"><div class="btr-big"></div><div class="btr-sub"></div><div class="btr-when"></div></div><div class="btr-wrap" data-n="${D.length}" data-w="${W}" data-info='${esc(JSON.stringify(info))}' data-xs='${JSON.stringify(PI.map(p=>+p[0].toFixed(1)))}' data-yi='${JSON.stringify(PI.map(p=>+p[1].toFixed(1)))}' data-ye='${JSON.stringify(PE.map(p=>+p[1].toFixed(1)))}'><svg class="btr-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Income and expenses trend"><defs><linearGradient id="btrGi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ddc84" stop-opacity=".28"/><stop offset="1" stop-color="#3ddc84" stop-opacity="0"/></linearGradient><linearGradient id="btrGe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a85" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a85" stop-opacity="0"/></linearGradient></defs>${[.25,.5,.75].map(f=>`<line class="btr-g" x1="${L}" x2="${W-R}" y1="${(T+(H-T-Bt)*f).toFixed(1)}" y2="${(T+(H-T-Bt)*f).toFixed(1)}"/>`).join("")}<path class="btr-band" d="${band}"/><path class="btr-fill" fill="url(#btrGi)" d="${si} L${PI[PI.length-1][0].toFixed(1)} ${base} L${PI[0][0].toFixed(1)} ${base} Z"/><path class="btr-fill" fill="url(#btrGe)" d="${se} L${PE[PE.length-1][0].toFixed(1)} ${base} L${PE[0][0].toFixed(1)} ${base} Z"/><path class="btr-l btr-li" d="${si}"/><path class="btr-l btr-le" d="${se}"/><line class="btr-mk" x1="0" x2="0" y1="${T-6}" y2="${base}"/>${dots}${lab}</svg></div></div>`}
 function btrShow(w,i){try{const I=JSON.parse(w.dataset.info),n=I.length;i=Math.max(0,Math.min(n-1,i));if(w.__i===i)return;w.__i=i;const d=I[i],xs=JSON.parse(w.dataset.xs),root=w.closest(".btr");
   root.querySelector(".btr-big").innerHTML=`<span class="${d.neg?"neg":"pos"}">${d.neg?"−":""}${d.l}</span><small>${d.neg?"over":"left"}</small>`;root.querySelector(".btr-sub").innerHTML=`<span class="ti">Income ${d.i}</span><span class="te">Expenses ${d.e}${d.sp?` <small>(incl. ${d.sp} spent)</small>`:""}</span>`;root.querySelector(".btr-when").textContent=d.t;
@@ -484,7 +484,7 @@ const bShort=v=>{const a=Math.abs(v),sg=v<0?"−":"";return a>=1e6?sg+(a/1e6).to
 /* ---- View 2: Explore ---- */
 const BX_R=[["W","Week"],["M","Month"],["Q","Quarter"],["Y","Year"],["A","All"]];
 function bExplorePts(r,off){const t=bDate(today());let P=[],title="";
-  if(r==="W"){const m=bAddD(bMonday(t),7*off);for(let i=0;i<7;i++){const d=bAddD(m,i);P.push({d,lab:bFmtD(d,{weekday:"narrow"}),tip:bFmtD(d,{weekday:"short",month:"short",day:"numeric"}),v:bLeftAt("day",d)})}title=`${bFmtD(m,{month:"short",day:"numeric"})} – ${bFmtD(bAddD(m,6),{month:"short",day:"numeric"})}`}
+  if(r==="W"){const m=bAddD(bSunday(t),7*off);for(let i=0;i<7;i++){const d=bAddD(m,i);P.push({d,lab:bFmtD(d,{weekday:"short"}),tip:bFmtD(d,{weekday:"long",month:"short",day:"numeric"}),v:bLeftAt("day",d)})}title=bWeekTitle(off)}
   else if(r==="M"){const m=new Date(t.getFullYear(),t.getMonth()+off,1),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();for(let i=1;i<=n;i++){const d=new Date(m.getFullYear(),m.getMonth(),i);P.push({d,lab:(i===1||i%5===0)?String(i):"",tip:bFmtD(d,{month:"short",day:"numeric"}),v:bLeftAt("day",d)})}title=bFmtD(m,{month:"long",year:"numeric"})}
   else if(r==="W12"){const m=bAddD(bMonday(t),7*12*off);for(let k=11;k>=0;k--){const w=bAddD(m,-7*k);P.push({d:w,lab:(k%2===1)?"":bFmtD(w,{month:"short",day:"numeric"}),tip:"Week of "+bFmtD(w,{month:"short",day:"numeric"}),v:bLeftAt("week",w)})}title=`${bFmtD(bAddD(m,-77),{month:"short",day:"numeric"})} – ${bFmtD(bAddD(m,6),{month:"short",day:"numeric"})}`}
   else if(r==="Q"){const q0=Math.floor(t.getMonth()/3)+off,y=t.getFullYear()+Math.floor(q0/4),q=((q0%4)+4)%4,qs=new Date(y,q*3,1),qe=new Date(y,q*3+3,0);let w=bMonday(qs);if(w<qs)w=bAddD(w,7);for(;w<=qe;w=bAddD(w,7))P.push({d:w,lab:w.getDate()<=7?bFmtD(w,{month:"short"}):"",tip:"Week of "+bFmtD(w,{month:"short",day:"numeric"}),v:bLeftAt("week",w)});title=`Q${q+1} ${y}`}
@@ -492,7 +492,7 @@ function bExplorePts(r,off){const t=bDate(today());let P=[],title="";
   else if(r==="YY"){const y1=t.getFullYear(),y0=Math.min(y1-1,Math.max(y1-9,+bFirstMonth().slice(0,4)));for(let y=y0;y<=y1;y++){const d=new Date(y,0,1);P.push({d,lab:String(y),tip:y===y1?y+" so far":String(y),v:bLeftAt("year",d)})}title=`${y0} – ${y1}`}
   else{const L=bMonthsFrom(bFirstMonth());P=L.map((d,i)=>({d,lab:(d.getMonth()===0||i===0)?String(d.getFullYear()):"",tip:bFmtD(d,{month:"long",year:"numeric"}),v:bLeftAt("month",d)}));title="All time"}
   return {P,title}}
-function bExplore(){const MK=bMockLive(),TLv=bTL(),r=MK?TLv:{W:"W12",M:"Y",Y:"YY"}[TLv],{P,title}=MK?{P:bFutureSeries(r).map(x=>({d:x.d,lab:r==="M"?bFmtD(x.d,{month:"narrow"}):r==="W"?(x.d.getDate()<=7?bFmtD(x.d,{month:"short"}):""):x.lab,tip:x.title,v:x.inc-x.exp})),title:bMockAhead(r)}:bExplorePts(r,bxOff),V=P.filter(p=>p.v!=null),PH=document.documentElement.classList.contains("phone"),W=PH?380:700,H=bchHv("explore",PH?220:240),L=6,R=48,T=12,Bt=28;
+function bExplore(){const MK=bMockLive(),TLv=bTL(),r=MK?TLv:{W:"W",M:"Y",Y:"YY"}[TLv],{P,title}=MK?{P:bFutureSeries(r).map(x=>({d:x.d,lab:r==="M"?bFmtD(x.d,{month:"narrow"}):r==="W"?bFmtD(x.d,{weekday:"short"}):x.lab,tip:x.title,v:x.inc-x.exp})),title:r==="W"?bWeekTitle(0):bMockAhead(r)}:bExplorePts(r,bxOff),V=P.filter(p=>p.v!=null),PH=document.documentElement.classList.contains("phone"),W=PH?380:700,H=bchHv("explore",PH?220:240),L=6,R=48,T=12,Bt=28;
   const vs=V.map(p=>p.v),lo=Math.min(...(vs.length?vs:[0])),hi=Math.max(...(vs.length?vs:[1])),sp=(hi-lo)||Math.max(10,Math.abs(hi)*.2),tk=bNiceTicks(lo-sp*.08,hi+sp*.08,5)/* like Withings: the scale fits the data, not from zero */,y0=tk[0],y1=tk[tk.length-1],X=i=>L+(W-L-R)*(P.length<2?.5:i/(P.length-1)),Y=v=>T+(H-T-Bt)*(1-(v-y0)/((y1-y0)||1));
   const first=V[0],last=V[V.length-1],tr=V.length>1?last.v-first.v:0,up=tr>0.5,dn=tr<-0.5,status=up?"Saving more":dn?"Saving less":"Steady";
   const grid=tk.map(v=>`<line class="bx-g" x1="${L}" x2="${W-R+4}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="bx-y" x="${W-2}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${bShort(v)}</text>`).join("")+(y0<0&&y1>0?`<line class="bx-zero" x1="${L}" x2="${W-R+4}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`:"");
@@ -510,18 +510,19 @@ function bxShow(w,i){try{const I=JSON.parse(w.dataset.info),xs=JSON.parse(w.data
 /* ---- View 3: Classic ---- */
 const BC_R=[["2w","2 w"],["1m","1 m"],["3m","3 m"],["6m","6 m"],["1y","1 y"],["all","all"]];
 function bClassicPts(r){const t=bDate(today()),P=[];
-  if(r==="2w"||r==="1m"){const n=r==="2w"?14:30;for(let k=n-1;k>=0;k--){const d=bAddD(t,-k);P.push({d,v:bLeftAt("day",d),tip:bFmtD(d,{month:"short",day:"numeric"})})}}
+  if(r==="wk"){const s0=bSunday(t);for(let i=0;i<7;i++){const d=bAddD(s0,i);const S=bDayStat(d);P.push({d,v:S.inc-S.exp,tip:bFmtD(d,{weekday:"long",month:"short",day:"numeric"})})}}
+  else if(r==="2w"||r==="1m"){const n=r==="2w"?14:30;for(let k=n-1;k>=0;k--){const d=bAddD(t,-k);P.push({d,v:bLeftAt("day",d),tip:bFmtD(d,{month:"short",day:"numeric"})})}}
   else if(r==="3m"||r==="6m"||r==="12w"){const n=r==="3m"?13:r==="12w"?12:26,m=bMonday(t);for(let k=n-1;k>=0;k--){const d=bAddD(m,-7*k);P.push({d,v:bLeftAt("week",d),tip:"Week of "+bFmtD(d,{month:"short",day:"numeric"})})}}
   else if(r==="yrs"){const y1=t.getFullYear(),y0=Math.min(y1-1,Math.max(y1-9,+bFirstMonth().slice(0,4)));for(let y=y0;y<=y1;y++){const d=new Date(y,0,1);P.push({d,v:bLeftAt("year",d),tip:y===y1?y+" so far":String(y)})}}
   else{const L=r==="1y"?bMonthsBack(12).map(M=>new Date(+M.slice(0,4),+M.slice(5)-1,1)):bMonthsFrom(bFirstMonth());L.forEach(d=>P.push({d,v:bLeftAt("month",d),tip:bFmtD(d,{month:"long",year:"numeric"})}))}
   return P.filter(p=>p.v!=null)}
-function bClassic(){const MK=bMockLive(),TLv=bTL(),r=MK?TLv:{W:"12w",M:"1y",Y:"yrs"}[TLv],P=MK?bFutureSeries(r).map(x=>({d:x.d,v:x.inc-x.exp,tip:x.title})):bClassicPts(r),PH=document.documentElement.classList.contains("phone"),W=PH?380:700,H=bchHv("classic",PH?270:290),L=10,R=10,T=14,Bt=46;
+function bClassic(){const MK=bMockLive(),TLv=bTL(),r=MK?TLv:{W:"wk",M:"1y",Y:"yrs"}[TLv],P=MK?bFutureSeries(r).map(x=>({d:x.d,v:x.inc-x.exp,tip:x.title})):bClassicPts(r),PH=document.documentElement.classList.contains("phone"),W=PH?380:700,H=bchHv("classic",PH?270:290),L=10,R=10,T=14,Bt=46;
   const vs=P.map(p=>p.v),lo=Math.min(...(vs.length?vs:[0])),hi=Math.max(...(vs.length?vs:[1])),pad=(hi-lo||Math.abs(hi)||1)*.12,y0=lo-pad,y1=hi+pad,X=i=>L+(W-L-R)*(P.length<2?.5:i/(P.length-1)),Y=v=>T+(H-T-Bt)*(1-(v-y0)/((y1-y0)||1));
   let e=null;const sm=P.map(p=>e=(e==null?p.v:e+.3*(p.v-e)));
   const raw=P.map((p,i)=>`${i?"L":"M"}${X(i).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(" "),smooth=bSmooth(sm.map((v,i)=>[X(i),Y(v)]));
-  const seps=[];P.forEach((p,i)=>{const prev=P[i-1];const newM=(MK&&r==="Y")||r==="yrs"?false:(r==="1y"||r==="all"||(MK&&r==="M"))?(p.d.getMonth()===0&&i>0):(prev&&prev.d.getMonth()!==p.d.getMonth());if(newM)seps.push(i)});
+  const seps=[];P.forEach((p,i)=>{const prev=P[i-1];const newM=(MK&&r==="Y")||r==="yrs"||r==="wk"||(MK&&r==="W")?false:(r==="1y"||r==="all"||(MK&&r==="M"))?(p.d.getMonth()===0&&i>0):(prev&&prev.d.getMonth()!==p.d.getMonth());if(newM)seps.push(i)});
   const sepL=seps.map(i=>`<line class="bc-sep" x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${T}" y2="${H-Bt+4}"/><text class="bc-m" x="${(X(i)+6).toFixed(1)}" y="${H-Bt+20}">${esc(r==="1y"||r==="all"?String(P[i].d.getFullYear()):bFmtD(P[i].d,{month:"long"}))}</text>`).join("");
-  const first=P[0];const yr=first?(r==="yrs"||(MK&&r==="Y")?P.map((p,i)=>`<text class="bc-m" x="${X(i).toFixed(1)}" y="${H-Bt+20}" text-anchor="${i===0?"start":i===P.length-1?"end":"middle"}">${p.d.getFullYear()}</text>`).join(""):`<text class="bc-yr" x="${L}" y="${H-4}">${first.d.getFullYear()}</text><text class="bc-m" x="${L}" y="${H-Bt+20}">${esc(r==="1y"||r==="all"?bFmtD(first.d,{month:"short"}):bFmtD(first.d,{month:"long"}))}</text>`):"";
+  const first=P[0];const yr=first?(r==="wk"||(MK&&r==="W")?P.map((p,i)=>`<text class="bc-m" x="${X(i).toFixed(1)}" y="${H-Bt+20}" text-anchor="${i===0?"start":i===P.length-1?"end":"middle"}">${esc(bFmtD(p.d,{weekday:"short"}))}</text>`).join(""):r==="yrs"||(MK&&r==="Y")?P.map((p,i)=>`<text class="bc-m" x="${X(i).toFixed(1)}" y="${H-Bt+20}" text-anchor="${i===0?"start":i===P.length-1?"end":"middle"}">${p.d.getFullYear()}</text>`).join(""):`<text class="bc-yr" x="${L}" y="${H-4}">${first.d.getFullYear()}</text><text class="bc-m" x="${L}" y="${H-Bt+20}">${esc(r==="1y"||r==="all"?bFmtD(first.d,{month:"short"}):bFmtD(first.d,{month:"long"}))}</text>`):"";
   const minL=vs.length?`<text class="bc-min" x="${L}" y="${(Y(lo)+16).toFixed(1)}">${bShort(lo)}</text>`:"";
   const dots=P.map((p,i)=>`<circle class="bc-d" data-i="${i}" cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${P.length>30?1.8:2.6}"/>`).join("");
   const info=P.map(p=>({t:p.tip,v:bSigned(p.v)}));
@@ -538,7 +539,7 @@ document.addEventListener("click",e=>{const v=e.target.closest&&e.target.closest
 
 /* v1733: with the Mockup on, the graph (every view) shows the future instead: Week / Month / Year ahead, built from the mockup numbers */
 const BM_R=[["W","Week"],["M","Month"],["Y","Year"]];
-function bFutureSeries(r){const b=B(),t=bDate(today()),L=[];
+function bFutureSeries(r){const b=B(),t=bDate(today()),L=[];if(r==="W")return bWeekDays(0);
   if(r==="W"){const m=bMonday(t);for(let k=0;k<12;k++){const ws=bAddD(m,7*k),a=ymd(ws),z=ymd(bAddD(ws,6)),M=a.slice(0,7),act=b.items.filter(i=>!i.paused&&!i.muted&&bActiveMonth(i,M)),f=12/52,inc=act.filter(i=>i.kind==="inc").reduce((s,i)=>s+bMo(i),0)*f,fix=act.filter(i=>i.kind!=="inc").reduce((s,i)=>s+bMo(i),0)*f,sp=bSpendBetween(a,z);
     L.push({d:ws,inc,exp:fix+sp,sp,lab:bFmtD(ws,{month:"short",day:"numeric"}),title:"Week of "+bFmtD(ws,{month:"long",day:"numeric"})})}return L}
   if(r==="Y"){const y0=t.getFullYear();for(let y=y0;y<y0+5;y++){let inc=0,exp=0,sp=0;for(let m=1;m<=12;m++){const S=bStatsM(`${y}-${String(m).padStart(2,"0")}`);inc+=S.inc;exp+=S.exp;sp+=S.sp}L.push({d:new Date(y,0,1),inc,exp,sp,lab:String(y),title:String(y)})}return L}
@@ -556,8 +557,8 @@ function bchFit(){const wt=(window.__bchAnimUntil||0)-Date.now();if(wt>0){setTim
 /* v1734: switching a range zooms. Wider range (e.g. Week -> Month) zooms out: the old picture shrinks toward today while the new one
    comes in from a zoomed-in state; narrower range zooms in. Past graphs zoom around today on the right, the mockup forecast around today on the left */
 function bchSpan(){const p=document.querySelector("#view .panel.bchart");if(!p)return 0;const T=bTL(),yrs=()=>{const y1=+today().slice(0,4);return (y1-Math.min(y1-1,Math.max(y1-9,+bFirstMonth().slice(0,4)))+1)*365};
-  if(bMockLive())return {W:84,M:365,Y:1826}[T];const v=(p.className.match(/bchv-(\w+)/)||[])[1]||"trend";
-  if(v==="months")return {W:84,M:365,Y:1826}[T];return {W:84,M:365,Y:yrs()}[T]}
+  if(bMockLive())return {W:7,M:365,Y:1826}[T];const v=(p.className.match(/bchv-(\w+)/)||[])[1]||"trend";
+  if(v==="months")return {W:7,M:365,Y:1826}[T];return {W:7,M:365,Y:yrs()}[T]}
 function bchZoomBefore(){const p=document.querySelector("#view .panel.bchart"),sv=p&&p.querySelector(".btr-svg,.bx-svg,.bc-svg");if(!sv)return null;const r=sv.getBoundingClientRect();return {span:bchSpan(),svg:sv.cloneNode(true),w:r.width,h:r.height}}
 function bchZoomAfter(z){try{const p=document.querySelector("#view .panel.bchart"),sv=p&&p.querySelector(".btr-svg,.bx-svg,.bc-svg");if(!sv||!sv.animate)return;const span=bchSpan(),f=span/(z.span||span);if(!isFinite(f)||Math.abs(f-1)<.02)return;
   if(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -574,7 +575,13 @@ function bPeriodStat(unit,d){const b=B();if(unit==="M"){const S=bStatsM(bMonKey(
   const a=ymd(d),z=ymd(bAddD(d,6)),M=a.slice(0,7),act=b.items.filter(i=>!i.paused&&!i.muted&&bActiveMonth(i,M)),f=12/52,inc=act.filter(i=>i.kind==="inc").reduce((s,i)=>s+bMo(i),0)*f,fix=act.filter(i=>i.kind!=="inc").reduce((s,i)=>s+bMo(i),0)*f,sp=bSpendBetween(a,z);return {inc,exp:fix+sp,sp}}
 /* the Months view: periods around today (6 back, 5 ahead; 2 back, 2 ahead for years) - or all ahead in the mockup */
 function bPeriodsAround(TL,MK){const t=bDate(today()),L=[];
-  if(TL==="W"){const m=bMonday(t);for(let k=MK?0:-6;k<=(MK?11:5);k++){const d=bAddD(m,7*k),S=bPeriodStat("W",d);L.push({...S,lab:bFmtD(d,{month:"short",day:"numeric"}),title:"Week of "+bFmtD(d,{month:"long",day:"numeric",year:"numeric"}),now:k===0})}return L}
+  if(TL==="W")return bWeekDays(0);
   if(TL==="Y"){for(let k=MK?0:-2;k<=(MK?4:2);k++){const d=new Date(t.getFullYear()+k,0,1),S=bPeriodStat("Y",d);L.push({...S,lab:String(d.getFullYear()),title:String(d.getFullYear()),now:k===0})}return L}
   for(let k=MK?0:-6;k<=(MK?11:5);k++){const d=new Date(t.getFullYear(),t.getMonth()+k,1),S=bPeriodStat("M",d);L.push({...S,lab:bFmtD(d,{month:"short"}),title:bFmtD(d,{month:"long",year:"numeric"}),now:k===0})}return L}
 const bTLBar=()=>`<div class="bch-tl" role="tablist" aria-label="Timeline">${BTL.map(([k,n])=>`<button type="button" role="tab" data-btl="${k}" aria-selected="${k===bTL()}">${n}</button>`).join("")}</div>`;
+
+/* v1737: "Week" always means one week, Sunday to Saturday, one point per day - in every view (and in the mockup) */
+const bSunday=d=>bAddD(d,-d.getDay());
+function bDayStat(d){const b=B(),a=ymd(d),M=a.slice(0,7),act=b.items.filter(i=>!i.paused&&!i.muted&&bActiveMonth(i,M)),f=12/365,inc=act.filter(i=>i.kind==="inc").reduce((s,i)=>s+bMo(i),0)*f,fix=act.filter(i=>i.kind!=="inc").reduce((s,i)=>s+bMo(i),0)*f,sp=bSpendBetween(a,a);return {inc,exp:fix+sp,sp}}
+function bWeekDays(off){const s0=bAddD(bSunday(bDate(today())),7*(off||0)),L=[];for(let i=0;i<7;i++){const d=bAddD(s0,i),S=bDayStat(d);L.push({d,...S,lab:bFmtD(d,{weekday:"short"})+" "+d.getDate(),title:bFmtD(d,{weekday:"long",month:"long",day:"numeric"}),now:ymd(d)===today()})}return L}
+const bWeekTitle=off=>{const s0=bAddD(bSunday(bDate(today())),7*(off||0));return `${bFmtD(s0,{month:"short",day:"numeric"})} – ${bFmtD(bAddD(s0,6),{month:"short",day:"numeric"})}`};
