@@ -29,9 +29,10 @@ const isIdArr=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==="object"
 function merge3(b,l,r,kd){if(SJ(l)===SJ(r))return l;
   /* v1276: kd = the other copy was written by an old app version that saves blindly. It can add and change things, but anything missing from it
      was simply never there in its stale copy, so a missing thing is NOT a deletion */
+  /* v1751: a renamed group keeps its first name in .k, so sync sees a rename (not a delete + a new group) */
   /* v1749: lists without ids but with a unique name (budget groups: {n:"Pets",...}) merge item by item too, keyed by name.
      Before, two devices that both touched the groups list meant one whole list won - and a newly added group could vanish */
-  const K=x=>x&&typeof x==="object"&&!Array.isArray(x)?(x.id!=null?x.id:(typeof x.n==="string"&&x.n?"\u0000n:"+x.n:null)):null;
+  const K=x=>x&&typeof x==="object"&&!Array.isArray(x)?(x.id!=null?x.id:(typeof x.n==="string"&&x.n?"\u0000n:"+(x.k||x.n):null)):null;
   const la=Array.isArray(l),ra=Array.isArray(r),idA=la&&ra&&(l.length+r.length>0)&&l.every(x=>K(x)!=null)&&r.every(x=>K(x)!=null)&&new Set(l.map(K)).size===l.length&&new Set(r.map(K)).size===r.length,ob=!la&&!ra&&l&&r&&typeof l==="object"&&typeof r==="object";
   if(kd&&r===undefined)return l;
   if(b!==undefined&&SJ(l)===SJ(b)&&!(kd&&(idA||ob)))return r;if(b!==undefined&&SJ(r)===SJ(b))return l;
@@ -3819,7 +3820,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
       const i=b.items.findIndex(x=>x.id===v.id);if(i>=0)b.items[i]=v;else b.items.push(v);toast(bTitle(v)+" saved")}
     else if(e.t==="grp"){if(!v.n)return toast("Give the group a name");const c=bCat(v.cat);if(!c)return;c.groups=c.groups||[];if(v.n!==e.orig&&c.groups.includes(v.n))return toast(v.n+" already exists");if(e.isNew)c.groups.push(v.n);else{c.groups=c.groups.map(x=>x===e.orig?v.n:x);b.items.forEach(i=>{if(bItCat(i)===v.cat&&i.grp===e.orig)i.grp=v.n})}toast(v.n+" saved")}
     else if(e.t==="spend"){if(!v.amt)return toast("Enter an amount");const i=b.spends.findIndex(x=>x.id===v.id);if(i>=0)b.spends[i]=v;else b.spends.push(v);toast("Expense saved")}
-    else{if(!v.n)return toast("Give it a name");if(v.n!==e.orig&&bCat(v.n))return toast(v.n+" already exists");if(e.isNew){v.own=true;b.cats.push(v);bTab="all";bFlash=v.n}else{if(bTab==="c:"+e.orig)bTab="c:"+v.n;const c=bCat(e.orig);Object.assign(c,v);if(v.n!==e.orig){b.items.forEach(i=>{if(i.cat===e.orig)i.cat=v.n});b.spends.forEach(s=>{if(s.cat===e.orig)s.cat=v.n})}}toast(v.n+" saved")}
+    else{if(!v.n)return toast("Give it a name");if(v.n!==e.orig&&bCat(v.n))return toast(v.n+" already exists");if(e.isNew){v.own=true;if(b.cats.some(c=>(c.k||c.n)===v.n))v.k=v.n+"~"+Date.now();b.cats.push(v);bTab="all";bFlash=v.n}else{if(bTab==="c:"+e.orig)bTab="c:"+v.n;const c=bCat(e.orig);if(v.n!==e.orig&&!c.k)c.k=e.orig;Object.assign(c,v);if(v.n!==e.orig){b.items.forEach(i=>{if(i.cat===e.orig)i.cat=v.n});b.spends.forEach(s=>{if(s.cat===e.orig)s.cat=v.n})}}toast(v.n+" saved")}
     bEdit=null;bSheet();render();save();if(bFlash){const n=bFlash;bFlash=null;setTimeout(()=>{const el=[...document.querySelectorAll("[data-bkcat]")].find(x=>x.dataset.bkcat===n);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},60)}return}});
 document.addEventListener("input",e=>{if(e.target.id!=="beCo")return;const ct=document.querySelector("#bSheet .bsh-ct");if(ct)ct.hidden=!e.target.value.trim()});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.bhome!=null){B().home=e.target.value;render();save();toast("Totals now in "+e.target.value)}});
@@ -8202,7 +8203,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1750",APPT="2026-12-18T23:08:43Z";   /* APPT: when this update was made */
+const APPV="1751",APPT="2026-12-18T23:13:42Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

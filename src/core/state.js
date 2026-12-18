@@ -26,9 +26,10 @@ const isIdArr=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==="object"
 function merge3(b,l,r,kd){if(SJ(l)===SJ(r))return l;
   /* v1276: kd = the other copy was written by an old app version that saves blindly. It can add and change things, but anything missing from it
      was simply never there in its stale copy, so a missing thing is NOT a deletion */
+  /* v1751: a renamed group keeps its first name in .k, so sync sees a rename (not a delete + a new group) */
   /* v1749: lists without ids but with a unique name (budget groups: {n:"Pets",...}) merge item by item too, keyed by name.
      Before, two devices that both touched the groups list meant one whole list won - and a newly added group could vanish */
-  const K=x=>x&&typeof x==="object"&&!Array.isArray(x)?(x.id!=null?x.id:(typeof x.n==="string"&&x.n?"\u0000n:"+x.n:null)):null;
+  const K=x=>x&&typeof x==="object"&&!Array.isArray(x)?(x.id!=null?x.id:(typeof x.n==="string"&&x.n?"\u0000n:"+(x.k||x.n):null)):null;
   const la=Array.isArray(l),ra=Array.isArray(r),idA=la&&ra&&(l.length+r.length>0)&&l.every(x=>K(x)!=null)&&r.every(x=>K(x)!=null)&&new Set(l.map(K)).size===l.length&&new Set(r.map(K)).size===r.length,ob=!la&&!ra&&l&&r&&typeof l==="object"&&typeof r==="object";
   if(kd&&r===undefined)return l;
   if(b!==undefined&&SJ(l)===SJ(b)&&!(kd&&(idA||ob)))return r;if(b!==undefined&&SJ(r)===SJ(b))return l;
