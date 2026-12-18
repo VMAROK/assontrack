@@ -2903,7 +2903,8 @@ const B=()=>{const K=bMockLive()?"budgetMock":"budget";if(!data[K])data[K]=K==="
 const bCat=n=>B().cats.find(c=>c.n===n);
 const bCol=n=>(bCat(n)||{c:"#9db0d0"}).c;
 function bNameCol(n){const b=B(),u=b.spCol&&b.spCol[n];if(u)return u;if(bCat(n))return bCol(n);return bSgCol(b,n)}
-const bFall=k=>k==="inc"?"Other income":"Other";
+/* v1754: an item without a valid group goes to "Other" - or, if "Other" was renamed, to the renamed group - so it can never become invisible */
+const bFall=k=>{const nm=k==="inc"?"Other income":"Other",inc=k==="inc",C=(typeof data!=="undefined"&&data&&(bMockLive()?data.budgetMock:data.budget)||{}).cats||[];const c=C.find(c=>!!c.inc===inc&&c.n===nm)||C.find(c=>!!c.inc===inc&&c.k===nm)||C.find(c=>!!c.inc===inc&&c.n===(inc?"Other":"Other income"))||C.find(c=>!!c.inc===inc);return c?c.n:nm};
 const bItCat=it=>{const c=bCat(it.cat);return c&&!!c.inc===(it.kind==="inc")?it.cat:bFall(it.kind)};
 const bTitle=it=>(it.coTitle&&it.co?it.co:it.name)||it.co||"Untitled",bSubT=it=>it.co&&it.name&&it.co!==it.name?(it.coTitle?it.name:it.co):"";
 const BLV=[["Priority","#ff5d6c"],["Moderate","#ffb648"],["Bonus","#2ee6c5"]],bLvR=l=>({Priority:0,Moderate:1,Bonus:2})[l]??3;
@@ -3825,7 +3826,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     else{if(!v.n)return toast("Give it a name");
       /* v1753: a built-in group you can't see (Health, Food... never used) doesn't block the name - it's taken over instead */
       {const ex=v.n!==e.orig?bCat(v.n):null;if(ex&&!!ex.inc===!!v.inc&&!ex.own&&!ex.used&&!b.items.some(i=>bItCat(i)===ex.n)&&!b.spends.some(x=>x.cat===ex.n||x.sg===ex.n)){if(e.isNew){Object.assign(ex,v,{own:true});delete ex.k;bTab="all";bFlash=v.n;toast(v.n+" saved");bEdit=null;bSheet();save();try{render()}catch(_){}return}b.cats=b.cats.filter(c=>c!==ex)}}
-      if(v.n!==e.orig&&bCat(v.n))return toast(v.n+" already exists");if(e.isNew){v.own=true;if(b.cats.some(c=>(c.k||c.n)===v.n))v.k=v.n+"~"+Date.now();b.cats.push(v);bTab="all";bFlash=v.n}else{if(bTab==="c:"+e.orig)bTab="c:"+v.n;const c=bCat(e.orig);if(v.n!==e.orig&&!c.k)c.k=e.orig;Object.assign(c,v);if(v.n!==e.orig){b.items.forEach(i=>{if(i.cat===e.orig)i.cat=v.n});b.spends.forEach(s=>{if(s.cat===e.orig)s.cat=v.n})}}toast(v.n+" saved")}
+      if(v.n!==e.orig&&bCat(v.n))return toast(v.n+" already exists");if(e.isNew){v.own=true;if(b.cats.some(c=>(c.k||c.n)===v.n))v.k=v.n+"~"+Date.now();b.cats.push(v);bTab="all";bFlash=v.n}else{if(bTab==="c:"+e.orig)bTab="c:"+v.n;const c=bCat(e.orig),mv=b.items.filter(i=>bItCat(i)===e.orig);if(v.n!==e.orig&&!c.k)c.k=e.orig;Object.assign(c,v);if(v.n!==e.orig){mv.forEach(i=>{i.cat=v.n});b.spends.forEach(s=>{if(s.cat===e.orig)s.cat=v.n})}}toast(v.n+" saved")}
     bEdit=null;bSheet();save();try{render()}catch(err){console.error(err);setTimeout(()=>{try{render()}catch(_){}},50)}if(bFlash){const n=bFlash;bFlash=null;setTimeout(()=>{const el=[...document.querySelectorAll("[data-bkcat]")].find(x=>x.dataset.bkcat===n);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},60)}return}});
 document.addEventListener("input",e=>{if(e.target.id!=="beCo")return;const ct=document.querySelector("#bSheet .bsh-ct");if(ct)ct.hidden=!e.target.value.trim()});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.bhome!=null){B().home=e.target.value;render();save();toast("Totals now in "+e.target.value)}});
@@ -8208,7 +8209,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1753",APPT="2026-12-18T23:23:47Z";   /* APPT: when this update was made */
+const APPV="1754",APPT="2026-12-18T23:27:10Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

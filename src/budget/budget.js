@@ -11,7 +11,8 @@ const B=()=>{const K=bMockLive()?"budgetMock":"budget";if(!data[K])data[K]=K==="
 const bCat=n=>B().cats.find(c=>c.n===n);
 const bCol=n=>(bCat(n)||{c:"#9db0d0"}).c;
 function bNameCol(n){const b=B(),u=b.spCol&&b.spCol[n];if(u)return u;if(bCat(n))return bCol(n);return bSgCol(b,n)}
-const bFall=k=>k==="inc"?"Other income":"Other";
+/* v1754: an item without a valid group goes to "Other" - or, if "Other" was renamed, to the renamed group - so it can never become invisible */
+const bFall=k=>{const nm=k==="inc"?"Other income":"Other",inc=k==="inc",C=(typeof data!=="undefined"&&data&&(bMockLive()?data.budgetMock:data.budget)||{}).cats||[];const c=C.find(c=>!!c.inc===inc&&c.n===nm)||C.find(c=>!!c.inc===inc&&c.k===nm)||C.find(c=>!!c.inc===inc&&c.n===(inc?"Other":"Other income"))||C.find(c=>!!c.inc===inc);return c?c.n:nm};
 const bItCat=it=>{const c=bCat(it.cat);return c&&!!c.inc===(it.kind==="inc")?it.cat:bFall(it.kind)};
 const bTitle=it=>(it.coTitle&&it.co?it.co:it.name)||it.co||"Untitled",bSubT=it=>it.co&&it.name&&it.co!==it.name?(it.coTitle?it.name:it.co):"";
 const BLV=[["Priority","#ff5d6c"],["Moderate","#ffb648"],["Bonus","#2ee6c5"]],bLvR=l=>({Priority:0,Moderate:1,Bonus:2})[l]??3;
