@@ -3740,9 +3740,9 @@ function bDragMove(x,y){const d=bDrag;if(!d)return;d.x=x;d.y=y;d.g.style.left=((
   if(gp){const [cn,gn]=JSON.parse(gp.dataset.bdg);t={cat:cn,grp:gn};node=gp}else if(ct){t={cat:ct.dataset.bkcat,grp:""};node=ct}
   else if(rq&&rw!==d.src){t={cat:bItCat(rq),grp:""};node=[...document.querySelectorAll("[data-bkcat]")].find(n=>n.dataset.bkcat===t.cat&&n.closest(".bco")===rw.closest(".bco"))||rw}
   if(t){const di=B().items.find(i=>i.id===d.id),tc=bCat(t.cat);if(!di||!tc||!!tc.inc!==(di.kind==="inc")){t=null;node=null}}
-  document.querySelectorAll(".bdrop").forEach(n=>{if(n!==node)n.classList.remove("bdrop")});if(node)node.classList.add("bdrop");d.tgt=t}
+  document.querySelectorAll(".bdrop").forEach(n=>{if(n!==node)n.classList.remove("bdrop")});if(node)node.classList.add("bdrop");d.tgt=t;bDropOL(node,d.K)}
 function bDragLoop(){const d=bDrag;if(!d)return;{/* the Income / Expenses columns scroll on their own now: dragging near a column edge scrolls that column too */const el=document.elementFromPoint(d.x,d.y),col=el&&el.closest&&el.closest(".bco-sec");if(col&&col.scrollHeight>col.clientHeight){const r=col.getBoundingClientRect();let cy=0;if(d.y<r.top+60)cy=-Math.ceil((r.top+60-d.y)/5);else if(d.y>r.bottom-60)cy=Math.ceil((d.y-(r.bottom-60))/5);if(cy){col.scrollTop+=cy;bDragMove(d.x,d.y)}}}const v=document.getElementById("view");if(v){const r=v.getBoundingClientRect(),e=70;let dy=0;if(d.y<r.top+e)dy=-Math.ceil((r.top+e-d.y)/5);else if(d.y>r.bottom-e)dy=Math.ceil((d.y-(r.bottom-e))/5);if(dy){v.scrollTop+=dy;bDragMove(d.x,d.y)}}d.raf=requestAnimationFrame(bDragLoop)}
-function bDragEnd(drop){const d=bDrag;if(!d)return;bDrag=null;cancelAnimationFrame(d.raf);document.body.classList.remove("bdragging");const b=B(),it=b.items.find(i=>i.id===d.id),t=drop?d.tgt:null;
+function bDragEnd(drop){const d=bDrag;if(!d)return;bDropOL(null);bDrag=null;cancelAnimationFrame(d.raf);document.body.classList.remove("bdragging");const b=B(),it=b.items.find(i=>i.id===d.id),t=drop?d.tgt:null;
   const finish=()=>{d.g.remove();if(d.src)d.src.classList.remove("bdrag-src");const v=document.getElementById("view"),st=v?v.scrollTop:0;render();if(v)v.scrollTop=st;
     if(t){const sel=t.grp?`[data-bdg='${JSON.stringify([t.cat,t.grp]).replace(/'/g,"&#39;")}']`:`[data-bkcat="${t.cat.replace(/"/g,'\\"')}"]`;let n=null;try{n=document.querySelector(sel)}catch(_){}if(!n)n=[...document.querySelectorAll("[data-bkcat]")].find(x=>x.dataset.bkcat===t.cat);if(n){n.classList.add("bdrop-in");setTimeout(()=>n.classList.remove("bdrop-in"),700);try{n.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(_){}}}};
   if(t&&it&&(bItCat(it)!==t.cat||(it.grp||"")!==t.grp)){it.cat=t.cat;if(t.grp){const c=bCat(t.cat);if(c){c.groups=c.groups||[];if(!c.groups.includes(t.grp))c.groups.push(t.grp)}it.grp=t.grp}else delete it.grp;save();sfx("blip");toast(bTitle(it)+" → "+(t.grp?t.grp+" · ":"")+t.cat);d.g.style.transition="transform .25s ease, opacity .25s";d.g.style.transform="scale(.6)";d.g.style.opacity="0";setTimeout(finish,200)}
@@ -3839,6 +3839,13 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.tredit!==undefined){trEdit=true;render();return}if(t.dataset.trcancel!==undefined){trEdit=false;render();return}
   if(t.dataset.trsave!==undefined){const v=+($("#trG")||{}).value;if(v>=1&&v<=7){data.goals.trainDays=v;toast("Goal: "+v+" day"+(v===1?"":"s")+" a week")}trEdit=false;render();save();return}
   if(t.dataset.wrep){const w=data.workouts.find(x=>x.id===t.dataset.wrep);if(!w)return;const n={id:uid(),d:today(),name:w.name,sets:w.sets,reps:w.reps,kg:w.kg};data.workouts.push(n);trFlash=n.id;trFlashAt=Date.now();toast(w.name+" logged again");render();save()}});
+
+/* v1745: while dragging an item over a group, outline the whole group (its title and every item in it) */
+function bDropOL(node,K){let o=document.getElementById("bdrop-ol");if(!node){if(o)o.classList.remove("on");return}
+  let r=node.getBoundingClientRect(),L=r.left,T=r.top,R=r.right,Bt=r.bottom;
+  if(node.classList.contains("bco-c")){for(let n=node.nextElementSibling;n&&!n.classList.contains("bco-c")&&!n.matches("[data-bsec],.bco-h,h3,section");n=n.nextElementSibling){const q=n.getBoundingClientRect();if(!q.height)continue;L=Math.min(L,q.left);R=Math.max(R,q.right);Bt=Math.max(Bt,q.bottom)}}
+  if(!o){o=document.createElement("div");o.id="bdrop-ol";(document.getElementById("view")||document.body).appendChild(o)}
+  const k=(K&&K.k)||1,x=(K&&K.x)||0,y=(K&&K.y)||0;o.style.left=((L-x)/k-4)+"px";o.style.top=((T-y)/k-4)+"px";o.style.width=((R-L)/k+8)+"px";o.style.height=((Bt-T)/k+8)+"px";o.classList.add("on")}
 
 /* ===== src/hologram/hologram.js ===== */
 /* ---------- hologram: blue body with a black fedora, black trench coat and black boots ---------- */
@@ -8190,7 +8197,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1744",APPT="2026-12-18T21:59:41Z";   /* APPT: when this update was made */
+const APPV="1745",APPT="2026-12-18T22:38:20Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
