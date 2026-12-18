@@ -6975,7 +6975,7 @@ document.addEventListener("selectstart",e=>{if(e.target.closest&&e.target.closes
 /* v1716: the check adds the passion (an empty name just keeps the box open) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-addok]");if(!b)return;e.preventDefault();e.stopPropagation();const n=document.getElementById("pName"),f=n&&n.form;if(!f)return;if(!n.value.trim()){n.focus();return}if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))},true);
 /* v1717: the check only shows once the new passion has a name */
-document.addEventListener("input",e=>{if(!e.target||e.target.id!=="pName")return;const ok=document.querySelector("#view .addp-fab.is-ok");if(ok)ok.classList.toggle("is-hidden",!e.target.value.trim())},true);
+{const sync=e=>{if(!e.target||e.target.id!=="pName")return;const ok=document.querySelector("#view .addp-fab.is-ok");if(ok)ok.classList.toggle("is-hidden",!e.target.value.trim())};["input","keyup","compositionupdate","compositionend"].forEach(t=>document.addEventListener(t,sync,true))}/* v1719: also on keyup/composition, in case the iPad keyboard holds back the input event */
 
 /* ===== src/audio/ambient.js ===== */
 /* ---------- ambient sound: a deep, slow, spacious drone made in the browser (no audio file) ---------- */
@@ -7910,7 +7910,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1718",APPT="2026-12-18T00:32:49Z";   /* APPT: when this update was made */
+const APPV="1719",APPT="2026-12-18T00:40:09Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
