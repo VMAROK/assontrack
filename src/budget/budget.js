@@ -11,8 +11,10 @@ const B=()=>{const K=bMockLive()?"budgetMock":"budget";if(!data[K])data[K]=K==="
 /* v1755: no built-in groups. Only groups you make exist. The old built-in ones (Housing, Food, Paycheck...) are removed unless something is in them;
    the ones in use become ordinary groups. A catch-all ("Other" / "Other income") is only made if an item would otherwise have no group, and it shows like any group */
 const BDEF_INC=["Paycheck","Side work","Other income"];
-function bNoDefaults(b){if(b.noDef!==2){const names=new Set([...BDEF.map(x=>x[0]),...BDEF_INC]),usedBy=c=>b.items.some(i=>i.cat===c.n&&!!c.inc===(i.kind==="inc"))||b.spends.some(x=>x.cat===c.n||x.sg===c.n)||+c.lim>0||(c.groups||[]).length;
-    b.cats=b.cats.filter(c=>c.own||!names.has(c.n)||usedBy(c));b.cats.forEach(c=>{c.own=true});b.noDef=2}
+function bNoDefaults(b){if(b.noDef!==3){/* v1757: second pass. Old Extras entries still carried the old preset names (Food, Housing...), which kept those built-in groups alive.
+    Now a built-in name only stays if an income/expense item is in it, it has a limit or sub-groups, or you made it yourself (.mine) */
+    const names=new Set([...BDEF.map(x=>x[0]),...BDEF_INC]),usedBy=c=>b.items.some(i=>i.cat===c.n&&!!c.inc===(i.kind==="inc"))||+c.lim>0||(c.groups||[]).length;
+    b.cats=b.cats.filter(c=>c.mine||!names.has(c.n)||usedBy(c));b.cats.forEach(c=>{c.own=true});b.noDef=3}
   ["inc","exp"].forEach(k=>{const inc=k==="inc",has=b.cats.some(c=>!!c.inc===inc),lost=b.items.some(i=>(i.kind==="inc")===inc&&!b.cats.some(c=>c.n===i.cat&&!!c.inc===inc));
     if(lost){const n=inc?"Other income":"Other";if(!b.cats.some(c=>c.n===n))b.cats.push({n,c:inc?"#a3e635":"#9db0d0",lim:0,inc,own:true})}})}
 const bCat=n=>B().cats.find(c=>c.n===n);
