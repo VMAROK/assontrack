@@ -6284,7 +6284,7 @@ window.addEventListener("click",e=>{const r=e.target;if(!r.classList||!r.classLi
   const c=C.getBoundingClientRect(),o=P.getBoundingClientRect(),L=f.closest(".pcol-l"),l=L?L.getBoundingClientRect():null;
   const right=(l&&l.width>40&&l.right<=c.left+4)?l.right:c.right;
   const k=(f.getBoundingClientRect().width/f.offsetWidth)||1;/* the passion column is drawn scaled down on some screens */
-  const top=Math.round((c.bottom-o.top)/k-f.offsetHeight),left=Math.round((right-o.left)/k-f.offsetWidth-16/k-(f.classList.contains("is-ok")?f.offsetWidth+10:0));/* v1716: the check sits just left of the orange x */
+  const top=Math.round((c.bottom-o.top)/k-f.offsetHeight-16/k)/* v1724: same 16px gap from the bottom line as from the right edge */,left=Math.round((right-o.left)/k-f.offsetWidth-16/k-(f.classList.contains("is-ok")?f.offsetWidth+10:0));/* v1716: the check sits just left of the orange x */
   if(f.style.top!==top+"px")f.style.top=top+"px";if(f.style.left!==left+"px")f.style.left=left+"px"})};
   const kick=()=>{if(!q){q=1;requestAnimationFrame(place)}};new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",kick);document.addEventListener("scroll",kick,true);setInterval(kick,1500)})();
 
@@ -7913,7 +7913,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1723",APPT="2026-12-18T05:24:39Z";   /* APPT: when this update was made */
+const APPV="1724",APPT="2026-12-18T05:31:16Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
