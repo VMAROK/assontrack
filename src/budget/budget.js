@@ -620,7 +620,18 @@ let bSelDown=false;window.addEventListener("pointerdown",e=>{if(e.target.closest
    Uses the same check-offs as the budget calendar (b.paid["id|date"]), one per due date in that period.
    An item with no due dates in the period (no start date, custom repeat) gets one check for the whole period. */
 function bSelRange(){const k=bSelKey(),u=bSelUnit();return u==="D"?[k,k]:u==="M"?[k+"-01",k+"-31"]:[k+"-01-01",k+"-12-31"]}
-function bPPKeys(it){const [a,z]=bSelRange();let L=[];try{L=bOcc(it,a,z)}catch(_){}return L.length?L.map(d=>it.id+"|"+d):[it.id+"|P:"+bSelKey()]}
+/* v1741: a check-off covers the item's own billing period around the picked point: a monthly bill checked on any day of the month counts for that month, a yearly one for that year */
+function bCycRange(it,ds){const d=bDate(ds),y=d.getFullYear(),m=d.getMonth(),c=it.cyc==="cus"?(it.cp||"mo"):it.cyc,ym=(Y,M)=>ymd(new Date(Y,M,1)),end=(Y,M)=>ymd(new Date(Y,M+1,0));
+  if(c==="wk"){const s=bSunday(d);return [ymd(s),ymd(bAddD(s,6)),"W"+ymd(s)]}
+  if(c==="bw"){const s=bSunday(d);return [ymd(bAddD(s,-7)),ymd(bAddD(s,13)),"B"+ymd(s)]}
+  if(c==="qtr"){const q=Math.floor(m/3)*3;return [ym(y,q),end(y,q+2),"Q"+y+"-"+(q/3+1)]}
+  if(c==="yr")return [ym(y,0),end(y,11),"Y"+y];
+  return [ym(y,m),end(y,m),"M"+ymd(d).slice(0,7)]}
+function bPPKeys(it){let [a,z]=bSelRange();const C=bCycRange(it,a);if(C[0]<a)a=C[0];if(C[1]>z)z=C[1];let L=[];try{L=bOcc(it,a,z)}catch(_){}
+  if(it.cyc==="bw"&&bSelUnit()==="D"&&L.length>1){const k=bSelKey();L=[L.filter(d=>d<=k).pop()||L[0]]}
+  if(L.length)return L.map(d=>it.id+"|"+d);
+  /* no due dates known (no start date): one check per billing period of the item inside the picked range */
+  const K=[];let cur=a;for(let n=0;n<60&&cur<=z;n++){const R=bCycRange(it,cur);K.push(it.id+"|P:"+R[2]);cur=ymd(bAddD(bDate(R[1]),1))}return K}
 function bPPState(it){const b=B(),K=bPPKeys(it),n=K.filter(k=>b.paid&&b.paid[k]).length;return {n,of:K.length}}
 function bPaidMark(h){const b=B();return h.replace(/<button type="button" class="(bco-r|bi-card|bl-row|bpx-r)([^"]*)"([^>]*?)data-bedit="([^"]+)"([^>]*)>/g,(all,c1,c2,mid,id,rest)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const st=bPPState(it),on=st.n>=st.of,part=st.n>0&&!on,inc=it.kind==="inc",lab=on?(inc?"Received. Tap to undo":"Paid. Tap to undo"):part?`${st.n} of ${st.of} ${inc?"received":"paid"}. Tap to check off the rest`:(inc?"Mark as received":"Mark as paid");
   return `<button type="button" class="${c1}${c2}${on?" is-paid":""}"${mid}data-bedit="${id}"${rest}><span class="bpaid${on?" on":part?" part":""}" role="checkbox" tabindex="0" aria-checked="${on?"true":part?"mixed":"false"}" data-bpp="${id}" aria-label="${esc(lab)}" title="${esc(lab)}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`})}
