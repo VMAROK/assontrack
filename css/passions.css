@@ -923,3 +923,27 @@ html.tpl-light .bx-l,html.tpl-light .bx-d{stroke:color-mix(in srgb,var(--accent,
 html.tpl-light .bchart .bch-mock{color:#6d4fd8}
 html.phone body .bchart .bch-mock{position:static}
 html.bmock body #view[data-tab="budget"] .panel.bchart{outline:1.5px dashed rgba(167,139,250,.55);outline-offset:-1.5px}
+/* v1732: with the Mockup on, the single-line graphs (Explore, Classic) draw in mockup purple instead of blue */
+html.bmock .bx-l,html.bmock .bx-d{stroke:#b49cff!important}
+html.bmock .bx-d.on{fill:#b49cff!important}
+html.bmock .bc-raw{stroke:#b49cff!important}
+html.bmock .bc-d{fill:#b49cff!important}
+html.bmock .bc-sm{stroke:#9b7bff!important}
+html.bmock.tpl-light .bx-l,html.bmock.tpl-light .bx-d{stroke:#7c5ce6!important}
+html.bmock.tpl-light .bx-d.on{fill:#7c5ce6!important}
+html.bmock.tpl-light .bc-raw{stroke:#8b6cf0!important}
+html.bmock.tpl-light .bc-d{fill:#8b6cf0!important}
+html.bmock.tpl-light .bc-sm{stroke:#6f4fe0!important}
+html.tpl-light body .bchart .bch-mock{position:static!important;margin-left:12px;order:2}
+html.tpl-light body .bchart .bstrip > b{order:1}
+html.tpl-light body .bchart .bch-views{order:3}
+html.tpl-light:not(.phone) body .bchart .bstrip{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important}
+html.tpl-light:not(.phone) body .bchart .bch-views{margin-left:auto}
+html.tpl-light:not(.phone) body .bchart .bstrip > b{flex:0 0 auto!important;margin-right:0!important}
+html.tpl-light:not(.phone) body .bchart .bstrip > .bch-mock{margin-right:auto!important}
+html body .bchart .bstrip > b > .bch-mock{position:static!important;display:inline-block;vertical-align:middle;margin:0 0 0 12px!important;line-height:1.2}
+html body .bchart .bstrip > b > .bch-mock{color:#c4b5fd!important;font-size:11.5px!important;font-weight:700!important;padding:4px 9px;border-radius:8px;border:1px dashed #a78bfa}
+html.tpl-light body .bchart .bstrip > b > .bch-mock{color:#6d4fd8!important}
+/* v1732: the thick bending trend line in Classic is half see-through */
+html body .bc-sm{opacity:.5!important}
+html body .bc-sm{stroke-width:3.2!important}
