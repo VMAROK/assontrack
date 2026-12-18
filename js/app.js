@@ -2891,7 +2891,7 @@ document.addEventListener("change",e=>{const s=e.target;if(!s.classList||!s.clas
 /* ===== src/budget/budget.js ===== */
 /* ---------- budget: income, subscriptions, bills, spending. One calendar month at a time ---------- */
 const BDEF=[["Housing","#7c8cff"],["Utilities","#4cc9ff"],["Food","#3ddc84"],["Transport","#ffb648"],["Subscriptions","#ff6fb5"],["Entertainment","#b48cff"],["Health","#ff7a85"],["Shopping","#ffd166"],["Other","#9db0d0"]];
-const BPAL=["#7c8cff","#4cc9ff","#3ddc84","#ffb648","#ff6fb5","#b48cff","#ff7a85","#ffd166","#5ee3d0","#9db0d0","#ff8a4c","#a3e635"];
+const BPAL=["#7c8cff","#4cc9ff","#3ddc84","#ffb648","#ff6fb5","#b48cff","#ff7a85","#ffd166","#5ee3d0","#9db0d0","#ff8a4c","#a3e635","#9a6a43","#000000"]/* v1750: brown and black */;
 const BCYC=[["wk","Weekly",52/12],["bw","Biweekly",26/12]/* v1728: biweekly pay */,["mo","Monthly",1],["qtr","Every 3 months",1/3],["yr","Yearly",1/12],["cus","Custom",1]/* v1729: custom - it.cn times per it.cp (wk/mo/yr) */]
 const BCUSP=[["wk","week",52/12],["mo","month",1],["yr","year",1/12]];const bCusF=it=>(Math.max(0,+it.cn||0))*((BCUSP.find(x=>x[0]===(it.cp||"wk"))||BCUSP[0])[2]);const bCycL=it=>it.cyc==="cus"?`${+it.cn||0}× a ${((BCUSP.find(x=>x[0]===(it.cp||"wk"))||BCUSP[0])[1])}`:((BCYC.find(x=>x[0]===it.cyc)||BCYC[1])[1]);;
 const BKN={sub:["Subscription","Subscriptions"],bill:["Bill","Bills"],inc:["Income","Income"]};
@@ -8202,7 +8202,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1749",APPT="2026-12-18T23:01:06Z";   /* APPT: when this update was made */
+const APPV="1750",APPT="2026-12-18T23:08:43Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

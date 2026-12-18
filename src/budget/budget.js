@@ -1,6 +1,6 @@
 /* ---------- budget: income, subscriptions, bills, spending. One calendar month at a time ---------- */
 const BDEF=[["Housing","#7c8cff"],["Utilities","#4cc9ff"],["Food","#3ddc84"],["Transport","#ffb648"],["Subscriptions","#ff6fb5"],["Entertainment","#b48cff"],["Health","#ff7a85"],["Shopping","#ffd166"],["Other","#9db0d0"]];
-const BPAL=["#7c8cff","#4cc9ff","#3ddc84","#ffb648","#ff6fb5","#b48cff","#ff7a85","#ffd166","#5ee3d0","#9db0d0","#ff8a4c","#a3e635"];
+const BPAL=["#7c8cff","#4cc9ff","#3ddc84","#ffb648","#ff6fb5","#b48cff","#ff7a85","#ffd166","#5ee3d0","#9db0d0","#ff8a4c","#a3e635","#9a6a43","#000000"]/* v1750: brown and black */;
 const BCYC=[["wk","Weekly",52/12],["bw","Biweekly",26/12]/* v1728: biweekly pay */,["mo","Monthly",1],["qtr","Every 3 months",1/3],["yr","Yearly",1/12],["cus","Custom",1]/* v1729: custom - it.cn times per it.cp (wk/mo/yr) */]
 const BCUSP=[["wk","week",52/12],["mo","month",1],["yr","year",1/12]];const bCusF=it=>(Math.max(0,+it.cn||0))*((BCUSP.find(x=>x[0]===(it.cp||"wk"))||BCUSP[0])[2]);const bCycL=it=>it.cyc==="cus"?`${+it.cn||0}× a ${((BCUSP.find(x=>x[0]===(it.cp||"wk"))||BCUSP[0])[1])}`:((BCYC.find(x=>x[0]===it.cyc)||BCYC[1])[1]);;
 const BKN={sub:["Subscription","Subscriptions"],bill:["Bill","Bills"],inc:["Income","Income"]};
