@@ -798,3 +798,31 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body .bcus-row{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important}
 html body .bcus-row > input#beCusN{width:72px!important;min-width:0!important;flex:none!important;margin:0!important;text-align:center}
 html body .bcus-row > .bsh-seg{margin:0!important;flex-wrap:nowrap}
+/* v1730: Income vs expenses graph */
+.bchart .bstrip{display:flex;align-items:center;justify-content:center;position:relative}
+.bch-leg{position:absolute;right:14px;display:flex;align-items:center;gap:6px;font-size:12px;opacity:.85}
+.bch-leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-left:8px}
+.bch-leg i.li{background:#3ddc84}.bch-leg i.le{background:#ff7a85}
+.bch-wrap{position:relative;padding:10px 14px 64px;touch-action:pan-y;cursor:crosshair}
+.bch-svg{display:block;width:100%;height:auto;overflow:visible}
+.bch-g{stroke:rgba(255,255,255,.07);stroke-width:1}
+.bch-l{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.bch-l.bch-inc{stroke:#3ddc84}.bch-l.bch-exp{stroke:#ff7a85}
+.bch-p{stroke:#0b1020;stroke-width:2;transition:r .15s}
+.bch-p.bch-inc{fill:#3ddc84}.bch-p.bch-exp{fill:#ff7a85}
+.bch-p.on{r:7}
+.bch-guide{stroke:rgba(255,255,255,.25);stroke-width:1;stroke-dasharray:3 4;opacity:0}
+.bch-x{fill:rgba(230,236,247,.55);font-size:12px}
+.bch-x.now{fill:#e6ecf7;font-weight:700}
+.bch-tip{position:absolute;z-index:2;display:flex;flex-direction:column;gap:2px;padding:8px 11px;border-radius:10px;background:rgba(10,16,34,.96);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 20px rgba(0,0,0,.45);font-size:12.5px;white-space:nowrap;pointer-events:none;margin-left:14px}
+.bch-tip b{font-size:13px;margin-bottom:2px}
+.bch-tip .ti{color:#3ddc84}.bch-tip .te{color:#ff9aa2}.bch-tip .tl{color:#e6ecf7}.bch-tip .tn{color:#ff5e6c}
+.bch-tip small{opacity:.7}
+html body .bch-leg{gap:14px!important}
+html body .bch-leg > span{display:inline-flex;align-items:center;gap:6px}
+html body .bch-leg i{display:inline-block!important;width:10px!important;height:10px!important;border-radius:50%!important;margin:0!important}
+html body .bch-wrap{padding-bottom:92px!important}
+html.phone body .bchart .bstrip{flex-direction:column!important;gap:4px;padding-top:12px;padding-bottom:10px}
+html.phone body .bch-leg{position:static!important}
+html.phone body .bch-wrap{padding:8px 8px 96px!important}
+html.phone body .bch-x{font-size:11px}
