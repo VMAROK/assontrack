@@ -286,6 +286,6 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 /* v1745: while dragging an item over a group, outline the whole group (its title and every item in it) */
 function bDropOL(node,K){let o=document.getElementById("bdrop-ol");if(!node){if(o)o.classList.remove("on");return}
   let r=node.getBoundingClientRect(),L=r.left,T=r.top,R=r.right,Bt=r.bottom;
-  if(node.classList.contains("bco-c")){for(let n=node.nextElementSibling;n&&!n.classList.contains("bco-c")&&!n.matches("[data-bsec],.bco-h,h3,section");n=n.nextElementSibling){const q=n.getBoundingClientRect();if(!q.height)continue;L=Math.min(L,q.left);R=Math.max(R,q.right);Bt=Math.max(Bt,q.bottom)}}
-  if(!o){o=document.createElement("div");o.id="bdrop-ol";(document.getElementById("view")||document.body).appendChild(o)}
+  if(node.classList.contains("bco-c")){/* v1746: list view - outline just the group's items (under its title), edge to edge */let f=0;for(let n=node.nextElementSibling;n&&!n.classList.contains("bco-c")&&!n.matches("[data-bsec],.bco-h,h3,section");n=n.nextElementSibling){const q=n.getBoundingClientRect();if(!q.height)continue;if(!f){L=q.left;T=q.top;R=q.right;Bt=q.bottom;f=1}else{L=Math.min(L,q.left);R=Math.max(R,q.right);Bt=Math.max(Bt,q.bottom)}}}
+  if(!o){o=document.createElement("div");o.id="bdrop-ol";o.style.setProperty("margin","0","important");(document.getElementById("view")||document.body).appendChild(o)}
   const k=(K&&K.k)||1,x=(K&&K.x)||0,y=(K&&K.y)||0;o.style.left=((L-x)/k-4)+"px";o.style.top=((T-y)/k-4)+"px";o.style.width=((R-L)/k+8)+"px";o.style.height=((Bt-T)/k+8)+"px";o.classList.add("on")}

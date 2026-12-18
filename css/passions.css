@@ -1036,5 +1036,5 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .is-paid .bpl em{text-decoration:none}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bi-card .bpl em{white-space:normal}
 /* v1745: outline around the whole group an item is being dragged into */
-#bdrop-ol{position:fixed;z-index:310;pointer-events:none;border:2px solid var(--acc,#5b8cff);border-radius:14px;background:rgba(91,140,255,.07);box-shadow:0 0 0 4px rgba(91,140,255,.15);opacity:0;transition:opacity .15s,left .12s,top .12s,width .12s,height .12s}
+#bdrop-ol{position:fixed;margin:0!important;z-index:310;pointer-events:none;border:2px solid var(--acc,#5b8cff);border-radius:14px;background:rgba(91,140,255,.07);box-shadow:0 0 0 4px rgba(91,140,255,.15);opacity:0;transition:opacity .15s,left .12s,top .12s,width .12s,height .12s}
 #bdrop-ol.on{opacity:1}
