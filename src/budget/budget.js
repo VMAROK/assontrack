@@ -735,3 +735,16 @@ document.addEventListener("pointermove",e=>{if(bGD){e.preventDefault();bGDMove(e
 ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,e=>{clearTimeout(bGDT);bGDP=null;if(bGD){bGDEnd(t==="pointerup");e.preventDefault();e.stopPropagation()}},true));
 document.addEventListener("click",e=>{if(Date.now()-bGDJust<400){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener("touchmove",e=>{if(bGD)e.preventDefault()},{passive:false,capture:true});
+
+/* v1767: a new group can be fetched from the other world (mockup <-> real). The two copies are then linked (.lid) and share their
+   name, colour and limit: rename or recolour one and the other follows. Only income groups show under income, only expense groups under expenses */
+function bOtherWorld(){return bMockLive()?data.budget:data.budgetMock}
+function bFetchHTML(v){const O=bOtherWorld(),b=B();if(!O||!Array.isArray(O.cats))return "";const inc=!!v.inc,L=O.cats.filter(c=>!!c.inc===inc&&!b.cats.some(x=>(c.lid&&x.lid===c.lid)||x.n===c.n));if(!L.length)return "";
+  return `<div class="tp-lab">${bMockLive()?"From your real budget":"From your mockup"}<div class="bsh-sug">${L.map(c=>`<button type="button" data-befetch="${esc(c.n)}" style="--cc:${esc(c.c||"#7c8cff")}"><i></i>${esc(c.n)}</button>`).join("")}</div></div>`}
+function bFetchGroup(n){const O=bOtherWorld(),b=B();if(!O)return;const src=(O.cats||[]).find(c=>c.n===n);if(!src||!bEdit)return;if(!src.lid)src.lid="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(b.cats.some(x=>x.lid===src.lid||x.n===src.n))return toast(n+" already exists here");const cp={n:src.n,c:src.c,lim:src.lim||0,inc:!!src.inc,own:true,mine:1,lid:src.lid};if(src.groups&&src.groups.length)cp.groups=src.groups.slice();
+  b.cats.push(cp);bEdit=null;bSheet();save();try{render()}catch(_){}toast(n+" added · linked with your "+(bMockLive()?"real budget":"mockup"))}
+/* keep linked groups the same in both worlds (runs with every save, from the world you're in) */
+function bShareCats(){try{const R=data.budget,M=data.budgetMock;if(!R||!M||!Array.isArray(R.cats)||!Array.isArray(M.cats))return;const mk=bMockLive(),A=mk?M:R,O=mk?R:M;
+  A.cats.forEach(a=>{if(!a.lid)return;const o=O.cats.find(x=>x.lid===a.lid);if(!o)return;if(o.n!==a.n&&!O.cats.some(x=>x!==o&&x.n===a.n)){const old=o.n;O.items.forEach(i=>{if(i.cat===old&&!!(i.kind==="inc")===!!o.inc)i.cat=a.n});if(!o.k)o.k=old;o.n=a.n}o.c=a.c;o.lim=a.lim||0})}catch(e){console.error(e)}}
+if(typeof save==="function"&&!save.__shareCats){const s1=save;save=function(){bShareCats();return s1.apply(this,arguments)};save.__shareCats=1}
