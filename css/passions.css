@@ -1322,3 +1322,15 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .rmp.hcat .rm-t .rm-pt{padding-left:calc(var(--catn,0) * 9px + 8px + 14px)}
 .rm-dm select.rm-ps{color:#ffd166}
 .rm-dm select.rm-ps.none{color:var(--muted)}
+/* v1797: month tabs in Transactions */
+.blg-mo{display:flex;align-items:center;gap:10px;margin:4px 0 6px;min-width:0}
+.blg-yr{display:flex;align-items:center;gap:4px;flex:none}
+.blg-yr b{font-size:14px;min-width:40px;text-align:center}
+.blg-yr button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:none;color:var(--fg);cursor:pointer;font-size:15px;line-height:1;padding:0}
+.blg-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;flex:1}
+.blg-tabs::-webkit-scrollbar{display:none}
+.blg-tabs button{flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:none;color:var(--fg);font:600 13px/1 inherit;cursor:pointer}
+.blg-tabs button.empty{color:var(--muted);opacity:.7}
+.blg-tabs button i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(var(--tL),.25)}
+.blg-tabs button[aria-selected="true"]{background:rgb(var(--tL));border-color:rgb(var(--tL));color:#0b1020;opacity:1}
+.blg-tabs button[aria-selected="true"] i{background:rgba(0,0,0,.18)}
