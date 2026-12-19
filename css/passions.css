@@ -1366,3 +1366,20 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .blg-ledger{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
 .blg-lh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.blg-lh b{font-size:15px}.blg-lh small{color:var(--muted);font-size:12px}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg .blg-org{background:linear-gradient(135deg,rgb(var(--tL)),#b48cff)!important;color:#0b1020!important;border:0!important;font-weight:700!important}html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg .blg-org[disabled]{opacity:.35!important}
+/* v1801: Completed reminders panel above the right-hand feed */
+.rm-cols>.rmp{grid-row:1/span 2}
+.rm-cols>.rcp{grid-column:2}
+.rm-cols>.rcp+.rfp{grid-column:2;margin-top:18px!important}
+html.phone .rm-cols>.rmp{grid-row:auto}
+html.phone .rm-cols>.rcp,html.phone .rm-cols>.rcp+.rfp{grid-column:1}
+html.phone .rm-cols>.rcp{margin-top:18px!important}
+.rcp-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;margin:0 2px 10px}
+.rcp-h i{font-style:normal;font-size:12px;padding:1px 8px;border-radius:9px;background:rgba(255,209,102,.18);color:#ffd166}
+.rcp .rcp-r .rf-go{cursor:default}
+.rcp .rcp-src{display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0}
+.rcp .rcp-src.un{background:rgba(255,255,255,.06)!important;color:var(--muted)!important;border:1px dashed rgba(160,170,195,.45)}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .rm-t .rm-crl>span{padding-left:0!important;display:inline-flex!important;width:auto!important;position:static!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .rm-cols>.rcp+.rfp{margin-top:0!important}
+/* v1802 */
+.blg .blg-v button i{font-style:normal;font-size:11px;margin-left:5px;padding:0 6px;border-radius:8px;background:rgba(var(--tL),.3)}
+.blg .blg-orgb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:12px}

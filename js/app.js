@@ -2826,7 +2826,7 @@ function vRem(){if(rCat!=="all"&&!RCATS().some(c=>c.id===rCat))rCat="all";const 
     ${rCatBar()}
     ${`<div class="rm-list">${sec("late","Overdue")}${sec("today","Today")}${sec("up","Upcoming")}${sec("some","Someday")}${rAdd?`<div class="rm-sec s-new">${rLine()}</div>`:`<button type="button" class="rm-plus" data-radd aria-label="New reminder">+</button>`}</div>`}
     ${G.done.length?`<div class="rm-done"><button type="button" class="rm-dtog" data-rshowdone aria-expanded="${rShowDone}">${rShowDone?"Hide":"Show"} completed <i>${G.done.length}</i></button>${rShowDone?`<button type="button" class="rm-clr" data-rclear>Clear completed</button>`:""}</div>${rShowDone?`<div class="rm-sec s-done">${G.done.map(rRow).join("")}</div>`:""}`:""}</div>
-  <div class="panel tpp rfp" style="margin-top:18px"><div class="wk-barrow"><div class="cat-bar wk-bar" role="tablist"><button class="cat-tab" role="tab" aria-selected="${rSrc==="all"}" data-rsrc="all">All<i>${F.length}</i></button>${srcs.map(k=>`<button class="cat-tab" role="tab" aria-selected="${rSrc===k}" data-rsrc="${k}" style="--sc:${RSRC[k][1]}">${RSRC[k][0]}<i>${F.filter(x=>x.src===k).length}</i></button>`).join("")}</div></div>
+  ${rCompletedPanel()}<div class="panel tpp rfp" style="margin-top:18px"><div class="wk-barrow"><div class="cat-bar wk-bar" role="tablist"><button class="cat-tab" role="tab" aria-selected="${rSrc==="all"}" data-rsrc="all">All<i>${F.length}</i></button>${srcs.map(k=>`<button class="cat-tab" role="tab" aria-selected="${rSrc===k}" data-rsrc="${k}" style="--sc:${RSRC[k][1]}">${RSRC[k][0]}<i>${F.filter(x=>x.src===k).length}</i></button>`).join("")}</div></div>
     <div class="wk-board rf-board">${days.length?days.map(([k,A])=>`<div class="rf-day${k==="late"?" late":k===today()?" now":""}"><div class="rf-dh">${k==="late"?"Overdue":rDayLbl(k)}</div>${A.map(x=>`<div class="rf-r" style="--cc:${RSRC[x.src][1]}"><button type="button" class="rf-go" data-rgo="${x.src}"><span class="rf-src">${RSRC[x.src][0]}</span><span class="rf-t"><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></span></button><button type="button" class="rf-pin" data-rpin="${esc(JSON.stringify([x.t,x.ds<today()?today():x.ds,x.tm||""]))}" aria-label="Add to my reminders" title="Add to my reminders">${rBell}</button></div>`).join("")}</div>`).join(""):`<p class="note" style="margin:4px 2px">Nothing coming up from your other tabs this week.</p>`}</div></div></div>`}
 function rBadge(){const b=document.querySelector('.navbtn[data-tab="rem"]');if(!b)return;const n=RM().filter(r=>{const g=rGroup(r);return g==="late"||g==="today"}).length;let i=b.querySelector(".nbadge");if(!n){if(i)i.remove();return}if(!i){i=document.createElement("i");i.className="nbadge";b.appendChild(i)}i.textContent=n>9?"9+":n}
 function rSave(){render();save()}
@@ -2871,7 +2871,7 @@ const RLOG=()=>{data.remLog=data.remLog||[];return data.remLog};
 const RLOGI=`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>`;
 function rStamp(ms){const x=new Date(ms);return x.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})+", "+x.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}
 function rDueTxt(d,tm){if(!d)return "";return new Date(d+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"})+(tm?", "+fmtTime(tm):"")}
-function rLogAdd(r){RLOG().push({id:uid(),rid:r.id,t:r.t,cat:rCatOf(r)||"",created:r.created||null,d:r.d||"",tm:r.tm||"",rep:r.rep||"",doneAt:Date.now()})}
+function rLogAdd(r){RLOG().push({id:uid(),rid:r.id,t:r.t,cat:rCatOf(r)||"",pid:r.pid||"",created:r.created||null,d:r.d||"",tm:r.tm||"",rep:r.rep||"",doneAt:Date.now()})}
 function rLogUndo(r){const L=RLOG();for(let i=L.length-1;i>=0;i--)if(L[i].rid===r.id){L.splice(i,1);break}}
 function rLogHTML(L){if(!L.length)return `<p class="rl-empty">Nothing completed yet. When you tick a reminder off, it's written here with its dates.</p>`;
   const G=[];L.slice().sort((a,b)=>b.doneAt-a.doneAt).forEach(x=>{const k=new Date(x.doneAt).toLocaleDateString(undefined,{month:"long",year:"numeric"});let g=G.find(y=>y[0]===k);if(!g)G.push(g=[k,[]]);g[1].push(x)});
@@ -2928,6 +2928,20 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.rpwx!=null){rPassWinClose();return}
   if(d.rpwset!=null){const id=d.rpwfor,v=d.rpwset;if(id==="__new"){rNewPass=v}else{const r=RM().find(x=>x.id===id);if(r){if(v)r.pid=v;else delete r.pid;try{save()}catch(_){}}}rPassWinClose();rPassPaint(id);const b=document.getElementById("reT");if(b)try{b.focus({preventScroll:true})}catch(_){}}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("rmPassWin")){e.stopImmediatePropagation();rPassWinClose()}},true);
+
+/* v1801: "Completed reminders" - a copy of the right-hand panel above it. Tabs = passions, cards = your reminder categories, each row keeps its passion tag */
+let rCpPass="all";
+const rLogPid=x=>{if(x.pid!=null&&x.pid!=="")return x.pid;const r=RM().find(y=>y.id===x.rid);return r&&r.pid||""};
+const RUNDO=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>`;
+function rCompletedPanel(){const L=RLOG().slice().sort((a,b)=>b.doneAt-a.doneAt),P=data.passions||[],pn=id=>{const p=P.find(x=>x.id===id);return p?p.name||"Passion":""};
+  const used=[...new Set(L.map(rLogPid))],tabs=rPassList().filter(p=>used.includes(p.id));if(rCpPass!=="all"&&rCpPass!==""&&!tabs.some(p=>p.id===rCpPass))rCpPass="all";
+  const FL=rCpPass==="all"?L:L.filter(x=>rLogPid(x)===rCpPass),order=RCATS().map(c=>c.n),G=[];
+  FL.forEach(x=>{const k=x.cat||"";let g=G.find(y=>y[0]===k);if(!g)G.push(g=[k,[]]);g[1].push(x)});G.sort((a,b)=>{const ia=a[0]?order.indexOf(a[0]):999,ib=b[0]?order.indexOf(b[0]):999;return (ia<0?998:ia)-(ib<0?998:ib)});
+  return `<div class="panel tpp rfp rcp"><div class="rcp-h">Completed reminders<i>${L.length}</i></div><div class="wk-barrow"><div class="cat-bar wk-bar" role="tablist"><button class="cat-tab" role="tab" aria-selected="${rCpPass==="all"}" data-rcp="all">All<i>${L.length}</i></button>${tabs.map(p=>`<button class="cat-tab" role="tab" aria-selected="${rCpPass===p.id}" data-rcp="${p.id}" style="--sc:#ffd166">${esc(p.name||"Passion")}<i>${L.filter(x=>rLogPid(x)===p.id).length}</i></button>`).join("")}${used.includes("")?`<button class="cat-tab" role="tab" aria-selected="${rCpPass===""}" data-rcp="" style="--sc:#8a93ad">Unassigned<i>${L.filter(x=>!rLogPid(x)).length}</i></button>`:""}</div></div>
+    <div class="wk-board rf-board">${G.length?G.map(([k,A])=>`<div class="rf-day"><div class="rf-dh">${esc(k||"No category")}</div>${A.map(x=>{const pid=rLogPid(x),nm=pn(pid);return `<div class="rf-r rcp-r" style="--cc:${nm?"#ffd166":"#8a93ad"}"><div class="rf-go"><span class="rf-src rcp-src${nm?"":" un"}">${nm?RHEART+esc(nm):"Unassigned"}</span><span class="rf-t"><b>${esc(x.t)}</b><small>Completed ${rStamp(x.doneAt)}</small></span></div><button type="button" class="rf-pin" data-rcpundo="${x.id}" aria-label="Mark not done" title="Mark not done">${RUNDO}</button></div>`}).join("")}</div>`).join(""):`<p class="note" style="margin:4px 2px">${L.length?"Nothing completed for this passion yet.":"Nothing completed yet. Tick a reminder off and it shows up here."}</p>`}</div></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-rcp],[data-rcpundo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+  if(d.rcp!=null){rCpPass=d.rcp;render();return}
+  if(d.rcpundo){const L=RLOG(),i=L.findIndex(x=>x.id===d.rcpundo);if(i<0)return;const x=L[i];L.splice(i,1);const r=RM().find(y=>y.id===x.rid);if(r&&r.done&&!r.rep){r.done=false;r.doneAt=null}toast("Moved back to your reminders");rSave()}},true);
 
 /* ===== src/budget/money.js ===== */
 /* ---------- money: currencies, live exchange rates and cash-register style amount fields ---------- */
@@ -3873,7 +3887,13 @@ bLgInner=function(){const inbox=LG().filter(t=>!t.filed).length,filed=LG().filte
   return `<div class="ph blg-h"><span>Transactions</span><span class="blg-tools"><button type="button" class="btn blg-org" data-lgfile${inbox?"":" disabled"}>${BLGSP} Organize${inbox?`<i>${inbox}</i>`:""}</button></span></div>${bLgPlain()}
   <div class="blg-ledger"><div class="blg-lh"><b>Ledger</b><small>${filed?filed+" filed":"Nothing filed yet"}</small></div>${bLgMonths()}${bLgCardsHTML(bLgMonth())}</div>`};
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgfile]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const now=Date.now(),A=LG().filter(x=>!x.filed);if(!A.length)return;
-  A.forEach(x=>{x.filed=now});const last=A.map(x=>x.date||"").sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}bLgForm=null;try{save()}catch(_){}toast(A.length+" transaction"+(A.length===1?"":"s")+" filed");bLgRe()},true);
+  A.forEach(x=>{x.filed=now});try{localStorage.setItem("aot-blgorg","1")}catch(_){}const last=A.map(x=>x.date||"").sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}bLgForm=null;try{save()}catch(_){}toast(A.length+" transaction"+(A.length===1?"":"s")+" filed");bLgRe()},true);
+
+/* v1802: one view at a time again. Top right switches between adding transactions and the organized ledger; Organize sits at the bottom of the list */
+bLgInner=function(){const org=bLgOrg(),inbox=LG().filter(t=>!t.filed).length;
+  return `<div class="ph blg-h"><span>Transactions</span><span class="blg-tools"><span class="seg2 blg-v" role="group" aria-label="View"><button type="button" data-lgorg="0" aria-pressed="${!org}">Transactions${inbox?`<i>${inbox}</i>`:""}</button><button type="button" data-lgorg="1" aria-pressed="${org}">Organized</button></span></span></div>
+  ${org?bLgMonths()+bLgCardsHTML(bLgMonth()):bLgPlain()+(inbox?`<button type="button" class="btn blg-org blg-orgb" data-lgfile>${BLGSP} Organize ${inbox} transaction${inbox===1?"":"s"}</button>`:"")}`};
+{const _f=document.addEventListener.bind(document);}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8533,7 +8553,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1800",APPT="2026-12-19T23:46:17Z";   /* APPT: when this update was made */
+const APPV="1801",APPT="2026-12-19T23:54:01Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

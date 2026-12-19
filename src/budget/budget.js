@@ -915,4 +915,10 @@ bLgInner=function(){const inbox=LG().filter(t=>!t.filed).length,filed=LG().filte
   return `<div class="ph blg-h"><span>Transactions</span><span class="blg-tools"><button type="button" class="btn blg-org" data-lgfile${inbox?"":" disabled"}>${BLGSP} Organize${inbox?`<i>${inbox}</i>`:""}</button></span></div>${bLgPlain()}
   <div class="blg-ledger"><div class="blg-lh"><b>Ledger</b><small>${filed?filed+" filed":"Nothing filed yet"}</small></div>${bLgMonths()}${bLgCardsHTML(bLgMonth())}</div>`};
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgfile]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const now=Date.now(),A=LG().filter(x=>!x.filed);if(!A.length)return;
-  A.forEach(x=>{x.filed=now});const last=A.map(x=>x.date||"").sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}bLgForm=null;try{save()}catch(_){}toast(A.length+" transaction"+(A.length===1?"":"s")+" filed");bLgRe()},true);
+  A.forEach(x=>{x.filed=now});try{localStorage.setItem("aot-blgorg","1")}catch(_){}const last=A.map(x=>x.date||"").sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}bLgForm=null;try{save()}catch(_){}toast(A.length+" transaction"+(A.length===1?"":"s")+" filed");bLgRe()},true);
+
+/* v1802: one view at a time again. Top right switches between adding transactions and the organized ledger; Organize sits at the bottom of the list */
+bLgInner=function(){const org=bLgOrg(),inbox=LG().filter(t=>!t.filed).length;
+  return `<div class="ph blg-h"><span>Transactions</span><span class="blg-tools"><span class="seg2 blg-v" role="group" aria-label="View"><button type="button" data-lgorg="0" aria-pressed="${!org}">Transactions${inbox?`<i>${inbox}</i>`:""}</button><button type="button" data-lgorg="1" aria-pressed="${org}">Organized</button></span></span></div>
+  ${org?bLgMonths()+bLgCardsHTML(bLgMonth()):bLgPlain()+(inbox?`<button type="button" class="btn blg-org blg-orgb" data-lgfile>${BLGSP} Organize ${inbox} transaction${inbox===1?"":"s"}</button>`:"")}`};
+{const _f=document.addEventListener.bind(document);}
