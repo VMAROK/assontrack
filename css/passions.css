@@ -1093,3 +1093,8 @@ html.phone #bUndo.bump{animation-name:buBumpP}
 .bpl em.bpl-cur{background:rgba(255,214,10,.16)!important;color:#ffd60a!important}
 .bpl em.bpl-next{background:rgba(61,220,132,.16)!important;color:#3ddc84!important}
 .bpl em[data-bpgo]{cursor:pointer}.bpl em[data-bpgo]:hover{filter:brightness(1.25)}
+/* v1770: the paid check sits right before the item's name */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view b>.bpaid{display:inline-grid;vertical-align:-3px;width:18px;height:18px;margin:0 7px 0 0;border-width:2px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view b>.bpaid svg{width:11px;height:11px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bi-card b>.bpaid{position:static}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .is-paid b>.bpaid{text-decoration:none}
