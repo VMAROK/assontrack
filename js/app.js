@@ -3691,9 +3691,11 @@ const bCalcHas=id=>Object.prototype.hasOwnProperty.call(bCalcN,bCK(id));
 function bCalcVal(it){const n=bCalcN[bCK(it.id)];return {n,txt:(it.kind==="inc"?"+":"\u2212")+bMoney(bMo(it)/(bCycF(it)||1)*n)}}
 function bCalcAmt(h){return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{if(!bCalcHas(id))return all;const it=B().items.find(i=>String(i.id)===String(id));if(!it)return all;const v=bCalcVal(it);
   mid=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)[^"]*">)[\s\S]*?(<\/span>)/,(m,a,b)=>a+v.txt+`<i class="bcalc-tag">\u00d7${v.n}</i>`+b).replace(/(<span class="bcalc-b)"/,`<span class="bcalc-rs" role="button" tabindex="0" data-bcalcrs="${id}" aria-label="Reset calculation" title="Reset">${BCRS}</span>$1 on"`);return open+mid+close})}
-function bCalcRedraw(){/* v1786: keep every scroll position exactly where it was */const keep=[[document.scrollingElement||document.documentElement,0]];document.querySelectorAll("*").forEach(n=>{if(n.scrollTop||n.scrollLeft)keep.push([n,0])});const pos=keep.map(([n])=>[n,n.scrollTop,n.scrollLeft]),sx=scrollX,sy=scrollY;
-  try{if(typeof bSelRe==="function")bSelRe();else render()}catch(_){try{render()}catch(__){}}
-  const put=()=>{pos.forEach(([n,t,l])=>{if(n.isConnected){n.scrollTop=t;n.scrollLeft=l}});scrollTo(sx,sy)};put();requestAnimationFrame(put)}
+/* v1788: redraws keep scroll positions - including the Income / Expenses columns' own scroll, which get replaced by the redraw */
+function bScrollSnap(){const out=[],cnt={};document.querySelectorAll("*").forEach(n=>{const k=n.id?"#"+n.id:n.tagName+"."+String(n.className||"").trim().split(/\s+/).sort().join(".")+"|"+(n.getAttribute("data-bsec")||n.getAttribute("data-bsecid")||"");cnt[k]=(cnt[k]||0)+1;if(n.scrollTop||n.scrollLeft)out.push([k,cnt[k]-1,n.scrollTop,n.scrollLeft])});return {out,sx:scrollX,sy:scrollY}}
+function bScrollPut(S){const cnt={},want={};S.out.forEach(([k,i,t,l])=>{want[k+"#"+i]=[t,l]});document.querySelectorAll("*").forEach(n=>{const k=n.id?"#"+n.id:n.tagName+"."+String(n.className||"").trim().split(/\s+/).sort().join(".")+"|"+(n.getAttribute("data-bsec")||n.getAttribute("data-bsecid")||"");cnt[k]=(cnt[k]||0)+1;const w=want[k+"#"+(cnt[k]-1)];if(w){if(n.scrollTop!==w[0])n.scrollTop=w[0];if(n.scrollLeft!==w[1])n.scrollLeft=w[1]}});if(scrollX!==S.sx||scrollY!==S.sy)scrollTo(S.sx,S.sy)}
+function bKeepScroll(fn){const S=bScrollSnap();try{fn()}finally{bScrollPut(S);requestAnimationFrame(()=>bScrollPut(S))}}
+function bCalcRedraw(){bKeepScroll(()=>{try{if(typeof bSelRe==="function")bSelRe();else render()}catch(_){try{render()}catch(__){}}})}
 function bCalcReset(id){delete bCalcN[bCK(id)];bCalcSave();bCalcRedraw()}
 function bCalcUnit(it,n){const c=it.cyc==="cus"?(it.cp||"mo"):it.cyc,w={wk:["week","weeks"],bw:["payment","payments"],mo:["month","months"],qtr:["quarter","quarters"],yr:["year","years"]}[c]||["payment","payments"];return w[n===1?0:1]}
 function bCalcOpen(id,anchor){bCalcClose();const it=B().items.find(i=>String(i.id)===String(id));if(!it)return;const per=bMo(it)/(bCycF(it)||1),n=bCalcHas(id)?bCalcN[bCK(id)]:3,el=document.createElement("div");el.id="bCalc";el.setAttribute("role","dialog");el.setAttribute("aria-label","Calculator for "+bTitle(it));
@@ -3712,6 +3714,8 @@ document.addEventListener("click",e=>{const rs=e.target.closest&&e.target.closes
 ["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-bcalc],[data-bcalcrs],#bCalc"))e.stopPropagation()},true));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("bCalc")){e.stopImmediatePropagation();bCalcClose();return}if((e.key===" "||e.key==="Enter")&&e.target.dataset&&e.target.dataset.bcalc){e.preventDefault();e.stopImmediatePropagation();bCalcOpen(e.target.dataset.bcalc,e.target)}},true);
 addEventListener("scroll",e=>{const el=document.getElementById("bCalc");if(el&&!el.contains(e.target)&&!el.__noScrollClose)bCalcClose()},{passive:true,capture:true});
+/* v1788: every in-place panel redraw (checks, calculator, picks) keeps the columns' scroll */
+try{if(typeof bSelRe==="function"&&!bSelRe.__keep){const _o=bSelRe;bSelRe=function(){const a=arguments;let r;bKeepScroll(()=>{r=_o.apply(this,a)});return r};bSelRe.__keep=1}}catch(_){}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8371,7 +8375,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1787",APPT="2026-12-19T05:14:16Z";   /* APPT: when this update was made */
+const APPV="1788",APPT="2026-12-19T05:20:26Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
