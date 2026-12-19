@@ -656,7 +656,8 @@ document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.tar
 /* v1742: every item shows its own amount and how often it's paid (Rent $1,200 Monthly), never converted to the graph's day / year */
 const bCycF=it=>{const c=(BCYC.find(x=>x[0]===it.cyc)||[0,0,1])[2];return it.cyc==="cus"?((+it.cn||1)*({wk:52/12,mo:1,yr:1/12}[it.cp||"mo"]||1)):c};
 function bPXi(it,v){return bSelF?v/(bCycF(it)||1):bPX(v)}
-function bPerLblI(it){if(!bSelF)return bPerLbl();if(it.cyc==="cus"){const n=+it.cn||1;return `${n}× a ${({wk:"week",mo:"month",yr:"year"})[it.cp||"mo"]}`}return (BCYC.find(x=>x[0]===it.cyc)||[0,"Monthly"])[1]}
+function bPerLblI(it){if(!bSelF)return bPerLbl();try{const nx=it.paused?null:bNext(it);if(nx){const f=bPerLblI0(it);return `${f} · next ${bFmtD(bDate(nx),{month:"short",day:"numeric"})}`}}catch(_){}return bPerLblI0(it)}
+function bPerLblI0(it){if(it.cyc==="cus"){const n=+it.cn||1;return `${n}× a ${({wk:"week",mo:"month",yr:"year"})[it.cp||"mo"]}`}return (BCYC.find(x=>x[0]===it.cyc)||[0,"Monthly"])[1]}
 
 /* v1743: a label under each item saying WHICH payment the check is about, and where it stands:
    "December · paid", "December · due Dec 22", "December · overdue since Dec 1", plus "January paid ahead" or "November still open" */
@@ -698,3 +699,28 @@ function bMockRemove(id){const b=B(),it=b.items.find(x=>String(x.id)===String(id
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bmockx]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();bMockRemove(t.dataset.bmockx)},true);
 ["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-bmockx]"))e.stopPropagation()},true));
 document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.target.dataset&&e.target.dataset.bmockx){e.preventDefault();e.stopImmediatePropagation();bMockRemove(e.target.dataset.bmockx)}},true);
+
+/* v1762: drag a group to reorder it. Press and hold its title for a moment, then drag up or down (or across, in cards). Works in list, rows and cards */
+let bGD=null;
+function bGrpNodes(sec){return [...sec.querySelectorAll("[data-bkcat]")].filter(n=>n.closest(".bco-sec")===sec)}
+function bGrpRect(n){let r=n.getBoundingClientRect(),L=r.left,T=r.top,R=r.right,Bt=r.bottom;if(n.classList.contains("bco-c")){for(let x=n.nextElementSibling;x&&!x.matches("[data-bkcat]");x=x.nextElementSibling){const q=x.getBoundingClientRect();if(!q.height)continue;L=Math.min(L,q.left);R=Math.max(R,q.right);Bt=Math.max(Bt,q.bottom)}}return {left:L,top:T,right:R,bottom:Bt,width:R-L,height:Bt-T}}
+function bGDStart(n,x,y){const sec=n.closest(".bco-sec");if(!sec)return;const nodes=bGrpNodes(sec);if(nodes.length<2)return;bGD={n,sec,nodes,cat:n.dataset.bkcat,x0:x,y0:y,tgt:null};document.body.classList.add("bdragging");n.classList.add("bgd-src");
+  let o=document.getElementById("bgd-line");if(!o){o=document.createElement("div");o.id="bgd-line";o.style.setProperty("margin","0","important");document.body.appendChild(o)}
+  let g=document.getElementById("bgd-ol");if(!g){g=document.createElement("div");g.id="bgd-ol";g.style.setProperty("margin","0","important");document.body.appendChild(g)}
+  const r=bGrpRect(n),C=(getComputedStyle(n).getPropertyValue("--cc")||"").trim()||"#5b8cff";Object.assign(g.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",boxShadow:`0 0 0 2px ${C}, 0 0 26px color-mix(in srgb, ${C} 60%, transparent)`});g.classList.add("on");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
+function bGDMove(x,y){const d=bGD;if(!d)return;const g=document.getElementById("bgd-ol"),r0=bGrpRect(d.n);g.style.transform=`translate(${x-d.x0}px,${y-d.y0}px)`;
+  const grid=d.nodes.some(n=>n.classList.contains("bk-cat"))&&d.nodes.length>1&&Math.abs(d.nodes[0].getBoundingClientRect().top-d.nodes[1].getBoundingClientRect().top)<4;let best=null;
+  d.nodes.forEach((n,i)=>{const r=bGrpRect(n);const mid=grid?(r.left+r.right)/2:(r.top+r.bottom)/2,pos=grid?x:y;const inRow=grid?(y>=r.top-20&&y<=r.bottom+20):true;if(!inRow)return;const dist=Math.abs(pos-mid);if(!best||dist<best.dist)best={n,i,dist,after:pos>mid,r}});
+  const L=document.getElementById("bgd-line");if(!best){L.classList.remove("on");d.tgt=null;return}d.tgt={i:best.i,after:best.after};const r=best.r;
+  if(grid)Object.assign(L.style,{left:((best.after?r.right:r.left)-2)+"px",top:r.top+"px",width:"4px",height:r.height+"px"});else Object.assign(L.style,{left:r.left+"px",top:((best.after?r.bottom:r.top)-2)+"px",width:r.width+"px",height:"4px"});L.classList.add("on")}
+function bGDEnd(drop){const d=bGD;if(!d)return;bGD=null;document.body.classList.remove("bdragging");d.n.classList.remove("bgd-src");["bgd-line","bgd-ol"].forEach(id=>{const e=document.getElementById(id);if(e){e.classList.remove("on");e.style.transform=""}});
+  if(!drop||!d.tgt)return;const names=d.nodes.map(n=>n.dataset.bkcat),from=names.indexOf(d.cat);let to=d.tgt.i+(d.tgt.after?1:0);if(from<to)to--;if(to===from)return;names.splice(from,1);names.splice(to,0,d.cat);
+  const b=B(),C=b.cats,set=new Set(names),pos=C.map((c,i)=>set.has(c.n)?i:-1).filter(i=>i>=0),moved=names.map(n=>C.find(c=>c.n===n));pos.forEach((p,k)=>{C[p]=moved[k]});
+  bGDJust=Date.now();save();try{render()}catch(_){}try{sfx("blip")}catch(_){}toast(d.cat+" moved")}
+let bGDJust=0,bGDT=0,bGDP=null;
+document.addEventListener("pointerdown",e=>{if(bGD||!e.isPrimary||(e.button&&e.button!==0))return;const n=e.target.closest&&e.target.closest(".bco [data-bkcat]");if(!n||e.target.closest("[data-bid],[data-bnew],[data-bnewgrp],[data-bdg],input,select,.bco-plus,.bk-add,.bl-add,[data-bmockx],[data-bpp]"))return;
+  bGDP={n,x:e.clientX,y:e.clientY};clearTimeout(bGDT);bGDT=setTimeout(()=>{if(bGDP){bGDStart(bGDP.n,bGDP.x,bGDP.y);bGDP=null}},380)},true);
+document.addEventListener("pointermove",e=>{if(bGD){e.preventDefault();bGDMove(e.clientX,e.clientY);return}if(bGDP&&Math.hypot(e.clientX-bGDP.x,e.clientY-bGDP.y)>8){clearTimeout(bGDT);bGDP=null}},{capture:true,passive:false});
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,e=>{clearTimeout(bGDT);bGDP=null;if(bGD){bGDEnd(t==="pointerup");e.preventDefault();e.stopPropagation()}},true));
+document.addEventListener("click",e=>{if(Date.now()-bGDJust<400){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener("touchmove",e=>{if(bGD)e.preventDefault()},{passive:false,capture:true});

@@ -1060,3 +1060,15 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1761: phone rows - the purple button goes last, after the amount */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpx-r:has(>.bmock-x){grid-template-columns:auto auto minmax(0,1fr) auto auto}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpx-r>.bmock-x{order:9;margin:0 0 0 8px;width:28px;height:28px}
+/* v1762: taller Income & expenses columns (+10px) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="budget"] .bco .bsecs>.bco-sec{max-height:min(690px,calc(72vh + 10px))}
+/* v1762: dragging a group */
+#bgd-ol{position:fixed;z-index:330;pointer-events:none;border-radius:12px;opacity:0;transition:opacity .12s}
+#bgd-ol.on{opacity:1}
+#bgd-line{position:fixed;z-index:331;pointer-events:none;border-radius:3px;background:var(--acc,#5b8cff);box-shadow:0 0 10px rgba(91,140,255,.8);opacity:0;transition:opacity .1s}
+#bgd-line.on{opacity:1}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bgd-src,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bgd-src~*{transition:opacity .15s}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bgd-src{opacity:.45}
+/* v1762: item cards grow to fit their labels instead of hiding the name under them */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bco .bi-card{aspect-ratio:auto!important;min-height:160px;height:auto!important;overflow:visible}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bco .bi-card .bpl{margin:2px 0}
