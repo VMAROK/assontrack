@@ -7,14 +7,14 @@ const BKN={sub:["Subscription","Subscriptions"],bill:["Bill","Bills"],inc:["Inco
 let bTapped=false,bDayShown=null,bNoSel=false,bDayWin=null,bTab="all",bEdit=null,bSel=null,bMon=0,bAddCat="Food",bAddSg="",bSgNew=false,bFlash=null,bAddCur=null;
 /* v1727: a mockup copy of the budget ("what if") - while it is on, everything on the Budget tab reads and writes data.budgetMock, never the real data.budget */
 let bMockOn=false;const bMockLive=()=>bMockOn&&tab==="budget";
-const B=()=>{const K=bMockLive()?"budgetMock":"budget";if(!data[K])data[K]=K==="budgetMock"?JSON.parse(JSON.stringify(data.budget||{})):{};const b=data[K];b.items=b.items||[];b.spends=b.spends||[];b.cur=b.cur||"$";if(!b.home||!BCUR.includes(b.home))b.home="USD";b.items.forEach(i=>{if(!i.cur)i.cur=b.home});b.spends.forEach(x=>{if(!x.cur)x.cur=b.home});if(!b.cats)b.cats=[];if(!Array.isArray(b.porder))b.porder=["bills","inc"];bNoDefaults(b);return b};
+const B=()=>{/* v1758: one-time fresh mockup - the old copy was made before the group fixes and still carried old groups (Housing...). The old copy is kept in budgetMockOld */if(data.budgetMock&&data.budgetMockV!==1758){data.budgetMockOld=data.budgetMock;data.budgetMock=JSON.parse(JSON.stringify(data.budget||{}));data.budgetMockV=1758}const K=bMockLive()?"budgetMock":"budget";if(!data[K])data[K]=K==="budgetMock"?JSON.parse(JSON.stringify(data.budget||{})):{};const b=data[K];b.items=b.items||[];b.spends=b.spends||[];b.cur=b.cur||"$";if(!b.home||!BCUR.includes(b.home))b.home="USD";b.items.forEach(i=>{if(!i.cur)i.cur=b.home});b.spends.forEach(x=>{if(!x.cur)x.cur=b.home});if(!b.cats)b.cats=[];if(!Array.isArray(b.porder))b.porder=["bills","inc"];bNoDefaults(b);return b};
 /* v1755: no built-in groups. Only groups you make exist. The old built-in ones (Housing, Food, Paycheck...) are removed unless something is in them;
    the ones in use become ordinary groups. A catch-all ("Other" / "Other income") is only made if an item would otherwise have no group, and it shows like any group */
 const BDEF_INC=["Paycheck","Side work","Other income"];
-function bNoDefaults(b){if(b.noDef!==3){/* v1757: second pass. Old Extras entries still carried the old preset names (Food, Housing...), which kept those built-in groups alive.
+function bNoDefaults(b){if(b.noDef!==4){/* v1757: second pass. Old Extras entries still carried the old preset names (Food, Housing...), which kept those built-in groups alive.
     Now a built-in name only stays if an income/expense item is in it, it has a limit or sub-groups, or you made it yourself (.mine) */
-    const names=new Set([...BDEF.map(x=>x[0]),...BDEF_INC]),usedBy=c=>b.items.some(i=>i.cat===c.n&&!!c.inc===(i.kind==="inc"))||+c.lim>0||(c.groups||[]).length;
-    b.cats=b.cats.filter(c=>c.mine||!names.has(c.n)||usedBy(c));b.cats.forEach(c=>{c.own=true});b.noDef=3}
+    const names=new Set([...BDEF.map(x=>x[0]),...BDEF_INC]),usedBy=c=>b.items.some(i=>i.cat===c.n&&!!c.inc===(i.kind==="inc"));/* v1758: only an item in it keeps a built-in group (a leftover limit or sub-group no longer does) */
+    b.cats=b.cats.filter(c=>c.mine||!names.has(c.n)||usedBy(c));b.cats.forEach(c=>{c.own=true});b.noDef=4}
   ["inc","exp"].forEach(k=>{const inc=k==="inc",has=b.cats.some(c=>!!c.inc===inc),lost=b.items.some(i=>(i.kind==="inc")===inc&&!b.cats.some(c=>c.n===i.cat&&!!c.inc===inc));
     if(lost){const n=inc?"Other income":"Other";if(!b.cats.some(c=>c.n===n))b.cats.push({n,c:inc?"#a3e635":"#9db0d0",lim:0,inc,own:true})}})}
 const bCat=n=>B().cats.find(c=>c.n===n);
