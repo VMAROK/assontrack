@@ -1207,3 +1207,26 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1790: paid check in the group colour */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpaid.on[style*="--pck"]{background:var(--pck)!important;border-color:var(--pck)!important;color:#0b1020!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpaid.part[style*="--pck"]{border-color:var(--pck)!important;background:conic-gradient(var(--pck) 0 50%,transparent 0)!important}
+/* v1791: reminders - created stamp, completed log sheet */
+.rm-t .rm-cr{display:block;font-size:11px;color:var(--muted);opacity:.8;margin-top:2px;font-style:normal}
+.rm-logb{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(var(--tL),.45);background:rgba(var(--tL),.12);color:var(--fg);font:600 12px/1 inherit;cursor:pointer}
+.rm-logb b{font-size:11px;background:rgba(var(--tL),.35);border-radius:8px;padding:1px 6px}
+#rmLog{position:fixed;inset:0;z-index:9500}
+#rmLog .rl-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#rmLog .rl-sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 32px));max-height:min(80vh,760px);display:flex;flex-direction:column;background:#11162a;border:1px solid rgba(var(--tL),.35);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);color:var(--fg)}
+#rmLog .rl-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;font-weight:700;font-size:17px}
+#rmLog .rl-h i{font-style:normal;font-size:12px;margin-left:8px;padding:1px 8px;border-radius:9px;background:rgba(var(--tL),.25)}
+#rmLog .rl-x{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:var(--fg);font-size:14px;cursor:pointer}
+#rmLog .rl-acts{display:flex;gap:8px;padding:0 18px 12px;flex-wrap:wrap}
+#rmLog .rl-acts .btn{display:inline-flex;align-items:center;gap:6px}
+#rmLog .rl-acts .btn[disabled]{opacity:.4;pointer-events:none}
+#rmLog .rl-list{overflow:auto;padding:0 18px 18px;-webkit-overflow-scrolling:touch}
+#rmLog .rl-mh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:12px 0 6px;border-bottom:1px solid rgba(255,255,255,.1)}
+#rmLog .rl-mh i{font-style:normal;font-size:11px;padding:1px 7px;border-radius:8px;background:rgba(255,255,255,.08)}
+#rmLog .rl-r{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+#rmLog .rl-t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#rmLog .rl-t b{font-size:15px}
+#rmLog .rl-t em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.18);color:var(--muted)}
+#rmLog dl{display:grid;grid-template-columns:82px 1fr;gap:2px 10px;margin:6px 0 0;font-size:12.5px}
+#rmLog dt{color:var(--muted)}#rmLog dd{margin:0}
+#rmLog .rl-empty{color:var(--muted);padding:14px 0}
