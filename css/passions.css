@@ -1238,3 +1238,81 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1793: editing keeps the row's look - just a caret in the text */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .rm-tedit{cursor:text}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .rm-tedit #reT{outline:none;font-weight:inherit;caret-color:#ffd166;-webkit-user-select:text;user-select:text;}
+/* v1795: Transactions panel */
+.blg .blg-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.blg .blg-h>span:first-child i{font-style:normal;font-size:12px;margin-left:8px;padding:1px 8px;border-radius:9px;background:rgba(var(--tL),.22)}
+.blg .blg-tools{display:flex;align-items:center;gap:8px}
+.blg .blg-add{padding:7px 14px}
+.blg-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:12px;margin:8px 0 14px;border:1px solid rgba(var(--tL),.35);border-radius:14px;background:rgba(var(--tL),.06)}
+.blg-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.blg-form input,.blg-form select{width:100%;box-sizing:border-box}
+.blg-kind{grid-column:1/-1;display:flex;gap:6px}
+.blg-kind button{flex:1;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:none;color:var(--fg);font:600 13px/1 inherit;cursor:pointer}
+.blg-kind button[aria-pressed="true"][data-lgk="exp"]{background:rgba(255,122,133,.18);border-color:#ff7a85;color:#ffb3ba}
+.blg-kind button[aria-pressed="true"][data-lgk="inc"]{background:rgba(61,220,132,.16);border-color:#3ddc84;color:#9ff0c2}
+.blg-fa{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+.blg-fa .blg-del{margin-right:auto;color:#ff8a95}
+.blg-empty{color:var(--muted);padding:12px 2px}
+.blg-m{margin-top:6px}
+.blg-mh{display:flex;justify-content:space-between;align-items:center;padding:10px 4px 6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid rgba(255,255,255,.08)}
+.blg-mh i{font-style:normal;display:flex;gap:10px;letter-spacing:0}
+.blg-mh em{font-style:normal}.blg-mh em.in,.blg .in{color:#3ddc84}.blg-mh em.out,.blg .out{color:#ff8a95}
+.blg-r{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:10px 4px;border:0;border-bottom:1px solid rgba(255,255,255,.05);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.blg-d{font-size:12px;color:var(--muted)}
+.blg-t{display:grid;gap:2px;min-width:0}.blg-t b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blg-t small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blg-t small em{font-style:normal;color:var(--c)}
+.blg-a{font-weight:700;font-size:15px;white-space:nowrap}
+.blg-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:8px}
+.blg-card{display:grid;gap:6px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,transparent),rgba(255,255,255,.02));color:inherit;font:inherit;text-align:left;cursor:pointer}
+.blg-ch{display:flex;align-items:center;gap:8px;min-width:0}.blg-ch i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.blg-ch b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.blg-ch small{margin-left:auto;font-size:11px;color:var(--muted)}
+.blg-ct{font-size:24px;font-weight:800}.blg-card.in .blg-ct{color:#3ddc84}.blg-card.out .blg-ct{color:#fff}
+.blg-cn{font-size:12px;color:var(--muted)}
+#bLgWin{position:fixed;inset:0;z-index:9500}
+#bLgWin .blw-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#bLgWin .blw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 32px));height:min(620px,calc(100vh - 80px));display:flex;flex-direction:column;background:#11162a;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);color:var(--fg)}
+#bLgWin .blw-h{display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+#bLgWin .blw-h>span:first-child{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+#bLgWin .blw-h i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+#bLgWin .blw-h b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bLgWin .blw-h small{color:var(--muted);font-size:12px;white-space:nowrap}
+#bLgWin .blw-tot{font-weight:800;font-size:18px}#bLgWin .in{color:#3ddc84}#bLgWin .out{color:#ff8a95}
+#bLgWin .blw-x{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:var(--fg);cursor:pointer;flex:none}
+#bLgWin .blw-list{flex:1;overflow:hidden;padding:4px 16px}
+#bLgWin .blw-r{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+#bLgWin .blw-t{display:flex;justify-content:space-between;gap:10px}#bLgWin .blw-t b{font-size:15px}#bLgWin .blw-t span{font-weight:700;white-space:nowrap}
+#bLgWin dl{display:grid;grid-template-columns:70px 1fr;gap:1px 10px;margin:4px 0 0;font-size:12.5px}#bLgWin dt{color:var(--muted)}#bLgWin dd{margin:0}
+#bLgWin .blw-f{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:var(--muted)}
+#bLgWin .blw-f .btn[disabled]{opacity:.35;pointer-events:none}
+#bLgWin .blw-d{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bLgWin .blw-d i{font-style:normal;margin:0 6px;opacity:.6}
+#bLgWin{z-index:100000}
+html.phone #bLgWin .blw{height:min(620px,calc(100vh - 190px));top:calc(50% - 30px)}
+/* v1795b: the add/edit row looks like a transaction row */
+.blg-new{margin:6px 0 2px}
+.blg-r.blg-edit{grid-template-columns:auto minmax(0,1fr) auto auto;cursor:default;background:rgba(var(--tL),.07);border-radius:10px;border-bottom-color:transparent;box-shadow:inset 3px 0 0 rgb(var(--tL))}
+.blg-edit input,.blg-edit select{background:none;border:0;outline:none;color:inherit;font:inherit;padding:0;margin:0;min-width:0;box-shadow:none;border-radius:0;height:auto;-webkit-appearance:none;appearance:none}
+.blg-edit .blg-d{width:56px;font-size:12px;color:var(--muted)}
+.blg-edit .blg-d::-webkit-calendar-picker-indicator{display:none}
+.blg-edit .blg-in-n{font-size:15px;font-weight:700;width:100%}
+.blg-edit small{display:flex;align-items:center;gap:6px}
+.blg-edit .blg-in-m{font-size:12px;color:var(--muted);width:auto;flex:0 1 120px}
+.blg-edit small i{font-style:normal;opacity:.6}
+.blg-edit .blg-in-c{font-size:12px;color:var(--c);cursor:pointer;max-width:140px}
+.blg-edit .blg-in-c option{color:#fff;background:#11162a}
+.blg-edit .blg-a{display:flex;align-items:center;gap:0}
+.blg-edit .blg-sign{background:none;border:0;color:inherit;font:inherit;padding:0 1px 0 0;cursor:pointer}
+.blg-edit .blg-in-a{width:84px;font-weight:700;font-size:15px;color:inherit;text-align:left}
+.blg-edit .blg-in-a::-webkit-outer-spin-button,.blg-edit .blg-in-a::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.blg-edit ::placeholder{color:rgba(160,170,195,.55);font-weight:500}
+.blg-edit .blg-ex{display:flex;gap:4px}
+.blg-edit .blg-ic{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;font-size:12px;padding:0}
+.blg-edit .blg-ic.del{color:#ff8a95;border-color:rgba(255,138,149,.45)}
+/* v1795b: the row's fields have no boxes - they look like the row's text */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit input,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit select{background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;height:auto!important;min-height:0!important;color:inherit!important;font:inherit!important;-webkit-appearance:none!important;appearance:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-in-n{font-size:15px!important;font-weight:700!important;width:100%!important;color:#fff!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-in-m{font-size:12px!important;color:var(--muted)!important;width:auto!important;flex:0 1 130px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-in-c{font-size:12px!important;color:var(--c)!important;width:auto!important;max-width:150px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-in-a{width:80px!important;font-weight:700!important;font-size:15px!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-dl{position:relative;display:block;width:56px;font-size:12px;color:var(--muted);cursor:pointer}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-dl input{position:absolute!important;inset:0!important;opacity:0!important;width:100%!important;cursor:pointer}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-in-m{flex:none!important}html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-a{justify-content:flex-end}

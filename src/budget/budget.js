@@ -824,3 +824,63 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElement
 addEventListener("scroll",e=>{const el=document.getElementById("bCalc");if(el&&!el.contains(e.target)&&!el.__noScrollClose)bCalcClose()},{passive:true,capture:true});
 /* v1788: every in-place panel redraw (checks, calculator, picks) keeps the columns' scroll */
 try{if(typeof bSelRe==="function"&&!bSelRe.__keep){const _o=bSelRe;bSelRe=function(){const a=arguments;let r;bKeepScroll(()=>{r=_o.apply(this,a)});return r};bSelRe.__keep=1}}catch(_){}
+/* v1795: Transactions - the user's own record of every expense and income. List to add to, Cards to see it by category */
+const LG=()=>{data.txns=data.txns||[];return data.txns};
+let bLgForm=null,bLgOpen=null,bLgPage=0;
+const bLgView=()=>{try{return localStorage.getItem("aot-blgview")||"list"}catch(_){return "list"}};
+const bLgCats=inc=>((data.budget&&data.budget.cats)||[]).filter(c=>!!c.inc===!!inc);
+const bLgCol=(nm,inc)=>{const c=bLgCats(inc).find(c=>c.n===nm);return c&&c.c||"#8a93ad"};
+const bLgDate=ds=>{try{return new Date(ds+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}catch(_){return ds}};
+const bLgAmt=t=>(t.kind==="inc"?"+":"\u2212")+bMoney(+t.amt||0);
+const BLGP=7;
+/* v1795b: adding / editing looks like a transaction row - type straight into it, Enter saves */
+function bLgFormHTML(){const f=bLgForm,inc=f.kind==="inc",C=bLgCats(inc),col=f.cat?bLgCol(f.cat,inc):"#8a93ad";return `<form class="blg-r blg-edit" id="bLgForm" autocomplete="off">
+  <label class="blg-d blg-dl"><span id="lgDl">${esc(bLgDate(f.date||today()).replace(/,? \d{4}$/,""))}</span><input id="lgD" type="date" value="${f.date||today()}" aria-label="Date"></label>
+  <span class="blg-t"><input id="lgN" class="blg-in-n" value="${esc(f.name||"")}" placeholder="Name" aria-label="Name" enterkeyhint="done"><small><input id="lgM" class="blg-in-m" value="${esc(f.merchant||"")}" placeholder="Merchant" aria-label="Merchant" enterkeyhint="done"><i>·</i><select id="lgC" class="blg-in-c" style="--c:${col}" aria-label="Category"><option value="">No category</option>${C.map(c=>`<option value="${esc(c.n)}"${c.n===f.cat?" selected":""}>${esc(c.n)}</option>`).join("")}</select></small></span>
+  <span class="blg-a ${inc?"in":"out"}"><button type="button" class="blg-sign" data-lgk="${inc?"exp":"inc"}" aria-label="${inc?"Income - tap for expense":"Expense - tap for income"}">${inc?"+":"\u2212"}$</button><input id="lgA" class="blg-in-a" type="number" inputmode="decimal" step="0.01" min="0" value="${f.amt!=null&&f.amt!==""?(typeof f.amt==="number"?f.amt.toFixed(2):f.amt):""}" placeholder="0.00" aria-label="Amount" enterkeyhint="done"></span>
+  <span class="blg-ex">${f.id?`<button type="button" class="blg-ic del" data-lgdel="${f.id}" aria-label="Delete">${BLGTR}</button>`:""}<button type="button" class="blg-ic" data-lgcancel aria-label="Cancel">✕</button></span><button type="submit" hidden></button></form>`}
+const BLGTR=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>`;
+function bLgListHTML(L){const top=bLgForm&&!bLgForm.id?`<div class="blg-new">${bLgFormHTML()}</div>`:"";if(!L.length)return top+(top?"":`<p class="blg-empty">No transactions yet. Tap <b>＋ Add</b> to record one.</p>`);return top+bLgListHTML0(L)}
+function bLgListHTML0(L){const S=L.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||0)-(a.at||0)),G=[];
+  S.forEach(t=>{const k=(t.date||"").slice(0,7);let g=G.find(x=>x[0]===k);if(!g)G.push(g=[k,[]]);g[1].push(t)});
+  return G.map(([k,A])=>{const out=A.filter(t=>t.kind!=="inc").reduce((s,t)=>s+(+t.amt||0),0),inn=A.filter(t=>t.kind==="inc").reduce((s,t)=>s+(+t.amt||0),0);let mn=k;try{mn=new Date(k+"-15T12:00").toLocaleDateString(undefined,{month:"long",year:"numeric"})}catch(_){}
+    return `<div class="blg-m"><div class="blg-mh"><span>${esc(mn)}</span><i>${inn?`<em class="in">+${bMoney(inn)}</em>`:""}${out?`<em class="out">\u2212${bMoney(out)}</em>`:""}</i></div>${A.map(t=>bLgForm&&bLgForm.id===t.id?bLgFormHTML():`<button type="button" class="blg-r" data-lged="${t.id}"><span class="blg-d">${esc(bLgDate(t.date).replace(/,? \d{4}$/,""))}</span><span class="blg-t"><b>${esc(t.name)}</b><small>${t.merchant?esc(t.merchant)+" · ":""}<em style="--c:${bLgCol(t.cat,t.kind==="inc")}">${esc(t.cat||"No category")}</em></small></span><span class="blg-a ${t.kind==="inc"?"in":"out"}">${bLgAmt(t)}</span></button>`).join("")}</div>`}).join("")}
+function bLgGroups(L){const G=[];L.forEach(t=>{const inc=t.kind==="inc",k=(inc?"i:":"e:")+(t.cat||"");let g=G.find(x=>x.k===k);if(!g)G.push(g={k,inc,cat:t.cat||"",n:0,sum:0,last:""});g.n++;g.sum+=+t.amt||0;if((t.date||"")>g.last)g.last=t.date||""});return G.sort((a,b)=>a.inc-b.inc||b.sum-a.sum)}
+function bLgCardsHTML(L){if(!L.length)return `<p class="blg-empty">No transactions yet. Switch to <b>List</b> and tap <b>＋ Add</b>.</p>`;const G=bLgGroups(L);
+  return `<div class="blg-cards">${G.map(g=>`<button type="button" class="blg-card ${g.inc?"in":"out"}" data-lgcard="${esc(g.k)}" style="--c:${bLgCol(g.cat,g.inc)}"><span class="blg-ch"><i></i><b>${esc(g.cat||"No category")}</b><small>${g.inc?"Income":"Expense"}</small></span><span class="blg-ct">${g.inc?"+":"\u2212"}${bMoney(g.sum)}</span><span class="blg-cn">${g.n} transaction${g.n===1?"":"s"}${g.last?" · last "+esc(bLgDate(g.last).replace(/,? \d{4}$/,"")):""}</span></button>`).join("")}</div>`}
+function bLgInner(){const L=LG(),v=bLgView();return `<div class="ph blg-h"><span>Transactions<i>${L.length}</i></span><span class="blg-tools"><span class="seg2 blg-v" role="group" aria-label="View"><button type="button" data-lgview="list" aria-pressed="${v==="list"}">List</button><button type="button" data-lgview="cards" aria-pressed="${v==="cards"}">Cards</button></span>${bLgForm&&!bLgForm.id?"":`<button type="button" class="btn blg-add" data-lgadd>＋ Add</button>`}</span></div>${v==="cards"?bLgCardsHTML(L):bLgListHTML(L)}`}
+function bLedger(){return `<div class="panel blg" id="bLedger" style="margin-top:18px">${bLgInner()}</div>`}
+function bLgRe(){const el=document.getElementById("bLedger");if(el){bKeepScroll(()=>{el.innerHTML=bLgInner()})}}
+function bLgWin(){let w=document.getElementById("bLgWin");if(!bLgOpen){if(w)w.remove();return}const g=bLgGroups(LG()).find(x=>x.k===bLgOpen);if(!g){bLgOpen=null;if(w)w.remove();return}
+  const A=LG().filter(t=>((t.kind==="inc"?"i:":"e:")+(t.cat||""))===bLgOpen).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||0)-(a.at||0)),P=Math.max(1,Math.ceil(A.length/BLGP));bLgPage=Math.min(Math.max(0,bLgPage),P-1);const pg=A.slice(bLgPage*BLGP,bLgPage*BLGP+BLGP);
+  const h=`<div class="blw-bg" data-lgwx></div><div class="blw" role="dialog" aria-label="${esc(g.cat||"No category")}" style="--c:${bLgCol(g.cat,g.inc)}"><div class="blw-h"><span><i></i><b>${esc(g.cat||"No category")}</b><small>${g.n} transaction${g.n===1?"":"s"}</small></span><span class="blw-tot ${g.inc?"in":"out"}">${g.inc?"+":"\u2212"}${bMoney(g.sum)}</span><button type="button" class="blw-x" data-lgwx aria-label="Close">✕</button></div>
+    <div class="blw-list">${pg.map(t=>`<div class="blw-r"><div class="blw-t"><b>${esc(t.name)}</b><span class="${t.kind==="inc"?"in":"out"}">${bLgAmt(t)}</span></div><div class="blw-d">${esc(bLgDate(t.date))}<i>·</i>${t.merchant?esc(t.merchant):"No merchant"}<i>·</i>${t.kind==="inc"?"Income":"Expense"}</div></div>`).join("")}</div>
+    <div class="blw-f"><button type="button" class="btn ghost" data-lgpg="-1"${bLgPage<=0?" disabled":""}>‹ Prev</button><span>Page ${bLgPage+1} of ${P}</span><button type="button" class="btn ghost" data-lgpg="1"${bLgPage>=P-1?" disabled":""}>Next ›</button></div></div>`;
+  if(!w){w=document.createElement("div");w.id="bLgWin";document.body.appendChild(w)}w.innerHTML=h}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgadd],[data-lgcancel],[data-lgk],[data-lgview],[data-lged],[data-lgdel],[data-lgcard],[data-lgwx],[data-lgpg]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+  if(d.lgadd!=null){try{localStorage.setItem("aot-blgview","list")}catch(_){}bLgForm={kind:"exp",date:today()};bLgRe();setTimeout(()=>{const i=document.getElementById("lgN");i&&i.focus({preventScroll:true})},30);return}
+  if(d.lgcancel!=null){bLgForm=null;bLgRe();return}
+  if(d.lgk){const f=bLgForm;if(!f)return;bLgRead();f.kind=d.lgk;f.cat="";bLgRe();const a=document.getElementById("lgA");if(a)a.focus({preventScroll:true});return}
+  if(d.lgview){try{localStorage.setItem("aot-blgview",d.lgview)}catch(_){}bLgRe();return}
+  if(d.lged){const x=LG().find(t=>t.id===d.lged);if(!x)return;bLgForm=Object.assign({},x);bLgRe();const f=document.getElementById("bLgForm");f&&f.scrollIntoView({block:"nearest"});return}
+  if(d.lgdel){const i=LG().findIndex(t=>t.id===d.lgdel);if(i>=0){LG().splice(i,1);try{save()}catch(_){}toast("Deleted")}bLgForm=null;bLgRe();return}
+  if(d.lgcard){bLgOpen=d.lgcard;bLgPage=0;bLgWin();return}
+  if(d.lgwx!=null){bLgOpen=null;bLgWin();return}
+  if(d.lgpg){bLgPage+=+d.lgpg;bLgWin();return}},true);
+function bLgRead(){const f=bLgForm;if(!f)return;const v=id=>{const x=document.getElementById(id);return x?x.value:""};f.name=v("lgN");f.amt=v("lgA");f.date=v("lgD");f.merchant=v("lgM");f.cat=v("lgC")}
+document.addEventListener("submit",e=>{if(!e.target||e.target.id!=="bLgForm")return;e.preventDefault();e.stopImmediatePropagation();bLgRead();const f=bLgForm,name=(f.name||"").trim(),amt=Math.round((parseFloat(f.amt)||0)*100)/100;
+  if(!name){toast("Add a name");return}if(!(amt>0)){toast("Add an amount");return}
+  const rec={name,amt,date:f.date||today(),merchant:(f.merchant||"").trim(),kind:f.kind==="inc"?"inc":"exp",cat:f.cat||""};
+  if(f.id){const x=LG().find(t=>t.id===f.id);if(x)Object.assign(x,rec);toast("Saved")}else{LG().push(Object.assign({id:uid(),at:Date.now()},rec));toast("Added")}
+  try{save()}catch(_){}bLgForm=f.id?null:{kind:rec.kind,date:rec.date,cat:rec.cat};bLgRe();if(!f.id)setTimeout(()=>{const i=document.getElementById("lgN");i&&i.focus({preventScroll:true})},30)},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgOpen){bLgOpen=null;bLgWin()}});
+
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgC"&&bLgForm){t.style.setProperty("--c",t.value?bLgCol(t.value,bLgForm.kind==="inc"):"#8a93ad")}});
+document.addEventListener("keydown",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#bLgForm"))return;if(e.key==="Escape"){e.preventDefault();bLgForm=null;bLgRe()}});
+/* tapping away from the row saves it when it has a name and amount; an empty new row just closes */
+document.addEventListener("focusout",e=>{const f=document.getElementById("bLgForm");if(!f||!f.contains(e.target))return;setTimeout(()=>{const g=document.getElementById("bLgForm");if(!g||g.contains(document.activeElement))return;bLgRead();const F=bLgForm;if(!F)return;const ok=(F.name||"").trim()&&parseFloat(F.amt)>0;if(ok){g.requestSubmit?g.requestSubmit():g.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}else if(!F.id&&!(F.name||"").trim()&&!F.amt&&!(F.merchant||"").trim()){bLgForm=null;bLgRe()}},120)});
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgD"){const l=document.getElementById("lgDl");if(l)l.textContent=bLgDate(t.value||today()).replace(/,? \d{4}$/,"")}});
+/* the merchant and amount fields are as wide as what's typed, so the row reads like a normal row */
+function bLgFit(){["lgM","lgA"].forEach(id=>{const x=document.getElementById(id);if(!x)return;const v=x.value||x.placeholder||"";x.style.setProperty("width",Math.max(id==="lgA"?3:6,v.length+(id==="lgA"?0.6:1))+"ch","important")})}
+document.addEventListener("input",e=>{if(e.target&&(e.target.id==="lgM"||e.target.id==="lgA"))bLgFit()});
+new MutationObserver(()=>{const f=document.getElementById("bLgForm");if(f&&!f.__fit){f.__fit=1;bLgFit()}}).observe(document.documentElement,{childList:true,subtree:true});
