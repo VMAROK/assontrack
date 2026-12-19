@@ -669,12 +669,12 @@ function bPPInfo(it){const P=B().paid||{},T=today(),K=bPPKeys(it),n=K.filter(k=>
   if(K.length>1){const u=bSelUnit(),k=bSelKey(),pn=u==="Y"?k:u==="M"?bFmtD(bDate(k+"-01"),{month:"long"}):"";return {t:`${pn?pn+" · ":""}${n} of ${K.length} ${PD}`,c:n===K.length?"ok":n?"part":"open",x:[]}}
   const [a]=bSelRange(),C=bCycRange(it,a),occ=K[0].split("|")[1],due=occ.startsWith("P:")?null:occ,per=bCycName(it,C),out={x:[]};
   if(P[K[0]]){out.t=`${per} · ${PD}`;out.c="ok"}
-  else if(due&&due<T){out.t=`${per} · ${inc?"expected":"overdue since"} ${bFmtS(due)}`;out.c="late"}
+  else if(due&&due<T){out.t=bFmtD(bDate(due),{month:"long",day:"numeric"});out.c="late"}/* v1765: a missed date is just the date, e.g. "December 1" */
   else if(due){out.t=`${per} · ${inc?"expected":"due"} ${bFmtS(due)}`;out.c="due"}
   else{out.t=`${per} · not ${PD} yet`;out.c="open"}
   const nx=bCycRange(it,ymd(bAddD(bDate(C[1]),1))),nk=bCycKeys(it,nx);if(nk.every(k=>P[k]))out.x.push({t:`${bCycName(it,nx)} ${PD} ahead`,c:"ahead"});
   const pv=bCycRange(it,ymd(bAddD(bDate(C[0]),-1))),st=it.from||it.start||"";let pk=[];try{pk=bOcc(it,pv[0],pv[1])}catch(_){}
-  if(pk.length&&(!st||pk[0]>=st)&&pk[pk.length-1]<T&&pk.some(d=>!P[it.id+"|"+d]))out.x.push({t:`${bCycName(it,pv)} still open`,c:"late"});
+  {const miss=pk.filter(d=>(!st||d>=st)&&d<T&&!P[it.id+"|"+d]);if(miss.length)out.x.push({t:bFmtD(bDate(miss[0]),{month:"long",day:"numeric"}),c:"late"})}
   return out}
 function bPLabel(h){const b=B();return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?<\/b>)/g,(all,open,id,body)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const I=bPPInfo(it);if(!I)return all;
   return open+body+`<span class="bpl"><em class="bpl-${I.c}">${esc(I.t)}</em>${(I.x||[]).map(x=>`<em class="bpl-${x.c}">${esc(x.t)}</em>`).join("")}</span>`})}
