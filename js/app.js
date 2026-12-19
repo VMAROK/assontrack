@@ -3215,8 +3215,8 @@ let bSecAdd=false,bNewExp=false,bSavI=0,bSavDir=0;
 /* one Monthly / Yearly setting for all of Budget: the top tiles and every income and expense amount follow it */
 function bPer(){return (typeof bSavI==="number"?Math.abs(bSavI):0)%2}
 function bPX(v){return bSelF?v*bSelF:bPer()?v*12:v}
-function bPU(){return bSelF?(bSelF<1?"/day":bSelF>1?"/yr":"/mo"):bPer()?"/yr":"/mo"}
-function bPerLbl(){return bSelF?(bSelF<1?"Daily":bSelF>1?"Yearly":"Monthly"):bPer()?"Yearly":"Monthly"}   /* row label = the period being shown, never the item's own billing cycle */
+function bPU(){if(bSelF&&bRateOn())return BRATE[bRate()][2];return bSelF?(bSelF<1?"/day":bSelF>1?"/yr":"/mo"):bPer()?"/yr":"/mo"}
+function bPerLbl(){if(bSelF&&bRateOn())return BRATE[bRate()][0];return bSelF?(bSelF<1?"Daily":bSelF>1?"Yearly":"Monthly"):bPer()?"Yearly":"Monthly"}   /* row label = the period being shown, never the item's own billing cycle */
 function bPAlt(it,m){const y=bPer(),home=(it.cur||bHome())===bHome();if(home&&it.cyc===(y?"yr":"mo"))return "";return bMoney(y?m*12:m,y?0:undefined)+bPU()}   /* the item in the chosen period, or "" when it's already in it */
 function bPerBtn(){const y=bPer();return `<button type="button" class="bper" data-bper aria-label="Showing ${y?"yearly":"monthly"} amounts. Tap to switch" title="Switch monthly / yearly"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg><span>${y?"Yearly":"Monthly"}</span></button>`}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bper]");if(!t)return;e.preventDefault();e.stopPropagation();bSavI=bPer()?0:1;bSavDir=0;const v=document.getElementById("view"),st=v?v.scrollTop:0,sy=scrollY;render();if(v)v.scrollTop=st;if(scrollY!==sy)scrollTo(0,sy)},true);
@@ -3507,9 +3507,9 @@ function bSelWhen(){const k=bSelKey(),u=bSelUnit(),t=today();
   if(u==="M"){const d=new Date(+k.slice(0,4),+k.slice(5)-1,1);return {txt:bFmtD(d,{month:"long",year:"numeric"}),now:k===t.slice(0,7),ph:k===t.slice(0,7)?"this month":"that month",tag:"This month"}}
   return {txt:k,now:k===t.slice(0,4),ph:k===t.slice(0,4)?"this year":"that year",tag:"This year"}}
 function bSelWrap(fn,S,after){try{return bSelWrap0(fn,S,after)}catch(e){console.error(e);bSelF=0;return fn(S)}}
-function bSelWrap0(fn,S,after){const u=bSelUnit(),W=bSelWhen(),k=bSelKey(),t=today();bSelF=u==="Y"?12:1;let h;try{h=fn(u==="D"?bStatsFor(k.slice(0,7),"M"):bStatsFor(k,u))}finally{bSelF=0}if(u==="D")W.ph=k.slice(0,7)===t.slice(0,7)?"this month":"that month";
+function bSelWrap0(fn,S,after){const u=bSelUnit(),W=bSelWhen(),k=bSelKey(),t=today();bSelF=bRateOn()?BRATE[bRate()][1]:u==="Y"?12:1;let h;try{h=fn(u==="D"?bStatsFor(k.slice(0,7),"M"):bStatsFor(k,u))}finally{bSelF=0}if(u==="D")W.ph=k.slice(0,7)===t.slice(0,7)?"this month":"that month";
   h=h.replace(/this month/g,W.ph);
-  const head=`<div class="bsel-when" aria-live="polite"><b>${esc(W.txt)}</b>${W.now?`<span>${W.tag}</span>`:""}</div>`;
+  const head=`<div class="bsel-when" aria-live="polite"><b>${esc(W.txt)}</b>${W.now?`<span>${W.tag}</span>`:""}</div>${bRateBar()}`;
   h=bPaidMark(h);const m=h.match(after);return m?h.replace(after,m[0]+head):head+h}
 function bCombined(S){return bSelWrap(bCombined0,S,/<div class="bstrip bmock-strip">[\s\S]*?<\/div>/)}
 function bPhoneSel(S){return bSelWrap(bPhone,S,/^<div class="panel bpan bpx[^"]*">/)}
@@ -3548,9 +3548,10 @@ document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.tar
 
 /* v1742: every item shows its own amount and how often it's paid (Rent $1,200 Monthly), never converted to the graph's day / year */
 const bCycF=it=>{const c=(BCYC.find(x=>x[0]===it.cyc)||[0,0,1])[2];return it.cyc==="cus"?((+it.cn||1)*({wk:52/12,mo:1,yr:1/12}[it.cp||"mo"]||1)):c};
-function bPXi(it,v){return bSelF?v/(bCycF(it)||1):bPX(v)}
+function bPXi(it,v){if(bSelF&&bRateOn())return v*BRATE[bRate()][1];return bSelF?v/(bCycF(it)||1):bPX(v)}
 function bPerLblI(it){if(!bSelF)return bPerLbl();try{const nx=it.paused?null:(()=>{/* v1768: next due that is not paid yet */const P=B().paid||{},T=today(),x=bDate(T);x.setDate(x.getDate()+800);let L=[];try{L=bOcc(it,T,ymd(x))}catch(_){}return L.find(d=>!P[it.id+"|"+d])||null})();if(nx){const f=bPerLblI0(it);return `${f} · next ${bFmtD(bDate(nx),{month:"short",day:"numeric"})}`}}catch(_){}return bPerLblI0(it)}
-function bPerLblI0(it){if(it.cyc==="cus"){const n=+it.cn||1;return `${n}× a ${({wk:"week",mo:"month",yr:"year"})[it.cp||"mo"]}`}return (BCYC.find(x=>x[0]===it.cyc)||[0,"Monthly"])[1]}
+function bPerLblI0(it){if(bRateOn()){const own=bPerLblI00(it);return BRATE[bRate()][0]===own?own:`${BRATE[bRate()][0]} (${own.toLowerCase()})`}return bPerLblI00(it)}
+function bPerLblI00(it){if(it.cyc==="cus"){const n=+it.cn||1;return `${n}× a ${({wk:"week",mo:"month",yr:"year"})[it.cp||"mo"]}`}return (BCYC.find(x=>x[0]===it.cyc)||[0,"Monthly"])[1]}
 
 /* v1743: a label under each item saying WHICH payment the check is about, and where it stands:
    "December · paid", "December · due Dec 22", "December · overdue since Dec 1", plus "January paid ahead" or "November still open" */
@@ -3650,6 +3651,14 @@ function bGoDay(ds){if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||""))return;bLSset("aot-bc
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bpgo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();bGoDay(t.dataset.bpgo)},true);
 ["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-bpgo]"))e.stopPropagation()},true));
 document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.target.dataset&&e.target.dataset.bpgo){e.preventDefault();e.stopImmediatePropagation();bGoDay(e.target.dataset.bpgo)}},true);
+
+/* v1770: show every income and expense at one rate - weekly, biweekly, monthly or yearly - or "As set" (each item at its own frequency) */
+const BRATE={as:["As set",1,"/mo"],wk:["Weekly",12/52,"/wk"],bw:["Biweekly",12/26,"/2 wk"],mo:["Monthly",1,"/mo"],yr:["Yearly",12,"/yr"]};
+const bRate=()=>{try{const v=localStorage.getItem("aot-bprate");return BRATE[v]?v:"as"}catch(_){return "as"}},bRateOn=()=>bRate()!=="as";
+const bRateBar=()=>`<div class="brate" role="group" aria-label="Show amounts as">${Object.keys(BRATE).map(k=>`<button type="button" data-brate="${k}" aria-pressed="${bRate()===k}">${BRATE[k][0]}</button>`).join("")}</div>`;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-brate]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();try{localStorage.setItem("aot-bprate",t.dataset.brate)}catch(_){}bSelRe()},true);
+
+function bPhoneAmt(v){if(!bSelF)return bPX(v);if(!bRateOn())return v;return v*(bSelUnit()==="Y"?1/12:1)*BRATE[bRate()][1]}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8309,7 +8318,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1769",APPT="2026-12-19T01:49:36Z";   /* APPT: when this update was made */
+const APPV="1770",APPT="2026-12-19T02:02:27Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
