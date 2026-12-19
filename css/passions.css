@@ -1334,3 +1334,9 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .blg-tabs button i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(var(--tL),.25)}
 .blg-tabs button[aria-selected="true"]{background:rgb(var(--tL));border-color:rgb(var(--tL));color:#0b1020;opacity:1}
 .blg-tabs button[aria-selected="true"] i{background:rgba(0,0,0,.18)}
+/* v1798: plain list + Organize */
+.blg-plain{margin-top:4px}
+.blg-plus{display:block;width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1.5px dashed rgba(var(--tL),.45);background:none;color:rgb(var(--tL));font:600 14px/1 inherit;cursor:pointer}
+.blg .blg-org{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:linear-gradient(135deg,rgb(var(--tL)),#b48cff);color:#0b1020;border:0;font-weight:700}
+.blg .blg-org[disabled]{opacity:.4;pointer-events:none}
+.blg .blg-back{padding:8px 14px}
