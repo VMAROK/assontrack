@@ -1340,3 +1340,24 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .blg .blg-org{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:linear-gradient(135deg,rgb(var(--tL)),#b48cff);color:#0b1020;border:0;font-weight:700}
 .blg .blg-org[disabled]{opacity:.4;pointer-events:none}
 .blg .blg-back{padding:8px 14px}
+/* v1799: passion tag sits left of "Created"; Unassigned; picker window */
+.rm-t .rm-crl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;opacity:1}
+.rm-t .rm-crl>span:not(.rm-pt){opacity:.8}
+.rm-pt{display:inline-flex;cursor:pointer}
+.rm-pt em{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;font-weight:600;color:#ffd166;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4);border-radius:999px;padding:1px 8px;line-height:1.5}
+.rm-pt.un em{color:var(--muted);background:rgba(255,255,255,.05);border:1px dashed rgba(160,170,195,.45)}
+.rm-ptnew{align-self:center}
+.rmp.hcat .rm-t .rm-crl{padding-left:calc(var(--catn,0) * 9px + 8px + 14px)}
+#rmPassWin{position:fixed;inset:0;z-index:100000}
+#rmPassWin .rpw-bg{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#rmPassWin .rpw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 40px));max-height:min(70vh,520px);display:flex;flex-direction:column;background:#11162a;border:1px solid rgba(255,209,102,.4);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);color:var(--fg)}
+#rmPassWin .rpw-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+#rmPassWin .rpw-h b{font-size:16px}
+#rmPassWin .rpw-x{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:var(--fg);cursor:pointer}
+#rmPassWin .rpw-l{overflow:auto;padding:4px 10px 12px}
+#rmPassWin .rpw-o{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 8px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:none;color:inherit;font:inherit;cursor:pointer;border-radius:8px}
+#rmPassWin .rpw-o.on{background:rgba(255,209,102,.08)}
+#rmPassWin .rpw-o .rm-pt em{font-size:13px;padding:3px 10px}
+#rmPassWin .rpw-o i{font-style:normal;color:#ffd166;font-weight:700}
+#rmPassWin .rpw-none{color:var(--muted);font-size:13px;padding:8px}
+.rm-t .rm-crl>span:not(.rm-pt){font-size:11px!important;color:var(--muted)!important;opacity:.8}.rm-t .rm-crl>.rm-pt{font-size:inherit}
