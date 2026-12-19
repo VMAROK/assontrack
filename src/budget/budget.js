@@ -644,7 +644,7 @@ function bPPKeys(it){let [a,z]=bSelRange();const C=bCycRange(it,a);if(C[0]<a)a=C
   /* no due dates known (no start date): one check per billing period of the item inside the picked range */
   const K=[];let cur=a;for(let n=0;n<60&&cur<=z;n++){const R=bCycRange(it,cur);K.push(it.id+"|P:"+R[2]);cur=ymd(bAddD(bDate(R[1]),1))}return K}
 function bPPState(it){const b=B(),K=bPPKeys(it),n=K.filter(k=>b.paid&&b.paid[k]).length;return {n,of:K.length}}
-function bPaidMark(h){try{return bPaidMark0(h)}catch(e){console.error(e);return h}}
+function bPaidMark(h){try{h=bPaidMark0(h)}catch(e){console.error(e)}try{return bMockMark(h)}catch(e){console.error(e);return h}}
 function bPaidMark0(h){try{h=bPLabel(h)}catch(e){console.error(e)}const b=B();return h.replace(/<button type="button" class="(bco-r|bi-card|bl-row|bpx-r)([^"]*)"([^>]*?)data-bedit="([^"]+)"([^>]*)>/g,(all,c1,c2,mid,id,rest)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const st=bPPState(it),on=st.n>=st.of,part=st.n>0&&!on,inc=it.kind==="inc",lab=on?(inc?"Received. Tap to undo":"Paid. Tap to undo"):part?`${st.n} of ${st.of} ${inc?"received":"paid"}. Tap to check off the rest`:(inc?"Mark as received":"Mark as paid");
   return `<button type="button" class="${c1}${c2}${on?" is-paid":""}"${mid}data-bedit="${id}"${rest}><span class="bpaid${on?" on":part?" part":""}" role="checkbox" tabindex="0" aria-checked="${on?"true":part?"mixed":"false"}" data-bpp="${id}" aria-label="${esc(lab)}" title="${esc(lab)}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`})}
 /* v1740: tapping the check writes the same check-offs as the calendar (every due date of that item in the picked period) */
@@ -688,3 +688,13 @@ function bShareSync(){try{const R=data.budget,M=data.budgetMock;if(!R||!M||!Arra
   A.items.forEach(a=>{const o=OM.get(a.id);if(!o)return;const keep={cat:o.cat,grp:o.grp,ord:o.ord},nx=JSON.parse(JSON.stringify(a));["cat","grp","ord"].forEach(k=>{if(keep[k]===undefined)delete nx[k];else nx[k]=keep[k]});if(JSON.stringify(nx)===JSON.stringify(o))return;Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,nx)});
   bShareLast={k:key,ids}}catch(e){console.error(e)}}
 if(typeof save==="function"&&!save.__share){const s0=save;save=function(){bShareSync();return s0.apply(this,arguments)};save.__share=1}
+
+/* v1761: in Mockup, every item has a purple "remove from mockup" button right on it. It takes the item out of the mockup only; the real budget keeps it */
+const BMOCKX=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9V3"/><path d="M9.5 14.5l5 5M14.5 14.5l-5 5" stroke-width="2"/></svg>`;
+function bMockMark(h){if(!bMockLive())return h;const b=B();return h.replace(/<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>/g,(open,id)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return open;
+  return open+`<!--bmx:${id}-->`}).replace(/<!--bmx:([^>]+?)-->([\s\S]*?)(<span class="bi-x[^"]*"[^>]*data-bxt="\1")/g,(all,id,mid,x)=>mid+bMockXBtn(id)+x).replace(/<!--bmx:([^>]+?)-->/g,(all,id)=>bMockXBtn(id))}
+const bMockXBtn=id=>`<span class="bmock-x" role="button" tabindex="0" data-bmockx="${id}" aria-label="Remove from mockup" title="Remove from mockup (your real budget keeps it)">${BMOCKX}</span>`;
+function bMockRemove(id){const b=B(),it=b.items.find(x=>String(x.id)===String(id));if(!it||!bMockLive())return;bShareSkip.add(it.id);b.items=b.items.filter(x=>x!==it);save();try{render()}catch(_){}toast(bTitle(it)+" removed from the mockup · still in your real budget")}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bmockx]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();bMockRemove(t.dataset.bmockx)},true);
+["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-bmockx]"))e.stopPropagation()},true));
+document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.target.dataset&&e.target.dataset.bmockx){e.preventDefault();e.stopImmediatePropagation();bMockRemove(e.target.dataset.bmockx)}},true);
