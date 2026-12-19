@@ -782,7 +782,7 @@ function bRemaining(inc){const b=B();return b.items.filter(i=>(i.kind==="inc")==
 function bLeftFrac(it){const f=bPaidFrac(it);return it.kind==="inc"?f:1-f}
 
 /* v1774: with dates known, received / still-to-pay use the real payments in the period (2 paychecks of $1,500 = $3,000, 1 received = $1,500) */
-function bLeftAmt(it){if(bMockLive())return bMo(it);/* v1775: mockup totals are plain planned totals */try{const u=bSelUnit();if(u==="D"||!it.start||it.cyc==="cus")return bMo(it)*bLeftFrac(it);const [a,z]=bSelRange(),P=B().paid||{};let L=[];try{L=bOcc(it,a,z)}catch(_){}
+function bLeftAmt(it){if(bMockLive())return bMo(it);/* v1778: a calculated item counts its calculated amount in the totals */try{if(bCalcHas(String(it.id))){const n=bCalcN[it.id],d=bSelF||(bPer()?12:1);return bMo(it)/(bCycF(it)||1)*n/d}}catch(_){}/* v1775: mockup totals are plain planned totals */try{const u=bSelUnit();if(u==="D"||!it.start||it.cyc==="cus")return bMo(it)*bLeftFrac(it);const [a,z]=bSelRange(),P=B().paid||{};let L=[];try{L=bOcc(it,a,z)}catch(_){}
   /* only payments that fall inside the picked month / year count; a yearly bill due in March owes nothing in December */
   const per=bMo(it)/(bCycF(it)||1),n=L.filter(d=>P[it.id+"|"+d]).length,cnt=it.kind==="inc"?n:L.length-n;return cnt*per/(u==="Y"?12:1)}catch(_){return bMo(it)*bLeftFrac(it)}}
 
