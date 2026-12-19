@@ -1092,3 +1092,4 @@ html.phone #bUndo.bump{animation-name:buBumpP}
 .bpl em.bpl-late{background:rgba(255,154,60,.18)!important;color:#ffa24c!important}
 .bpl em.bpl-cur{background:rgba(255,214,10,.16)!important;color:#ffd60a!important}
 .bpl em.bpl-next{background:rgba(61,220,132,.16)!important;color:#3ddc84!important}
+.bpl em[data-bpgo]{cursor:pointer}.bpl em[data-bpgo]:hover{filter:brightness(1.25)}

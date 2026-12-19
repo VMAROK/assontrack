@@ -3342,7 +3342,7 @@ addEventListener("resize",()=>document.querySelectorAll(".bch-wrap").forEach(w=>
 const BTR_R=[["W","Week"],["M","Month"],["Y","Year"],["A","All"]];
 const bLS=(k,d)=>{try{return localStorage.getItem(k)||d}catch(_){return d}},bLSset=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 function bMonthsBack(n){const [y,m]=today().slice(0,7).split("-").map(Number),L=[];for(let k=n-1;k>=0;k--){const d=new Date(y,m-1-k,1);L.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`)}return L}
-function bTrendSeries(r){const b=B(),fmtM=M=>new Date(+M.slice(0,4),+M.slice(5)-1,1);if(r==="W")return bWeekDays(0);
+function bTrendSeries(r){const b=B(),fmtM=M=>new Date(+M.slice(0,4),+M.slice(5)-1,1);if(r==="W")return bWeekDays(bxOff);
   if(r==="W"){const t=bDate(today()),dow=(t.getDay()+6)%7,mon=new Date(t);mon.setDate(t.getDate()-dow);const L=[];
     for(let k=11;k>=0;k--){const ws=new Date(mon);ws.setDate(mon.getDate()-7*k);const we=new Date(ws);we.setDate(ws.getDate()+6);const a=ymd(ws),z=ymd(we),M=a.slice(0,7),act=b.items.filter(i=>!i.paused&&!i.muted&&bActiveMonth(i,M)),f=12/52;
       const inc=act.filter(i=>i.kind==="inc").reduce((s,i)=>s+bMo(i),0)*f,fix=act.filter(i=>i.kind!=="inc").reduce((s,i)=>s+bMo(i),0)*f,sp=b.spends.filter(x=>(x.d||"")>=a&&(x.d||"")<=z).reduce((s,x)=>s+bSpAmt(x),0);
@@ -3412,7 +3412,7 @@ function bxShow(w,i){try{const I=JSON.parse(w.dataset.info),xs=JSON.parse(w.data
 /* ---- View 3: Classic ---- */
 const BC_R=[["2w","2 w"],["1m","1 m"],["3m","3 m"],["6m","6 m"],["1y","1 y"],["all","all"]];
 function bClassicPts(r){const t=bDate(today()),P=[];
-  if(r==="wk"){const s0=bSunday(t);for(let i=0;i<7;i++){const d=bAddD(s0,i);const S=bDayStat(d);P.push({d,v:S.inc-S.exp,tip:bFmtD(d,{weekday:"long",month:"short",day:"numeric"})})}}
+  if(r==="wk"){const s0=bAddD(bSunday(t),7*bxOff);for(let i=0;i<7;i++){const d=bAddD(s0,i);const S=bDayStat(d);P.push({d,v:S.inc-S.exp,tip:bFmtD(d,{weekday:"long",month:"short",day:"numeric"})})}}
   else if(r==="2w"||r==="1m"){const n=r==="2w"?14:30;for(let k=n-1;k>=0;k--){const d=bAddD(t,-k);P.push({d,v:bLeftAt("day",d),tip:bFmtD(d,{month:"short",day:"numeric"})})}}
   else if(r==="3m"||r==="6m"||r==="12w"){const n=r==="3m"?13:r==="12w"?12:26,m=bMonday(t);for(let k=n-1;k>=0;k--){const d=bAddD(m,-7*k);P.push({d,v:bLeftAt("week",d),tip:"Week of "+bFmtD(d,{month:"short",day:"numeric"})})}}
   else if(r==="yrs"){const y1=t.getFullYear(),y0=Math.min(y1-1,Math.max(y1-9,+bFirstMonth().slice(0,4)));for(let y=y0;y<=y1;y++){const d=new Date(y,0,1);P.push({d,v:bLeftAt("year",d),tip:y===y1?y+" so far":String(y)})}}
@@ -3477,7 +3477,7 @@ function bPeriodStat(unit,d){const b=B();if(unit==="M"){const S=bStatsM(bMonKey(
   const a=ymd(d),z=ymd(bAddD(d,6)),M=a.slice(0,7),act=b.items.filter(i=>!i.paused&&!i.muted&&bActiveMonth(i,M)),f=12/52,inc=act.filter(i=>i.kind==="inc").reduce((s,i)=>s+bMo(i),0)*f,fix=act.filter(i=>i.kind!=="inc").reduce((s,i)=>s+bMo(i),0)*f,sp=bSpendBetween(a,z);return {inc,exp:fix+sp,sp}}
 /* the Months view: periods around today (6 back, 5 ahead; 2 back, 2 ahead for years) - or all ahead in the mockup */
 function bPeriodsAround(TL,MK){const t=bDate(today()),L=[];
-  if(TL==="W")return bWeekDays(0);
+  if(TL==="W")return bWeekDays(MK?0:bxOff);
   if(TL==="Y"){for(let k=MK?0:-2;k<=(MK?4:2);k++){const d=new Date(t.getFullYear()+k,0,1),S=bPeriodStat("Y",d);L.push({...S,d,lab:String(d.getFullYear()),title:String(d.getFullYear()),now:k===0})}return L}
   for(let k=MK?0:-6;k<=(MK?11:5);k++){const d=new Date(t.getFullYear(),t.getMonth()+k,1),S=bPeriodStat("M",d);L.push({...S,d,lab:bFmtD(d,{month:"short"}),title:bFmtD(d,{month:"long",year:"numeric"}),now:k===0})}return L}
 const bTLBar=()=>`<div class="bch-tl" role="tablist" aria-label="Timeline">${BTL.map(([k,n])=>`<button type="button" role="tab" data-btl="${k}" aria-selected="${k===bTL()}">${n}</button>`).join("")}</div>`;
@@ -3563,16 +3563,16 @@ function bPPInfo(it){const P=B().paid||{},T=today(),K=bPPKeys(it),n=K.filter(k=>
      green = the next one coming up (shown once this period is paid). Paid periods disappear */
   const st=it.from||it.start||"",[a]=bSelRange(),C0=bCycRange(it,a),step=(C,d)=>bCycRange(it,ymd(bAddD(bDate(d>0?C[1]:C[0]),d))),
     occ=C=>{let L=[];try{L=bOcc(it,C[0],C[1])}catch(_){}if(it.cyc==="bw"&&L.length>1)L=[L[0]];return L},
-    lab=(C,L)=>L.length?bFmtD(bDate(L[0]),{month:"long",day:"numeric"}):bCycName(it,C),
+    lab=(C,L)=>L.length?bFmtD(bDate(L[0]),{month:"long",day:"numeric"}):bCycName(it,C),dd=(C,L)=>L.length?L[0]:"",
     isPaid=(C,L)=>L.length?L.every(d=>P[it.id+"|"+d]):!!P[it.id+"|P:"+C[2]],started=(C,L)=>!st||(L.length?L[0]>=st:C[1]>=st);
   const out=[],C1=step(C0,-1),C2=step(C1,-1),L0=occ(C0),L1=occ(C1),L2=occ(C2),past=(C,L)=>L.length?L[L.length-1]<T:C[1]<T;
-  if(L2.length&&started(C2,L2)&&past(C2,L2)&&!isPaid(C2,L2))out.push({t:lab(C2,L2),c:"red"});
-  if(L1.length&&started(C1,L1)&&past(C1,L1)&&!isPaid(C1,L1))out.push({t:lab(C1,L1),c:"late"});
-  if(!isPaid(C0,L0))out.push({t:lab(C0,L0),c:"cur"});
-  else{let C=C0;for(let k=0;k<24;k++){C=step(C,1);const L=occ(C);if(!isPaid(C,L)){out.push({t:lab(C,L),c:"next"});break}}}
-  if(!out.length)return null;return {t:out[0].t,c:out[0].c,x:out.slice(1)}}
+  if(L2.length&&started(C2,L2)&&past(C2,L2)&&!isPaid(C2,L2))out.push({t:lab(C2,L2),c:"red",d:dd(C2,L2)});
+  if(L1.length&&started(C1,L1)&&past(C1,L1)&&!isPaid(C1,L1))out.push({t:lab(C1,L1),c:"late",d:dd(C1,L1)});
+  if(!isPaid(C0,L0))out.push({t:lab(C0,L0),c:"cur",d:dd(C0,L0)});
+  else{let C=C0;for(let k=0;k<24;k++){C=step(C,1);const L=occ(C);if(!isPaid(C,L)){out.push({t:lab(C,L),c:"next",d:dd(C,L)});break}}}
+  if(!out.length)return null;return {t:out[0].t,c:out[0].c,d:out[0].d,x:out.slice(1)}}
 function bPLabel(h){const b=B();return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?<\/b>)/g,(all,open,id,body)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const I=bPPInfo(it);if(!I)return all;
-  return open+body+`<span class="bpl"><em class="bpl-${I.c}">${esc(I.t)}</em>${(I.x||[]).map(x=>`<em class="bpl-${x.c}">${esc(x.t)}</em>`).join("")}</span>`})}
+  const em=x=>`<em class="bpl-${x.c}"${x.d?` role="button" tabindex="0" data-bpgo="${x.d}" title="Go to ${esc(x.t)}"`:""}>${esc(x.t)}</em>`;return open+body+`<span class="bpl">${em(I)}${(I.x||[]).map(em).join("")}</span>`})}
 
 /* v1760: items that exist in BOTH the real budget and the mockup are one item: change it (name, amount, how often, paused, excluded...) in either and the other
    follows; delete it in either and it's gone from both. Groups stay separate per world, so an item's group (and its place in the list) is NOT shared.
@@ -3643,6 +3643,12 @@ function bFetchGroup(n){const O=bOtherWorld(),b=B();if(!O)return;const src=(O.ca
 function bShareCats(){try{const R=data.budget,M=data.budgetMock;if(!R||!M||!Array.isArray(R.cats)||!Array.isArray(M.cats))return;const mk=bMockLive(),A=mk?M:R,O=mk?R:M;
   A.cats.forEach(a=>{if(!a.lid)return;const o=O.cats.find(x=>x.lid===a.lid);if(!o)return;if(o.n!==a.n&&!O.cats.some(x=>x!==o&&x.n===a.n)){const old=o.n;O.items.forEach(i=>{if(i.cat===old&&!!(i.kind==="inc")===!!o.inc)i.cat=a.n});if(!o.k)o.k=old;o.n=a.n}o.c=a.c;o.lim=a.lim||0})}catch(e){console.error(e)}}
 if(typeof save==="function"&&!save.__shareCats){const s1=save;save=function(){bShareCats();return s1.apply(this,arguments)};save.__shareCats=1}
+
+/* v1769: tap a date bubble (e.g. November 7) to jump there: the graph switches to that Sunday-Saturday week with the day picked, and the panel shows it */
+function bGoDay(ds){if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||""))return;bLSset("aot-bch-tl","W");bxOff=Math.round((bSunday(bDate(ds))-bSunday(bDate(today())))/(7*864e5));bSelK=ds;try{bChartRe()}catch(_){}bSelRe();setTimeout(()=>{try{bSelMark()}catch(_){}},60)}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bpgo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();bGoDay(t.dataset.bpgo)},true);
+["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-bpgo]"))e.stopPropagation()},true));
+document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.target.dataset&&e.target.dataset.bpgo){e.preventDefault();e.stopImmediatePropagation();bGoDay(e.target.dataset.bpgo)}},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -3861,7 +3867,7 @@ document.addEventListener("pointermove",e=>{if(bPD){e.preventDefault();bPDMove(e
 document.addEventListener("pointerup",e=>{bHeldCard=null;if(bPD){bPDEnd(true);return}if(bDrag){cmHeld=true;cmAt=Date.now();bDragEnd(true)}},true);
 document.addEventListener("pointercancel",()=>{bHeldCard=null;if(bPD)bPDEnd(false);if(bDrag)bDragEnd(false)},true);
 document.addEventListener("touchmove",e=>{if(bDrag||bHeldCard||bPD)e.preventDefault()},{passive:false});
-document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".bi-card[data-bid],.bl-row[data-bid],.bco-r[data-bid]");if(!c||e.target.closest(".cm-menu,[data-bxt],[data-bpp],[data-bmockx]"))return;cmPt={x:e.clientX,y:e.clientY};c.classList.add("cm-press");clearTimeout(bCmT);bCmT=setTimeout(()=>{bCmT=null;c.classList.remove("cm-press");cmHeld=true;cmAt=Date.now()+500;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}bHeldCard=c;bCm(c)},500)});
+document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".bi-card[data-bid],.bl-row[data-bid],.bco-r[data-bid]");if(!c||e.target.closest(".cm-menu,[data-bxt],[data-bpp],[data-bmockx],[data-bpgo]"))return;cmPt={x:e.clientX,y:e.clientY};c.classList.add("cm-press");clearTimeout(bCmT);bCmT=setTimeout(()=>{bCmT=null;c.classList.remove("cm-press");cmHeld=true;cmAt=Date.now()+500;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}bHeldCard=c;bCm(c)},500)});
 ["pointerup","pointercancel","pointermove"].forEach(k=>document.addEventListener(k,e=>{if(!bCmT)return;if(k==="pointermove"&&Math.hypot(e.clientX-(cmPt.x||0),e.clientY-(cmPt.y||0))<12)return;clearTimeout(bCmT);bCmT=null;document.querySelectorAll(".bi-card.cm-press,.bl-row.cm-press,.bco-r.cm-press").forEach(c=>c.classList.remove("cm-press"))},true));
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".bi-card,.bl-row,.bco-r"))e.preventDefault()});
 /* hold-to-delete buttons (sheet and menu) */
@@ -8302,7 +8308,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1767",APPT="2026-12-19T01:32:47Z";   /* APPT: when this update was made */
+const APPV="1768",APPT="2026-12-19T01:42:14Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
