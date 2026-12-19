@@ -645,7 +645,7 @@ function bPPKeys(it){let [a,z]=bSelRange();const C=bCycRange(it,a);if(C[0]<a)a=C
   const K=[];let cur=a;for(let n=0;n<60&&cur<=z;n++){const R=bCycRange(it,cur);K.push(it.id+"|P:"+R[2]);cur=ymd(bAddD(bDate(R[1]),1))}return K}
 function bPPState(it){const b=B(),K=bPPKeys(it),n=K.filter(k=>b.paid&&b.paid[k]).length;return {n,of:K.length}}
 function bPaidMark(h){try{h=bPaidMark0(h)}catch(e){console.error(e)}try{return bMockMark(h)}catch(e){console.error(e);return h}}
-function bPaidMark0(h){h=bPaidMark1(h);h=bGroupDot(h);return h.replace(/<!--bpck-->(<span class="bpaid[\s\S]*?<\/svg><\/span>)([\s\S]*?)(<b(?:\s[^>]*)?>)/g,(all,ck,mid,b)=>mid+b+ck)}
+function bPaidMark0(h){/* v1775: the mockup has no check-offs - no checks, no date bubbles */if(!bMockLive())h=bPaidMark1(h);h=bGroupDot(h);return h.replace(/<!--bpck-->(<span class="bpaid[\s\S]*?<\/svg><\/span>)([\s\S]*?)(<b(?:\s[^>]*)?>)/g,(all,ck,mid,b)=>mid+b+ck)}
 function bPaidMark1(h){try{h=bPLabel(h)}catch(e){console.error(e)}const b=B();return h.replace(/<button type="button" class="(bco-r|bi-card|bl-row|bpx-r)([^"]*)"([^>]*?)data-bedit="([^"]+)"([^>]*)>/g,(all,c1,c2,mid,id,rest)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const st=bPPState(it),on=st.n>=st.of,part=st.n>0&&!on,inc=it.kind==="inc",lab=on?(inc?"Received. Tap to undo":"Paid. Tap to undo"):part?`${st.n} of ${st.of} ${inc?"received":"paid"}. Tap to check off the rest`:(inc?"Mark as received":"Mark as paid");
   return `<button type="button" class="${c1}${c2}${on?" is-paid":""}"${mid}data-bedit="${id}"${rest}><!--bpck--><span class="bpaid${on?" on":part?" part":""}" role="checkbox" tabindex="0" aria-checked="${on?"true":part?"mixed":"false"}" data-bpp="${id}" aria-label="${esc(lab)}" title="${esc(lab)}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`})}
 /* v1740: tapping the check writes the same check-offs as the calendar (every due date of that item in the picked period) */
@@ -782,6 +782,6 @@ function bRemaining(inc){const b=B();return b.items.filter(i=>(i.kind==="inc")==
 function bLeftFrac(it){const f=bPaidFrac(it);return it.kind==="inc"?f:1-f}
 
 /* v1774: with dates known, received / still-to-pay use the real payments in the period (2 paychecks of $1,500 = $3,000, 1 received = $1,500) */
-function bLeftAmt(it){try{const u=bSelUnit();if(u==="D"||!it.start||it.cyc==="cus")return bMo(it)*bLeftFrac(it);const [a,z]=bSelRange(),P=B().paid||{};let L=[];try{L=bOcc(it,a,z)}catch(_){}
+function bLeftAmt(it){if(bMockLive())return bMo(it);/* v1775: mockup totals are plain planned totals */try{const u=bSelUnit();if(u==="D"||!it.start||it.cyc==="cus")return bMo(it)*bLeftFrac(it);const [a,z]=bSelRange(),P=B().paid||{};let L=[];try{L=bOcc(it,a,z)}catch(_){}
   /* only payments that fall inside the picked month / year count; a yearly bill due in March owes nothing in December */
   const per=bMo(it)/(bCycF(it)||1),n=L.filter(d=>P[it.id+"|"+d]).length,cnt=it.kind==="inc"?n:L.length-n;return cnt*per/(u==="Y"?12:1)}catch(_){return bMo(it)*bLeftFrac(it)}}
