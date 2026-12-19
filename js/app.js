@@ -3587,7 +3587,18 @@ const BMOCKX=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke
 function bMockMark(h){if(!bMockLive())return h;const b=B();return h.replace(/<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>/g,(open,id)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return open;
   return open+`<!--bmx:${id}-->`}).replace(/<!--bmx:([^>]+?)-->([\s\S]*?)(<span class="bi-x[^"]*"[^>]*data-bxt="\1")/g,(all,id,mid,x)=>mid+bMockXBtn(id)+x).replace(/<!--bmx:([^>]+?)-->/g,(all,id)=>bMockXBtn(id))}
 const bMockXBtn=id=>`<span class="bmock-x" role="button" tabindex="0" data-bmockx="${id}" aria-label="Remove from mockup" title="Remove from mockup (your real budget keeps it)">${BMOCKX}</span>`;
-function bMockRemove(id){const b=B(),it=b.items.find(x=>String(x.id)===String(id));if(!it||!bMockLive())return;bShareSkip.add(it.id);b.items=b.items.filter(x=>x!==it);save();try{render()}catch(_){}toast(bTitle(it)+" removed from the mockup · still in your real budget")}
+function bMockRemove(id){const b=B(),i=b.items.findIndex(x=>String(x.id)===String(id));if(i<0||!bMockLive())return;const it=b.items[i];bShareSkip.add(it.id);b.items.splice(i,1);bUndoStack.push({it,i});save();try{render()}catch(_){}bUndoShow()}
+/* v1763: removing from the mockup can be undone. One bar at the bottom with Undo and a 10-second countdown; each new removal restarts it.
+   Remove 10 fast, tap Undo 10 times: they come back newest first */
+const bUndoStack=[];let bUndoT=0,bUndoLeft=0;
+function bUndoShow(){let el=document.getElementById("bUndo");if(!el){el=document.createElement("div");el.id="bUndo";el.setAttribute("role","status");el.innerHTML='<span class="bu-t"></span><button type="button" class="bu-b">Undo <span class="bu-n"></span></button><button type="button" class="bu-x" aria-label="Dismiss">\u00d7</button>';document.body.appendChild(el);
+    el.querySelector(".bu-b").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bUndoOne()});el.querySelector(".bu-x").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bUndoClear()})}
+  if(!bUndoStack.length){bUndoClear();return}const top=bUndoStack[bUndoStack.length-1].it,n=bUndoStack.length;el.querySelector(".bu-t").textContent=n>1?`${n} items removed from the mockup`:`${bTitle(top)} removed from the mockup`;
+  bUndoLeft=10;el.querySelector(".bu-n").textContent=bUndoLeft;el.classList.add("on");el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");clearInterval(bUndoT);
+  bUndoT=setInterval(()=>{bUndoLeft--;const c=el.querySelector(".bu-n");if(c)c.textContent=bUndoLeft;if(bUndoLeft<=0)bUndoClear()},1000)}
+function bUndoOne(){const u=bUndoStack.pop();if(!u)return bUndoClear();const M=data.budgetMock;if(M&&Array.isArray(M.items)&&!M.items.some(x=>x.id===u.it.id))M.items.splice(Math.min(u.i,M.items.length),0,u.it);save();try{render()}catch(_){}try{sfx("blip")}catch(_){}
+  if(bUndoStack.length)bUndoShow();else{const el=document.getElementById("bUndo");if(el){el.querySelector(".bu-t").textContent=bTitle(u.it)+" is back in the mockup";el.querySelector(".bu-b").hidden=true;clearInterval(bUndoT);setTimeout(()=>{bUndoClear();const b2=el.querySelector(".bu-b");if(b2)b2.hidden=false},1400)}}}
+function bUndoClear(){clearInterval(bUndoT);bUndoStack.length=0;const el=document.getElementById("bUndo");if(el){el.classList.remove("on");const b2=el.querySelector(".bu-b");if(b2)b2.hidden=false}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bmockx]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();bMockRemove(t.dataset.bmockx)},true);
 ["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-bmockx]"))e.stopPropagation()},true));
 document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.target.dataset&&e.target.dataset.bmockx){e.preventDefault();e.stopImmediatePropagation();bMockRemove(e.target.dataset.bmockx)}},true);
@@ -3769,7 +3780,7 @@ function bRead(){const e=bEdit;if(!e)return;const g=id=>{const x=document.getEle
   else if(e.t==="spend"){v.amt=mnyVal("beAmt");v.cur=mnyCur("beAmt");v.d=g("beStart")||today();v.note=(g("beName")||"").trim()}
   else if(e.t==="grp"){v.n=(g("beName")||"").trim()}
   else{if(g("beName")!=null&&g("beName").trim())v.n=g("beName").trim();v.lim=v.inc?0:mnyVal("beAmt")}}
-const bOpen=(t,v,isNew,orig)=>{bEdit={t,v:JSON.parse(JSON.stringify(v)),isNew,orig};bSheet();if(isNew)setTimeout(()=>{const i=document.getElementById(t==="spend"?"beAmt":"beName");i&&i.focus()},60)};
+const bOpen=(t,v,isNew,orig)=>{bEdit={t,v:JSON.parse(JSON.stringify(v)),isNew,orig,v0:JSON.stringify(v)};bSheet();if(isNew)setTimeout(()=>{const i=document.getElementById(t==="spend"?"beAmt":"beName");i&&i.focus()},60)};
 function bDelSheet(){const b=B(),e=bEdit;if(!e)return;if(e.t==="item"){b.items=b.items.filter(x=>x.id!==e.v.id);toast((e.v.name||"Item")+" deleted")}else if(e.t==="spend"){b.spends=b.spends.filter(x=>x.id!==e.v.id);toast("Expense deleted")}
   else if(e.t==="grp"){const c=bCat(e.v.cat);if(c)c.groups=(c.groups||[]).filter(x=>x!==e.orig);b.items.forEach(i=>{if(bItCat(i)===e.v.cat&&i.grp===e.orig)delete i.grp});toast(e.orig+" removed")}
   else{const fb=e.v.inc?"Other income":"Other";if(!bCat(fb)&&b.items.some(i=>i.cat===e.orig))b.cats.push({n:fb,c:e.v.inc?"#a3e635":"#9db0d0",lim:0,inc:!!e.v.inc,own:true});b.items.forEach(i=>{if(i.cat===e.orig)i.cat=fb});b.spends.forEach(s=>{if(s.cat===e.orig)s.cat="Other"});b.cats=b.cats.filter(c=>c.n!==e.orig);if(bTab==="c:"+e.orig)bTab="all";toast(e.orig+" deleted")}bEdit=null;bSheet();render();save()}
@@ -3839,7 +3850,7 @@ document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closes
 document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("[data-bhold]");if(!h)return;e.preventDefault();e.stopPropagation();h.classList.add("go");clearTimeout(bHoldT);bHoldT=setTimeout(()=>{bHoldT=null;const k=h.dataset.bhold;if(k==="sheet")bDelSheet();else{const id=k.slice(3),b=B(),it=b.items.find(x=>x.id===id);cmHeld=true;cmAt=Date.now();cmShow(null);if(it){b.items=b.items.filter(x=>x.id!==id);toast(it.name+" deleted");render();save()}}},1200)},true);
 ["pointerup","pointercancel","pointerleave"].forEach(k=>document.addEventListener(k,e=>{if(!bHoldT)return;if(k==="pointerleave"&&!(e.target.closest&&e.target.closest("[data-bhold]")))return;clearTimeout(bHoldT);bHoldT=null;document.querySelectorAll("[data-bhold].go").forEach(b=>b.classList.remove("go"))},true));
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-btab],[data-bnew],[data-bedit],[data-bsedit],[data-bcat],[data-bnewcat],[data-bday],[data-bmon],[data-bclose],[data-becyc],[data-becusp],[data-becot],[data-becat],[data-begrp],[data-belv],[data-beend],[data-bng],[data-bngadd],[data-bgrp],[data-bnewgrp],[data-becol],[data-besug],[data-bmockrm],[data-bnc],[data-bncadd],[data-bsave],[data-bpause],[data-bhold],[data-bmode],[data-bview],[data-bxt],[data-bmedit],[data-bmpause],[data-bmdup],[data-bmmute],[data-bunmute],[data-bmutes],#bSheet");if(!t)return;const b=B(),d=t.dataset;
-  if(t.id==="bSheet"){if(e.target.id==="bSheet"){bEdit=null;bSheet()}return}
+  if(t.id==="bSheet"){if(e.target.id==="bSheet")bTryClose();return}
   if(d.bhold!=null){e.stopPropagation();return}
   if(d.bmode){B().mode=d.bmode;render();save();return}
   if(d.bview){if(d.bvk==="c")B().viewC=d.bview;else if(d.bvk==="i")B().viewI=d.bview;else B().view=d.bview;render();save();return}
@@ -3858,7 +3869,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.bcat){const c=bCat(d.bcat);if(c)bOpen("cat",c,false,c.n);return}
   if(d.bnewcat!=null){const used=b.cats.map(c=>c.c);bOpen("cat",{n:"",c:BPAL.find(c=>!used.includes(c))||BPAL[b.cats.length%BPAL.length],lim:0,inc:d.bnewcat==="inc"},true);return}
   if(!bEdit)return;
-  if(d.bclose!=null){bEdit=null;bSheet();return}
+  if(d.bclose!=null){if(/^cancel$/i.test((t.textContent||"").trim())){bEdit=null;bSheet()}else bTryClose();return}
   if(d.becyc){bRead();bEdit.v.cyc=d.becyc;bSheet();return}   if(d.becusp){bRead();bEdit.v.cp=d.becusp;bSheet();return}
   if(d.becot){bRead();bEdit.v.coTitle=d.becot==="1";bSheet();return}
   if(d.becat){bRead();bEdit.v.cat=d.becat;if(bEdit.v.grp&&!bGroups(d.becat).includes(bEdit.v.grp))bEdit.v.grp="";bSheet();return}
@@ -3889,7 +3900,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
     bEdit=null;bSheet();save();try{render()}catch(err){console.error(err);setTimeout(()=>{try{render()}catch(_){}},50)}if(bFlash){const n=bFlash;bFlash=null;setTimeout(()=>{const el=[...document.querySelectorAll("[data-bkcat]")].find(x=>x.dataset.bkcat===n);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},60)}return}});
 document.addEventListener("input",e=>{if(e.target.id!=="beCo")return;const ct=document.querySelector("#bSheet .bsh-ct");if(ct)ct.hidden=!e.target.value.trim()});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.bhome!=null){B().home=e.target.value;render();save();toast("Totals now in "+e.target.value)}});
-document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.bxt){e.preventDefault();e.stopPropagation();e.target.click();return}if(e.key==="Enter"&&e.target.id==="beNG"){e.preventDefault();const a=document.querySelector("[data-bngadd]");a&&a.click();return}if(e.key==="Enter"&&e.target.id==="beNC"){e.preventDefault();const a=document.querySelector("[data-bncadd]");a&&a.click()}else if(e.key==="Escape"&&bEdit){bEdit=null;bSheet()}});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.bxt){e.preventDefault();e.stopPropagation();e.target.click();return}if(e.key==="Enter"&&e.target.id==="beNG"){e.preventDefault();const a=document.querySelector("[data-bngadd]");a&&a.click();return}if(e.key==="Enter"&&e.target.id==="beNC"){e.preventDefault();const a=document.querySelector("[data-bncadd]");a&&a.click()}else if(e.key==="Escape"&&bEdit){bTryClose()}});
 document.addEventListener("submit",e=>{if(e.target.id!=="bsForm")return;e.preventDefault();const b=B(),a=mnyVal("bsAmt"),cu=mnyCur("bsAmt");if(!a){toast("Enter an amount");$("#bsAmt").focus();return}{const sel=$("#bsCat");bAddSg=sel&&sel.value!=="__new"?sel.value:bAddSg}bAddCur=cu;{const nt=$("#bsNote").value.trim(),o={id:uid(),d:today(),t:Date.now(),amt:a,cur:cu,note:nt,cat:"Other",sg:bAddSg||""};if(kBuy&&nt===kBuy.note){o.src="kitchen";o.dish=kBuy.id}kBuy=null;b.spends.push(o)}toast(fmtC(a,cu)+" added");render();save();setTimeout(()=>{const i=$("#bsAmt");i&&i.focus()},50)},true);
 
 function vTrain(){
@@ -3917,6 +3928,10 @@ function bDropOL(node,K){let o=document.getElementById("bdrop-ol");if(!node){if(
   const k=(K&&K.k)||1,x=(K&&K.x)||0,y=(K&&K.y)||0;o.style.left=((L-x)/k-4)+"px";o.style.top=((T-y)/k-4)+"px";o.style.width=((R-L)/k+8)+"px";o.style.height=((Bt-T)/k+8)+"px";
   /* v1747: same ring, glow and corners as the item being dragged, in the target group's colour */const C=(getComputedStyle(node).getPropertyValue("--cc")||"").trim()||"#5b8cff",gh=document.querySelector(".bdrag-ghost"),rad=gh?getComputedStyle(gh).borderRadius:"12px";
   o.style.setProperty("border","0","important");o.style.borderRadius=rad;o.style.boxShadow=`0 0 0 2px ${C}, 0 0 26px color-mix(in srgb, ${C} 60%, transparent)`;o.style.background=`color-mix(in srgb, ${C} 7%, transparent)`;o.classList.add("on")}
+
+/* v1764: closing an item / group sheet with unsaved changes (tap outside, ×, Esc) asks first. Cancel still just discards */
+function bDirty(){if(!bEdit||bEdit.v0==null)return false;try{bRead()}catch(_){}const norm=o=>{const c=JSON.parse(JSON.stringify(o||{}));Object.keys(c).forEach(k=>{if(c[k]===""||c[k]===undefined||c[k]===null||c[k]===false)delete c[k]});return JSON.stringify(Object.keys(c).sort().reduce((a,k)=>(a[k]=c[k],a),{}))};return norm(bEdit.v)!==norm(JSON.parse(bEdit.v0))}
+function bTryClose(){if(bDirty()&&!confirm("You have unsaved changes. Close without saving?"))return;bEdit=null;bSheet()}
 
 /* ===== src/hologram/hologram.js ===== */
 /* ---------- hologram: blue body with a black fedora, black trench coat and black boots ---------- */
@@ -8268,7 +8283,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1762",APPT="2026-12-19T01:04:11Z";   /* APPT: when this update was made */
+const APPV="1763",APPT="2026-12-19T01:16:34Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

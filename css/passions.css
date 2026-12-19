@@ -1061,7 +1061,7 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpx-r:has(>.bmock-x){grid-template-columns:auto auto minmax(0,1fr) auto auto}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpx-r>.bmock-x{order:9;margin:0 0 0 8px;width:28px;height:28px}
 /* v1762: taller Income & expenses columns (+10px) */
-html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="budget"] .bco .bsecs>.bco-sec{max-height:min(690px,calc(72vh + 10px))}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view[data-tab="budget"] .bco .bsecs>.bco-sec{max-height:min(720px,calc(72vh + 40px))}/* v1764: +30px more */
 /* v1762: dragging a group */
 #bgd-ol{position:fixed;z-index:330;pointer-events:none;border-radius:12px;opacity:0;transition:opacity .12s}
 #bgd-ol.on{opacity:1}
@@ -1072,3 +1072,18 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1762: item cards grow to fit their labels instead of hiding the name under them */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bco .bi-card{aspect-ratio:auto!important;min-height:160px;height:auto!important;overflow:visible}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bco .bi-card .bpl{margin:2px 0}
+/* v1763: undo bar for removing from the mockup */
+#bUndo{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:2100;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:999px;background:#151a2e;border:1px solid rgba(170,140,255,.7);box-shadow:0 10px 32px rgba(0,0,0,.55);color:#eef0f8;font:600 15px/1.2 Inter,-apple-system,system-ui,sans-serif;max-width:calc(100vw - 32px);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s;opacity:0;pointer-events:none}
+#bUndo.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#bUndo.bump{animation:buBump .25s ease}
+@keyframes buBump{50%{transform:translate(-50%,-4px)}}
+#bUndo .bu-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bUndo .bu-b{border:0;border-radius:999px;padding:9px 16px;background:#9b78ff;color:#140b2e;font:inherit;font-weight:800;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+#bUndo .bu-n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:rgba(20,11,46,.25);font-size:12px}
+#bUndo .bu-x{border:0;background:none;color:#8a90a8;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer}
+html.phone #bUndo{bottom:calc(92px + env(safe-area-inset-bottom,0px));border-radius:18px;font-size:14px;gap:8px}html.phone #bUndo .bu-t{white-space:normal;line-height:1.25}
+html.phone #bUndo{left:16px;right:16px;width:auto;max-width:none;transform:translate(0,140%)}
+html.phone #bUndo.on{transform:translate(0,0)}
+html.phone #bUndo .bu-t{flex:1;min-width:0}
+@keyframes buBumpP{50%{transform:translate(0,-4px)}}
+html.phone #bUndo.bump{animation-name:buBumpP}
