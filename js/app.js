@@ -3537,7 +3537,7 @@ function bPPKeys(it){let [a,z]=bSelRange();const C=bCycRange(it,a);if(C[0]<a)a=C
   const K=[];let cur=a;for(let n=0;n<60&&cur<=z;n++){const R=bCycRange(it,cur);K.push(it.id+"|P:"+R[2]);cur=ymd(bAddD(bDate(R[1]),1))}return K}
 function bPPState(it){const b=B(),K=bPPKeys(it),n=K.filter(k=>b.paid&&b.paid[k]).length;return {n,of:K.length}}
 function bPaidMark(h){try{h=bPaidMark0(h)}catch(e){console.error(e)}try{return bMockMark(h)}catch(e){console.error(e);return h}}
-function bPaidMark0(h){h=bPaidMark1(h);return h.replace(/<!--bpck-->(<span class="bpaid[\s\S]*?<\/svg><\/span>)([\s\S]*?)(<b(?:\s[^>]*)?>)/g,(all,ck,mid,b)=>mid+b+ck)}
+function bPaidMark0(h){h=bPaidMark1(h);h=bGroupDot(h);return h.replace(/<!--bpck-->(<span class="bpaid[\s\S]*?<\/svg><\/span>)([\s\S]*?)(<b(?:\s[^>]*)?>)/g,(all,ck,mid,b)=>mid+b+ck)}
 function bPaidMark1(h){try{h=bPLabel(h)}catch(e){console.error(e)}const b=B();return h.replace(/<button type="button" class="(bco-r|bi-card|bl-row|bpx-r)([^"]*)"([^>]*?)data-bedit="([^"]+)"([^>]*)>/g,(all,c1,c2,mid,id,rest)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const st=bPPState(it),on=st.n>=st.of,part=st.n>0&&!on,inc=it.kind==="inc",lab=on?(inc?"Received. Tap to undo":"Paid. Tap to undo"):part?`${st.n} of ${st.of} ${inc?"received":"paid"}. Tap to check off the rest`:(inc?"Mark as received":"Mark as paid");
   return `<button type="button" class="${c1}${c2}${on?" is-paid":""}"${mid}data-bedit="${id}"${rest}><!--bpck--><span class="bpaid${on?" on":part?" part":""}" role="checkbox" tabindex="0" aria-checked="${on?"true":part?"mixed":"false"}" data-bpp="${id}" aria-label="${esc(lab)}" title="${esc(lab)}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`})}
 /* v1740: tapping the check writes the same check-offs as the calendar (every due date of that item in the picked period) */
@@ -3659,6 +3659,9 @@ const bRateBar=()=>`<div class="brate" role="group" aria-label="Show amounts as"
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-brate]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();try{localStorage.setItem("aot-bprate",t.dataset.brate)}catch(_){}bSelRe()},true);
 
 function bPhoneAmt(v){if(!bSelF)return bPX(v);if(!bRateOn())return v;return v*(bSelUnit()==="Y"?1/12:1)*BRATE[bRate()][1]}
+
+/* v1771: like passions, each item gets a small dot on its top-left corner in its group's colour */
+function bGroupDot(h){const b=B();return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)/g,(all,open,id)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const c=bCat(bItCat(it));const col=c&&/^#[0-9a-f]{3,8}$/i.test(c.c||"")?c.c:"";return col?open+`<span class="bgdot" style="--gcc:${col}" aria-hidden="true"></span>`:all})}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8318,7 +8321,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1770",APPT="2026-12-19T02:02:27Z";   /* APPT: when this update was made */
+const APPV="1771",APPT="2026-12-19T02:07:43Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

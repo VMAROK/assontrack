@@ -645,7 +645,7 @@ function bPPKeys(it){let [a,z]=bSelRange();const C=bCycRange(it,a);if(C[0]<a)a=C
   const K=[];let cur=a;for(let n=0;n<60&&cur<=z;n++){const R=bCycRange(it,cur);K.push(it.id+"|P:"+R[2]);cur=ymd(bAddD(bDate(R[1]),1))}return K}
 function bPPState(it){const b=B(),K=bPPKeys(it),n=K.filter(k=>b.paid&&b.paid[k]).length;return {n,of:K.length}}
 function bPaidMark(h){try{h=bPaidMark0(h)}catch(e){console.error(e)}try{return bMockMark(h)}catch(e){console.error(e);return h}}
-function bPaidMark0(h){h=bPaidMark1(h);return h.replace(/<!--bpck-->(<span class="bpaid[\s\S]*?<\/svg><\/span>)([\s\S]*?)(<b(?:\s[^>]*)?>)/g,(all,ck,mid,b)=>mid+b+ck)}
+function bPaidMark0(h){h=bPaidMark1(h);h=bGroupDot(h);return h.replace(/<!--bpck-->(<span class="bpaid[\s\S]*?<\/svg><\/span>)([\s\S]*?)(<b(?:\s[^>]*)?>)/g,(all,ck,mid,b)=>mid+b+ck)}
 function bPaidMark1(h){try{h=bPLabel(h)}catch(e){console.error(e)}const b=B();return h.replace(/<button type="button" class="(bco-r|bi-card|bl-row|bpx-r)([^"]*)"([^>]*?)data-bedit="([^"]+)"([^>]*)>/g,(all,c1,c2,mid,id,rest)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const st=bPPState(it),on=st.n>=st.of,part=st.n>0&&!on,inc=it.kind==="inc",lab=on?(inc?"Received. Tap to undo":"Paid. Tap to undo"):part?`${st.n} of ${st.of} ${inc?"received":"paid"}. Tap to check off the rest`:(inc?"Mark as received":"Mark as paid");
   return `<button type="button" class="${c1}${c2}${on?" is-paid":""}"${mid}data-bedit="${id}"${rest}><!--bpck--><span class="bpaid${on?" on":part?" part":""}" role="checkbox" tabindex="0" aria-checked="${on?"true":part?"mixed":"false"}" data-bpp="${id}" aria-label="${esc(lab)}" title="${esc(lab)}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`})}
 /* v1740: tapping the check writes the same check-offs as the calendar (every due date of that item in the picked period) */
@@ -767,3 +767,6 @@ const bRateBar=()=>`<div class="brate" role="group" aria-label="Show amounts as"
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-brate]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();try{localStorage.setItem("aot-bprate",t.dataset.brate)}catch(_){}bSelRe()},true);
 
 function bPhoneAmt(v){if(!bSelF)return bPX(v);if(!bRateOn())return v;return v*(bSelUnit()==="Y"?1/12:1)*BRATE[bRate()][1]}
+
+/* v1771: like passions, each item gets a small dot on its top-left corner in its group's colour */
+function bGroupDot(h){const b=B();return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)/g,(all,open,id)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const c=bCat(bItCat(it));const col=c&&/^#[0-9a-f]{3,8}$/i.test(c.c||"")?c.c:"";return col?open+`<span class="bgdot" style="--gcc:${col}" aria-hidden="true"></span>`:all})}
