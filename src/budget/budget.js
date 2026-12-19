@@ -7,7 +7,7 @@ const BKN={sub:["Subscription","Subscriptions"],bill:["Bill","Bills"],inc:["Inco
 let bTapped=false,bDayShown=null,bNoSel=false,bDayWin=null,bTab="all",bEdit=null,bSel=null,bMon=0,bAddCat="Food",bAddSg="",bSgNew=false,bFlash=null,bAddCur=null;
 /* v1727: a mockup copy of the budget ("what if") - while it is on, everything on the Budget tab reads and writes data.budgetMock, never the real data.budget */
 let bMockOn=false;const bMockLive=()=>bMockOn&&tab==="budget";
-const B=()=>{/* v1758: one-time fresh mockup - the old copy was made before the group fixes and still carried old groups (Housing...). The old copy is kept in budgetMockOld */if(data.budgetMock&&data.budgetMockV!==1758){data.budgetMockOld=data.budgetMock;data.budgetMock=JSON.parse(JSON.stringify(data.budget||{}));data.budgetMockV=1758}const K=bMockLive()?"budgetMock":"budget";if(!data[K])data[K]=K==="budgetMock"?JSON.parse(JSON.stringify(data.budget||{})):{};const b=data[K];b.items=b.items||[];b.spends=b.spends||[];b.cur=b.cur||"$";if(!b.home||!BCUR.includes(b.home))b.home="USD";b.items.forEach(i=>{if(!i.cur)i.cur=b.home});b.spends.forEach(x=>{if(!x.cur)x.cur=b.home});if(!b.cats)b.cats=[];if(!Array.isArray(b.porder))b.porder=["bills","inc"];bNoDefaults(b);return b};
+const B=()=>{/* v1758: one-time fresh mockup - the old copy was made before the group fixes and still carried old groups (Housing...). The old copy is kept in budgetMockOld */if(data.budgetMock&&data.budgetMockV!==1758){data.budgetMockOld=data.budgetMock;data.budgetMock=JSON.parse(JSON.stringify(data.budget||{}));data.budgetMockV=1758}const K=bMockLive()?"budgetMock":"budget";if(!data[K])data[K]=K==="budgetMock"?JSON.parse(JSON.stringify(data.budget||{})):{};const b=data[K];b.items=b.items||[];try{const kk=K==="budgetMock"?"m":"r";if(!bShareLast||bShareLast.k!==kk)bShareLast={k:kk,ids:new Set(b.items.map(i=>i.id))}}catch(_){}b.spends=b.spends||[];b.cur=b.cur||"$";if(!b.home||!BCUR.includes(b.home))b.home="USD";b.items.forEach(i=>{if(!i.cur)i.cur=b.home});b.spends.forEach(x=>{if(!x.cur)x.cur=b.home});if(!b.cats)b.cats=[];if(!Array.isArray(b.porder))b.porder=["bills","inc"];bNoDefaults(b);return b};
 /* v1755: no built-in groups. Only groups you make exist. The old built-in ones (Housing, Food, Paycheck...) are removed unless something is in them;
    the ones in use become ordinary groups. A catch-all ("Other" / "Other income") is only made if an item would otherwise have no group, and it shows like any group */
 const BDEF_INC=["Paycheck","Side work","Other income"];
@@ -677,3 +677,14 @@ function bPPInfo(it){const P=B().paid||{},T=today(),K=bPPKeys(it),n=K.filter(k=>
   return out}
 function bPLabel(h){const b=B();return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?<\/b>)/g,(all,open,id,body)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const I=bPPInfo(it);if(!I)return all;
   return open+body+`<span class="bpl"><em class="bpl-${I.c}">${esc(I.t)}</em>${(I.x||[]).map(x=>`<em class="bpl-${x.c}">${esc(x.t)}</em>`).join("")}</span>`})}
+
+/* v1760: items that exist in BOTH the real budget and the mockup are one item: change it (name, amount, how often, paused, excluded...) in either and the other
+   follows; delete it in either and it's gone from both. Groups stay separate per world, so an item's group (and its place in the list) is NOT shared.
+   "Remove from mockup" (mockup only) takes it out of the mockup alone. Items that exist in only one of them are only there. */
+var bShareSkip=new Set(),bShareLast=null;
+function bShareSync(){try{const R=data.budget,M=data.budgetMock;if(!R||!M||!Array.isArray(R.items)||!Array.isArray(M.items))return;const mk=bMockLive(),A=mk?M:R,O=mk?R:M,key=mk?"m":"r",ids=new Set(A.items.map(i=>i.id));
+  if(bShareLast&&bShareLast.k===key)bShareLast.ids.forEach(id=>{if(!ids.has(id)&&!bShareSkip.has(id))O.items=O.items.filter(i=>i.id!==id)});
+  bShareSkip.clear();const OM=new Map(O.items.map(i=>[i.id,i]));
+  A.items.forEach(a=>{const o=OM.get(a.id);if(!o)return;const keep={cat:o.cat,grp:o.grp,ord:o.ord},nx=JSON.parse(JSON.stringify(a));["cat","grp","ord"].forEach(k=>{if(keep[k]===undefined)delete nx[k];else nx[k]=keep[k]});if(JSON.stringify(nx)===JSON.stringify(o))return;Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,nx)});
+  bShareLast={k:key,ids}}catch(e){console.error(e)}}
+if(typeof save==="function"&&!save.__share){const s0=save;save=function(){bShareSync();return s0.apply(this,arguments)};save.__share=1}
