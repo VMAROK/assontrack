@@ -115,3 +115,15 @@ document.addEventListener("keydown",e=>{if(!e.target||e.target.id!=="reT")return
 document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="reT")setTimeout(rEdSave,0)});
 document.addEventListener("paste",e=>{if(e.target&&e.target.id==="reT"){e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData("text").replace(/\s+/g," ");document.execCommand("insertText",false,t)}});
 new MutationObserver(()=>{const b=document.getElementById("reT");if(b&&!b.__g){b.__g=1;requestAnimationFrame(()=>{try{b.focus({preventScroll:true});const g=document.createRange();g.selectNodeContents(b);g.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(g)}catch(_){}})}}).observe(document.documentElement,{childList:true,subtree:true});
+
+/* v1794: tapping a reminder no longer redraws the whole page (that was the flash) - the text turns editable right where it is */
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest('button.rm-t[data-redit]');if(!t||!t.dataset.redit)return;e.preventDefault();e.stopImmediatePropagation();
+  const old=document.getElementById("reT");if(old&&old!==t)rEdSave();
+  const id=t.dataset.redit,r=RM().find(x=>x.id===id);if(!r)return;
+  const d=document.createElement("div");d.className="rm-t rm-tedit";d.dataset.reid=id;d.innerHTML=t.innerHTML;t.replaceWith(d);
+  const b=d.querySelector("b");if(!b)return;b.id="reT";b.contentEditable="true";b.setAttribute("role","textbox");b.setAttribute("aria-label","Reminder");b.__g=1;rEditId=id;
+  try{b.focus({preventScroll:true});const g=document.createRange();g.selectNodeContents(b);g.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(g)}catch(_){}},true);
+function rEdSave(){const b=document.getElementById("reT");if(!b||b.__done)return;b.__done=1;const box=b.closest("[data-reid]"),id=box&&box.dataset.reid,r=id&&RM().find(x=>x.id===id);const t=(b.innerText||"").replace(/\s+/g," ").trim();rEditId=null;
+  if(r&&t&&t!==r.t){r.t=t;try{save()}catch(_){}toast("Saved")}else if(r&&!t)toast("Reminder can't be empty");
+  if(box&&box.isConnected){const btn=document.createElement("button");btn.type="button";btn.className="rm-t";btn.dataset.redit=id;btn.innerHTML=box.innerHTML;box.replaceWith(btn);const nb=btn.querySelector("b");if(nb){nb.removeAttribute("id");nb.removeAttribute("contenteditable");nb.removeAttribute("role");nb.removeAttribute("aria-label");nb.textContent=r?r.t:nb.textContent}}}
+document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="reT"&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();const r=RM().find(x=>x.id===rEditId);if(r)e.target.textContent=r.t;rEdSave()}},true);

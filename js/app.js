@@ -2894,6 +2894,18 @@ document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="reT")setTim
 document.addEventListener("paste",e=>{if(e.target&&e.target.id==="reT"){e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData("text").replace(/\s+/g," ");document.execCommand("insertText",false,t)}});
 new MutationObserver(()=>{const b=document.getElementById("reT");if(b&&!b.__g){b.__g=1;requestAnimationFrame(()=>{try{b.focus({preventScroll:true});const g=document.createRange();g.selectNodeContents(b);g.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(g)}catch(_){}})}}).observe(document.documentElement,{childList:true,subtree:true});
 
+/* v1794: tapping a reminder no longer redraws the whole page (that was the flash) - the text turns editable right where it is */
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest('button.rm-t[data-redit]');if(!t||!t.dataset.redit)return;e.preventDefault();e.stopImmediatePropagation();
+  const old=document.getElementById("reT");if(old&&old!==t)rEdSave();
+  const id=t.dataset.redit,r=RM().find(x=>x.id===id);if(!r)return;
+  const d=document.createElement("div");d.className="rm-t rm-tedit";d.dataset.reid=id;d.innerHTML=t.innerHTML;t.replaceWith(d);
+  const b=d.querySelector("b");if(!b)return;b.id="reT";b.contentEditable="true";b.setAttribute("role","textbox");b.setAttribute("aria-label","Reminder");b.__g=1;rEditId=id;
+  try{b.focus({preventScroll:true});const g=document.createRange();g.selectNodeContents(b);g.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(g)}catch(_){}},true);
+function rEdSave(){const b=document.getElementById("reT");if(!b||b.__done)return;b.__done=1;const box=b.closest("[data-reid]"),id=box&&box.dataset.reid,r=id&&RM().find(x=>x.id===id);const t=(b.innerText||"").replace(/\s+/g," ").trim();rEditId=null;
+  if(r&&t&&t!==r.t){r.t=t;try{save()}catch(_){}toast("Saved")}else if(r&&!t)toast("Reminder can't be empty");
+  if(box&&box.isConnected){const btn=document.createElement("button");btn.type="button";btn.className="rm-t";btn.dataset.redit=id;btn.innerHTML=box.innerHTML;box.replaceWith(btn);const nb=btn.querySelector("b");if(nb){nb.removeAttribute("id");nb.removeAttribute("contenteditable");nb.removeAttribute("role");nb.removeAttribute("aria-label");nb.textContent=r?r.t:nb.textContent}}}
+document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="reT"&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();const r=RM().find(x=>x.id===rEditId);if(r)e.target.textContent=r.t;rEdSave()}},true);
+
 /* ===== src/budget/money.js ===== */
 /* ---------- money: currencies, live exchange rates and cash-register style amount fields ---------- */
 const BCUR=["USD","EUR","GBP","INR","JPY","CAD","AUD","MXN","CNY","KRW","BRL","PHP","NGN","ZAR","CHF","SEK","AED","SGD"];
@@ -8406,7 +8418,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1793",APPT="2026-12-19T22:28:33Z";   /* APPT: when this update was made */
+const APPV="1794",APPT="2026-12-19T23:04:27Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
