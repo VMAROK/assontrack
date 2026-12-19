@@ -3548,7 +3548,7 @@ document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.tar
 /* v1742: every item shows its own amount and how often it's paid (Rent $1,200 Monthly), never converted to the graph's day / year */
 const bCycF=it=>{const c=(BCYC.find(x=>x[0]===it.cyc)||[0,0,1])[2];return it.cyc==="cus"?((+it.cn||1)*({wk:52/12,mo:1,yr:1/12}[it.cp||"mo"]||1)):c};
 function bPXi(it,v){return bSelF?v/(bCycF(it)||1):bPX(v)}
-function bPerLblI(it){if(!bSelF)return bPerLbl();try{const nx=it.paused?null:bNext(it);if(nx){const f=bPerLblI0(it);return `${f} · next ${bFmtD(bDate(nx),{month:"short",day:"numeric"})}`}}catch(_){}return bPerLblI0(it)}
+function bPerLblI(it){if(!bSelF)return bPerLbl();try{const nx=it.paused?null:(()=>{/* v1768: next due that is not paid yet */const P=B().paid||{},T=today(),x=bDate(T);x.setDate(x.getDate()+800);let L=[];try{L=bOcc(it,T,ymd(x))}catch(_){}return L.find(d=>!P[it.id+"|"+d])||null})();if(nx){const f=bPerLblI0(it);return `${f} · next ${bFmtD(bDate(nx),{month:"short",day:"numeric"})}`}}catch(_){}return bPerLblI0(it)}
 function bPerLblI0(it){if(it.cyc==="cus"){const n=+it.cn||1;return `${n}× a ${({wk:"week",mo:"month",yr:"year"})[it.cp||"mo"]}`}return (BCYC.find(x=>x[0]===it.cyc)||[0,"Monthly"])[1]}
 
 /* v1743: a label under each item saying WHICH payment the check is about, and where it stands:
@@ -3559,15 +3559,18 @@ function bCycKeys(it,C){let L=[];try{L=bOcc(it,C[0],C[1])}catch(_){}if(it.cyc===
 function bPPInfo(it){const P=B().paid||{},T=today(),K=bPPKeys(it),n=K.filter(k=>P[k]).length,inc=it.kind==="inc",PD=inc?"received":"paid";
   if(it.paused)return null;
   if(K.length>1){const u=bSelUnit(),k=bSelKey(),pn=u==="Y"?k:u==="M"?bFmtD(bDate(k+"-01"),{month:"long"}):"";return {t:`${pn?pn+" · ":""}${n} of ${K.length} ${PD}`,c:n===K.length?"ok":n?"part":"open",x:[]}}
-  const [a]=bSelRange(),C=bCycRange(it,a),occ=K[0].split("|")[1],due=occ.startsWith("P:")?null:occ,per=bCycName(it,C),out={x:[]};
-  if(P[K[0]]){out.t=`${per} · ${PD}`;out.c="ok"}
-  else if(due&&due<T){out.t=bFmtD(bDate(due),{month:"long",day:"numeric"});out.c="late"}/* v1765: a missed date is just the date, e.g. "December 1" */
-  else if(due){out.t=`${per} · ${inc?"expected":"due"} ${bFmtS(due)}`;out.c="due"}
-  else{out.t=`${per} · not ${PD} yet`;out.c="open"}
-  const nx=bCycRange(it,ymd(bAddD(bDate(C[1]),1))),nk=bCycKeys(it,nx);if(nk.every(k=>P[k]))out.x.push({t:`${bCycName(it,nx)} ${PD} ahead`,c:"ahead"});
-  const pv=bCycRange(it,ymd(bAddD(bDate(C[0]),-1))),st=it.from||it.start||"";let pk=[];try{pk=bOcc(it,pv[0],pv[1])}catch(_){}
-  {const miss=pk.filter(d=>(!st||d>=st)&&d<T&&!P[it.id+"|"+d]);if(miss.length)out.x.push({t:bFmtD(bDate(miss[0]),{month:"long",day:"numeric"}),c:"late"})}
-  return out}
+  /* v1768: just dates, oldest on the left. Red = the period before last (unpaid), orange = last period (unpaid), yellow = this period (unpaid),
+     green = the next one coming up (shown once this period is paid). Paid periods disappear */
+  const st=it.from||it.start||"",[a]=bSelRange(),C0=bCycRange(it,a),step=(C,d)=>bCycRange(it,ymd(bAddD(bDate(d>0?C[1]:C[0]),d))),
+    occ=C=>{let L=[];try{L=bOcc(it,C[0],C[1])}catch(_){}if(it.cyc==="bw"&&L.length>1)L=[L[0]];return L},
+    lab=(C,L)=>L.length?bFmtD(bDate(L[0]),{month:"long",day:"numeric"}):bCycName(it,C),
+    isPaid=(C,L)=>L.length?L.every(d=>P[it.id+"|"+d]):!!P[it.id+"|P:"+C[2]],started=(C,L)=>!st||(L.length?L[0]>=st:C[1]>=st);
+  const out=[],C1=step(C0,-1),C2=step(C1,-1),L0=occ(C0),L1=occ(C1),L2=occ(C2),past=(C,L)=>L.length?L[L.length-1]<T:C[1]<T;
+  if(L2.length&&started(C2,L2)&&past(C2,L2)&&!isPaid(C2,L2))out.push({t:lab(C2,L2),c:"red"});
+  if(L1.length&&started(C1,L1)&&past(C1,L1)&&!isPaid(C1,L1))out.push({t:lab(C1,L1),c:"late"});
+  if(!isPaid(C0,L0))out.push({t:lab(C0,L0),c:"cur"});
+  else{let C=C0;for(let k=0;k<24;k++){C=step(C,1);const L=occ(C);if(!isPaid(C,L)){out.push({t:lab(C,L),c:"next"});break}}}
+  if(!out.length)return null;return {t:out[0].t,c:out[0].c,x:out.slice(1)}}
 function bPLabel(h){const b=B();return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?<\/b>)/g,(all,open,id,body)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const I=bPPInfo(it);if(!I)return all;
   return open+body+`<span class="bpl"><em class="bpl-${I.c}">${esc(I.t)}</em>${(I.x||[]).map(x=>`<em class="bpl-${x.c}">${esc(x.t)}</em>`).join("")}</span>`})}
 
@@ -8299,7 +8302,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1766",APPT="2026-12-19T01:28:37Z";   /* APPT: when this update was made */
+const APPV="1767",APPT="2026-12-19T01:32:47Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

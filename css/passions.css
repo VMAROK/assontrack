@@ -1087,3 +1087,8 @@ html.phone #bUndo.on{transform:translate(0,0)}
 html.phone #bUndo .bu-t{flex:1;min-width:0}
 @keyframes buBumpP{50%{transform:translate(0,-4px)}}
 html.phone #bUndo.bump{animation-name:buBumpP}
+/* v1768: date bubbles - red (period before last), orange (last period), yellow (this period), green (next, once this one is paid) */
+.bpl em.bpl-red{background:rgba(255,92,108,.18)!important;color:#ff6b7a!important}
+.bpl em.bpl-late{background:rgba(255,154,60,.18)!important;color:#ffa24c!important}
+.bpl em.bpl-cur{background:rgba(255,214,10,.16)!important;color:#ffd60a!important}
+.bpl em.bpl-next{background:rgba(61,220,132,.16)!important;color:#3ddc84!important}
