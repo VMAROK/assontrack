@@ -1361,3 +1361,8 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #rmPassWin .rpw-o i{font-style:normal;color:#ffd166;font-weight:700}
 #rmPassWin .rpw-none{color:var(--muted);font-size:13px;padding:8px}
 .rm-t .rm-crl>span:not(.rm-pt){font-size:11px!important;color:var(--muted)!important;opacity:.8}.rm-t .rm-crl>.rm-pt{font-size:inherit}
+/* v1800: inbox + ledger */
+.blg .blg-org i{font-style:normal;font-size:11px;background:rgba(0,0,0,.2);border-radius:8px;padding:1px 6px;margin-left:2px}
+.blg-ledger{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.blg-lh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.blg-lh b{font-size:15px}.blg-lh small{color:var(--muted);font-size:12px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg .blg-org{background:linear-gradient(135deg,rgb(var(--tL)),#b48cff)!important;color:#0b1020!important;border:0!important;font-weight:700!important}html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg .blg-org[disabled]{opacity:.35!important}
