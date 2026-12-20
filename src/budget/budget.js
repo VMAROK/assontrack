@@ -1138,3 +1138,18 @@ async function bLgImpReadImg(file){bLgImp.file=file.name;bLgImp.img=true;bLgImp.
   catch(e){if(!bLgImp)return;bLgImp.msg="Couldn't read that picture. Try a sharper screenshot, or the PDF from your bank.";bLgImpWin()}}
 document.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile"||!t.files||!t.files[0]||!bLgImp)return;const f=t.files[0];if(/^image\//.test(f.type)||/\.(png|jpe?g|heic|heif|webp)$/i.test(f.name)){e.stopImmediatePropagation();bLgImpReadImg(f)}else{bLgImp.img=false}},true);
 {const _w=bLgImpWin;bLgImpWin=function(){_w();const i=document.getElementById("lgImpFile");if(i){i.setAttribute("accept","application/pdf,.pdf,image/*");const l=i.closest("label");if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.textContent=(bLgImp&&bLgImp.rows&&bLgImp.rows.length)?"Choose another file":"Choose PDF, screenshot or photo"}const e=document.querySelector("#bLgImpWin .blg-empty");if(e&&bLgImp&&!bLgImp.rows.length&&!bLgImp.msg)e.innerHTML="Pick your bank (or leave Auto-detect), then choose the statement PDF from your bank - or a screenshot / photo of it or of your banking app. It's read on this device - nothing is uploaded."}}
+/* v1816: tougher PDF reading.
+   1) Some banks write a whole row as one piece of text ("12/04 ACME PAYROLL 1,500.00") - split those into words so the date and amount are found.
+   2) Some PDFs are just pictures of pages (scanned) - if there's no text, read each page as a picture instead. */
+{const _pl=bLgPdfLines;bLgPdfLines=async function(buf){let lines=await _pl(buf.slice(0));
+  lines=lines.map(l=>{const items=[];l.items.forEach(it=>{const parts=it.s.split(/\s+/).filter(Boolean);if(parts.length<=1){items.push(it);return}const tot=it.s.length||1;let off=0;parts.forEach(w=>{const i=it.s.indexOf(w,off);items.push({s:w,x:it.x+(it.w||0)*(i/tot),w:(it.w||0)*(w.length/tot),y:it.y});off=i+w.length})});
+    /* glue a lone "-" / "$" / "+" to the number after it */
+    const out=[];items.forEach(it=>{const pv=out[out.length-1];if(pv&&/^[-+$]$|^-\$$/.test(pv.s)&&/^\$?\d[\d,]*\.\d{2}$/.test(it.s)){pv.s=pv.s+it.s;pv.w=it.x+it.w-pv.x}else out.push({...it})});
+    return {page:l.page,items:out,text:out.map(i=>i.s).join(" ")}});
+  const hasText=lines.some(l=>/\d/.test(l.text));if(hasText)return lines;
+  /* scanned PDF - OCR each page */
+  const lib=await bLgPdfLib();const doc=await lib.getDocument({data:buf.slice(0)}).promise;let all=[];
+  for(let pn=1;pn<=Math.min(doc.numPages,12);pn++){const pg=await doc.getPage(pn);const vp=pg.getViewport({scale:2});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+    if(bLgImp){bLgImp.msg="This PDF is a scan - reading page "+pn+" of "+doc.numPages+"…";const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg}
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const L=await bLgOcrLines(blob);all=all.concat(L.map(l=>({...l,page:pn})))}
+  if(bLgImp)bLgImp.img=true;return all}}
