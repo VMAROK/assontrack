@@ -4089,6 +4089,33 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
 /* the Import button sits next to + Add transaction */
 {const _p=bLgPlain;bLgPlain=function(){return _p().replace(`<button type="button" class="blg-plus" data-lgadd aria-label="Add a transaction">＋ Add transaction</button>`,`<div class="blg-adds"><button type="button" class="blg-plus" data-lgadd aria-label="Add a transaction">＋ Add transaction</button><button type="button" class="blg-plus blg-impb" data-lgimp aria-label="Import a statement PDF">⇪ Import statement</button></div>`)}}
+/* v1815: import a screenshot or photo too - the words are read off the picture on this device, then the same bank rules run.
+   Screenshots of banking apps put the date as a heading ("Dec 18", "Today") with transactions under it - that's handled too. */
+function bLgOcrLib(){if(window.Tesseract)return Promise.resolve(window.Tesseract);return new Promise((ok,no)=>{const s=document.createElement("script");s.src="js/vendor/tesseract/tesseract.min.js";s.onload=()=>ok(window.Tesseract);s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
+let bLgOcrW=null;
+async function bLgOcrLines(file,onp){const T=await bLgOcrLib();const base=new URL("js/vendor/tesseract/",location.href).href;
+  if(!bLgOcrW)bLgOcrW=await T.createWorker("eng",1,{workerPath:base+"worker.min.js",corePath:base,langPath:base,gzip:true,logger:m=>{if(onp&&m&&m.status==="recognizing text")onp(m.progress)}});
+  const {data}=await bLgOcrW.recognize(file);const fix=s=>{let t=s.trim();if(/^[+-]?S\d/.test(t))t=t.replace(/S(?=\d)/,"$");if(/^[+-]?\$?\d{1,3}(?:[.,]\d{3})*,\d{2}$/.test(t))t=t.replace(/,(\d{2})$/,".$1");t=t.replace(/^\$\s+/,"$");return t};
+  return (data.lines||[]).map(l=>{const items=(l.words||[]).filter(w=>w.text&&w.text.trim()&&(w.confidence==null||w.confidence>20)).map(w=>({s:fix(w.text),x:w.bbox.x0,w:w.bbox.x1-w.bbox.x0,y:-w.bbox.y0}));return {page:1,items,text:items.map(i=>i.s).join(" ")}}).filter(l=>l.items.length)}
+/* screenshot rule: a line that is only a date sets the date for the lines under it */
+{const _st=bLgStatement;bLgStatement=function(lines,bank){const S=_st(lines,bank);if(S.rows.length||!bLgImp||!bLgImp.img)return S;
+  const now=new Date(),T0=today(),rows=[];let cur="";const MON="(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*";
+  const asDate=t=>{t=t.trim().replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s*/i,"");let m;
+    if(/^today$/i.test(t))return T0;if(/^yesterday$/i.test(t)){const d=new Date(now);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)}
+    if((m=new RegExp("^"+MON+"\\.?\\s*(\\d{1,2})(?:,?\\s*(20\\d{2}))?$","i").exec(t))){const mo=BLGMON[m[1].toLowerCase().slice(0,m[1].toLowerCase()==="sept"?4:3)]||BLGMON[m[1].toLowerCase()];let y=m[3]?+m[3]:now.getFullYear();let ds=y+"-"+String(mo).padStart(2,"0")+"-"+String(+m[2]).padStart(2,"0");if(!m[3]&&ds>T0)ds=(y-1)+ds.slice(4);return ds}
+    if((m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(t))){let y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):now.getFullYear();let ds=y+"-"+String(+m[1]).padStart(2,"0")+"-"+String(+m[2]).padStart(2,"0");if(!m[3]&&ds>T0)ds=(y-1)+ds.slice(4);return ds}
+    return ""};
+  lines.forEach(l=>{const t=l.text.trim();const amts=l.items.filter(i=>BLGAMT.test(i.s));if(!amts.length){const d=asDate(t);if(d)cur=d;return}
+    if(/balance|available|total|pending total/i.test(t))return;if(!cur)return;
+    const a=bLgParseAmt(amts[amts.length-1].s);const name=l.items.filter(i=>!BLGAMT.test(i.s)&&!/^[+=-]$/.test(i.s)).map(i=>i.s).join(" ").replace(/\s+/g," ").trim();if(!name||a.v<=0)return;
+    rows.push({date:cur,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,pos:/^\+/.test(amts[amts.length-1].s.trim())||l.items.some(i=>i.s==="+"),sect:"",kind:""})});
+  const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=anyPos&&!anyNeg?(r.pos?"inc":"exp"):(r.neg?"exp":anyNeg?"inc":"exp")});
+  return {bank:S.bank,credit:S.credit,rows}}}
+async function bLgImpReadImg(file){bLgImp.file=file.name;bLgImp.img=true;bLgImp.msg="Reading the picture… 0%";bLgImp.rows=[];bLgImpWin();
+  try{const lines=await bLgOcrLines(file,p=>{if(!bLgImp)return;bLgImp.msg="Reading the picture… "+Math.round(p*100)+"%";const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg});if(!bLgImp)return;bLgImpParse(lines);if(bLgImp.rows.length)bLgImp.msg+=" Read from a picture - double-check the amounts."}
+  catch(e){if(!bLgImp)return;bLgImp.msg="Couldn't read that picture. Try a sharper screenshot, or the PDF from your bank.";bLgImpWin()}}
+document.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile"||!t.files||!t.files[0]||!bLgImp)return;const f=t.files[0];if(/^image\//.test(f.type)||/\.(png|jpe?g|heic|heif|webp)$/i.test(f.name)){e.stopImmediatePropagation();bLgImpReadImg(f)}else{bLgImp.img=false}},true);
+{const _w=bLgImpWin;bLgImpWin=function(){_w();const i=document.getElementById("lgImpFile");if(i){i.setAttribute("accept","application/pdf,.pdf,image/*");const l=i.closest("label");if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.textContent=(bLgImp&&bLgImp.rows&&bLgImp.rows.length)?"Choose another file":"Choose PDF, screenshot or photo"}const e=document.querySelector("#bLgImpWin .blg-empty");if(e&&bLgImp&&!bLgImp.rows.length&&!bLgImp.msg)e.innerHTML="Pick your bank (or leave Auto-detect), then choose the statement PDF from your bank - or a screenshot / photo of it or of your banking app. It's read on this device - nothing is uploaded."}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8251,7 +8278,7 @@ function vSet(){
       :`<p class="note" style="margin-top:0">You're saving on this device only. Sign in to keep your logs safe and synced between your phone and computer.</p><div class="stack" style="margin-top:14px;gap:10px"><button class="btn" id="signInBtn">Sign in or create account</button></div>`)
       :`<p class="note" style="margin-top:0">Your logs are saved on this device.</p>`}
     <div class="ph" style="margin:20px 0 10px"><span>Backup</span></div>
-    <div class="stack" style="gap:10px"><button class="btn mag" id="exportBtn">Save a backup</button><label class="btn mag imp">Restore from a backup<input id="importIn" type="file"></label></div>${(()=>{let L=[];try{L=JSON.parse(localStorage.getItem("aot-snaps")||"[]")}catch(e){}return L.length?`<div class="ph" style="margin:20px 0 10px"><span>Earlier versions on this device</span></div><div class="snaps">${L.map((x,i)=>`<div class="snap"><span><b>${new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</b><small>${esc(x.why||"")} · ${(x.data.passions||[]).length} passions${(x.data.categories||[]).length?", "+x.data.categories.length+" categories":""}</small></span><button class="mv${snapArm===i?" armed":""}" data-snap="${i}">${snapArm===i?"Tap again to restore":"Restore"}</button></div>`).join("")}</div><p class="note">The app keeps the last few copies it replaced, so nothing is lost if a sync goes the wrong way.</p>`:""})()}
+    <div class="stack" style="gap:10px"><button class="btn mag" id="exportBtn">Save a backup</button><label class="btn mag imp">Restore from a backup<input id="importIn" type="file"></label></div><div class="ph" style="margin:20px 0 10px"><span>Move your profile</span></div><div class="stack" style="gap:10px"><button class="btn mag" data-pmopen="out">Export profile</button><button class="btn mag" data-pmopen="in">Import profile</button></div><p class="note">Export your profile - all of it or just some tabs - and import it into another account, or back into this one if something went missing. Importing can add to what's here instead of replacing it.</p>${(()=>{let L=[];try{L=JSON.parse(localStorage.getItem("aot-snaps")||"[]")}catch(e){}return L.length?`<div class="ph" style="margin:20px 0 10px"><span>Earlier versions on this device</span></div><div class="snaps">${L.map((x,i)=>`<div class="snap"><span><b>${new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</b><small>${esc(x.why||"")} · ${(x.data.passions||[]).length} passions${(x.data.categories||[]).length?", "+x.data.categories.length+" categories":""}</small></span><button class="mv${snapArm===i?" armed":""}" data-snap="${i}">${snapArm===i?"Tap again to restore":"Restore"}</button></div>`).join("")}</div><p class="note">The app keeps the last few copies it replaced, so nothing is lost if a sync goes the wrong way.</p>`:""})()}
     <p class="note">A backup is one file with everything you've logged, including your photos and videos. Save it to Files, iCloud Drive, Dropbox or AirDrop it to another device. Restoring one replaces what's in the app.</p>
     <div class="stack" style="margin-top:16px;gap:12px"><button class="btn red" id="clearBtn">Clear all my data</button></div></div>
   </div>`;
@@ -8748,7 +8775,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1814",APPT="2026-12-20T04:01:53Z";   /* APPT: when this update was made */
+const APPV="1815",APPT="2026-12-20T04:35:00Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -9103,3 +9130,53 @@ function phEditor(){const ph=phOf();const th=k=>ph[k]?`<img class="phthumb sh-${
   document.addEventListener("change",onFile);
   const bindUp=()=>document.querySelectorAll("[data-phup]").forEach(i=>{if(!i.__phB){i.__phB=1;i.addEventListener("change",onFile)}});
   {const r1=render;render=function(){const x=r1.apply(this,arguments);try{bindUp()}catch(_){}return x}}})();
+
+/* ===== src/core/profile-move.js ===== */
+/* v1815: Move your profile - export a profile file (all of it, or only some tabs) and import it into this or another profile.
+   Unlike a backup restore, importing can ADD to what's here (nothing is wiped) and it saves + syncs straight away. */
+const PMSECT=[
+  ["passions","Passions & projects",["passions","sessions","projects","plans","passX","categories","events"]],
+  ["habits","Habits",["habits","habitPrefs"]],
+  ["nutrition","Nutrition",["meals","mealsGone","foods","usuals","water","kgroups"]],
+  ["body","Body & workouts",["weights","meas","workouts","gym","machines","wsched","wsubs","wcats","health"]],
+  ["budget","Budget & transactions",["budget","budgetMock","budgetMockV","budgetMockOld","txns","expenses"]],
+  ["reminders","Reminders",["reminders","remCats","remLog"]],
+  ["look","Settings & look",["prefs","profile","goals","themeSets","customWalls"]]];
+const PMSKIP=new Set(["_rev","_ver","aotH","type","size","lines"]);
+let pmWin=null;/* {mode:"out"|"in", on:{sec:true}, file, inc:{sec:{choice,count}}, payload} */
+const pmCount=(d,keys)=>keys.reduce((n,k)=>{const v=d&&d[k];if(Array.isArray(v))return n+v.length;if(v&&typeof v==="object"){if(Array.isArray(v.items))return n+v.items.length+(v.cats||[]).length;return n+Object.keys(v).length}return n+(v!=null?1:0)},0);
+const pmOther=d=>Object.keys(d||{}).filter(k=>!PMSKIP.has(k)&&!PMSECT.some(s=>s[2].includes(k)));
+function pmRender(){let w=document.getElementById("pmWin");if(!pmWin){if(w)w.remove();return}const W=pmWin;
+  const secs=PMSECT.concat(pmOther(W.mode==="out"?data:W.payload&&W.payload.data).length?[["other","Everything else",pmOther(W.mode==="out"?data:W.payload.data)]]:[]);
+  let body="";
+  if(W.mode==="out"){body=`<p class="pm-note">Pick what goes in the file. Tick everything to move your whole profile.</p><div class="pm-list">${secs.map(([k,n,keys])=>{const c=pmCount(data,keys);return `<button type="button" class="pm-row" data-pmsec="${k}" aria-pressed="${!!W.on[k]}"><span class="pm-ck">${W.on[k]?"✓":""}</span><b>${n}</b><small>${c?c+" item"+(c===1?"":"s"):"empty"}</small></button>`}).join("")}</div>`}
+  else if(!W.payload){body=`<p class="pm-note">Choose a profile file (.aotprofile) you exported from AssOnTrack - from this account or another one.</p><label class="btn pm-pick">Choose profile file<input type="file" id="pmIn" accept=".aotprofile,.json,application/json" hidden></label>${W.msg?`<p class="pm-note pm-err">${W.msg}</p>`:""}`}
+  else{const D=W.payload.data;body=`<p class="pm-note">From <b>${esc(W.file||"profile file")}</b>${W.payload.exported?` · exported ${new Date(W.payload.exported).toLocaleString()}`:""}. For each part choose <b>Add</b> (keeps everything here and adds what's missing), <b>Replace</b> (uses the file's version) or <b>Skip</b>.</p><div class="pm-list">${secs.filter(([k,n,keys])=>keys.some(x=>D[x]!=null)).map(([k,n,keys])=>{const c=pmCount(D,keys),ch=W.inc[k]||"add";return `<div class="pm-row pm-in"><b>${n}</b><small>${c} item${c===1?"":"s"} in file · ${pmCount(data,keys)} here</small><span class="pm-seg">${[["add","Add"],["replace","Replace"],["skip","Skip"]].map(([v,l])=>`<button type="button" data-pmch="${k}" data-v="${v}" aria-pressed="${ch===v}">${l}</button>`).join("")}</span></div>`}).join("")}</div>`}
+  const foot=W.mode==="out"?`<span>${Object.values(W.on).filter(Boolean).length} of ${secs.length} parts</span><button type="button" class="btn" data-pmgo${Object.values(W.on).some(Boolean)?"":" disabled"}>Export profile</button>`:W.payload?`<span>Photos & videos aren't in profile files - use Save a backup for those.</span><button type="button" class="btn" data-pmgo>Import</button>`:`<span></span>`;
+  const h=`<div class="pm-bg" data-pmx></div><div class="pm" role="dialog" aria-label="${W.mode==="out"?"Export profile":"Import profile"}"><div class="pm-h"><b>${W.mode==="out"?"Export profile":"Import profile"}</b><button type="button" class="pm-x" data-pmx aria-label="Close">✕</button></div><div class="pm-body">${body}</div><div class="pm-f">${foot}</div></div>`;
+  if(!w){w=document.createElement("div");w.id="pmWin";document.body.appendChild(w)}w.innerHTML=h}
+function pmSecs(D){return PMSECT.concat(pmOther(D).length?[["other","Everything else",pmOther(D)]]:[])}
+async function pmExport(){const W=pmWin,out={};pmSecs(data).forEach(([k,n,keys])=>{if(W.on[k])keys.forEach(x=>{if(data[x]!=null)out[x]=JSON.parse(JSON.stringify(data[x]))})});
+  const payload={app:"AssOnTrack",type:"profile",version:1,exported:new Date().toISOString(),parts:Object.keys(W.on).filter(k=>W.on[k]),data:out};
+  const name="assontrack-profile-"+today()+".aotprofile",blob=new Blob([JSON.stringify(payload)],{type:"application/json"}),file=new File([blob],name,{type:"application/json"});
+  pmWin=null;pmRender();
+  if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"AssOnTrack profile"});toast("Profile exported");return}catch(e){if(e&&e.name==="AbortError")return}}
+  const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("Profile exported")}
+/* merge: lists add what's missing (matched by id, or by name for named lists); objects keep what's here and fill in what's missing */
+function pmMergeList(mine,theirs){const out=mine.slice(),key=x=>x&&typeof x==="object"?(x.id!=null?"i:"+x.id:x.n!=null?"n:"+x.n:x.name!=null&&x.id==null?"m:"+x.name:"j:"+JSON.stringify(x)):"v:"+JSON.stringify(x);const have=new Set(mine.map(key));theirs.forEach(x=>{const k=key(x);if(!have.has(k)){out.push(x);have.add(k)}});return out}
+function pmMerge(mine,theirs){if(mine==null)return theirs;if(Array.isArray(mine)&&Array.isArray(theirs))return pmMergeList(mine,theirs);
+  if(mine&&theirs&&typeof mine==="object"&&typeof theirs==="object"&&!Array.isArray(mine)){const o=Object.assign({},mine);Object.keys(theirs).forEach(k=>{o[k]=k in mine?pmMerge(mine[k],theirs[k]):theirs[k]});return o}return mine}
+function pmImport(){const W=pmWin,D=W.payload.data;try{snapshot(data,"Before importing a profile")}catch(_){}let n=0;
+  pmSecs(D).forEach(([k,nm,keys])=>{const ch=W.inc[k]||"add";if(ch==="skip")return;keys.forEach(x=>{if(D[x]==null)return;data[x]=ch==="replace"?JSON.parse(JSON.stringify(D[x])):pmMerge(data[x],JSON.parse(JSON.stringify(D[x])));n++})});
+  pmWin=null;pmRender();try{save()}catch(_){}try{render()}catch(_){}toast(n?"Profile imported"+(typeof sbUser!=="undefined"&&sbUser?" · syncing":""):"Nothing was imported")}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-pmopen],[data-pmx],[data-pmsec],[data-pmch],[data-pmgo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+  if(d.pmopen){pmWin=d.pmopen==="out"?{mode:"out",on:Object.fromEntries(pmSecs(data).map(s=>[s[0],true]))}:{mode:"in",inc:{}};pmRender();return}
+  if(d.pmx!=null){pmWin=null;pmRender();return}
+  if(!pmWin)return;
+  if(d.pmsec){pmWin.on[d.pmsec]=!pmWin.on[d.pmsec];pmRender();return}
+  if(d.pmch){pmWin.inc[d.pmch]=d.v;pmRender();return}
+  if(d.pmgo!=null){if(pmWin.mode==="out")pmExport();else pmImport()}},true);
+document.addEventListener("change",async e=>{if(!e.target||e.target.id!=="pmIn"||!pmWin)return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j&&j.type==="profile"&&j.data){pmWin.payload=j}else if(j&&Array.isArray(j.passions)){pmWin.payload={data:j}}else if(j&&j.data&&Array.isArray(j.data.passions)){pmWin.payload={data:j.data}}else throw 0;pmWin.file=f.name;pmWin.msg=""}
+  catch(_){pmWin.msg="That file isn't an AssOnTrack profile."}pmRender()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pmWin){pmWin=null;pmRender()}});

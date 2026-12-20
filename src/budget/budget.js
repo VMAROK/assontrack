@@ -1111,3 +1111,30 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
 /* the Import button sits next to + Add transaction */
 {const _p=bLgPlain;bLgPlain=function(){return _p().replace(`<button type="button" class="blg-plus" data-lgadd aria-label="Add a transaction">＋ Add transaction</button>`,`<div class="blg-adds"><button type="button" class="blg-plus" data-lgadd aria-label="Add a transaction">＋ Add transaction</button><button type="button" class="blg-plus blg-impb" data-lgimp aria-label="Import a statement PDF">⇪ Import statement</button></div>`)}}
+/* v1815: import a screenshot or photo too - the words are read off the picture on this device, then the same bank rules run.
+   Screenshots of banking apps put the date as a heading ("Dec 18", "Today") with transactions under it - that's handled too. */
+function bLgOcrLib(){if(window.Tesseract)return Promise.resolve(window.Tesseract);return new Promise((ok,no)=>{const s=document.createElement("script");s.src="js/vendor/tesseract/tesseract.min.js";s.onload=()=>ok(window.Tesseract);s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
+let bLgOcrW=null;
+async function bLgOcrLines(file,onp){const T=await bLgOcrLib();const base=new URL("js/vendor/tesseract/",location.href).href;
+  if(!bLgOcrW)bLgOcrW=await T.createWorker("eng",1,{workerPath:base+"worker.min.js",corePath:base,langPath:base,gzip:true,logger:m=>{if(onp&&m&&m.status==="recognizing text")onp(m.progress)}});
+  const {data}=await bLgOcrW.recognize(file);const fix=s=>{let t=s.trim();if(/^[+-]?S\d/.test(t))t=t.replace(/S(?=\d)/,"$");if(/^[+-]?\$?\d{1,3}(?:[.,]\d{3})*,\d{2}$/.test(t))t=t.replace(/,(\d{2})$/,".$1");t=t.replace(/^\$\s+/,"$");return t};
+  return (data.lines||[]).map(l=>{const items=(l.words||[]).filter(w=>w.text&&w.text.trim()&&(w.confidence==null||w.confidence>20)).map(w=>({s:fix(w.text),x:w.bbox.x0,w:w.bbox.x1-w.bbox.x0,y:-w.bbox.y0}));return {page:1,items,text:items.map(i=>i.s).join(" ")}}).filter(l=>l.items.length)}
+/* screenshot rule: a line that is only a date sets the date for the lines under it */
+{const _st=bLgStatement;bLgStatement=function(lines,bank){const S=_st(lines,bank);if(S.rows.length||!bLgImp||!bLgImp.img)return S;
+  const now=new Date(),T0=today(),rows=[];let cur="";const MON="(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*";
+  const asDate=t=>{t=t.trim().replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s*/i,"");let m;
+    if(/^today$/i.test(t))return T0;if(/^yesterday$/i.test(t)){const d=new Date(now);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)}
+    if((m=new RegExp("^"+MON+"\\.?\\s*(\\d{1,2})(?:,?\\s*(20\\d{2}))?$","i").exec(t))){const mo=BLGMON[m[1].toLowerCase().slice(0,m[1].toLowerCase()==="sept"?4:3)]||BLGMON[m[1].toLowerCase()];let y=m[3]?+m[3]:now.getFullYear();let ds=y+"-"+String(mo).padStart(2,"0")+"-"+String(+m[2]).padStart(2,"0");if(!m[3]&&ds>T0)ds=(y-1)+ds.slice(4);return ds}
+    if((m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(t))){let y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):now.getFullYear();let ds=y+"-"+String(+m[1]).padStart(2,"0")+"-"+String(+m[2]).padStart(2,"0");if(!m[3]&&ds>T0)ds=(y-1)+ds.slice(4);return ds}
+    return ""};
+  lines.forEach(l=>{const t=l.text.trim();const amts=l.items.filter(i=>BLGAMT.test(i.s));if(!amts.length){const d=asDate(t);if(d)cur=d;return}
+    if(/balance|available|total|pending total/i.test(t))return;if(!cur)return;
+    const a=bLgParseAmt(amts[amts.length-1].s);const name=l.items.filter(i=>!BLGAMT.test(i.s)&&!/^[+=-]$/.test(i.s)).map(i=>i.s).join(" ").replace(/\s+/g," ").trim();if(!name||a.v<=0)return;
+    rows.push({date:cur,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,pos:/^\+/.test(amts[amts.length-1].s.trim())||l.items.some(i=>i.s==="+"),sect:"",kind:""})});
+  const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=anyPos&&!anyNeg?(r.pos?"inc":"exp"):(r.neg?"exp":anyNeg?"inc":"exp")});
+  return {bank:S.bank,credit:S.credit,rows}}}
+async function bLgImpReadImg(file){bLgImp.file=file.name;bLgImp.img=true;bLgImp.msg="Reading the picture… 0%";bLgImp.rows=[];bLgImpWin();
+  try{const lines=await bLgOcrLines(file,p=>{if(!bLgImp)return;bLgImp.msg="Reading the picture… "+Math.round(p*100)+"%";const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg});if(!bLgImp)return;bLgImpParse(lines);if(bLgImp.rows.length)bLgImp.msg+=" Read from a picture - double-check the amounts."}
+  catch(e){if(!bLgImp)return;bLgImp.msg="Couldn't read that picture. Try a sharper screenshot, or the PDF from your bank.";bLgImpWin()}}
+document.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile"||!t.files||!t.files[0]||!bLgImp)return;const f=t.files[0];if(/^image\//.test(f.type)||/\.(png|jpe?g|heic|heif|webp)$/i.test(f.name)){e.stopImmediatePropagation();bLgImpReadImg(f)}else{bLgImp.img=false}},true);
+{const _w=bLgImpWin;bLgImpWin=function(){_w();const i=document.getElementById("lgImpFile");if(i){i.setAttribute("accept","application/pdf,.pdf,image/*");const l=i.closest("label");if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.textContent=(bLgImp&&bLgImp.rows&&bLgImp.rows.length)?"Choose another file":"Choose PDF, screenshot or photo"}const e=document.querySelector("#bLgImpWin .blg-empty");if(e&&bLgImp&&!bLgImp.rows.length&&!bLgImp.msg)e.innerHTML="Pick your bank (or leave Auto-detect), then choose the statement PDF from your bank - or a screenshot / photo of it or of your banking app. It's read on this device - nothing is uploaded."}}

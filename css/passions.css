@@ -1484,3 +1484,24 @@ html.phone #bLgImpWin .blw{height:calc(100vh - 170px);top:calc(50% - 30px)}
 #bLgImpWin .blw-f .btn[disabled]{opacity:.4;pointer-events:none}
 html.phone #bLgImpWin .blim-r{grid-template-columns:24px 44px minmax(0,1fr) auto;row-gap:4px}
 html.phone #bLgImpWin .blim-k{grid-column:3;justify-self:start}html.phone #bLgImpWin .blim-a{grid-column:4;grid-row:1/span 2}
+/* v1815: Move your profile window */
+#pmWin{position:fixed;inset:0;z-index:100000}
+#pmWin .pm-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#pmWin .pm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 24px));max-height:min(760px,calc(100vh - 60px));display:flex;flex-direction:column;background:#11162a;border:1px solid rgba(var(--tL),.45);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);color:var(--fg)}
+html.phone #pmWin .pm{max-height:calc(100vh - 170px);top:calc(50% - 30px)}
+#pmWin .pm-h{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 6px}#pmWin .pm-h b{font-size:18px}
+#pmWin .pm-x{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:var(--fg);cursor:pointer}
+#pmWin .pm-body{overflow:auto;padding:0 16px 10px}
+#pmWin .pm-note{font-size:13px;color:var(--muted);margin:4px 0 12px}#pmWin .pm-err{color:#ff8a95}
+#pmWin .pm-list{display:grid;gap:8px}
+#pmWin .pm-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:left;cursor:pointer}
+#pmWin .pm-row b{font-size:15px}#pmWin .pm-row small{color:var(--muted);font-size:12px}
+#pmWin .pm-ck{width:22px;height:22px;border-radius:6px;border:1.5px solid rgba(var(--tL),.6);display:grid;place-items:center;color:#0b1020;font-weight:800;font-size:13px}
+#pmWin .pm-row[aria-pressed="true"]{border-color:rgba(var(--tL),.5);background:rgba(var(--tL),.08)}#pmWin .pm-row[aria-pressed="true"] .pm-ck{background:rgb(var(--tL))}
+#pmWin .pm-in{grid-template-columns:1fr auto;cursor:default}#pmWin .pm-in small{grid-column:1;grid-row:2}#pmWin .pm-in .pm-seg{grid-column:2;grid-row:1/span 2}
+#pmWin .pm-seg{display:inline-flex;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px}
+#pmWin .pm-seg button{border:0;background:none;color:var(--fg);font:600 12px/1 inherit;padding:7px 10px;border-radius:999px;cursor:pointer}
+#pmWin .pm-seg button[aria-pressed="true"]{background:rgb(var(--tL));color:#0b1020}
+#pmWin .pm-pick{cursor:pointer}
+#pmWin .pm-f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--muted)}
+#pmWin .pm-f .btn[disabled]{opacity:.4;pointer-events:none}
