@@ -1051,7 +1051,7 @@ function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
   const credit=/new balance|minimum payment|credit limit|payment due date/i.test(all)||bank==="cap1"&&!/checking|360 performance savings/i.test(all);
   /* statement year + period end month (for Dec -> Jan statements) */
   const yrs=(all.match(/\b20\d{2}\b/g)||[]).map(Number);const yr=yrs.length?Math.max(...yrs):+today().slice(0,4);
-  let endMo=12,yr2=yr;const pm=all.match(/(?:to|through|thru|-|–)\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+(20\d{2})/i)||all.match(/(?:to|through|thru|-|–)\s*(\d{1,2})\/\d{1,2}\/((?:20)?\d{2})/i);if(pm){endMo=isNaN(+pm[1])?BLGMON[pm[1].toLowerCase()]:+pm[1];yr2=+pm[2]<100?2000+ +pm[2]:+pm[2]}
+  let endMo=12,yr2=yr;const pm=all.match(/(?:to|through|thru|-|–)\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+(20\d{2})/i)||all.match(/(?:to|through|thru|-|–)\s*(\d{1,2})\/\d{1,2}\/((?:20)?\d{2})/i);if(!pm){const ao=all.match(/new balance as of\s*(\d{1,2})\/\d{1,2}\/((?:20)?\d{2})/i);if(ao){endMo=+ao[1];yr2=+ao[2]<100?2000+ +ao[2]:+ao[2]}}if(pm){endMo=isNaN(+pm[1])?BLGMON[pm[1].toLowerCase()]:+pm[1];yr2=+pm[2]<100?2000+ +pm[2]:+pm[2]}
   /* column positions for banks that split deposits / withdrawals into two columns */
   let colIn=null,colOut=null,colBal=null;
   const rows=[];let sect="";let anyNeg=false;
@@ -1072,17 +1072,18 @@ function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
     /* amounts = money-looking tokens (with their x) */
     const amts=[];const desc=[];l.items.forEach((it,ix)=>{const s=it.s.trim();if(!s)return;if(BLGAMT.test(s))amts.push({...bLgParseAmt(s),x:it.x+it.w});});
     if(!amts.length)return;
-    const words=toks.slice(used).filter(s=>!BLGAMT.test(s)&&!/^(USD|EUR|GBP|CAD|AUD|MXN)$/.test(s));let name=words.join(" ").replace(/\s+/g," ").replace(/\s*\$\s*$/,"").trim();if(/^\d{3,6}$/.test(name))name="Check #"+name;if(!name||/^balance$/i.test(name))return;
+    const words=toks.slice(used).filter(s=>!BLGAMT.test(s)&&!/^(USD|EUR|GBP|CAD|AUD|MXN|\+|-|=)$/.test(s)&&!/^[+-]?\s?\$\d+$/.test(s));let name=words.join(" ").replace(/\s+/g," ").replace(/\s*[\$+=-]\s*$/,"").trim();if(/^\d{3,6}$/.test(name))name="Check #"+name;if(!name||/^balance$/i.test(name))return;
     let a=amts[0],kind="";
     if(colIn!=null&&colOut!=null){const cand=amts.filter(q=>colBal==null||Math.abs(q.x-colBal)>Math.abs(q.x-Math.min(Math.abs(q.x-colIn)<Math.abs(q.x-colOut)?colIn:colOut)));const q=cand[0]||amts[0];a=q;kind=Math.abs(q.x-colIn)<Math.abs(q.x-colOut)?"inc":"exp"}
-    else if(bank==="paypal"||bank==="cashapp"){a=amts[0]}else{if(amts.length>=2&&(colBal!=null||lines.some(x=>/balance/i.test(x.text)&&x.items.length<=8)))a=amts[amts.length-2];else a=amts[amts.length-1]}
+    else if(bank==="paypal"){a=amts[0]}else if(bank==="cashapp"){a=amts[amts.length-1]}else{if(amts.length>=2&&(colBal!=null||lines.some(x=>/balance/i.test(x.text)&&x.items.length<=8)))a=amts[amts.length-2];else a=amts[amts.length-1]}
     if(a.neg)anyNeg=true;
     if(!yy){yy=yr2;if(endMo<=2&&mo>=11)yy=yr2-1}
     const date=yy+"-"+String(mo).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
-    rows.push({date,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,pos:/^\+/.test((l.items.find(i=>i.x+i.w===a.x)||{s:""}).s.trim()),sect,kind})});
+    rows.push({date,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,pos:/^\+/.test((l.items.find(i=>i.x+i.w===a.x)||{s:""}).s.trim())||toks.includes("+")||/\+\s*\$?\s*[\d,]+\.\d{2}\s*$/.test(t),sect,kind})});
   const wallet=bank==="paypal"||bank==="cashapp";
   rows.forEach(r=>{if(r.kind)return;
-    if(wallet){r.kind=/transfer (to|from) (your )?bank|cash ?out|add(ed)? cash|bank deposit to pp|deposit from bank|standard deposit|instant deposit|general card deposit|withdraw(al)? to bank|transfer to debit/i.test(r.name)?"nt":r.neg?"exp":"inc";return}
+    if(wallet){const mv=/transfer (to|from) (your )?bank|cash ?out|add(ed)? cash|bank deposit to pp|deposit from bank|standard (deposit|transfer)|instant (deposit|transfer)|general (card deposit|withdrawal)|withdraw(al)? to bank|transfer to debit|savings transfer|\bsavings\b.*transfer|transfer\b.*\bsavings|round ups|stock (buy|sell)|bitcoin (buy|sell)|paper money deposit/i.test(r.name)||bank==="cashapp"&&/\btransfer\b/i.test(r.name)&&!/cash app payment/i.test(r.name);
+      r.kind=mv?"nt":bank==="cashapp"?(r.pos?"inc":"exp"):(r.neg?"exp":"inc");return}
     if(credit){r.kind=r.sect==="pay"||r.sect==="in"||r.neg||r.cr?(/payment|thank you|autopay/i.test(r.name)?"nt":"inc"):"exp";return}
     if(r.sect==="in")r.kind="inc";else if(r.sect==="out")r.kind="exp";else if(anyNeg)r.kind=r.neg?"exp":"inc";else r.kind="exp"});
   return {bank,credit,rows:rows.filter(r=>r.amt>0)}}
