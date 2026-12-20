@@ -4412,14 +4412,14 @@ async function bLgImpMulti(files){const I=bLgImp;if(!I)return;const groups=[],ro
     if(!bLgImp)return;I.__silent=0;let R=(I.rows||[]).map(r=>({...r}));
     /* a newest-first screenshot reads oldest-first, inside its own section */
     let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>0&&dn>=up*3)R.reverse();
-    groups.push({name:f.name,file:f,img,from:rows.length,n:R.length,lh:img?I.ocrLH:0});R.forEach(r=>rows.push({...r,g:i,on:true,dup:false}))}
+    groups.push({name:f.name,file:f,img,from:rows.length,n:R.length,lh:(img||I.pdfGarbled)?I.ocrLH:0,pdfGarbled:I.pdfGarbled||0,ocrPages:I.ocrPages||null});R.forEach(r=>rows.push({...r,g:i,on:true,dup:false}))}
   I.__silent=0;I.multi=null;I.file=files.length+" files";I.rows=rows;I._sorted=rows;I.groups=groups;I.dupRun=null;bLgGroupDups();
   const none=groups.filter(g=>!g.n).length;I.msg=`Read ${files.length} files - found ${rows.length} transaction${rows.length===1?"":"s"}${none?` (nothing in ${none})`:""}. Each one is in its own section below. Check the list, then import.`;bLgImpWin()}
 window.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile"||!t.files||t.files.length<2||!bLgImp)return;e.stopImmediatePropagation();bLgImpMulti([...t.files])},true);
 /* the file picker takes several at once; sections in the review */
 {const _w=bLgImpWin;bLgImpWin=function(){_w();const w=document.getElementById("bLgImpWin");if(!w||!bLgImp)return;const inp=document.getElementById("lgImpFile");if(inp)inp.multiple=true;const I=bLgImp;
   const top=w.querySelector(".blim-top");if(I.multi&&top&&!top.querySelector(".blim-multi"))top.insertAdjacentHTML("beforeend",`<p class="blim-multi">File ${I.multi.at} of ${I.multi.n}</p>`);
-  if(!I.groups||(I.groups.length<2&&!I.multi)||I.trace)return;const list=w.querySelector(".blim-list");if(!list)return;const rowEl=i=>{const b=list.querySelector(`[data-lgimpck="${i}"]`);return b&&b.closest(".blim-r")};
+  if(!I.groups||!I.groups.length||I.trace)return;const list=w.querySelector(".blim-list");if(!list)return;const rowEl=i=>{const b=list.querySelector(`[data-lgimpck="${i}"]`);return b&&b.closest(".blim-r")};
   I.groups.forEach((g,gi)=>{const on=I.rows.slice(g.from,g.from+g.n).filter(r=>r.on).length;const kind=g.img?"Screenshot":"File";const D=(I.dupRuns||[]).find(d=>d.g===gi);
     let q="";if(D){const n=D.to-D.from+1;q=D.ask?`<div class="bldup" role="alert"><span><b>${D.edge?`The ${D.edge==="top"?"first":"last"} ${n===1?"row":n+" rows"} here ${n===1?"was":"were"} already in ${D.prevShot?`${kind.toLowerCase()} ${gi}`:"your last import"}.`:`${n===g.n?`These ${n}`:`${n} of these`} look already imported.`}</b> ${D.edge?"Looks like they overlap where you scrolled.":"The same transactions are already in your list, in the same order."}</span><div><button type="button" class="btn primary" data-lgdupg="skip" data-g="${gi}">Oops, skip ${n===1?"it":n===g.n?"them":"those "+n}</button><button type="button" class="btn" data-lgdupg="keep" data-g="${gi}">Import anyway</button></div></div>`
       :`<div class="bldup done"><span>${D.skip?`Skipped ${n} repeated row${n===1?"":"s"}.`:`Keeping all, including ${n} that match.`}</span><button type="button" class="btn" data-lgdupg="undo" data-g="${gi}">Change</button></div>`}
@@ -4611,6 +4611,43 @@ async function bLgPdfOcrAll(buf){const lib=await bLgPdfLib();const doc=await lib
     ws.forEach(w=>{const cy=(w.y0+w.y1)/2,h=w.y1-w.y0;let l=lines.find(l=>Math.abs(l.cy-cy)<Math.max(2,h*.35));if(!l)lines.push(l={cy,ws:[]});l.ws.push(w)});
     P.words=bLgGlueWords([].concat(...lines.map(l=>bLgJoinFrags(l.ws.sort((a,b)=>a.x0-b.x0),i=>i.x0,i=>i.x1,(i,v)=>{i.x1=v})))) });
   D.words=[].concat(...D.pages.map(p=>p.words.map(w=>({...w,y0:w.y0+p.off,y1:w.y1+p.off}))));D.__joined=1;return D}}
+
+/* v1836: per-section tools - Show me one (just this file), Replace (another photo), Remove - and "+ Add more" files.
+   Pages don't always hold the same number of rows: if one section came out wrong, trace that one and only it is redone. */
+function bLgToGroups(){const I=bLgImp;if(!I)return;if(I.groups&&I.groups.length)return;if(!I.fileObj||!I.rows)return;I.groups=[{name:I.file||I.fileObj.name,file:I.fileObj,img:!!I.img,from:0,n:I.rows.length,lh:I.ocrLH||0,pdfGarbled:I.pdfGarbled||0,ocrPages:I.ocrPages||null}];I.rows.forEach(r=>r.g=0);I._sorted=I.rows;I.dupRun=null}
+function bLgGroupSetRows(gi,R){const I=bLgImp,G=I.groups,g=G[gi];if(!g)return;const d=R.length-g.n;R=R.map(r=>({...r,g:gi,on:r.on!==false,dup:false}));I.rows.splice(g.from,g.n,...R);g.n=R.length;G.forEach((x,k)=>{if(k>gi)x.from+=d});I._sorted=I.rows;bLgGroupDups()}
+async function bLgReadOneQuiet(f){const I=bLgImp;const save={rows:I.rows,groups:I.groups,file:I.file,msg:I.msg,dupRuns:I.dupRuns};I.__silent=1;I.fileObj=f;I.words=null;I.tsrc=null;I.trace=null;I.vL=null;I.pdfP=null;I.pdfGarbled=0;I.ocrPages=null;I.rows=[];I.groups=null;
+  const img=/^image\//.test(f.type)||/\.(png|jpe?g|heic|heif|webp)$/i.test(f.name);try{if(img)await bLgImpReadImg(f);else{I.img=false;await bLgImpRead(f)}}catch(_){}
+  let R=(I.rows||[]).map(r=>({...r}));let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>0&&dn>=up*3)R.reverse();
+  const meta={name:f.name,file:f,img,lh:(img||I.pdfGarbled)?I.ocrLH:0,pdfGarbled:I.pdfGarbled||0,ocrPages:I.ocrPages||null};Object.assign(I,save);I.__silent=0;return {R,meta}}
+async function bLgAddFiles(files){const I=bLgImp;if(!I)return;bLgToGroups();if(!I.groups)I.groups=[];if(!I.rows)I.rows=[];const n0=I.groups.length;
+  for(let k=0;k<files.length;k++){const f=files[k];I.multi={at:n0+k+1,n:n0+files.length,name:f.name};I.msg=`Adding ${files.length} file${files.length===1?"":"s"}…`;bLgImpWin();
+    const {R,meta}=await bLgReadOneQuiet(f);if(!bLgImp)return;const gi=I.groups.length;I.groups.push({...meta,from:I.rows.length,n:R.length});R.forEach(r=>I.rows.push({...r,g:gi,on:true,dup:false}))}
+  I.multi=null;I.file=I.groups.length+" files";I._sorted=I.rows;bLgGroupDups();I.msg=`Added ${files.length} - ${I.rows.length} transaction${I.rows.length===1?"":"s"} in ${I.groups.length} section${I.groups.length===1?"":"s"}. Check the list, then import.`;bLgImpWin()}
+async function bLgReplaceGroup(gi,f){const I=bLgImp;const g=I.groups&&I.groups[gi];if(!g)return;I.multi={at:gi+1,n:I.groups.length,name:f.name};I.msg="Replacing…";bLgImpWin();
+  const {R,meta}=await bLgReadOneQuiet(f);if(!bLgImp)return;if(g.purl&&/^blob:/.test(g.purl))try{URL.revokeObjectURL(g.purl)}catch(_){}Object.assign(g,meta,{purl:""});bLgGroupSetRows(gi,R);I.multi=null;I.msg=`Replaced ${meta.img?"screenshot":"file"} ${gi+1} - found ${R.length}.`;bLgImpWin()}
+function bLgRemoveGroup(gi){const I=bLgImp,G=I.groups,g=G&&G[gi];if(!g)return;I.rows.splice(g.from,g.n);G.splice(gi,1);G.forEach((x,k)=>{if(k>=gi)x.from-=g.n});I.rows.forEach(r=>{if(r.g>gi)r.g--});I._sorted=I.rows;bLgGroupDups();
+  I.msg=G.length?`Removed it - ${I.rows.length} transaction${I.rows.length===1?"":"s"} left in ${G.length} section${G.length===1?"":"s"}.`:"Removed it. Choose a file to start again.";if(!G.length){I.groups=null;I.file="";I.fileObj=null}bLgImpWin()}
+/* trace one section */
+async function bLgTraceGroup(gi){const I=bLgImp,g=I.groups[gi];I.traceG=gi;I.fileObj=g.file;I.img=g.img;I.words=null;I.tsrc=null;I.pdfP=null;I.pdfGarbled=g.pdfGarbled||0;I.ocrPages=g.ocrPages||null;I.buf=g.img?null:await g.file.arrayBuffer();
+  I.trace={};bLgImpWin();try{const src=await bLgTraceSrc();if(!bLgImp||!bLgImp.trace)return;bLgImp.trace.src=src;if(!src)bLgImp.trace.err="Couldn't show this file."}catch(_){if(bLgImp&&bLgImp.trace)bLgImp.trace.err="Couldn't show this file."}bLgImpWin()}
+{const _s=bLgImpSetRows;bLgImpSetRows=function(rows,msg){const I=bLgImp;if(I&&I.traceG==null&&I.groups&&I.groups.length===1&&!I.multi&&!I.__silent&&I.trace)I.traceG=0;if(I&&I.traceG!=null&&I.groups){const gi=I.traceG;I.traceG=null;I.trace=null;bLgGroupSetRows(gi,rows);const g=I.groups[gi];
+  I.msg=`${g.img?"Screenshot":"File"} ${gi+1}: found ${rows.length} laid out like the one you showed me. The other sections weren't changed.`;bLgImpWin();return}return _s(rows,msg)}}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgtrx]");if(t&&bLgImp)bLgImp.traceG=null},true);
+/* the buttons */
+{const _w=bLgImpWin;bLgImpWin=function(){const I0=bLgImp;if(I0&&!I0.groups&&I0.fileObj&&I0.rows&&I0.rows.length&&!I0.multi&&!I0.__silent&&!I0.trace&&!/Reading|reading/.test(I0.msg||"")){bLgToGroups();bLgGroupDups()}
+  _w.apply(this,arguments);const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||I.trace||I.__silent)return;
+  const acc="application/pdf,.pdf,image/*";const lab=w.querySelector("#lgImpFile");const host=lab&&lab.closest("label");
+  if(host&&(I.rows&&I.rows.length||I.groups&&I.groups.length)&&!w.querySelector(".blim-more")&&!I.multi){const row=document.createElement("div");row.className="blim-files";host.before(row);row.appendChild(host);row.insertAdjacentHTML("beforeend",`<label class="btn blim-more">+ Add more<input type="file" id="lgImpMore" accept="${acc}" multiple hidden></label>`)}
+  if(!I.groups||!I.groups.length||I.multi)return;
+  w.querySelectorAll(".blim-sec[data-g]").forEach(sec=>{const h=sec.querySelector(".blim-sec-h");if(!h||h.querySelector(".blim-sa"))return;const gi=+sec.dataset.g;const conf=I.delAsk===gi;
+    h.insertAdjacentHTML("beforeend",`<span class="blim-sa"><button type="button" class="btn" data-lgsec="trace" data-g="${gi}">Show me one</button><label class="btn">Replace<input type="file" data-lgrep="${gi}" accept="${acc}" hidden></label><button type="button" class="btn${conf?" danger":""}" data-lgsec="del" data-g="${gi}">${conf?"Remove it?":"Remove"}</button></span>`)})}}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgsec]");if(!t||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();const gi=+t.dataset.g,I=bLgImp;
+  if(t.dataset.lgsec==="trace"){I.delAsk=null;bLgTraceGroup(gi);return}
+  if(t.dataset.lgsec==="del"){if(I.delAsk===gi){I.delAsk=null;bLgRemoveGroup(gi)}else{I.delAsk=gi;bLgImpWin();clearTimeout(I.__delT);I.__delT=setTimeout(()=>{if(bLgImp&&bLgImp.delAsk===gi){bLgImp.delAsk=null;bLgImpWin()}},4000)}}},true);
+window.addEventListener("change",e=>{const t=e.target;if(!t||!bLgImp||!t.files||!t.files.length)return;
+  if(t.id==="lgImpMore"){e.stopImmediatePropagation();bLgAddFiles([...t.files]);return}
+  if(t.dataset&&t.dataset.lgrep!=null){e.stopImmediatePropagation();bLgReplaceGroup(+t.dataset.lgrep,t.files[0])}},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9270,7 +9307,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1835",APPT="2026-12-20T20:49:32Z";   /* APPT: when this update was made */
+const APPV="1836",APPT="2026-12-20T21:09:59Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

@@ -1673,3 +1673,12 @@ html.phone #bLgImpWin .blfix-f .btn{grid-column:1/-1}
 #bLgImpWin.pics-tall .blim-rows{border:1px solid rgba(255,255,255,.08);border-top:0;border-radius:0 0 10px 10px;padding:0 8px}
 html:not(.phone) #bLgImpWin.pics .blw{width:min(760px,calc(100vw - 24px));height:min(1000px,calc(100vh - 60px))}
 #bLgImpWin.pics-tall .blim-pic,#bLgImpWin.pics-tall .blim-picw{max-height:52vh}
+/* v1836: section tools + add more */
+#bLgImpWin .blim-sa{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:6px}
+#bLgImpWin .blim-sa .btn{padding:5px 11px;font-size:12px;border-radius:999px;min-height:0;cursor:pointer}
+#bLgImpWin .blim-sa .btn.danger{border-color:rgba(255,72,77,.6);color:#ff7a85;background:rgba(255,72,77,.1)}
+#bLgImpWin .blim-sec-h{flex-wrap:wrap}
+#bLgImpWin .blim-more{margin-left:8px;cursor:pointer}
+#bLgImpWin .blim-top label.btn:has(#lgImpFile),#bLgImpWin .blim-top .blim-more{display:inline-flex!important;align-items:center;width:auto!important;vertical-align:middle;margin-top:0}
+#bLgImpWin .blim-top .blim-more{margin-left:8px!important}
+#bLgImpWin .blim-files{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#bLgImpWin .blim-files .blim-more{margin-left:0!important}
