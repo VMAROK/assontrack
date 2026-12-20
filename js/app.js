@@ -3912,9 +3912,15 @@ window.addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest("[
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgitem],[data-lgitset],[data-lgitx]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
   if(d.lgitem!=null){bLgRead();bLgItemWin();return}
   const w=document.getElementById("bLgItemWin");if(d.lgitx!=null){if(w)w.remove();return}
-  if(d.lgitset!=null){const f=bLgForm;if(f){f.item=d.lgitset;const it=bLgItems(f.cat,f.kind==="inc").find(i=>String(i.id)===d.lgitset);if(it){const n=document.getElementById("lgN"),a=document.getElementById("lgA");if(n&&!n.value.trim()){n.value=it.name;f.name=it.name}if(a&&!a.value){const v=(bMo(it)/(bCycF(it)||1)).toFixed(2);a.value=v;f.amt=v;try{bLgFit()}catch(_){}}}const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(f)}if(w)w.remove();const n=document.getElementById("lgN");n&&n.focus({preventScroll:true})}},true);
+  if(d.lgitset!=null){const f=bLgForm;if(f){f.item=d.lgitset;const it=bLgItems(f.cat,f.kind==="inc").find(i=>String(i.id)===d.lgitset);if(it){const n=document.getElementById("lgN"),a=document.getElementById("lgA");if(n&&!n.value.trim()){n.value=it.name;f.name=it.name}if(a&&!a.value){const v=(bMo(it)/(bCycF(it)||1)).toFixed(2);a.value=v;f.amt=v;try{bLgFit()}catch(_){}}}const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(f);bLgNameCol()}if(w)w.remove();const n=document.getElementById("lgN");n&&n.focus({preventScroll:true})}},true);
 /* picking a category updates the item link in place (no redraw, so typing isn't interrupted) */
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgC"&&bLgForm){bLgForm.cat=t.value;bLgForm.item="";const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(bLgForm)}});
+
+/* v1804: the name being typed turns the category colour as soon as it's linked to an item */
+function bLgNameCol(){const f=bLgForm,n=document.getElementById("lgN");if(!f||!n)return;const ok=f.item&&bLgItems(f.cat,f.kind==="inc").some(i=>String(i.id)===String(f.item));if(ok)n.style.setProperty("color",bLgCol(f.cat,f.kind==="inc"),"important");else n.style.removeProperty("color")}
+new MutationObserver(()=>{const n=document.getElementById("lgN");if(n&&!n.__nc){n.__nc=1;bLgNameCol()}}).observe(document.documentElement,{childList:true,subtree:true});
+window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lgitset]"))setTimeout(bLgNameCol,0)});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgC")setTimeout(bLgNameCol,0)});
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8574,7 +8580,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1803",APPT="2026-12-20T00:07:03Z";   /* APPT: when this update was made */
+const APPV="1804",APPT="2026-12-20T00:11:02Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

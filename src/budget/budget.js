@@ -934,6 +934,12 @@ window.addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest("[
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgitem],[data-lgitset],[data-lgitx]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
   if(d.lgitem!=null){bLgRead();bLgItemWin();return}
   const w=document.getElementById("bLgItemWin");if(d.lgitx!=null){if(w)w.remove();return}
-  if(d.lgitset!=null){const f=bLgForm;if(f){f.item=d.lgitset;const it=bLgItems(f.cat,f.kind==="inc").find(i=>String(i.id)===d.lgitset);if(it){const n=document.getElementById("lgN"),a=document.getElementById("lgA");if(n&&!n.value.trim()){n.value=it.name;f.name=it.name}if(a&&!a.value){const v=(bMo(it)/(bCycF(it)||1)).toFixed(2);a.value=v;f.amt=v;try{bLgFit()}catch(_){}}}const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(f)}if(w)w.remove();const n=document.getElementById("lgN");n&&n.focus({preventScroll:true})}},true);
+  if(d.lgitset!=null){const f=bLgForm;if(f){f.item=d.lgitset;const it=bLgItems(f.cat,f.kind==="inc").find(i=>String(i.id)===d.lgitset);if(it){const n=document.getElementById("lgN"),a=document.getElementById("lgA");if(n&&!n.value.trim()){n.value=it.name;f.name=it.name}if(a&&!a.value){const v=(bMo(it)/(bCycF(it)||1)).toFixed(2);a.value=v;f.amt=v;try{bLgFit()}catch(_){}}}const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(f);bLgNameCol()}if(w)w.remove();const n=document.getElementById("lgN");n&&n.focus({preventScroll:true})}},true);
 /* picking a category updates the item link in place (no redraw, so typing isn't interrupted) */
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgC"&&bLgForm){bLgForm.cat=t.value;bLgForm.item="";const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(bLgForm)}});
+
+/* v1804: the name being typed turns the category colour as soon as it's linked to an item */
+function bLgNameCol(){const f=bLgForm,n=document.getElementById("lgN");if(!f||!n)return;const ok=f.item&&bLgItems(f.cat,f.kind==="inc").some(i=>String(i.id)===String(f.item));if(ok)n.style.setProperty("color",bLgCol(f.cat,f.kind==="inc"),"important");else n.style.removeProperty("color")}
+new MutationObserver(()=>{const n=document.getElementById("lgN");if(n&&!n.__nc){n.__nc=1;bLgNameCol()}}).observe(document.documentElement,{childList:true,subtree:true});
+window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lgitset]"))setTimeout(bLgNameCol,0)});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgC")setTimeout(bLgNameCol,0)});
