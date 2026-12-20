@@ -1456,3 +1456,31 @@ html.phone .blg .blg-r.blg-edit>.blg-a{grid-column:2/4;grid-row:2;justify-conten
 #bLgWin .blw-nums{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:1}
 #bLgWin .blw-nums button{min-width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:none;color:var(--fg);font:600 13px/1 inherit;cursor:pointer}
 #bLgWin .blw-nums button[aria-current="true"]{background:rgb(var(--tL));border-color:rgb(var(--tL));color:#0b1020}
+/* v1812: statement import */
+.blg .blg-adds{display:flex;gap:8px;margin-top:8px}.blg .blg-adds .blg-plus{margin-top:0;flex:1}
+#bLgImpWin{position:fixed;inset:0;z-index:100000}
+#bLgImpWin .blw-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#bLgImpWin .blw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 24px));height:min(720px,calc(100vh - 60px));display:flex;flex-direction:column;background:#11162a;border:1px solid rgba(var(--tL),.45);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);color:var(--fg)}
+html.phone #bLgImpWin .blw{height:calc(100vh - 170px);top:calc(50% - 30px)}
+#bLgImpWin .blw-h{display:flex;align-items:center;gap:12px;padding:16px 16px 10px}
+#bLgImpWin .blw-h>span{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0}#bLgImpWin .blw-h b{font-size:18px}#bLgImpWin .blw-h small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bLgImpWin .blw-x{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:var(--fg);cursor:pointer;flex:none}
+#bLgImpWin .blim-top{padding:0 16px 10px;display:grid;gap:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+#bLgImpWin .blim-banks{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#bLgImpWin .blim-banks::-webkit-scrollbar{display:none}
+#bLgImpWin .blim-banks button{flex:none;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:none;color:var(--fg);font:600 12.5px/1 inherit;cursor:pointer}
+#bLgImpWin .blim-banks button[aria-pressed="true"]{background:rgb(var(--tL));border-color:rgb(var(--tL));color:#0b1020}
+#bLgImpWin .blim-pick{justify-self:start;cursor:pointer}
+#bLgImpWin .blim-msg{margin:0;font-size:12.5px;color:var(--muted)}
+#bLgImpWin .blim-list{flex:1;overflow:auto;padding:4px 12px}
+#bLgImpWin .blim-r{display:grid;grid-template-columns:28px 52px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+#bLgImpWin .blim-r.off{opacity:.45}
+#bLgImpWin .blim-ck{width:22px;height:22px;border-radius:6px;border:1.5px solid rgba(var(--tL),.6);background:none;color:#0b1020;font-weight:800;font-size:13px;cursor:pointer;padding:0}
+#bLgImpWin .blim-ck[aria-pressed="true"]{background:rgb(var(--tL))}
+#bLgImpWin .blim-d{font-size:12px;color:var(--muted)}
+#bLgImpWin .blim-n{display:grid;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bLgImpWin .blim-n small{font-size:11px;color:#ffb648}
+#bLgImpWin .blim-k{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px dashed rgba(160,170,195,.5);background:none;color:var(--fg);cursor:pointer;white-space:nowrap}
+#bLgImpWin .blim-a{font-weight:700;font-size:14px;white-space:nowrap}#bLgImpWin .in{color:#3ddc84}#bLgImpWin .out{color:#ff8a95}#bLgImpWin .nt{color:#4cc9ff}
+#bLgImpWin .blw-f{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:var(--muted)}
+#bLgImpWin .blw-f .btn[disabled]{opacity:.4;pointer-events:none}
+html.phone #bLgImpWin .blim-r{grid-template-columns:24px 44px minmax(0,1fr) auto;row-gap:4px}
+html.phone #bLgImpWin .blim-k{grid-column:3;justify-self:start}html.phone #bLgImpWin .blim-a{grid-column:4;grid-row:1/span 2}

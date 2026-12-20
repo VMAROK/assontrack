@@ -4012,6 +4012,80 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgfwx!=null){bLgFwOpen=false;const w=document.getElementById("bLgWin");if(w)w.remove();return}
   if(d.lgfwp!=null){bLgFlPage=+d.lgfwp;bLgFullWin()}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgFwOpen){bLgFwOpen=false;const w=document.getElementById("bLgWin");if(w)w.remove()}});
+/* v1812: Import a bank / card statement PDF into Transactions. Read on this device (nothing uploaded), pick the bank, review, then import. */
+const BLGBANKS=[["auto","Auto-detect"],["boa","Bank of America"],["chase","Chase"],["wf","Wells Fargo"],["citi","Citi"],["cap1","Capital One"],["other","Other bank"]];
+let bLgImp=null;/* {bank, rows:[{on,date,name,amt,kind,dup}], file, msg} */
+function bLgPdfLib(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);return new Promise((ok,no)=>{const s=document.createElement("script");s.src="js/vendor/pdf.min.js";s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="js/vendor/pdf.worker.min.js"}catch(_){}ok(window.pdfjsLib)};s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
+async function bLgPdfLines(buf){const lib=await bLgPdfLib();const doc=await lib.getDocument({data:buf}).promise;const out=[];
+  for(let pn=1;pn<=doc.numPages;pn++){const pg=await doc.getPage(pn);const tc=await pg.getTextContent();const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0}));
+    items.sort((a,b)=>b.y-a.y||a.x-b.x);const L=[];items.forEach(it=>{let l=L.find(l=>Math.abs(l.y-it.y)<3);if(!l)L.push(l={y:it.y,items:[]});l.items.push(it)});
+    L.sort((a,b)=>b.y-a.y).forEach(l=>{l.items.sort((a,b)=>a.x-b.x);out.push({page:pn,items:l.items,text:l.items.map(i=>i.s).join(" ").replace(/\s+/g," ").trim()})})}
+  return out}
+const BLGMON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+const BLGAMT=/^\(?-?\s?\$?\s?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?-?(?:\s?(?:CR|DR))?$/i;
+function bLgParseAmt(s){let t=s.replace(/\s/g,"");const neg=/^\(.*\)$/.test(t)||/^-/.test(t)||/-$/.test(t)||/^\$?-/.test(t)||/DR$/i.test(t);const cr=/CR$/i.test(t);const v=parseFloat(t.replace(/[^\d.]/g,""));return {v,neg:neg&&!cr,cr}}
+function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
+  if(bank==="auto"){bank=/bank of america/i.test(all)?"boa":/wells fargo/i.test(all)?"wf":/\bchase\b|jpmorgan/i.test(all)?"chase":/capital one/i.test(all)?"cap1":/citi(bank|cards?|\b)/i.test(all)?"citi":"other"}
+  const credit=/new balance|minimum payment|credit limit|payment due date/i.test(all)||bank==="cap1"&&!/checking|360 performance savings/i.test(all);
+  /* statement year + period end month (for Dec -> Jan statements) */
+  const yrs=(all.match(/\b20\d{2}\b/g)||[]).map(Number);const yr=yrs.length?Math.max(...yrs):+today().slice(0,4);
+  let endMo=12,yr2=yr;const pm=all.match(/(?:to|through|thru|-|–)\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+(20\d{2})/i)||all.match(/(?:to|through|thru|-|–)\s*(\d{1,2})\/\d{1,2}\/((?:20)?\d{2})/i);if(pm){endMo=isNaN(+pm[1])?BLGMON[pm[1].toLowerCase()]:+pm[1];yr2=+pm[2]<100?2000+ +pm[2]:+pm[2]}
+  /* column positions for banks that split deposits / withdrawals into two columns */
+  let colIn=null,colOut=null,colBal=null;
+  const rows=[];let sect="";let anyNeg=false;
+  lines.forEach(l=>{const t=l.text,lt=t.toLowerCase();
+    const hdr=l.items.length<=8&&!/\d{1,3}(?:,\d{3})*\.\d{2}/.test(t);
+    if(hdr){if(/deposit|credit|addition|payments? (?:and|&) credits|payments?, credits|refund/.test(lt)&&!/withdraw|debit|subtraction/.test(lt))sect="in";else if(/withdraw|debit|subtraction|purchase|checks? paid|fees?|charges|card transactions|electronic payments|atm/.test(lt)&&!/deposit|credit/.test(lt))sect="out";else if(/payments?/.test(lt)&&credit)sect="pay";else if(/transactions/.test(lt)&&credit)sect="out";
+      l.items.forEach(i=>{const s=i.s.toLowerCase();if(/deposits?|credits?|additions/.test(s)&&/^(deposits?|credits?|deposits\/credits|additions)/.test(s.trim()))colIn=i.x+i.w;if(/^(withdrawals?|debits?|withdrawals\/debits|subtractions)/.test(s.trim()))colOut=i.x+i.w;if(/balance/.test(s))colBal=i.x+i.w})}
+    if(/beginning balance|ending balance|balance forward|previous balance|new balance|daily (ending )?balance|total |^total|subtotal|statement balance|minimum payment|available credit|credit limit|interest charged|year-to-date|ytd/i.test(t))return;
+    const toks=l.items.map(i=>i.s.trim()).filter(Boolean);if(toks.length<2)return;
+    /* date at the start */
+    let m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(toks[0]);let mo,dd,yy=null,used=1;
+    if(m){mo=+m[1];dd=+m[2];if(m[3])yy=+m[3]<100?2000+ +m[3]:+m[3]}
+    else{const m2=/^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(?:\s+(\d{1,2}))?$/i.exec(toks[0]);if(!m2)return;mo=BLGMON[m2[1].toLowerCase()];if(m2[2])dd=+m2[2];else{dd=+toks[1];used=2;if(!dd)return}}
+    if(!(mo>=1&&mo<=12&&dd>=1&&dd<=31))return;
+    /* a second date (posting date) right after - skip it */
+    if(toks[used]&&(/^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(toks[used])||/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}$/i.test(toks[used])))used++;
+    else if(toks[used]&&/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?$/i.test(toks[used])&&/^\d{1,2}$/.test(toks[used+1]||""))used+=2;
+    /* amounts = money-looking tokens (with their x) */
+    const amts=[];const desc=[];l.items.forEach((it,ix)=>{const s=it.s.trim();if(!s)return;if(BLGAMT.test(s))amts.push({...bLgParseAmt(s),x:it.x+it.w});});
+    if(!amts.length)return;
+    const words=toks.slice(used).filter(s=>!BLGAMT.test(s));const name=words.join(" ").replace(/\s+/g," ").replace(/\s*\$\s*$/,"").trim();if(!name||/^balance$/i.test(name))return;
+    let a=amts[0],kind="";
+    if(colIn!=null&&colOut!=null){const cand=amts.filter(q=>colBal==null||Math.abs(q.x-colBal)>Math.abs(q.x-Math.min(Math.abs(q.x-colIn)<Math.abs(q.x-colOut)?colIn:colOut)));const q=cand[0]||amts[0];a=q;kind=Math.abs(q.x-colIn)<Math.abs(q.x-colOut)?"inc":"exp"}
+    else{if(amts.length>=2&&(colBal!=null||lines.some(x=>/balance/i.test(x.text)&&x.items.length<=8)))a=amts[amts.length-2];else a=amts[amts.length-1]}
+    if(a.neg)anyNeg=true;
+    if(!yy){yy=yr2;if(endMo<=2&&mo>=11)yy=yr2-1}
+    const date=yy+"-"+String(mo).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
+    rows.push({date,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,sect,kind})});
+  rows.forEach(r=>{if(r.kind)return;
+    if(credit){r.kind=r.sect==="pay"||r.sect==="in"||r.neg||r.cr?(/payment|thank you|autopay/i.test(r.name)?"nt":"inc"):"exp";return}
+    if(r.sect==="in")r.kind="inc";else if(r.sect==="out")r.kind="exp";else if(anyNeg)r.kind=r.neg?"exp":"inc";else r.kind="exp"});
+  return {bank,credit,rows:rows.filter(r=>r.amt>0)}}
+function bLgImpWin(){let w=document.getElementById("bLgImpWin");if(!bLgImp){if(w)w.remove();return}const I=bLgImp,R=I.rows||[],on=R.filter(r=>r.on).length;
+  const kindLbl=k=>k==="inc"?"In":k==="nt"?"Doesn't count":"Out";
+  const h=`<div class="blw-bg" data-lgimpx></div><div class="blw blim" role="dialog" aria-label="Import statement" style="--c:rgb(var(--tL))"><div class="blw-h"><span><b>Import statement</b><small>${I.file?esc(I.file):"PDF from your bank"}</small></span><button type="button" class="blw-x" data-lgimpx aria-label="Close">✕</button></div>
+    <div class="blim-top"><div class="blim-banks">${BLGBANKS.map(([k,n])=>`<button type="button" data-lgbank="${k}" aria-pressed="${I.bank===k}">${n}</button>`).join("")}</div>
+    <label class="btn blim-pick">${R.length?"Choose another PDF":"Choose statement PDF"}<input type="file" id="lgImpFile" accept="application/pdf,.pdf" hidden></label>${I.msg?`<p class="blim-msg">${I.msg}</p>`:""}</div>
+    <div class="blw-list blim-list">${R.length?R.map((r,i)=>`<div class="blim-r${r.on?"":" off"}"><button type="button" class="blim-ck" data-lgimpck="${i}" aria-pressed="${r.on}" aria-label="Include">${r.on?"✓":""}</button><span class="blim-d">${esc(bLgDate(r.date).replace(/,? \d{4}$/,""))}</span><span class="blim-n">${esc(r.name)}${r.dup?`<small>Already in your transactions</small>`:""}</span><button type="button" class="blim-k ${r.kind}" data-lgimpk="${i}">${kindLbl(r.kind)}</button><span class="blim-a ${r.kind==="inc"?"in":r.kind==="nt"?"nt":"out"}">${r.kind==="inc"?"+":r.kind==="nt"?"":"\u2212"}${bMoney(r.amt)}</span></div>`).join(""):`<p class="blg-empty">Pick your bank (or leave Auto-detect), then choose the statement PDF you downloaded from your bank. It's read on this device - nothing is uploaded.</p>`}</div>
+    <div class="blw-f">${R.length?`<span>${R.length} found · ${on} selected</span><button type="button" class="btn" data-lgimpgo${on?"":" disabled"}>Import ${on}</button>`:`<span></span>`}</div></div>`;
+  if(!w){w=document.createElement("div");w.id="bLgImpWin";document.body.appendChild(w)}w.innerHTML=h}
+async function bLgImpRead(file){bLgImp.file=file.name;bLgImp.msg="Reading…";bLgImp.rows=[];bLgImpWin();try{const buf=await file.arrayBuffer();bLgImp.buf=buf;const lines=await bLgPdfLines(buf);bLgImpParse(lines)}catch(e){bLgImp.msg="Couldn't read that PDF. If it's a scan or photo of a paper statement, download the statement from your bank's website instead.";bLgImpWin()}}
+function bLgImpParse(lines){bLgImp.lines=lines;const S=bLgStatement(lines,bLgImp.bank);const have=new Set(LG().map(t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().slice(0,12)));
+  bLgImp.rows=S.rows.map(r=>{const dup=have.has(r.date+"|"+r.amt.toFixed(2)+"|"+r.name.toLowerCase().slice(0,12));return {...r,on:!dup,dup}});
+  const bn=(BLGBANKS.find(b=>b[0]===S.bank)||["","Other bank"])[1];bLgImp.msg=bLgImp.rows.length?`${bLgImp.bank==="auto"?"Looks like "+bn+". ":""}Check the list - untick anything that isn't a transaction, tap In / Out to fix a type.`:`No transactions found. If it's a scan or photo, download the statement from your bank's website instead${bLgImp.bank==="auto"?", or pick your bank above":""}.`;bLgImpWin()}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgimp],[data-lgimpx],[data-lgbank],[data-lgimpck],[data-lgimpk],[data-lgimpgo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+  if(d.lgimp!=null){bLgImp={bank:"auto",rows:[]};bLgImpWin();return}
+  if(d.lgimpx!=null){bLgImp=null;bLgImpWin();return}
+  if(!bLgImp)return;
+  if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
+  if(d.lgimpck!=null){const r=bLgImp.rows[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
+  if(d.lgimpk!=null){const r=bLgImp.rows[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
+  if(d.lgimpgo!=null){const A=bLgImp.rows.filter(r=>r.on);let at=Date.now();A.forEach(r=>LG().push({id:uid(),at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));
+    try{save()}catch(_){}const last=A.map(r=>r.date).sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}try{localStorage.setItem("aot-blgorg","0")}catch(_){}bLgImp=null;bLgImpWin();toast(A.length+" transaction"+(A.length===1?"":"s")+" imported");bLgRe()}},true);
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
+/* the Import button sits next to + Add transaction */
+{const _p=bLgPlain;bLgPlain=function(){return _p().replace(`<button type="button" class="blg-plus" data-lgadd aria-label="Add a transaction">＋ Add transaction</button>`,`<div class="blg-adds"><button type="button" class="blg-plus" data-lgadd aria-label="Add a transaction">＋ Add transaction</button><button type="button" class="blg-plus blg-impb" data-lgimp aria-label="Import a statement PDF">⇪ Import statement</button></div>`)}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8671,7 +8745,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1811",APPT="2026-12-20T01:24:39Z";   /* APPT: when this update was made */
+const APPV="1812",APPT="2026-12-20T03:08:55Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
