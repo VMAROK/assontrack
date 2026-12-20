@@ -3935,6 +3935,16 @@ function bLgNow(){const d=new Date();return String(d.getHours()).padStart(2,"0")
 function bLgT12(t){const m=/^(\d{1,2}):(\d{2})/.exec(t||"");if(!m)return "";let h=+m[1];const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+m[2]+" "+ap}
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgT"){const l=document.getElementById("lgTl");if(l)l.textContent=bLgT12(e.target.value);if(bLgForm)bLgForm.time=e.target.value}});
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="lgT"){const l=document.getElementById("lgTl");if(l)l.textContent=bLgT12(e.target.value)}});
+/* v1807: editing a transaction saves as you go - every change is written straight away (no Save / Cancel needed) */
+let bLgAutoT=0;
+function bLgAutoSave(){const f=bLgForm;if(!f||!f.id)return;bLgRead();const x=LG().find(t=>t.id===f.id);if(!x)return;const name=(f.name||"").trim(),amt=Math.round((parseFloat(f.amt)||0)*100)/100;
+  if(name)x.name=name;if(amt>0)x.amt=amt;x.date=f.date||x.date;x.time=f.time||x.time||"";x.merchant=(f.merchant||"").trim();x.kind=f.kind==="inc"?"inc":"exp";x.cat=f.cat||"";x.item=f.cat&&f.item?f.item:"";
+  clearTimeout(bLgAutoT);bLgAutoT=setTimeout(()=>{try{save()}catch(_){}},300)}
+["input","change"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest("#bLgForm"))setTimeout(bLgAutoSave,0)}));
+window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lgitset],[data-lgk]"))setTimeout(bLgAutoSave,0)});
+/* closing an edited row keeps what was typed (it's already saved) */
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgcancel]");if(!t||!bLgForm||!bLgForm.id)return;e.preventDefault();e.stopImmediatePropagation();bLgAutoSave();try{save()}catch(_){}bLgForm=null;bLgRe()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgForm&&bLgForm.id&&e.target&&e.target.closest&&e.target.closest("#bLgForm")){e.preventDefault();e.stopImmediatePropagation();bLgAutoSave();try{save()}catch(_){}bLgForm=null;bLgRe()}},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8594,7 +8604,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1806",APPT="2026-12-20T00:21:02Z";   /* APPT: when this update was made */
+const APPV="1807",APPT="2026-12-20T00:29:52Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

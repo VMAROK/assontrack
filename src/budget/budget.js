@@ -957,3 +957,13 @@ function bLgNow(){const d=new Date();return String(d.getHours()).padStart(2,"0")
 function bLgT12(t){const m=/^(\d{1,2}):(\d{2})/.exec(t||"");if(!m)return "";let h=+m[1];const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+m[2]+" "+ap}
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgT"){const l=document.getElementById("lgTl");if(l)l.textContent=bLgT12(e.target.value);if(bLgForm)bLgForm.time=e.target.value}});
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="lgT"){const l=document.getElementById("lgTl");if(l)l.textContent=bLgT12(e.target.value)}});
+/* v1807: editing a transaction saves as you go - every change is written straight away (no Save / Cancel needed) */
+let bLgAutoT=0;
+function bLgAutoSave(){const f=bLgForm;if(!f||!f.id)return;bLgRead();const x=LG().find(t=>t.id===f.id);if(!x)return;const name=(f.name||"").trim(),amt=Math.round((parseFloat(f.amt)||0)*100)/100;
+  if(name)x.name=name;if(amt>0)x.amt=amt;x.date=f.date||x.date;x.time=f.time||x.time||"";x.merchant=(f.merchant||"").trim();x.kind=f.kind==="inc"?"inc":"exp";x.cat=f.cat||"";x.item=f.cat&&f.item?f.item:"";
+  clearTimeout(bLgAutoT);bLgAutoT=setTimeout(()=>{try{save()}catch(_){}},300)}
+["input","change"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest("#bLgForm"))setTimeout(bLgAutoSave,0)}));
+window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lgitset],[data-lgk]"))setTimeout(bLgAutoSave,0)});
+/* closing an edited row keeps what was typed (it's already saved) */
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgcancel]");if(!t||!bLgForm||!bLgForm.id)return;e.preventDefault();e.stopImmediatePropagation();bLgAutoSave();try{save()}catch(_){}bLgForm=null;bLgRe()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgForm&&bLgForm.id&&e.target&&e.target.closest&&e.target.closest("#bLgForm")){e.preventDefault();e.stopImmediatePropagation();bLgAutoSave();try{save()}catch(_){}bLgForm=null;bLgRe()}},true);
