@@ -1667,3 +1667,9 @@ html.phone #bLgImpWin .blfix-f .btn{grid-column:1/-1}
 #bLgImpWin .blim-rows>.bldup,#bLgImpWin .blim-rows>.blverd{margin:0 0 10px}
 #bLgImpWin .blim-grp+.blim-sec,#bLgImpWin .blim-grp~.blim-sec{margin-top:6px}
 #bLgImpWin.pics-wide .blw{height:min(1000px,calc(100vh - 60px))}
+/* v1834: picture straight on top of its transactions - nothing between */
+#bLgImpWin.pics-tall .blim-grp{gap:0;margin-top:10px}
+#bLgImpWin.pics-tall .blim-pic{border-radius:10px 10px 0 0;border-bottom:0}
+#bLgImpWin.pics-tall .blim-rows{border:1px solid rgba(255,255,255,.08);border-top:0;border-radius:0 0 10px 10px;padding:0 8px}
+html:not(.phone) #bLgImpWin.pics .blw{width:min(760px,calc(100vw - 24px));height:min(1000px,calc(100vh - 60px))}
+#bLgImpWin.pics-tall .blim-pic,#bLgImpWin.pics-tall .blim-picw{max-height:52vh}

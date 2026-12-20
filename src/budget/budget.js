@@ -1593,12 +1593,12 @@ window.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgImpFile"&&
 /* v1833: the picture is just there - each section shows its screenshot beside its transactions (side by side when
    wide, picture on top on an upright phone). Full screen button on the picture's corner. */
 {const _w=bLgImpWin;bLgImpWin=function(){_w.apply(this,arguments);const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||I.trace||I.__silent)return;const G=bLgGroupsUI();const list=w.querySelector(".blim-list");if(!list||!G.length)return;
-  const wide=bLgCmpWide();w.classList.toggle("pics",true);w.classList.toggle("pics-wide",wide);w.classList.toggle("pics-tall",!wide);
+  const wide=false;w.classList.toggle("pics",true);w.classList.toggle("pics-wide",false);w.classList.toggle("pics-tall",true);
   G.forEach((g,gi)=>{if(!g.file)return;const sec=list.querySelector(`.blim-sec[data-g="${gi}"]`)||(g.single?list.querySelector(".blim-sec"):null);if(!sec||sec.nextElementSibling&&sec.nextElementSibling.classList.contains("blim-grp"))return;
     const grp=document.createElement("div");grp.className="blim-grp";grp.innerHTML=`<div class="blim-pic"><div class="blim-picw">${g.purl?`<img src="${g.purl}" alt="${esc(g.name)}">`:`<p class="blim-msg">Loading picture…</p>`}</div><button type="button" class="blc-fs" data-lgcmp="${gi}" data-m="view" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="blim-rows"></div>`;
     sec.after(grp);const rowsBox=grp.querySelector(".blim-rows");
     /* the question / verdict / fixes go beside the picture too, above the rows - so the picture is right there to check against */
-    [...sec.children].filter(c=>!c.classList.contains("blim-sec-h")).forEach(c=>rowsBox.appendChild(c));
+
     list.querySelectorAll(".blim-r").forEach(r=>{const b=r.querySelector("[data-lgimpck]");if(!b)return;const i=+b.dataset.lgimpck;if(i>=g.from&&i<g.from+g.n)rowsBox.appendChild(r)});
     if(!rowsBox.children.length)rowsBox.innerHTML=`<p class="blg-empty">Nothing found in this one${g.img?" - try Show me one":""}.</p>`;
     if(!g.purl)bLgPreview(g).then(u=>{if(!u)return;const pw=grp.isConnected?grp.querySelector(".blim-picw"):null;if(pw)pw.innerHTML=`<img src="${u}" alt="${esc(g.name)}">`})})}}
