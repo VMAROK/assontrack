@@ -1519,3 +1519,6 @@ html.phone #pmWin .pm{max-height:calc(100vh - 170px);top:calc(50% - 30px)}
 #bLgImpWin .bltr-act [disabled]{opacity:.45}
 html.phone #bLgImpWin .bltr-view{max-height:52vh}
 #bLgImpWin .bltr{padding:0 16px 16px}#bLgImpWin .bltr-tip{padding-top:4px}
+/* v1819: editable names / amounts in the import review */
+#bLgImpWin .blim-nt,#bLgImpWin .blim-at{outline:none;border-radius:5px;padding:1px 3px;margin:-1px -3px;cursor:text;-webkit-user-select:text;user-select:text}
+#bLgImpWin .blim-nt:focus,#bLgImpWin .blim-at:focus{background:rgba(255,255,255,.08);box-shadow:0 0 0 1.5px rgb(var(--tL))}
