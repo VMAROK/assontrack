@@ -1389,3 +1389,17 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 .rm-t .rm-crl>.rf-src.rpb{font-size:10px!important;color:#081022!important;opacity:1}
 .rcp .rf-src.rpb{cursor:default}
 #rmPassWin .rpw-o .rf-src.rpb{font-size:11px;padding:4px 9px}
+/* v1803: link a transaction to a budget item */
+.blg-edit .blg-it{font-size:12px;color:var(--muted);border:1px dashed rgba(160,170,195,.45);border-radius:999px;padding:0 7px;cursor:pointer;white-space:nowrap}
+.blg-edit .blg-it.on{color:var(--c);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.blg-edit .blg-itslot{display:inline-flex;align-items:center;gap:6px}
+.blg-edit .blg-itslot>i{font-style:normal;opacity:.6}
+#bLgItemWin{position:fixed;inset:0;z-index:100000}
+#bLgItemWin .rpw-bg{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#bLgItemWin .rpw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 40px));max-height:min(70vh,520px);display:flex;flex-direction:column;background:#11162a;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);color:var(--fg)}
+#bLgItemWin .rpw-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}#bLgItemWin .rpw-h b{font-size:16px}
+#bLgItemWin .rpw-x{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:var(--fg);cursor:pointer}
+#bLgItemWin .rpw-l{overflow:auto;padding:4px 10px 12px}
+#bLgItemWin .rpw-o{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 8px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:none;color:inherit;font:inherit;cursor:pointer;border-radius:8px;text-align:left}
+#bLgItemWin .rpw-o.on{background:rgba(255,255,255,.06)}#bLgItemWin .rpw-o i{font-style:normal;color:var(--c);font-weight:700}
+#bLgItemWin .bliw-n{display:grid;gap:2px;font-weight:600;font-size:15px}#bLgItemWin .bliw-n small{font-weight:500;font-size:12px;color:var(--muted)}
