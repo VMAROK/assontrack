@@ -1415,3 +1415,34 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1808: "doesn't count" transactions are blue with no sign */
 .blg .nt,.blg-a.nt,#bLgWin .nt{color:#4cc9ff!important}
 .blg-card.nt .blg-ct{color:#4cc9ff}
+/* v1809: transaction type tag */
+.blg-edit .blg-ty{font-size:11px;font-weight:600;color:var(--fg);border:1px dashed rgba(160,170,195,.5);border-radius:999px;padding:1px 8px;margin-right:8px;cursor:pointer;white-space:nowrap}
+.blg-r .blg-tyl{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted);border:1px solid rgba(160,170,195,.3);border-radius:999px;padding:0 7px;margin-right:8px;vertical-align:middle}
+#bLgTyWin{position:fixed;inset:0;z-index:100000}
+#bLgTyWin .rpw-bg{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#bLgTyWin .rpw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100vw - 40px));display:flex;flex-direction:column;background:#11162a;border:1px solid rgba(var(--tL),.45);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);color:var(--fg)}
+#bLgTyWin .rpw-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}#bLgTyWin .rpw-h b{font-size:16px}
+#bLgTyWin .rpw-x{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:var(--fg);cursor:pointer}
+#bLgTyWin .rpw-l{padding:4px 10px 12px}
+#bLgTyWin .rpw-o{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 8px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:none;color:inherit;font:inherit;cursor:pointer;border-radius:8px;text-align:left}
+#bLgTyWin .rpw-o.on{background:rgba(var(--tL),.12)}#bLgTyWin .rpw-o i{font-style:normal;color:rgb(var(--tL));font-weight:700}
+#bLgTyWin .bliw-n{display:grid;gap:2px;font-weight:600;font-size:15px}#bLgTyWin .bliw-n small{font-weight:500;font-size:12px;color:var(--muted)}
+/* v1811: date + time share one picker */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-dtl{position:relative;display:flex;flex-direction:column;gap:3px;width:62px;cursor:pointer}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-dtl .blg-d{font-size:12px;color:var(--muted);border-bottom:1px dashed rgba(160,170,195,.5);width:max-content;padding-bottom:1px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-dtl .blg-tl{font-size:11px}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-edit .blg-dtl #lgDT{position:absolute!important;inset:0!important;opacity:0!important;width:100%!important;height:100%!important;cursor:pointer}
+/* v1812: full list with numbered pages; phone edit row on two lines */
+.blg .blg-ov{display:inline-flex;margin:2px 0 8px}
+.blg .blg-full{min-height:464px}
+.blg .blg-fr{cursor:default}
+.blg .blg-pages{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.blg .blg-pages button{min-width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:none;color:var(--fg);font:600 13px/1 inherit;cursor:pointer}
+.blg .blg-pages button[aria-current="true"]{background:rgb(var(--tL));border-color:rgb(var(--tL));color:#0b1020}
+.blg .blg-pages button[disabled]{opacity:.35;pointer-events:none}
+.blg .blg-pages span{margin-left:auto;font-size:12px;color:var(--muted)}
+html.phone .blg .blg-r.blg-edit{grid-template-columns:62px minmax(0,1fr) auto!important;row-gap:6px}
+html.phone .blg .blg-r.blg-edit>.blg-dtl{grid-row:1/span 2}
+html.phone .blg .blg-r.blg-edit>.blg-t{grid-column:2}
+html.phone .blg .blg-r.blg-edit>.blg-ex{grid-column:3;grid-row:1}
+html.phone .blg .blg-r.blg-edit>.blg-a{grid-column:2/4;grid-row:2;justify-content:flex-end}
