@@ -1727,3 +1727,16 @@ html.phone #bLgFindWin .blf-ch{grid-template-columns:1fr}
 #bLedger .blg-sort button{border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--txt,#fff);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
 #bLedger .blg-sort button[aria-pressed="true"]{background:rgb(var(--tL));border-color:transparent;color:#0b1020;font-weight:700}
 #bLedger .blg-sort .blg-sort-x{margin-left:auto;border-style:dashed;color:rgb(var(--tL))}
+/* v1841: nickname field, names switch, hide */
+#bLgForm .blg-in-nk{display:block;width:100%;margin:3px 0 2px;background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.18);color:var(--txt,#fff);font:inherit;font-size:13px;padding:2px 0;outline:none}
+#bLgForm .blg-in-nk::placeholder{color:var(--muted)}
+#bLedger .blg-sort2{margin-top:-2px}
+#bLedger .blg-hidb{margin-left:auto}
+#bLedger .blg-hidp{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13px}
+#bLedger .blg-hidp p{margin:0 0 8px;font-weight:700}#bLedger .blg-hidp small{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+#bLedger .blg-hidin{display:flex;gap:8px}#bLedger .blg-hidin input{flex:1;min-width:0;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:#0d111d;color:#fff;padding:0 10px;font:inherit;font-size:14px}
+#bLedger .blg-hidch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#bLedger .blg-hidch span{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;border-radius:999px;background:rgba(var(--tL),.15);color:rgb(var(--tL));font-weight:700;font-size:12px}
+#bLedger .blg-hidch button{border:0;background:none;color:inherit;cursor:pointer;font-size:12px;padding:2px 6px}
+#bLedger .blg-hidn{margin:0 0 8px;font-size:12px;color:var(--muted)}#bLedger .blg-hidn button{border:0;background:none;color:rgb(var(--tL));font:inherit;font-weight:700;cursor:pointer;padding:0 4px}
+html.phone #bLedger .blg-adds{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}html.phone #bLedger .blg-adds>button{width:auto!important;min-width:0}
