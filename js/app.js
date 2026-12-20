@@ -4131,6 +4131,43 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile
     if(bLgImp){bLgImp.msg="This PDF is a scan - reading page "+pn+" of "+doc.numPages+"…";const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg}
     const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const L=await bLgOcrLines(blob);all=all.concat(L.map(l=>({...l,page:pn})))}
   if(bLgImp)bLgImp.img=true;return all}}
+/* v1817: picture reading - review fixes.
+   - Rebuild rows from the words' positions ourselves: the reader sometimes treats the amount column as a separate block, which split merchants from their amounts and lost those rows.
+   - Keep low-confidence words (amounts were being thrown away), fix common misreads (O→0, S→$, long dashes → minus).
+   - Use both rules on every picture (date at the start of the row AND date headings) and keep every transaction found. */
+bLgOcrLines=async function(file,onp){const T=await bLgOcrLib();const base=new URL("js/vendor/tesseract/",location.href).href;
+  if(!bLgOcrW)bLgOcrW=await T.createWorker("eng",1,{workerPath:base+"worker.min.js",corePath:base,langPath:base,gzip:true,logger:m=>{if(onp&&m&&m.status==="recognizing text")onp(m.progress)}});
+  try{await bLgOcrW.setParameters({tessedit_pageseg_mode:"4",preserve_interword_spaces:"1"})}catch(_){}
+  const {data}=await bLgOcrW.recognize(file);
+  const fix=s=>{let t=s.trim().replace(/[\u2012\u2013\u2014\u2212]/g,"-");
+    if(/^[+-]?[S$5]?\$?[\dOolI,]+[.,][\dOolI]{2}$/.test(t)&&/[.,][\dOolI]{2}$/.test(t)){t=t.replace(/^([+-]?)S(?=[\dOolI])/,"$1$").replace(/[Oo](?=[\d,.]|$)/g,"0").replace(/(?<=\d)[lI]|[lI](?=\d)/g,"1")}
+    if(/^\d{1,2}\/[\dOolI]{1,2}(\/[\dOolI]{2,4})?$/.test(t)||/^[\dOolI]{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(t))t=t.replace(/[Oo]/g,"0").replace(/[lI]/g,"1");
+    if(/^[+-]?\$?\d{1,3}(?:[.,]\d{3})*,\d{2}$/.test(t))t=t.replace(/,(\d{2})$/,".$1");
+    t=t.replace(/^\$\s+/,"$").replace(/^([+-])\s*\$\s*/,"$1$");return t};
+  /* photos are often a little tilted: measure the tilt from the reader's own lines and straighten before grouping */
+  const sl=[];(data.lines||[]).forEach(l=>{const b=l.baseline;if(b&&b.x1-b.x0>80)sl.push((b.y1-b.y0)/(b.x1-b.x0))});sl.sort((a,b)=>a-b);const k=sl.length?sl[sl.length>>1]:0;
+  const words=[];(data.words||[]).forEach(w=>{if(!w.text||!w.text.trim())return;const dy=k*((w.bbox.x0+w.bbox.x1)/2);words.push({s:fix(w.text),x:w.bbox.x0,w:w.bbox.x1-w.bbox.x0,top:w.bbox.y0-dy,bot:w.bbox.y1-dy})});
+  words.sort((a,b)=>(a.top+a.bot)/2-(b.top+b.bot)/2);const rows=[];
+  words.forEach(w=>{const cy=(w.top+w.bot)/2,h=w.bot-w.top;const r=rows.find(r=>Math.abs(r.cy-cy)<Math.max(5,Math.min(r.h,h)*0.55));if(r){r.items.push(w);r.cy=(r.cy*(r.items.length-1)+cy)/r.items.length;r.h=Math.max(r.h,h)}else rows.push({cy,h,items:[w]})});
+  rows.sort((a,b)=>a.cy-b.cy);
+  return rows.map(r=>{r.items.sort((a,b)=>a.x-b.x);const items=[];r.items.forEach(it=>{const pv=items[items.length-1];if(pv&&/^[-+$]$|^-\$$|^\+\$$/.test(pv.s)&&/^\$?\d[\d,]*\.\d{2}$/.test(it.s)){pv.s=pv.s+it.s.replace(/^(?=\d)/,pv.s.endsWith("$")?"":"");pv.w=it.x+it.w-pv.x}else items.push({s:it.s,x:it.x,w:it.w,y:-r.cy})});return {page:1,items,text:items.map(i=>i.s).join(" ")}}).filter(l=>l.items.length)};
+/* run both rules on pictures and keep everything (no doubles) */
+{const _st=bLgStatement;bLgStatement=function(lines,bank){if(!bLgImp||!bLgImp.img)return _st(lines,bank);
+  const A=_st(lines,bank);const save=bLgImp.img;bLgImp.img=true;
+  /* force the date-heading rule by asking with no statement rows: run it on the lines that the statement rule didn't use */
+  const used=new Set(A.rows.map(r=>r.date+"|"+r.amt+"|"+r.name));
+  const B=bLgHeadRule(lines);const rows=A.rows.slice();B.forEach(r=>{const m=rows.find(a=>a.amt===r.amt&&a.name===r.name&&a.date===r.date);if(m)m.kind=r.kind});B.forEach(r=>{const k=r.date+"|"+r.amt+"|"+r.name;if(!used.has(k)&&!A.rows.some(a=>a.amt===r.amt&&a.name===r.name)){rows.push(r);used.add(k)}});bLgImp.img=save;return {bank:A.bank,credit:A.credit,rows}}}
+function bLgHeadRule(lines){const now=new Date(),T0=today(),rows=[];let cur="";const MON="(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*";
+  const asDate=t=>{t=t.trim().replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s*/i,"");let m;
+    if(/^today$/i.test(t))return T0;if(/^yesterday$/i.test(t)){const d=new Date(now);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)}
+    if((m=new RegExp("^"+MON+"\\.?\\s*(\\d{1,2})(?:,?\\s*(20\\d{2}))?$","i").exec(t))){const key=m[1].toLowerCase();const mo=BLGMON[key]||BLGMON[key.slice(0,3)];let y=m[3]?+m[3]:now.getFullYear();let ds=y+"-"+String(mo).padStart(2,"0")+"-"+String(+m[2]).padStart(2,"0");if(!m[3]&&ds>T0)ds=(y-1)+ds.slice(4);return ds}
+    if((m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(t))){let y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):now.getFullYear();let ds=y+"-"+String(+m[1]).padStart(2,"0")+"-"+String(+m[2]).padStart(2,"0");if(!m[3]&&ds>T0)ds=(y-1)+ds.slice(4);return ds}
+    return ""};
+  lines.forEach(l=>{const t=l.text.trim();const amts=l.items.filter(i=>BLGAMT.test(i.s));if(!amts.length){const d=asDate(t);if(d)cur=d;return}
+    if(/balance|available|total/i.test(t))return;if(!cur)return;
+    const last=amts[amts.length-1];const a=bLgParseAmt(last.s);const name=l.items.filter(i=>!BLGAMT.test(i.s)&&!/^[+=-]$/.test(i.s)).map(i=>i.s).join(" ").replace(/\s+/g," ").trim();if(!name||a.v<=0)return;
+    rows.push({date:cur,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,pos:/^\+/.test(last.s.trim())||l.items.some(i=>i.s==="+"),sect:"",kind:""})});
+  const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=r.pos?"inc":r.neg?"exp":anyPos?"exp":anyNeg?"inc":"exp"});return rows}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8790,7 +8827,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1816",APPT="2026-12-20T05:06:21Z";   /* APPT: when this update was made */
+const APPV="1817",APPT="2026-12-20T05:06:21Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
