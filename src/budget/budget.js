@@ -1047,7 +1047,7 @@ const BLGMON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:1
 const BLGAMT=/^\(?[-+]?\s?\$?\s?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?-?(?:\s?(?:CR|DR))?$/i;
 function bLgParseAmt(s){let t=s.replace(/\s/g,"");const neg=/^\(.*\)$/.test(t)||/^-/.test(t)||/-$/.test(t)||/^\$?-/.test(t)||/DR$/i.test(t);const cr=/CR$/i.test(t);const v=parseFloat(t.replace(/[^\d.]/g,""));return {v,neg:neg&&!cr,cr}}
 function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
-  if(bank==="auto"){bank=/paypal/i.test(all)?"paypal":/cash app|cash\.app/i.test(all)?"cashapp":/truist/i.test(all)?"truist":/alpine bank/i.test(all)?"alpine":/bank of america/i.test(all)?"boa":/wells fargo/i.test(all)?"wf":/\bchase\b|jpmorgan/i.test(all)?"chase":/capital one/i.test(all)?"cap1":/citi(bank|cards?|\b)/i.test(all)?"citi":"other"}
+  if(bank==="auto"){bank=/paypal/i.test(all)?"paypal":/cash app|cash\.app|date\s+description\s+details\s+fee\s+amount/i.test(all)?"cashapp":/truist/i.test(all)?"truist":/alpine bank/i.test(all)?"alpine":/bank of america/i.test(all)?"boa":/wells fargo/i.test(all)?"wf":/\bchase\b|jpmorgan/i.test(all)?"chase":/capital one/i.test(all)?"cap1":/citi(bank|cards?|\b)/i.test(all)?"citi":"other"}
   const credit=/new balance|minimum payment|credit limit|payment due date/i.test(all)||bank==="cap1"&&!/checking|360 performance savings/i.test(all);
   /* statement year + period end month (for Dec -> Jan statements) */
   const yrs=(all.match(/\b20\d{2}\b/g)||[]).map(Number);const yr=yrs.length?Math.max(...yrs):+today().slice(0,4);
@@ -1080,12 +1080,12 @@ function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
     if(!yy){yy=yr2;if(endMo<=2&&mo>=11)yy=yr2-1}
     const date=yy+"-"+String(mo).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
     rows.push({date,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,pos:/^\+/.test((l.items.find(i=>i.x+i.w===a.x)||{s:""}).s.trim())||toks.includes("+")||/\+\s*\$?\s*[\d,]+\.\d{2}\s*$/.test(t),sect,kind})});
-  const wallet=bank==="paypal"||bank==="cashapp";
+  const wallet=bank==="paypal"||bank==="cashapp";const anyPos=rows.some(r=>r.pos);
   rows.forEach(r=>{if(r.kind)return;
-    if(wallet){const mv=/transfer (to|from) (your )?bank|cash ?out|add(ed)? cash|bank deposit to pp|deposit from bank|standard (deposit|transfer)|instant (deposit|transfer)|general (card deposit|withdrawal)|withdraw(al)? to bank|transfer to debit|savings transfer|\bsavings\b.*transfer|transfer\b.*\bsavings|round ups|stock (buy|sell)|bitcoin (buy|sell)|paper money deposit/i.test(r.name)||bank==="cashapp"&&/\btransfer\b/i.test(r.name)&&!/cash app payment/i.test(r.name);
+    if(wallet){const mv=/transfer (to|from) (your )?bank|cash ?out|add(ed)? cash|bank deposit to pp|deposit from bank|standard (deposit|transfer)|instant (deposit|transfer)|general (card deposit|withdrawal)|withdraw(al)? to bank|transfer to debit|savings transfer|\bsavings\b.*transfer|transfer\b.*\bsavings|round ups|stock (buy|sell)|bitcoin (buy|sell)|paper money deposit/i.test(r.name)/* v1820: a transfer to/from a PERSON counts; only moves with your own savings/bank don't */;
       r.kind=mv?"nt":bank==="cashapp"?(r.pos?"inc":"exp"):(r.neg?"exp":"inc");return}
     if(credit){r.kind=r.sect==="pay"||r.sect==="in"||r.neg||r.cr?(/payment|thank you|autopay/i.test(r.name)?"nt":"inc"):"exp";return}
-    if(r.sect==="in")r.kind="inc";else if(r.sect==="out")r.kind="exp";else if(anyNeg)r.kind=r.neg?"exp":"inc";else r.kind="exp"});
+    if(r.sect==="in")r.kind="inc";else if(r.sect==="out")r.kind="exp";else if(anyPos)r.kind=r.pos?"inc":r.neg?"exp":"exp";else if(anyNeg)r.kind=r.neg?"exp":"inc";else r.kind="exp"});
   return {bank,credit,rows:rows.filter(r=>r.amt>0)}}
 function bLgImpWin(){let w=document.getElementById("bLgImpWin");if(!bLgImp){if(w)w.remove();return}const I=bLgImp,R=I.rows||[],on=R.filter(r=>r.on).length;
   const kindLbl=k=>k==="inc"?"In":k==="nt"?"Doesn't count":"Out";
@@ -1169,6 +1169,7 @@ bLgOcrLines=async function(file,onp){const T=await bLgOcrLib();const base=new UR
   /* photos are often a little tilted: measure the tilt from the reader's own lines and straighten before grouping */
   const sl=[];(data.lines||[]).forEach(l=>{const b=l.baseline;if(b&&b.x1-b.x0>80)sl.push((b.y1-b.y0)/(b.x1-b.x0))});sl.sort((a,b)=>a-b);const k=sl.length?sl[sl.length>>1]:0;
   const words=[];(data.words||[]).forEach(w=>{if(!w.text||!w.text.trim())return;const dy=k*((w.bbox.x0+w.bbox.x1)/2);words.push({s:fix(w.text),x:w.bbox.x0,w:w.bbox.x1-w.bbox.x0,top:w.bbox.y0-dy,bot:w.bbox.y1-dy})});
+  {const hs=words.map(w=>w.bot-w.top).sort((a,b)=>a-b);window.__ocrLH=hs.length?hs[hs.length>>1]:0}
   words.sort((a,b)=>(a.top+a.bot)/2-(b.top+b.bot)/2);const rows=[];
   words.forEach(w=>{const cy=(w.top+w.bot)/2,h=w.bot-w.top;const r=rows.find(r=>Math.abs(r.cy-cy)<Math.max(5,Math.min(r.h,h)*0.55));if(r){r.items.push(w);r.cy=(r.cy*(r.items.length-1)+cy)/r.items.length;r.h=Math.max(r.h,h)}else rows.push({cy,h,items:[w]})});
   rows.sort((a,b)=>a.cy-b.cy);
@@ -1209,7 +1210,7 @@ function bLgGlueWords(ws){ws.sort((a,b)=>(a.y0+a.y1)/2-(b.y0+b.y1)/2||a.x0-b.x0)
   ws.forEach(w=>{const pv=out[out.length-1];if(pv&&/^[-+$]$|^[-+]\$$/.test(pv.s)&&/^\$?\d[\d,]*\.\d{2}$/.test(w.s)&&Math.abs((pv.y0+pv.y1)/2-(w.y0+w.y1)/2)<(w.y1-w.y0)*.6&&w.x0-pv.x1<(w.y1-w.y0)*1.5){pv.s=pv.s+w.s.replace(/^\$/,pv.s.endsWith("$")?"":"$");pv.x1=w.x1;pv.y0=Math.min(pv.y0,w.y0);pv.y1=Math.max(pv.y1,w.y1)}else out.push({...w})});return out}
 async function bLgTraceSrc(){const I=bLgImp;if(!I)return null;if(I.tsrc)return I.tsrc;
   if(I.img&&I.fileObj){const url=URL.createObjectURL(I.fileObj);const im=await new Promise((r,j)=>{const x=new Image();x.onload=()=>r(x);x.onerror=j;x.src=url});
-    if(!I.words){if(!bLgOcrW)await bLgOcrLines(I.fileObj);const {data}=await bLgOcrW.recognize(await bLgPrepImg(I.fileObj));const K=bLgPrepImg.k||1;const fx=s=>s.trim().replace(/[\u2012\u2013\u2014\u2212]/g,"-").replace(/^([+-]?)S(?=\d)/,"$1$").replace(/,(\d{2})$/,".$1");
+    if(!I.words){if(!bLgOcrW)await bLgOcrLines(I.fileObj);const {data}=await bLgOcrW.recognize(await bLgPrepImg(I.fileObj,I.ocrK||1));const K=bLgPrepImg.k||1;const fx=s=>s.trim().replace(/[\u2012\u2013\u2014\u2212]/g,"-").replace(/^([+-]?)S(?=\d)/,"$1$").replace(/,(\d{2})$/,".$1");
       I.words=bLgGlueWords((data.words||[]).filter(w=>w.text&&w.text.trim()).map(w=>({s:fx(w.text),x0:w.bbox.x0/K,x1:w.bbox.x1/K,y0:w.bbox.y0/K,y1:w.bbox.y1/K})))}
     return I.tsrc={url,W:im.naturalWidth,H:im.naturalHeight,words:I.words||[]}}
   if(I.buf){const lib=await bLgPdfLib();const doc=await lib.getDocument({data:I.buf.slice(0)}).promise;const n=Math.min(doc.numPages,6),sc=1.6;const pages=[];let W=0,H=0;
@@ -1255,9 +1256,9 @@ function bLgImpSetRows(rows,msg){const have=new Set(LG().map(t=>t.date+"|"+(+t.a
   bLgImp.rows=rows.map(r=>{const dup=have.has(r.date+"|"+r.amt.toFixed(2)+"|"+r.name.toLowerCase().slice(0,12));return {...r,on:!dup,dup}});bLgImp.msg=msg;bLgImp.trace=null;bLgImpWin()}
 /* keep the file, and the words with their positions, for tracing */
 window.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgImpFile"&&t.files&&t.files[0]&&bLgImp){bLgImp.fileObj=t.files[0];bLgImp.words=null;bLgImp.tsrc=null;bLgImp.trace=null}},true);
-async function bLgPrepImg(file){bLgPrepImg.k=1;try{const bm=await createImageBitmap(file);
+async function bLgPrepImg(file,K){bLgPrepImg.k=1;try{const bm=await createImageBitmap(file);
     /* enlarge so text is big enough for the reader (phone screenshots of small print misread a lot) */
-    let k=bm.width<900?Math.min(2,1400/bm.width):1;if(bm.width*k*bm.height*k>24e6)k=Math.max(1,Math.sqrt(24e6/(bm.width*bm.height)));
+    let k=K||1;if(bm.width*k*bm.height*k>24e6)k=Math.max(1,Math.sqrt(24e6/(bm.width*bm.height)));
     const cv=document.createElement("canvas");cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);const cx=cv.getContext("2d");cx.imageSmoothingQuality="high";cx.drawImage(bm,0,0,cv.width,cv.height);
     const id=cx.getImageData(0,0,cv.width,cv.height),d=id.data;let sum=0,n=0;const g=new Uint8ClampedArray(d.length/4);
     for(let i=0,j=0;i<d.length;i+=4,j++){const v=.299*d[i]+.587*d[i+1]+.114*d[i+2];g[j]=v;if((j&15)===0){sum+=v;n++}}
@@ -1266,7 +1267,12 @@ async function bLgPrepImg(file){bLgPrepImg.k=1;try{const bm=await createImageBit
     for(let i=0,j=0;i<d.length;i+=4,j++){let v=dark?255-g[j]:g[j];v=(v-lo)*255/span;d[i]=d[i+1]=d[i+2]=v}cx.putImageData(id,0,0);bLgPrepImg.k=cv.width/bm.width;
     return await new Promise(r=>cv.toBlob(r,"image/png"))}catch(_){}return file}
 /* dark-mode screenshots: flip to dark text on light before reading - the reader is much better at that */
-{const _o=bLgOcrLines;bLgOcrLines=async function(file,onp){return _o(await bLgPrepImg(file),onp)}}
+/* v1820: measure the text first - if it's small (a statement page shown on a phone), read it again enlarged and keep the better read */
+{const _o=bLgOcrLines;const nAmt=L=>L.reduce((n,l)=>n+l.items.filter(i=>BLGAMT.test(i.s)).length,0);
+  bLgOcrLines=async function(file,onp){const L1=await _o(await bLgPrepImg(file,1),onp);const lh=window.__ocrLH||0;if(bLgImp)bLgImp.ocrK=1;
+    if(lh&&lh<22){const k=Math.max(1.6,Math.min(3,30/lh));let L2=null;try{if(bLgImp&&bLgImp.img){bLgImp.msg="Reading it again bigger (small print)…";const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg}L2=await _o(await bLgPrepImg(file,k))}catch(_){}
+      if(L2&&nAmt(L2)>=nAmt(L1)){if(bLgImp)bLgImp.ocrK=bLgPrepImg.k;return L2}}
+    return L1}}
 /* use a saved layout automatically when the usual rules find nothing (or find fewer rows) */
 {const _ri=bLgImpReadImg,_rp=bLgImpRead;
   const after=async()=>{if(!bLgImp)return;const t=bLgTplGet()[bLgImp.bank];if(!t)return;try{const src=await bLgTraceSrc();if(!src)return;const rows=bLgApplyTpl(src,t);if(rows.length>(bLgImp.rows||[]).length)bLgImpSetRows(rows,`Read with the layout you showed me before - found ${rows.length}. Check the list, then import.`)}catch(_){}};
