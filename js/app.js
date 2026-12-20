@@ -4684,7 +4684,7 @@ window.addEventListener("click",e=>{const m=e.target.closest&&e.target.closest("
    Optional: "do this automatically" saves it as a rule that runs on future imports. Undo right after. */
 let bLgFind=null;
 const bLgFNorm=s=>(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-function bLgFindMatches(q){const T=(q||"").split(",").map(bLgFNorm).filter(Boolean);if(!T.length)return [];return LG().filter(t=>{const h=" "+bLgFNorm((t.name||"")+" "+(t.nick||"")+" "+(t.merchant||""))+" ",h2=h.replace(/ /g,"");return T.some(x=>h.includes(x)||h2.includes(x.replace(/ /g,"")))}).sort((a,b)=>-bLgByDate(a,b))}
+function bLgFindMatches(q){const T=(q||"").split(",").map(bLgFNorm).filter(Boolean);if(!T.length)return [];return LG().filter(t=>{const h=" "+bLgFNorm((t.name||"")+" "+(t.merchant||""))+" ",h2=h.replace(/ /g,"");return T.some(x=>h.includes(x)||h2.includes(x.replace(/ /g,"")))}).sort((a,b)=>-bLgByDate(a,b))}
 function bLgRules(){if(!Array.isArray(data.txnRules))data.txnRules=[];return data.txnRules}
 function bLgRuleApply(t,R){if(R.name)t.name=R.name;if(R.nick)t.nick=R.nick;if(R.cat)t.cat=R.cat;if(R.item){t.item=R.item;if(R.cat)t.cat=R.cat}if(R.kind){t.kind=R.kind;t.ty=R.kind==="inc"?"dep":R.kind==="nt"?"":"tx"}}
 function bLgRulesRun(list){const RS=bLgRules();if(!RS.length)return 0;let n=0;list.forEach(t=>{const h=" "+bLgFNorm((t.name||"")+" "+(t.merchant||""))+" ";const h2=h.replace(/ /g,"");const R=RS.find(R=>(R.terms||[]).some(x=>h.includes(x)||h2.includes(x.replace(/ /g,""))));if(R){bLgRuleApply(t,R);n++}});if(n)try{save()}catch(_){}return n}
@@ -4692,7 +4692,7 @@ function bLgFindHTML(){const F=bLgFind,M=bLgFindMatches(F.q),on=M.filter(t=>!F.o
   const catsE=bLgCats(false),catsI=bLgCats(true);const catInc=F.cat?(catsI.some(c=>c.n===F.cat)&&!catsE.some(c=>c.n===F.cat)):false;const items=F.cat?bLgItems(F.cat,catInc):[];
   const row=t=>`<label class="blf-r${F.off.has(t.id)?" off":""}"><input type="checkbox" data-lgfck="${t.id}"${F.off.has(t.id)?"":" checked"}><span class="blf-d">${esc(bLgDate(t.date).replace(/,? \d{4}$/,""))}</span><span class="blf-n">${esc(t.name||"")}${t.cat?`<small style="--c:${bLgCol(t.cat,bLgK(t.kind))}">${esc(t.cat)}${bLgLinked(t)?" · linked":""}</small>`:"<small>No category</small>"}</span><span class="blf-a ${t.kind==="inc"?"in":t.kind==="nt"?"nt":"out"}">${t.kind==="inc"?"+":t.kind==="nt"?"":"\u2212"}${bMoney(+t.amt||0)}</span></label>`;
   const RS=bLgRules();
-  return `<div class="blw-bg" data-lgfx></div><div class="blw blf" role="dialog" aria-label="Find and change"><div class="blw-h"><span><b>Find &amp; change</b><small>Every month · name or merchant</small></span><button type="button" class="blw-x" data-lgfx aria-label="Close">✕</button></div>
+  return `<div class="blw-bg" data-lgfx></div><div class="blw blf" role="dialog" aria-label="Find and change"><div class="blw-h"><span><b>Find &amp; change</b><small>Every month · real name or merchant</small></span><button type="button" class="blw-x" data-lgfx aria-label="Close">✕</button></div>
   <div class="blf-body"><input type="search" class="blf-q" id="lgFQ" value="${esc(F.q)}" placeholder="e.g. taco bell   (several: taco bell, mcdonald, wendy)" aria-label="Find" autocomplete="off" enterkeyhint="search">
   ${F.q?`<p class="blf-count">${M.length?`<b>${on.length}</b> of ${M.length} found · ${tot<0?"\u2212":"+"}${bMoney(Math.abs(tot))}`:"Nothing matches."}</p>`:`<p class="blf-count">Type part of a name - it finds every transaction that contains it.</p>`}
   ${M.length?`<div class="blf-list">${M.map(row).join("")}</div>
@@ -4748,9 +4748,9 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 const bLgNickOn=()=>{try{return localStorage.getItem("aot-blgnick")==="1"}catch(_){return false}};
 const bLgNm=t=>bLgNickOn()&&t&&t.nick?t.nick:(t&&t.name)||"";
 function bLgHid(){if(!Array.isArray(data.txnHide))data.txnHide=[];return data.txnHide}
-const bLgHidden=t=>{const H=bLgHid();if(!H.length)return false;const h=" "+bLgFNorm((t.name||"")+" "+(t.nick||"")+" "+(t.merchant||""))+" ",h2=h.replace(/ /g,"");return H.some(x=>h.includes(x)||h2.includes(x.replace(/ /g,"")))};
+const bLgHidden=t=>{const H=bLgHid();if(!H.length)return false;const h=" "+bLgFNorm((t.name||"")+" "+(t.merchant||""))+" ",h2=h.replace(/ /g,"");return H.some(x=>h.includes(x)||h2.includes(x.replace(/ /g,"")))};
 let bLgShowHid=false,bLgHidOpen=false;
-function bLgHidPanel(){if(!bLgHidOpen)return "";const H=bLgHid();return `<div class="blg-hidp"><p>Hide transactions whose name contains:</p><div class="blg-hidin"><input id="lgHidIn" placeholder="e.g. venmo" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" data-lghidadd>Hide</button></div>
+function bLgHidPanel(){if(!bLgHidOpen)return "";const H=bLgHid();return `<div class="blg-hidp"><p>Hide transactions whose real name contains:</p><div class="blg-hidin"><input id="lgHidIn" placeholder="e.g. venmo" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" data-lghidadd>Hide</button></div>
   ${H.length?`<div class="blg-hidch">${H.map((x,i)=>`<span>${esc(x)}<button type="button" data-lghiddel="${i}" aria-label="Stop hiding ${esc(x)}">✕</button></span>`).join("")}</div>`:"<small>Nothing hidden yet.</small>"}<small>Hidden ones still count in your totals - they're just out of this list.</small></div>`}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgnick],[data-lghidp],[data-lghidadd],[data-lghiddel],[data-lghidshow]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();
   if(t.dataset.lgnick!=null){try{localStorage.setItem("aot-blgnick",t.dataset.lgnick)}catch(_){}bLgRe();return}
@@ -9418,7 +9418,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1840",APPT="2026-12-20T22:53:58Z";   /* APPT: when this update was made */
+const APPV="1841",APPT="2026-12-20T23:49:48Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
