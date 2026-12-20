@@ -3995,6 +3995,23 @@ bLgInner=function(){const org=bLgOrg(),inboxAll=LG().filter(t=>!t.filed).length,
   ${bLgMonths2(!org)}${org?`<div class="blg-ov seg2" role="group" aria-label="Organized view"><button type="button" data-lgov="cards" aria-pressed="${ov!=="list"}">Cards</button><button type="button" data-lgov="list" aria-pressed="${ov==="list"}">Full list</button></div>${ov==="list"?bLgFull(bLgMonth()):bLgCardsHTML(bLgMonth())}`:bLgPlain()+(inbox?`<button type="button" class="btn blg-org blg-orgb" data-lgfile>${BLGSP} Organize ${inbox} transaction${inbox===1?"":"s"}</button>`:"")}`};
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgov],[data-lgfp]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();if(t.dataset.lgov){try{localStorage.setItem("aot-blgorgv",t.dataset.lgov)}catch(_){}bLgFlPage=0}else bLgFlPage=+t.dataset.lgfp;bLgRe()},true);
 window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lgmo],[data-lgyr]"))bLgFlPage=0},true);
+/* v1813: Organized view = the cards. A "Full list" button opens a window with the month's whole list, page by page (1 2 3). */
+let bLgFwOpen=false;
+const _bLgInner1812=bLgInner;
+bLgInner=function(){const org=bLgOrg();if(!org)return _bLgInner1812();const inboxAll=LG().filter(t=>!t.filed).length,M=bLgMonth();
+  return `<div class="ph blg-h"><span>Transactions</span><span class="blg-tools"><span class="seg2 blg-v" role="group" aria-label="View"><button type="button" data-lgorg="0" aria-pressed="false">Transactions${inboxAll?`<i>${inboxAll}</i>`:""}</button><button type="button" data-lgorg="1" aria-pressed="true">Organized</button></span></span></div>
+  ${bLgMonths2(false)}<div class="blg-fwbar"><button type="button" class="btn ghost blg-fwb" data-lgfw${M.length?"":" disabled"}>☰ Full list${M.length?`<i>${M.length}</i>`:""}</button></div>${bLgCardsHTML(M)}`};
+function bLgFullWin(){let w=document.getElementById("bLgWin");if(!bLgFwOpen){return}const A=bLgMonth().slice().sort(bLgByDate),P=Math.max(1,Math.ceil(A.length/BLGP));bLgFlPage=Math.min(Math.max(0,bLgFlPage),P-1);const pg=A.slice(bLgFlPage*BLGP,bLgFlPage*BLGP+BLGP);
+  const inn=A.filter(t=>t.kind==="inc").reduce((s,t)=>s+(+t.amt||0),0),out=A.filter(t=>t.kind!=="inc"&&t.kind!=="nt").reduce((s,t)=>s+(+t.amt||0),0);
+  const h=`<div class="blw-bg" data-lgfwx></div><div class="blw" role="dialog" aria-label="Full list" style="--c:rgb(var(--tL))"><div class="blw-h"><span><b>${BLGMN[bLgMo]} ${bLgYr}</b><small>${A.length} transaction${A.length===1?"":"s"}</small></span><span class="blw-tot">${inn?`<em class="in">+${bMoney(inn)}</em>`:""}${out?`<em class="out">\u2212${bMoney(out)}</em>`:""}</span><button type="button" class="blw-x" data-lgfwx aria-label="Close">✕</button></div>
+    <div class="blw-list">${pg.map(t=>`<div class="blw-r"><div class="blw-t"><b${bLgLinked(t)?` style="color:${bLgCol(t.cat,bLgK(t.kind))}"`:""}>${esc(t.name)}</b><span class="${bLgAC(t)}">${bLgAmt(t)}</span></div><div class="blw-d">${esc(bLgDate(t.date))}${t.time?", "+bLgT12(t.time):""}<i>·</i>${t.merchant?esc(t.merchant):"No merchant"}<i>·</i><em style="color:${bLgCol(t.cat,bLgK(t.kind))};font-style:normal">${esc(t.cat||"No category")}</em><i>·</i>${esc(bLgTyName(t))}</div></div>`).join("")}</div>
+    <div class="blw-f blw-pg"><button type="button" class="btn ghost" data-lgfwp="${bLgFlPage-1}"${bLgFlPage<=0?" disabled":""}>‹</button><span class="blw-nums">${Array.from({length:P},(_,i)=>`<button type="button" data-lgfwp="${i}" aria-current="${i===bLgFlPage}">${i+1}</button>`).join("")}</span><button type="button" class="btn ghost" data-lgfwp="${bLgFlPage+1}"${bLgFlPage>=P-1?" disabled":""}>›</button></div></div>`;
+  if(!w){w=document.createElement("div");w.id="bLgWin";document.body.appendChild(w)}w.innerHTML=h}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgfw],[data-lgfwx],[data-lgfwp]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+  if(d.lgfw!=null){bLgFwOpen=true;bLgFlPage=0;bLgFullWin();return}
+  if(d.lgfwx!=null){bLgFwOpen=false;const w=document.getElementById("bLgWin");if(w)w.remove();return}
+  if(d.lgfwp!=null){bLgFlPage=+d.lgfwp;bLgFullWin()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgFwOpen){bLgFwOpen=false;const w=document.getElementById("bLgWin");if(w)w.remove()}});
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8654,7 +8671,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1809",APPT="2026-12-20T00:58:59Z";   /* APPT: when this update was made */
+const APPV="1810",APPT="2026-12-20T01:20:04Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

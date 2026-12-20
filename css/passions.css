@@ -1446,3 +1446,13 @@ html.phone .blg .blg-r.blg-edit>.blg-dtl{grid-row:1/span 2}
 html.phone .blg .blg-r.blg-edit>.blg-t{grid-column:2}
 html.phone .blg .blg-r.blg-edit>.blg-ex{grid-column:3;grid-row:1}
 html.phone .blg .blg-r.blg-edit>.blg-a{grid-column:2/4;grid-row:2;justify-content:flex-end}
+/* v1813: Full list button + window pages */
+.blg .blg-fwbar{display:flex;justify-content:flex-end;margin:0 0 8px}
+.blg .blg-fwb{display:inline-flex;align-items:center;gap:6px;padding:7px 14px}
+.blg .blg-fwb i{font-style:normal;font-size:11px;padding:0 6px;border-radius:8px;background:rgba(var(--tL),.3)}
+.blg .blg-fwb[disabled]{opacity:.4;pointer-events:none}
+#bLgWin .blw-tot{display:flex;gap:10px;font-size:15px}#bLgWin .blw-tot em{font-style:normal}
+#bLgWin .blw-pg{gap:8px}
+#bLgWin .blw-nums{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:1}
+#bLgWin .blw-nums button{min-width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:none;color:var(--fg);font:600 13px/1 inherit;cursor:pointer}
+#bLgWin .blw-nums button[aria-current="true"]{background:rgb(var(--tL));border-color:rgb(var(--tL));color:#0b1020}
