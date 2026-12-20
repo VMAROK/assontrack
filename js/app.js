@@ -4146,12 +4146,12 @@ bLgOcrLines=async function(file,onp){const T=await bLgOcrLib();const base=new UR
     t=t.replace(/^\$\s+/,"$").replace(/^([+-])\s*\$\s*/,"$1$");return t};
   /* photos are often a little tilted: measure the tilt from the reader's own lines and straighten before grouping */
   const sl=[];(data.lines||[]).forEach(l=>{const b=l.baseline;if(b&&b.x1-b.x0>80)sl.push((b.y1-b.y0)/(b.x1-b.x0))});sl.sort((a,b)=>a-b);const k=sl.length?sl[sl.length>>1]:0;
-  const words=[];(data.words||[]).forEach(w=>{if(!w.text||!w.text.trim())return;const dy=k*((w.bbox.x0+w.bbox.x1)/2);words.push({s:fix(w.text),x:w.bbox.x0,w:w.bbox.x1-w.bbox.x0,top:w.bbox.y0-dy,bot:w.bbox.y1-dy})});
+  const words=[];(data.words||[]).forEach(w=>{if(!w.text||!w.text.trim())return;const dy=k*((w.bbox.x0+w.bbox.x1)/2);words.push({s:fix(w.text),x:w.bbox.x0,w:w.bbox.x1-w.bbox.x0,top:w.bbox.y0-dy,bot:w.bbox.y1-dy,c:w.confidence||0})});
   {const hs=words.map(w=>w.bot-w.top).sort((a,b)=>a-b);window.__ocrLH=hs.length?hs[hs.length>>1]:0}
   words.sort((a,b)=>(a.top+a.bot)/2-(b.top+b.bot)/2);const rows=[];
   words.forEach(w=>{const cy=(w.top+w.bot)/2,h=w.bot-w.top;const r=rows.find(r=>Math.abs(r.cy-cy)<Math.max(5,Math.min(r.h,h)*0.55));if(r){r.items.push(w);r.cy=(r.cy*(r.items.length-1)+cy)/r.items.length;r.h=Math.max(r.h,h)}else rows.push({cy,h,items:[w]})});
   rows.sort((a,b)=>a.cy-b.cy);
-  return rows.map(r=>{r.items.sort((a,b)=>a.x-b.x);const items=[];r.items.forEach(it=>{const pv=items[items.length-1];if(pv&&/^[-+$]$|^-\$$|^\+\$$/.test(pv.s)&&/^\$?\d[\d,]*\.\d{2}$/.test(it.s)){pv.s=pv.s+it.s.replace(/^(?=\d)/,pv.s.endsWith("$")?"":"");pv.w=it.x+it.w-pv.x}else items.push({s:it.s,x:it.x,w:it.w,y:-r.cy})});return {page:1,items,text:items.map(i=>i.s).join(" ")}}).filter(l=>l.items.length)};
+  return rows.map(r=>{r.items.sort((a,b)=>a.x-b.x);const items=[];r.items.forEach(it=>{const pv=items[items.length-1];if(pv&&/^[-+$]$|^-\$$|^\+\$$/.test(pv.s)&&/^\$?\d[\d,]*\.\d{2}$/.test(it.s)){pv.s=pv.s+it.s;pv.w=it.x+it.w-pv.x;pv.c=Math.min(pv.c,it.c)}else items.push({s:it.s,x:it.x,w:it.w,y:-r.cy,c:it.c})});return {page:1,items,text:items.map(i=>i.s).join(" ")}}).filter(l=>l.items.length)};
 /* run both rules on pictures and keep everything (no doubles) */
 {const _st=bLgStatement;bLgStatement=function(lines,bank){if(!bLgImp||!bLgImp.img)return _st(lines,bank);
   const A=_st(lines,bank);const save=bLgImp.img;bLgImp.img=true;
@@ -4218,18 +4218,23 @@ function bLgLearn(src,box){const W=src.W;const inb=src.words.filter(w=>{const cx
 function bLgApplyTpl(src,t){const W=src.W,words=src.words;const hs=words.map(w=>w.y1-w.y0).sort((a,b)=>a-b);const lh=Math.max(6,hs[hs.length>>1]||12);const tol=Math.max(W*.05,lh*2);
   const isDateLine=(cy)=>{const ws=words.filter(w=>Math.abs((w.y0+w.y1)/2-cy)<lh*.6).sort((a,b)=>a.x0-b.x0);if(ws.some(w=>BLGAMT.test(w.s)))return "";const tx=ws.map(w=>w.s).join(" ").trim();const m=BLGDATERX.exec(tx);return m&&tx.length<=m[1].length+14?bLgAsDate(m[1]):""};
   const heads=[];const seen=new Set();words.forEach(w=>{const cy=Math.round((w.y0+w.y1)/2);const key=Math.round(cy/(lh*.6));if(seen.has(key))return;seen.add(key);const d=isDateLine(cy);if(d)heads.push({cy,d})});heads.sort((a,b)=>a.cy-b.cy);
-  const anchors=words.filter(w=>BLGAMT.test(w.s)&&Math.abs(w.x1-t.ar*W)<tol).sort((a,b)=>a.y0-b.y0);const rows=[];let lastBot=-1e9,lastDate="";
+  const DOTLESS=/^([+-]?\s?\$)(\d{3,7})$/;const anchors=words.filter(w=>(BLGAMT.test(w.s)||DOTLESS.test(w.s))&&Math.abs(w.x1-t.ar*W)<tol).map(w=>{const m=DOTLESS.exec(w.s);return m?{...w,s:m[1]+m[2].slice(0,-2)+"."+m[2].slice(-2)}:w}).sort((a,b)=>a.y0-b.y0);const rows=[];let lastBot=-1e9,lastDate="";
   anchors.forEach(a=>{const acy=(a.y0+a.y1)/2;const y0=acy+t.top*lh,y1=acy+t.bot*lh;if(y0<lastBot-lh*.4)return;
     const x0=t.x0*W-lh,x1=t.x1*W+lh;const inr=words.filter(w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1});
-    const nl=inr.filter(w=>Math.abs((w.y0+w.y1)/2-(acy+t.dn*lh))<lh*.7&&w!==a&&!BLGAMT.test(w.s)).sort((p,q)=>p.x0-q.x0);
+    const nl=inr.filter(w=>Math.abs((w.y0+w.y1)/2-(acy+t.dn*lh))<lh*.7&&w!==a&&w.x1!==a.x1&&!BLGAMT.test(w.s)&&!/^[+\-\u2212=|$]+$/.test(w.s)&&!/^[+-]?\s?\$\d{3,7}$/.test(w.s)).sort((p,q)=>p.x0-q.x0);
     let name=nl.map(w=>w.s).join(" ");let date="";
     if(t.dd!=null){const dl=inr.filter(w=>Math.abs((w.y0+w.y1)/2-(acy+t.dd*lh))<lh*.7).sort((p,q)=>p.x0-q.x0).map(w=>w.s).join(" ");const m=BLGDATERX.exec(dl);if(m)date=bLgAsDate(m[1])}
     name=name.replace(BLGDATERX,"").replace(/^[\s\-–|·•]+|[\s\-–|·•]+$/g,"").replace(/\s+/g," ").trim();
     if(!date){const h=heads.filter(h=>h.cy<y0+lh*.3).pop();date=h?h.d:lastDate}
     if(!name||/^(beginning|ending|total|available|current)?\s*balance|^total\b|^subtotal/i.test(name))return;
-    const p=bLgParseAmt(a.s);if(!(p.v>0))return;lastBot=y1;if(date)lastDate=date;
-    rows.push({date:date||today(),name,amt:Math.round(p.v*100)/100,neg:p.neg,cr:p.cr,pos:/^\+/.test(a.s.trim()),sect:"",kind:""})});
-  const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=r.pos?"inc":r.neg?"exp":anyPos?"exp":anyNeg?"inc":"exp"});return rows}
+    /* v1823: use the amount all the reads agreed on (Show me one reads the picture once) */
+    let as=a.s;if(bLgImp&&bLgImp.vL){const vk=bLgImp.vK||1;let bestD=1e9;bLgImp.vL.forEach(l=>l.items.forEach(it=>{if(!BLGAMT.test(it.s))return;const dx=Math.abs((it.x+it.w)/vk-a.x1),dy=Math.abs(-it.y/vk-acy);if(dx<Math.max(14,(a.x1-a.x0)*.6)&&dy<Math.max(10,lh*.7)&&dx+dy<bestD){bestD=dx+dy;as=it.s}}))}
+    /* a separate + or - just left of the amount is its sign */
+    if(!/^[+-]/.test(as.trim())){const sg=words.find(w=>/^[+\-\u2212]$/.test(w.s)&&Math.abs((w.y0+w.y1)/2-acy)<lh*.7&&w.x1<=a.x0+2&&a.x0-w.x1<lh*2.5);if(sg)as=(sg.s==="+"?"+":"-")+as}
+    const p=bLgParseAmt(as);if(!(p.v>0))return;lastBot=y1;if(date)lastDate=date;
+    rows.push({date:date||today(),name,amt:Math.round(p.v*100)/100,neg:p.neg,cr:p.cr,pos:/^\+/.test(as.trim()),sect:"",kind:""})});
+  const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=r.pos?"inc":r.neg?"exp":anyPos?"exp":anyNeg?"inc":"exp";
+    if(bLgImp&&/^(cashapp|paypal)$/.test(bLgImp.bank)&&/\b(from|to)\s+savings\b|\bround\s?ups?\b/i.test(r.name))r.kind="nt"});return rows}
 function bLgImpSetRows(rows,msg){const have=new Set(LG().map(t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().slice(0,12)));
   bLgImp.rows=rows.map(r=>{const dup=have.has(r.date+"|"+r.amt.toFixed(2)+"|"+r.name.toLowerCase().slice(0,12));return {...r,on:!dup,dup}});bLgImp.msg=msg;bLgImp.trace=null;bLgImpWin()}
 /* keep the file, and the words with their positions, for tracing */
@@ -4252,10 +4257,12 @@ async function bLgPrepImg(file,K){bLgPrepImg.k=1;try{const bm=await createImageB
 {const _o=bLgOcrLines;const score=L=>L.reduce((n,l)=>n+l.items.filter(i=>BLGAMT.test(i.s)).length,0)*2+L.reduce((n,l)=>n+(/(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{1,2}(?!\d)|\b\d{1,2}\/\d{1,2}\b|today|yesterday/i.test(l.text)?1:0),0);
   const say=t=>{if(bLgImp){bLgImp.msg=t;const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=t}};
   bLgOcrLines=async function(file,onp){let best=null,bs=-1,bk=1,bp="11";
-    const run=async(k,psm,prog)=>{window.__psm=psm;try{const L=await _o(await bLgPrepImg(file,k),prog);const sc=score(L);if(sc>bs){best=L;bs=sc;bk=bLgPrepImg.k||k;bp=psm}return window.__ocrLH||0}catch(_){return 0}finally{window.__psm=null}};
+    const P=[];const run=async(k,psm,prog)=>{window.__psm=psm;try{const L=await _o(await bLgPrepImg(file,k),prog);const kk=bLgPrepImg.k||k;P.push({L,k:kk});const sc=score(L);if(sc>bs){best=L;bs=sc;bk=kk;bp=psm}return window.__ocrLH||0}catch(_){return 0}finally{window.__psm=null}};
     const lh=await run(1,"11",onp);say("Reading it another way…");await run(1,"6");
-    if(lh&&lh<22){const k=Math.max(1.6,Math.min(3,30/lh));say("Reading it again bigger (small print)…");await run(k,"11");await run(k,"6")}
-    if(bLgImp){bLgImp.ocrK=bk;bLgImp.ocrPsm=bp}return best||[]}}
+    const nA=()=>best?best.reduce((n,l)=>n+l.items.filter(i=>BLGAMT.test(i.s)).length,0):0;
+    if((lh&&lh<22)||nA()<4){const k=lh&&lh<22?Math.max(1.6,Math.min(3,30/lh)):2;say("Reading it again bigger (small print)…");await run(k,"11");await run(k,"6");
+      if(nA()<4&&k<2.9){await run(3,"11");await run(3,"6")}}
+    if(best)bLgVote(best,bk,P);if(bLgImp){bLgImp.ocrK=bk;bLgImp.ocrPsm=bp;bLgImp.vL=best;bLgImp.vK=bk}return best||[]}}
 /* use a saved layout automatically when the usual rules find nothing (or find fewer rows) */
 {const _ri=bLgImpReadImg,_rp=bLgImpRead;
   const after=async()=>{if(!bLgImp)return;const t=bLgTplGet()[bLgImp.bank];if(!t)return;try{const src=await bLgTraceSrc();if(!src)return;const rows=bLgApplyTpl(src,t);if(rows.length>(bLgImp.rows||[]).length)bLgImpSetRows(rows,`Read with the layout you showed me before - found ${rows.length}. Check the list, then import.`)}catch(_){}};
@@ -4328,6 +4335,23 @@ function bLgClrWin(){let w=document.getElementById("bLgClrWin");if(w)w.remove();
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgclr],[data-lgclrx],[data-lgclrgo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
   if(d.lgclr!=null){bLgClrWin();return}const w=document.getElementById("bLgClrWin");if(w)w.remove();if(d.lgclrx!=null)return;
   const pre=bLgYr+"-"+String(bLgMo+1).padStart(2,"0");const ids=LG().filter(t=>d.lgclrgo==="a"||(t.date||"").startsWith(pre)).map(t=>t.id);bLgRemove(ids,ids.length+" transaction"+(ids.length===1?"":"s")+" cleared");bLgForm=null;bLgRe()},true);
+
+/* v1823: every amount is checked against all the reads of the picture; the reading the reader was most sure of wins.
+   And if the column writes "$" on its amounts but one came out with a 5/S where the $ should be, that's the $. */
+function bLgVote(best,bk,P){const am=[];P.forEach(p=>p.L.forEach(l=>l.items.forEach(it=>{if(BLGAMT.test(it.s))am.push({s:it.s,xr:(it.x+it.w)/p.k,cy:-it.y/p.k,c:it.c||0,h:1})})));
+  const key=s=>{const a=bLgParseAmt(s);return (/^\+/.test(s.trim())?"+":a.neg?"-":"")+a.v.toFixed(2)};
+  best.forEach(l=>l.items.forEach(it=>{if(!BLGAMT.test(it.s))return;const xr=(it.x+it.w)/bk,cy=-it.y/bk;const tol=Math.max(10,(it.w/bk)*.6);
+    const C=am.filter(a=>Math.abs(a.xr-xr)<tol&&Math.abs(a.cy-cy)<12);if(C.length<2)return;const T={};C.forEach(a=>{const k=key(a.s);(T[k]=T[k]||{s:a.s,t:0,n:0});T[k].t+=a.c+10;T[k].n++});
+    const win=Object.values(T).sort((a,b)=>b.t-a.t)[0];if(win&&key(win.s)!==key(it.s)){it.s=win.s;it.voted=1}}));
+  /* $ read as 5 / S */
+  const col={};best.forEach(l=>l.items.forEach(it=>{if(!BLGAMT.test(it.s))return;const b=Math.round(((it.x+it.w)/bk)/40);(col[b]=col[b]||[]).push(it)}));
+  Object.values(col).forEach(C=>{if(C.length<3)return;const withD=C.filter(i=>/\$/.test(i.s)).length;if(withD<C.length*.6)return;
+    C.forEach(i=>{if(/\$/.test(i.s))return;const m=/^([+-]?\s?)[5S](\d[\d,]*\.\d{2})$/.exec(i.s.trim());if(m)i.s=m[1]+"$"+m[2]})});
+  /* lost decimal point: "$987" in a column of "$x.xx" amounts is $9.87 */
+  const cols=[];best.forEach(l=>l.items.forEach(it=>{if(BLGAMT.test(it.s))cols.push((it.x+it.w)/bk)}));
+  best.forEach(l=>l.items.forEach(it=>{const m=/^([+-]?\s?\$)(\d{3,7})$/.exec(it.s.trim());if(!m)return;const xr=(it.x+it.w)/bk;const near=cols.filter(c=>Math.abs(c-xr)<Math.max(14,it.w/bk*.6)).length;if(near<2)return;
+    it.s=m[1]+m[2].slice(0,-2)+"."+m[2].slice(-2);it.fixed=1}));
+  best.forEach(l=>{l.text=l.items.map(i=>i.s).join(" ")})}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8987,7 +9011,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1822",APPT="2026-12-20T08:48:27Z";   /* APPT: when this update was made */
+const APPV="1823",APPT="2026-12-20T16:53:47Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
