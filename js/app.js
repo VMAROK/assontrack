@@ -4405,7 +4405,7 @@ async function bLgImpMulti(files){const I=bLgImp;if(!I)return;const groups=[],ro
   for(let i=0;i<files.length;i++){if(!bLgImp)return;const f=files[i];I.multi.at=i+1;I.multi.name=f.name;
     /* v1831: what's already read stays on screen - this file is read quietly, then added as its own section */
     I.rows=rows;I._sorted=rows;I.groups=groups.length?groups.slice():null;if(I.groups)bLgGroupDups();I.msg=`Reading ${files.length} files…`;bLgImpWin();
-    I.__silent=1;I.fileObj=f;I.words=null;I.tsrc=null;I.trace=null;I.vL=null;I.pdfP=null;I.rows=[];
+    I.__silent=1;I.fileObj=f;I.words=null;I.tsrc=null;I.trace=null;I.vL=null;I.pdfP=null;I.pdfGarbled=0;I.ocrPages=null;I.rows=[];
     const img=/^image\//.test(f.type)||/\.(png|jpe?g|heic|heif|webp)$/i.test(f.name);
     const iv=setInterval(()=>{const m=document.querySelector("#bLgImpWin .blim-reading small");const pc=/(\d+)%/.exec(I.msg||"");if(m)m.textContent=pc?"reading… "+pc[1]+"%":/again|another/i.test(I.msg||"")?"reading… checking again":"reading…"},300);
     try{if(img)await bLgImpReadImg(f);else{I.img=false;await bLgImpRead(f)}}catch(_){}finally{clearInterval(iv)}
@@ -4536,7 +4536,7 @@ async function bLgPdfPages(){const I=bLgImp;if(I.pdfP)return I.pdfP;const lib=aw
   return I.pdfP={doc,n:doc.numPages,shown:n,pages,W,H:off,words:[].concat(...pages.map(p=>p.words.map(w=>({...w,y0:w.y0+p.off,y1:w.y1+p.off}))))}}
 async function bLgPdfPageUrl(P){if(P.url)return P.url;const cv=document.createElement("canvas");cv.width=P.vp.width;cv.height=P.vp.height;await P.pg.render({canvasContext:cv.getContext("2d"),viewport:P.vp}).promise;return P.url=cv.toDataURL("image/jpeg",.88)}
 /* PDFs: the trace source is all pages' words stacked (for finding rows), shown one page at a time */
-{const _ts=bLgTraceSrc;bLgTraceSrc=async function(){const I=bLgImp;if(!I||I.img||!I.buf)return _ts();if(I.tsrc&&I.tsrc.pdf)return I.tsrc;const D=await bLgPdfPages();
+{const _ts=bLgTraceSrc;bLgTraceSrc=async function(){const I=bLgImp;if(!I||(I.img&&!I.pdfGarbled)||!I.buf)return _ts();if(I.tsrc&&I.tsrc.pdf)return I.tsrc;const D=await bLgPdfPages();
   const pgOK=p=>{const tx=p.words.map(w=>w.s).join(" ");return p.words.filter(w=>BLGAMT.test(w.s)).length>=2&&BLGDATERX.test(tx)};let first=D.pages.findIndex(pgOK);if(first<0)first=Math.max(0,D.pages.findIndex(p=>p.words.some(w=>BLGAMT.test(w.s))));const P=D.pages[first];await bLgPdfPageUrl(P);
   return I.tsrc={pdf:true,D,page:first,url:P.url,W:D.W,H:D.H,words:D.words}}}
 const bLgTP=()=>{const T=bLgImp&&bLgImp.trace;if(!T||!T.src)return null;if(!T.src.pdf)return {W:T.src.W,H:T.src.H,url:T.src.url,off:0};const P=T.src.D.pages[T.src.page];return {W:P.W,H:P.H,url:P.url,off:P.off,P}};
@@ -4558,7 +4558,7 @@ window.addEventListener("click",async e=>{const t=e.target.closest&&e.target.clo
 /* Find all: a box drawn on page N is turned into the stacked coordinates before learning */
 {const _l=bLgLearn;bLgLearn=function(src,box){if(src&&src.pdf&&box&&box.page!=null&&!box.stacked){const P=src.D.pages[box.page];box={x0:box.x0,x1:box.x1,y0:box.y0+P.off,y1:box.y1+P.off,stacked:1}}return _l(src,box)}}
 /* a new file starts fresh */
-window.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgImpFile"&&bLgImp){bLgImp.pdfP=null}},true);
+window.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgImpFile"&&bLgImp){bLgImp.pdfP=null;bLgImp.pdfGarbled=0;bLgImp.ocrPages=null}},true);
 
 /* v1831: while several files are being read: don't redraw away the finished sections; show the one being read */
 {const _w=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(I&&I.__silent)return;_w.apply(this,arguments);
@@ -4581,6 +4581,36 @@ window.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgImpFile"&&
     if(!rowsBox.children.length)rowsBox.innerHTML=`<p class="blg-empty">Nothing found in this one${g.img?" - try Show me one":""}.</p>`;
     if(!g.purl)bLgPreview(g).then(u=>{if(!u)return;const pw=grp.isConnected?grp.querySelector(".blim-picw"):null;if(pw)pw.innerHTML=`<img src="${u}" alt="${esc(g.name)}">`})})}}
 addEventListener("resize",()=>{const w=document.getElementById("bLgImpWin");if(w&&w.classList.contains("pics")){const wide=bLgCmpWide();if(w.classList.contains("pics-wide")!==wide)bLgImpWin()}});
+/* v1835: some PDFs (Cash App among them) store text in pieces - single letters, or "$" "303" "." "40" - instead of
+   words. Pieces that sit right next to each other on a line (no space gap) are joined back into words, so amounts and
+   dates are recognised. Also: the real minus sign (−), non-breaking spaces and full-width $ count as normal. */
+const bLgNorm=s=>s.replace(/[\u2212\u2012\u2013\u2014]/g,"-").replace(/\uFF04/g,"$").replace(/[\u00A0\u2009\u202F]/g," ");
+function bLgJoinFrags(items,X0,X1,setX1){/* items on one line, sorted by x; returns joined copy */
+  const out=[];const cw=it=>{const L=Math.max(1,it.s.length);return (X1(it)-X0(it))/L};
+  items.forEach(it=>{const pv=out[out.length-1];if(pv){const gap=X0(it)-X1(pv);const w=Math.max(.5,Math.min(cw(pv),cw(it))||1);if(gap<w*.32&&gap>-w*1.5){pv.s=pv.s+it.s;setX1(pv,Math.max(X1(pv),X1(it)));return}}out.push({...it})});return out}
+{const _pl=bLgPdfLines;bLgPdfLines=async function(buf){const lines=await _pl(buf);return lines.map(l=>{if(!l.items||l.items.length<2)return l;
+  let items=l.items.map(it=>({...it,s:bLgNorm(it.s)})).sort((a,b)=>a.x-b.x);
+  items=bLgJoinFrags(items,i=>i.x,i=>i.x+(i.w||0),(i,v)=>{i.w=v-i.x});
+  /* glue a lone sign / $ to its number again after joining */
+  const out=[];items.forEach(it=>{const pv=out[out.length-1];if(pv&&/^[-+$]$|^[-+]\$$/.test(pv.s)&&/^\$?\d[\d,]*\.\d{2}$/.test(it.s)){pv.s=pv.s+it.s.replace(/^\$/,pv.s.endsWith("$")?"":"$");pv.w=it.x+(it.w||0)-pv.x}else out.push(it)});
+  return {...l,items:out,text:out.map(i=>i.s).join(" ").replace(/\s+/g," ").trim()}})}}
+/* v1835: a PDF whose text can't be read directly. Some PDFs use their own internal font codes - the page looks normal
+   but the stored text comes out as gibberish, so not one amount (not even "$0.00") is found. Then read the pages as
+   pictures instead, and keep each word's position so Show me one works on any page. */
+async function bLgPdfOcrAll(buf){const lib=await bLgPdfLib();const doc=await lib.getDocument({data:buf.slice(0)}).promise;let all=[];const n=Math.min(doc.numPages,20);if(bLgImp){bLgImp.ocrPages={};bLgImp.pdfGarbled=1}
+  for(let pn=1;pn<=n;pn++){const pg=await doc.getPage(pn);const vp=pg.getViewport({scale:2});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+    if(bLgImp){bLgImp.msg=`This PDF's text can't be read directly, so I'm reading its pages as pictures - page ${pn} of ${n}…`;const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg}
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const L=await bLgOcrLines(blob);all=all.concat(L.map(l=>({...l,page:pn})));
+    if(bLgImp){const k=bLgImp.vK||bLgImp.ocrK||1,h=Math.max(8,bLgImp.ocrLH||14);bLgImp.ocrPages[pn]=[].concat(...L.map(l=>l.items.map(it=>({s:it.s,x0:it.x/k,x1:(it.x+it.w)/k,y0:-it.y/k-h/2,y1:-it.y/k+h/2,c:it.c}))))}}
+  if(bLgImp){bLgImp.img=true;bLgImp.pdfP=null;bLgImp.tsrc=null}return all}
+{const _pl=bLgPdfLines;bLgPdfLines=async function(buf){const keep=buf.slice(0);const lines=await _pl(buf);
+  const amts=lines.reduce((n,l)=>n+l.items.filter(i=>BLGAMT.test(i.s)).length,0);const text=lines.some(l=>/[a-z0-9]/i.test(l.text));
+  if(!amts&&text&&!(bLgImp&&bLgImp.img))return await bLgPdfOcrAll(keep);return lines}}
+{const _pp=bLgPdfPages;bLgPdfPages=async function(){const D=await _pp();if(D.__joined)return D;
+  D.pages.forEach(P=>{const ws=P.words.map(w=>({...w,s:bLgNorm(w.s)})).sort((a,b)=>(a.y0+a.y1)/2-(b.y0+b.y1)/2||a.x0-b.x0);const lines=[];
+    ws.forEach(w=>{const cy=(w.y0+w.y1)/2,h=w.y1-w.y0;let l=lines.find(l=>Math.abs(l.cy-cy)<Math.max(2,h*.35));if(!l)lines.push(l={cy,ws:[]});l.ws.push(w)});
+    P.words=bLgGlueWords([].concat(...lines.map(l=>bLgJoinFrags(l.ws.sort((a,b)=>a.x0-b.x0),i=>i.x0,i=>i.x1,(i,v)=>{i.x1=v})))) });
+  D.words=[].concat(...D.pages.map(p=>p.words.map(w=>({...w,y0:w.y0+p.off,y1:w.y1+p.off}))));D.__joined=1;return D}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9240,7 +9270,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1834",APPT="2026-12-20T20:17:34Z";   /* APPT: when this update was made */
+const APPV="1835",APPT="2026-12-20T20:49:32Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
