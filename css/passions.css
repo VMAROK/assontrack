@@ -1634,3 +1634,12 @@ html.phone #bLgImpWin .blfix-f .btn{grid-column:1/-1}
 #bLgImpWin .blfix-f [data-lgfx="name"]{grid-column:1/-1;order:-1}
 html.phone #bLgImpWin .blfix-f{grid-template-columns:1fr 1fr}
 html.phone #bLgImpWin .blfix-f .btn{grid-column:1/-1}
+/* v1831: page turning while tracing a PDF */
+#bLgImpWin .bltr-pgnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#bLgImpWin .bltr-pgnav span{font-size:13px;font-weight:700;color:var(--txt,#fff)}
+#bLgImpWin .bltr-pgnav .btn{padding:6px 14px;font-size:13px}#bLgImpWin .bltr-pgnav .btn[disabled]{opacity:.35}
+/* v1831: the file being read, under the finished sections */
+#bLgImpWin .blim-reading{opacity:.85}
+#bLgImpWin .blim-reading .blim-sec-h small{color:rgb(var(--tL));font-weight:700}
+#bLgImpWin .blim-spin{height:3px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,transparent,rgb(var(--tL)),transparent);background-size:200% 100%;animation:blimSpin 1.1s linear infinite}
+@keyframes blimSpin{from{background-position:200% 0}to{background-position:-200% 0}}

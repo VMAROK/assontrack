@@ -4227,7 +4227,9 @@ function bLgApplyTpl(src,t){const W=src.W,words=src.words;const hs=words.map(w=>
     const x0=t.x0*W-lh,x1=t.x1*W+lh;const inr=words.filter(w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1});
     const nl=inr.filter(w=>Math.abs((w.y0+w.y1)/2-(acy+t.dn*lh))<lh*.7&&w!==a&&w.x1!==a.x1&&!BLGAMT.test(w.s)&&!/^[+\-\u2212=|$]+$/.test(w.s)&&!/^[+-]?\s?\$\d{3,7}$/.test(w.s)).sort((p,q)=>p.x0-q.x0);
     let name=nl.map(w=>w.s).join(" ");let date="";
-    if(t.dd!=null){const dl=inr.filter(w=>Math.abs((w.y0+w.y1)/2-(acy+t.dd*lh))<lh*.7).sort((p,q)=>p.x0-q.x0).map(w=>w.s).join(" ");const m=BLGDATERX.exec(dl);if(m)date=bLgAsDate(m[1])}
+    if(t.dd!=null){const dl=inr.filter(w=>Math.abs((w.y0+w.y1)/2-(acy+t.dd*lh))<lh*.7).sort((p,q)=>p.x0-q.x0).map(w=>w.s).join(" ");const m=BLGDATERX.exec(dl);if(m)date=bLgAsDate(m[1]);
+      /* v1831: your example had its date in the row - a line with no date there (a summary total) isn't a transaction */
+      if(!date)return}
     name=name.replace(BLGDATERX,"").replace(/^[\s\-–|·•]+|[\s\-–|·•]+$/g,"").replace(/\s+/g," ").trim();
     if(!date){const h=heads.filter(h=>h.cy<y0+lh*.3).pop();date=h?h.d:lastDate}
     if(!name||/^(beginning|ending|total|available|current)?\s*balance|^total\b|^subtotal/i.test(name))return;
@@ -4389,7 +4391,7 @@ function bLgImpTypical(bank){try{const v=(JSON.parse(localStorage.getItem("aot-i
 /* v1826: several screenshots / photos / PDFs at once. Each is read in turn and shown in its own section
    ("Screenshot 1 · IMG_3925.jpeg · 14 found"), with the overlap check done screenshot-to-screenshot (where scrolling repeats rows). */
 const BLGKEY=t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,10);
-function bLgGroupDups(){const I=bLgImp;if(!I||!I.groups)return;const L=LG().slice().sort(bLgByDate).map(BLGKEY);I.dupRuns=[];
+function bLgGroupDups(){const I=bLgImp;if(!I||!I.groups)return;const L=LG().slice().sort(bLgByDate).map(BLGKEY);const old=I.dupRuns||[];I.dupRuns=[];
   const typ=bLgImpTypical(I.bank);const bank=I.bank;const prevImp=(()=>{const P=LG().filter(t=>t.imp&&(!bank||bank==="auto"||t.ibank===bank||t.ibank==="auto"));if(!P.length)return [];const li=P.reduce((a,t)=>(t.at||0)>(a.at||0)?t:a,P[0]).imp;return P.filter(t=>t.imp===li).sort((a,b)=>(a.no||0)-(b.no||0)).map(BLGKEY)})();
   I.groups.forEach((g,gi)=>{const B=I.rows.slice(g.from,g.from+g.n).map(BLGKEY);if(!B.length)return;let best={len:0};
     for(let i=0;i<B.length;i++)for(let j=0;j<L.length;j++){if(B[i]!==L[j])continue;let n=0;while(i+n<B.length&&j+n<L.length&&B[i+n]===L[j+n])n++;if(n>best.len)best={len:n,from:i}}
@@ -4398,21 +4400,26 @@ function bLgGroupDups(){const I=bLgImp;if(!I||!I.groups)return;const L=LG().slic
     if(P.length){let k=0;for(let n=Math.min(P.length,B.length);n>=1;n--){if(B.slice(0,n).every((x,i)=>x===P[P.length-n+i])){k=n;break}}
       let k2=0;for(let n=Math.min(P.length,B.length);n>=1;n--){if(B.slice(B.length-n).every((x,i)=>x===P[i])){k2=n;break}}
       if(k&&(k<B.length||gi>0)&&(!run||k>run.to-run.from+1))run={from:0,to:k-1,edge:"top",prevShot:gi>0};else if(k2&&(k2<B.length||gi>0)&&(!run||k2>run.to-run.from+1))run={from:B.length-k2,to:B.length-1,edge:"end",prevShot:gi>0}}
-    if(run)I.dupRuns.push({g:gi,from:g.from+run.from,to:g.from+run.to,edge:run.edge,prevShot:run.prevShot,ask:1})})}
+    if(run){const D={g:gi,from:g.from+run.from,to:g.from+run.to,edge:run.edge,prevShot:run.prevShot,ask:1};const o=old.find(x=>x.g===gi&&x.from===D.from&&x.to===D.to);if(o){D.ask=o.ask;D.skip=o.skip}I.dupRuns.push(D)}})}
 async function bLgImpMulti(files){const I=bLgImp;if(!I)return;const groups=[],rows=[];I.multi={at:0,n:files.length};I.groups=null;I.dupRun=null;I.dupRuns=null;
-  for(let i=0;i<files.length;i++){if(!bLgImp)return;const f=files[i];I.multi.at=i+1;I.fileObj=f;I.words=null;I.tsrc=null;I.trace=null;I.vL=null;I.rows=[];
-    const img=/^image\//.test(f.type)||/\.(png|jpe?g|heic|heif|webp)$/i.test(f.name);try{if(img)await bLgImpReadImg(f);else{I.img=false;await bLgImpRead(f)}}catch(_){}
-    if(!bLgImp)return;let R=(I.rows||[]).map(r=>({...r}));
+  for(let i=0;i<files.length;i++){if(!bLgImp)return;const f=files[i];I.multi.at=i+1;I.multi.name=f.name;
+    /* v1831: what's already read stays on screen - this file is read quietly, then added as its own section */
+    I.rows=rows;I._sorted=rows;I.groups=groups.length?groups.slice():null;if(I.groups)bLgGroupDups();I.msg=`Reading ${files.length} files…`;bLgImpWin();
+    I.__silent=1;I.fileObj=f;I.words=null;I.tsrc=null;I.trace=null;I.vL=null;I.pdfP=null;I.rows=[];
+    const img=/^image\//.test(f.type)||/\.(png|jpe?g|heic|heif|webp)$/i.test(f.name);
+    const iv=setInterval(()=>{const m=document.querySelector("#bLgImpWin .blim-reading small");const pc=/(\d+)%/.exec(I.msg||"");if(m)m.textContent=pc?"reading… "+pc[1]+"%":/again|another/i.test(I.msg||"")?"reading… checking again":"reading…"},300);
+    try{if(img)await bLgImpReadImg(f);else{I.img=false;await bLgImpRead(f)}}catch(_){}finally{clearInterval(iv)}
+    if(!bLgImp)return;I.__silent=0;let R=(I.rows||[]).map(r=>({...r}));
     /* a newest-first screenshot reads oldest-first, inside its own section */
     let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>0&&dn>=up*3)R.reverse();
     groups.push({name:f.name,file:f,img,from:rows.length,n:R.length,lh:img?I.ocrLH:0});R.forEach(r=>rows.push({...r,g:i,on:true,dup:false}))}
-  I.multi=null;I.file=files.length+" files";I.rows=rows;I._sorted=rows;I.groups=groups;I.dupRun=null;bLgGroupDups();
+  I.__silent=0;I.multi=null;I.file=files.length+" files";I.rows=rows;I._sorted=rows;I.groups=groups;I.dupRun=null;bLgGroupDups();
   const none=groups.filter(g=>!g.n).length;I.msg=`Read ${files.length} files - found ${rows.length} transaction${rows.length===1?"":"s"}${none?` (nothing in ${none})`:""}. Each one is in its own section below. Check the list, then import.`;bLgImpWin()}
 window.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile"||!t.files||t.files.length<2||!bLgImp)return;e.stopImmediatePropagation();bLgImpMulti([...t.files])},true);
 /* the file picker takes several at once; sections in the review */
 {const _w=bLgImpWin;bLgImpWin=function(){_w();const w=document.getElementById("bLgImpWin");if(!w||!bLgImp)return;const inp=document.getElementById("lgImpFile");if(inp)inp.multiple=true;const I=bLgImp;
   const top=w.querySelector(".blim-top");if(I.multi&&top&&!top.querySelector(".blim-multi"))top.insertAdjacentHTML("beforeend",`<p class="blim-multi">File ${I.multi.at} of ${I.multi.n}</p>`);
-  if(!I.groups||I.groups.length<2||I.trace)return;const list=w.querySelector(".blim-list");if(!list)return;const rowEl=i=>{const b=list.querySelector(`[data-lgimpck="${i}"]`);return b&&b.closest(".blim-r")};
+  if(!I.groups||(I.groups.length<2&&!I.multi)||I.trace)return;const list=w.querySelector(".blim-list");if(!list)return;const rowEl=i=>{const b=list.querySelector(`[data-lgimpck="${i}"]`);return b&&b.closest(".blim-r")};
   I.groups.forEach((g,gi)=>{const on=I.rows.slice(g.from,g.from+g.n).filter(r=>r.on).length;const kind=g.img?"Screenshot":"File";const D=(I.dupRuns||[]).find(d=>d.g===gi);
     let q="";if(D){const n=D.to-D.from+1;q=D.ask?`<div class="bldup" role="alert"><span><b>${D.edge?`The ${D.edge==="top"?"first":"last"} ${n===1?"row":n+" rows"} here ${n===1?"was":"were"} already in ${D.prevShot?`${kind.toLowerCase()} ${gi}`:"your last import"}.`:`${n===g.n?`These ${n}`:`${n} of these`} look already imported.`}</b> ${D.edge?"Looks like they overlap where you scrolled.":"The same transactions are already in your list, in the same order."}</span><div><button type="button" class="btn primary" data-lgdupg="skip" data-g="${gi}">Oops, skip ${n===1?"it":n===g.n?"them":"those "+n}</button><button type="button" class="btn" data-lgdupg="keep" data-g="${gi}">Import anyway</button></div></div>`
       :`<div class="bldup done"><span>${D.skip?`Skipped ${n} repeated row${n===1?"":"s"}.`:`Keeping all, including ${n} that match.`}</span><button type="button" class="btn" data-lgdupg="undo" data-g="${gi}">Change</button></div>`}
@@ -4422,7 +4429,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(v==="undo"){D.ask=1;for(let i=D.from;i<=D.to;i++)bLgImp.rows[i].on=true}else{D.ask=0;D.skip=v==="skip";for(let i=D.from;i<=D.to;i++)bLgImp.rows[i].on=!D.skip}bLgImpWin()},true);
 /* Show me one with several files: show the first one it found nothing in (or the first), then use the layout on all of them */
 window.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("[data-lgtr]");if(!t||!bLgImp||!bLgImp.groups||bLgImp.groups.length<2)return;const g=bLgImp.groups.find(x=>!x.n&&x.img)||bLgImp.groups.find(x=>x.img)||bLgImp.groups[0];bLgImp.fileObj=g.file;bLgImp.img=g.img;bLgImp.words=null;bLgImp.tsrc=null;bLgImp.buf=g.img?null:bLgImp.buf},true);
-{const _s=bLgImpSetRows;bLgImpSetRows=function(rows,msg){const I=bLgImp;if(!I||!I.groups||I.groups.length<2||I.__tplAll)return _s(rows,msg);
+{const _s=bLgImpSetRows;bLgImpSetRows=function(rows,msg){const I=bLgImp;if(!I||!I.groups||I.groups.length<2||I.__tplAll||I.multi)return _s(rows,msg);
   (async()=>{I.__tplAll=1;const t=bLgTplGet()[I.bank];const out=[],groups=[];I.trace=null;I.msg="Using that layout on every screenshot…";bLgImpWin();
     for(let gi=0;gi<I.groups.length;gi++){const g=I.groups[gi];let R=[];if(g.img&&t){try{I.fileObj=g.file;I.img=true;I.words=null;I.tsrc=null;const src=await bLgTraceSrc();R=bLgApplyTpl(src,t)}catch(_){R=[]}}
       if(!R.length)R=I.rows.filter(r=>r.g===gi).map(r=>({...r}));let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>0&&dn>=up*3)R.reverse();
@@ -4518,6 +4525,48 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   const nr={date:prev?prev.date:today(),name:"",amt:0,kind:"exp",on:true,dup:false,unsure:1,why:"added by you - fill it in",manual:1,g:G?gi:undefined};I.rows.splice(at,0,nr);
   if(G){g.n++;G.forEach((x,k)=>{if(k>gi)x.from++});(I.dupRuns||[]).forEach(d=>{if(d.from>=at){d.from++;d.to++}})}else if(I.dupRun&&I.dupRun.from>=at){I.dupRun.from++;I.dupRun.to++}
   I._sorted=I.rows;bLgImpWin();setTimeout(()=>{const f=document.querySelector(`#bLgImpWin [data-lgfix="${at}"] [data-lgfx="name"]`);if(f){f.scrollIntoView({block:"center"});f.focus()}},60)},true);
+/* v1831: tracing on a PDF - turn the pages. One page at a time (‹ Page 2 of 15 ›), starting on the first page with
+   amounts on it. The box can go on any page; the layout learned from it is then used on every page. */
+async function bLgPdfPages(){const I=bLgImp;if(I.pdfP)return I.pdfP;const lib=await bLgPdfLib();const doc=await lib.getDocument({data:I.buf.slice(0)}).promise;const n=Math.min(doc.numPages,40),sc=1.6;const pages=[];let off=0,W=0;
+  for(let pn=1;pn<=n;pn++){const pg=await doc.getPage(pn);const vp=pg.getViewport({scale:sc});let ws=[];
+    if(I.ocrPages&&I.ocrPages[pn]){ws=I.ocrPages[pn].map(w=>({...w,y0:w.y0*0.8,y1:w.y1*0.8,x0:w.x0*0.8,x1:w.x1*0.8}))}
+    else{const tc=await pg.getTextContent();tc.items.forEach(it=>{if(!it.str||!it.str.trim())return;const [x,y]=vp.convertToViewportPoint(it.transform[4],it.transform[5]);const fh=Math.hypot(it.transform[2],it.transform[3])*sc||10;const tw=(it.width||0)*sc;
+      const parts=it.str.split(/\s+/).filter(Boolean);const tot=it.str.length||1;let o=0;parts.forEach(p=>{const i=it.str.indexOf(p,o);ws.push({s:p,x0:x+tw*(i/tot),x1:x+tw*((i+p.length)/tot),y0:y-fh,y1:y+fh*0.2});o=i+p.length})})}
+    ws=bLgGlueWords(ws);pages.push({pg,vp,W:vp.width,H:vp.height,words:ws,off,url:""});off+=vp.height+12;W=Math.max(W,vp.width)}
+  return I.pdfP={doc,n:doc.numPages,shown:n,pages,W,H:off,words:[].concat(...pages.map(p=>p.words.map(w=>({...w,y0:w.y0+p.off,y1:w.y1+p.off}))))}}
+async function bLgPdfPageUrl(P){if(P.url)return P.url;const cv=document.createElement("canvas");cv.width=P.vp.width;cv.height=P.vp.height;await P.pg.render({canvasContext:cv.getContext("2d"),viewport:P.vp}).promise;return P.url=cv.toDataURL("image/jpeg",.88)}
+/* PDFs: the trace source is all pages' words stacked (for finding rows), shown one page at a time */
+{const _ts=bLgTraceSrc;bLgTraceSrc=async function(){const I=bLgImp;if(!I||I.img||!I.buf)return _ts();if(I.tsrc&&I.tsrc.pdf)return I.tsrc;const D=await bLgPdfPages();
+  const pgOK=p=>{const tx=p.words.map(w=>w.s).join(" ");return p.words.filter(w=>BLGAMT.test(w.s)).length>=2&&BLGDATERX.test(tx)};let first=D.pages.findIndex(pgOK);if(first<0)first=Math.max(0,D.pages.findIndex(p=>p.words.some(w=>BLGAMT.test(w.s))));const P=D.pages[first];await bLgPdfPageUrl(P);
+  return I.tsrc={pdf:true,D,page:first,url:P.url,W:D.W,H:D.H,words:D.words}}}
+const bLgTP=()=>{const T=bLgImp&&bLgImp.trace;if(!T||!T.src)return null;if(!T.src.pdf)return {W:T.src.W,H:T.src.H,url:T.src.url,off:0};const P=T.src.D.pages[T.src.page];return {W:P.W,H:P.H,url:P.url,off:P.off,P}};
+{const _h=bLgTraceHTML;bLgTraceHTML=function(){const T=bLgImp.trace;if(!T.src||!T.src.pdf)return _h();const S=T.src,D=S.D,cur=bLgTP();
+  return `<div class="bltr"><p class="bltr-tip"><b>Draw a box around one transaction</b> - on any page. Use the arrows to find a page with transactions.</p>
+  <div class="bltr-pgnav"><button type="button" class="btn" data-lgtrpg="-1"${S.page<=0?" disabled":""} aria-label="Previous page">‹ Prev</button><span>Page ${S.page+1} of ${D.n}${D.n>D.shown?` (first ${D.shown} shown)`:""}</span><button type="button" class="btn" data-lgtrpg="1"${S.page>=D.pages.length-1?" disabled":""} aria-label="Next page">Next ›</button></div>
+  <div class="bltr-view"><div class="bltr-pg" style="aspect-ratio:${cur.W}/${cur.H}">${cur.url?`<img src="${cur.url}" alt="" draggable="false">`:`<p class="blim-msg">Loading page…</p>`}<div class="bltr-box"${T.box&&T.box.page===S.page?"":" hidden"}></div></div></div>
+  ${T.err?`<p class="bltr-err">${esc(T.err)}</p>`:""}
+  <div class="bltr-act"><button type="button" class="btn" data-lgtrx>Back</button><button type="button" class="btn primary" data-lgtrgo${T.box?"":" disabled"}>Find all like this</button></div></div>`}}
+/* box drawing / showing works in the shown page's own size; the box remembers its page */
+bLgTraceBox=function(){const T=bLgImp&&bLgImp.trace;const b=document.querySelector("#bLgImpWin .bltr-box");const cur=bLgTP();if(!T||!b||!T.box||!cur)return;if(T.src.pdf&&T.box.page!==T.src.page){b.hidden=true;return}const B=T.box;b.hidden=false;b.style.left=B.x0/cur.W*100+"%";b.style.top=B.y0/cur.H*100+"%";b.style.width=(B.x1-B.x0)/cur.W*100+"%";b.style.height=(B.y1-B.y0)/cur.H*100+"%"};
+window.addEventListener("pointerdown",e=>{const pg=e.target.closest&&e.target.closest("#bLgImpWin .bltr-pg");const T=bLgImp&&bLgImp.trace;if(!pg||!T||!T.src||!T.src.pdf)return;e.preventDefault();e.stopImmediatePropagation();const r=pg.getBoundingClientRect(),cur=bLgTP();
+  const P=ev=>({x:Math.max(0,Math.min(cur.W,(ev.clientX-r.left)/r.width*cur.W)),y:Math.max(0,Math.min(cur.H,(ev.clientY-r.top)/r.height*cur.H))});const a=P(e);T.err="";try{pg.setPointerCapture(e.pointerId)}catch(_){}
+  const mv=ev=>{const b=P(ev);T.box={page:T.src.page,x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)};bLgTraceBox();const g=document.querySelector("#bLgImpWin [data-lgtrgo]");if(g)g.disabled=false};
+  const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);if(T.box&&(T.box.x1-T.box.x0<4||T.box.y1-T.box.y0<4)){T.box=null;bLgImpWin()}};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true);
+window.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-lgtrpg],[data-lgtrgo]");const T=bLgImp&&bLgImp.trace;if(!t||!T||!T.src||!T.src.pdf)return;
+  if(t.dataset.lgtrpg!=null){e.preventDefault();e.stopImmediatePropagation();const S=T.src;S.page=Math.max(0,Math.min(S.D.pages.length-1,S.page+ +t.dataset.lgtrpg));const P=S.D.pages[S.page];bLgImpWin();if(!P.url){await bLgPdfPageUrl(P);if(bLgImp&&bLgImp.trace&&bLgImp.trace.src===S)bLgImpWin()}const v=document.querySelector("#bLgImpWin .bltr-view");if(v)v.scrollTop=0;return}
+  },true);
+/* Find all: a box drawn on page N is turned into the stacked coordinates before learning */
+{const _l=bLgLearn;bLgLearn=function(src,box){if(src&&src.pdf&&box&&box.page!=null&&!box.stacked){const P=src.D.pages[box.page];box={x0:box.x0,x1:box.x1,y0:box.y0+P.off,y1:box.y1+P.off,stacked:1}}return _l(src,box)}}
+/* a new file starts fresh */
+window.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgImpFile"&&bLgImp){bLgImp.pdfP=null}},true);
+
+/* v1831: while several files are being read: don't redraw away the finished sections; show the one being read */
+{const _w=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(I&&I.__silent)return;_w.apply(this,arguments);
+  const w=document.getElementById("bLgImpWin");if(!w||!I||!I.multi)return;const list=w.querySelector(".blim-list")||w.querySelector(".blw-list");const host=list||w.querySelector(".blim-top");if(!host||host.querySelector(".blim-reading"))return;
+  const img=/\.(png|jpe?g|heic|heif|webp)$/i.test(I.multi.name||"");
+  host.insertAdjacentHTML("beforeend",`<div class="blim-sec blim-reading"><div class="blim-sec-h"><b>${img?"Screenshot":"File"} ${I.multi.at}</b><span>${esc(I.multi.name||"")}</span><small>reading…</small></div><div class="blim-spin" aria-hidden="true"></div></div>`)}}
+/* the reader's own progress updates go to the "reading…" line instead of the top message */
+{const _ri=bLgImpReadImg;bLgImpReadImg=async function(f){return _ri(f)}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9177,7 +9226,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1830",APPT="2026-12-20T18:58:30Z";   /* APPT: when this update was made */
+const APPV="1831",APPT="2026-12-20T19:19:37Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
