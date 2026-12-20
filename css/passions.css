@@ -1650,3 +1650,20 @@ html.phone #bLgImpWin .blfix-f .btn{grid-column:1/-1}
 #bLgCmp .blc-fs{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(10,13,24,.78);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #bLgCmp .blc-fs:active{transform:scale(.94)}
 #bLgCmp .blc-imgw>.blc-img{flex:1 1 auto!important;width:100%}
+/* v1833: picture beside its transactions in each section */
+#bLgImpWin.pics-wide .blw{width:min(1120px,calc(100vw - 24px))}
+#bLgImpWin .blim-grp{display:flex;gap:12px;margin:8px 0 14px}
+#bLgImpWin.pics-wide .blim-grp{flex-direction:row;align-items:flex-start}
+#bLgImpWin.pics-tall .blim-grp{flex-direction:column}
+#bLgImpWin .blim-pic{position:relative;border-radius:10px;overflow:hidden;background:#0b0e18;border:1px solid rgba(255,255,255,.08)}
+#bLgImpWin.pics-wide .blim-pic{flex:0 0 42%;position:sticky;top:0;max-height:calc(100vh - 260px)}
+#bLgImpWin.pics-tall .blim-pic{max-height:46vh}
+#bLgImpWin .blim-picw{overflow:auto;max-height:inherit;-webkit-overflow-scrolling:touch}
+#bLgImpWin.pics-wide .blim-picw{max-height:calc(100vh - 260px)}#bLgImpWin.pics-tall .blim-picw{max-height:46vh}
+#bLgImpWin .blim-picw img{display:block;width:100%;height:auto}
+#bLgImpWin .blim-picw .blim-msg{padding:30px 12px;text-align:center}
+#bLgImpWin .blim-rows{flex:1;min-width:0}
+#bLgImpWin .blim-pic .blc-fs{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(10,13,24,.78);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#bLgImpWin .blim-rows>.bldup,#bLgImpWin .blim-rows>.blverd{margin:0 0 10px}
+#bLgImpWin .blim-grp+.blim-sec,#bLgImpWin .blim-grp~.blim-sec{margin-top:6px}
+#bLgImpWin.pics-wide .blw{height:min(1000px,calc(100vh - 60px))}
