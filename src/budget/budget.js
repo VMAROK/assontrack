@@ -1311,3 +1311,42 @@ window.addEventListener("click",async e=>{const t=e.target.closest&&e.target.clo
 document.addEventListener("input",e=>{const t=e.target;if(!bLgImp||!t||!t.dataset)return;if(t.dataset.lgimpn!=null){const r=bLgImp.rows[+t.dataset.lgimpn];if(r)r.name=t.textContent.replace(/\s+/g," ").trim()}},true);
 document.addEventListener("keydown",e=>{const t=e.target;if(t&&t.dataset&&(t.dataset.lgimpn!=null||t.dataset.lgimpa!=null)&&e.key==="Enter"){e.preventDefault();t.blur()}},true);
 document.addEventListener("focusout",e=>{const t=e.target;if(!bLgImp||!t||!t.dataset||t.dataset.lgimpa==null)return;const r=bLgImp.rows[+t.dataset.lgimpa];if(!r)return;const v=parseFloat(t.textContent.replace(/[^\d.]/g,""));if(v>0)r.amt=Math.round(v*100)/100;t.textContent=(+r.amt).toFixed(2)},true);
+/* v1822: delete transactions by swiping left (row slides away, then closes up), and Clear with a confirmation.
+   Both can be undone for 10 seconds. */
+const bLgUndoSt=[];let bLgUndoT=0,bLgUndoN=0;
+function bLgUndoShow(txt){let el=document.getElementById("bLgUndo");if(!el){el=document.createElement("div");el.id="bLgUndo";el.setAttribute("role","status");el.innerHTML='<span class="bu-t"></span><button type="button" class="bu-b">Undo <span class="bu-n"></span></button><button type="button" class="bu-x" aria-label="Dismiss">\u00d7</button>';document.body.appendChild(el);
+    el.querySelector(".bu-b").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bLgUndoOne()});el.querySelector(".bu-x").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bLgUndoClear()})}
+  el.querySelector(".bu-t").textContent=txt;bLgUndoN=10;el.querySelector(".bu-n").textContent=bLgUndoN;el.querySelector(".bu-b").hidden=false;el.classList.add("on");el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");clearInterval(bLgUndoT);
+  bLgUndoT=setInterval(()=>{bLgUndoN--;const c=el.querySelector(".bu-n");if(c)c.textContent=bLgUndoN;if(bLgUndoN<=0)bLgUndoClear()},1000)}
+function bLgUndoOne(){const u=bLgUndoSt.pop();if(!u)return bLgUndoClear();const L=LG();u.items.slice().sort((a,b)=>a.i-b.i).forEach(x=>{if(!L.some(t=>t.id===x.t.id))L.splice(Math.min(x.i,L.length),0,x.t)});try{save()}catch(_){}bLgRe();
+  if(bLgUndoSt.length){const top=bLgUndoSt[bLgUndoSt.length-1];bLgUndoShow(top.label)}else{const el=document.getElementById("bLgUndo");if(el){el.querySelector(".bu-t").textContent=u.items.length>1?u.items.length+" transactions are back":"Transaction is back";el.querySelector(".bu-b").hidden=true;clearInterval(bLgUndoT);setTimeout(bLgUndoClear,1400)}}}
+function bLgUndoClear(){clearInterval(bLgUndoT);bLgUndoSt.length=0;const el=document.getElementById("bLgUndo");if(el)el.classList.remove("on")}
+function bLgRemove(ids,label){const L=LG(),set=new Set(ids.map(String)),items=[];for(let i=0;i<L.length;i++)if(set.has(String(L[i].id)))items.push({t:L[i],i});if(!items.length)return;
+  for(let k=items.length-1;k>=0;k--)L.splice(items[k].i,1);try{save()}catch(_){}bLgUndoSt.push({items,label});bLgUndoShow(label)}
+/* swipe */
+{let S=null;const thr=w=>Math.min(160,w*.35);
+  const reset=(r,anim)=>{if(!r)return;r.style.transition=anim?"transform .22s ease":"";r.style.transform="";const w=r.parentElement;setTimeout(()=>{if(w&&w.classList.contains("blg-sw")&&!r.style.transform){w.replaceWith(r)}},anim?240:0)};
+  const kill=(r)=>{const w=r.parentElement,id=r.dataset.lged;r.style.transition="transform .2s ease-in";r.style.transform="translateX(-110%)";
+    setTimeout(()=>{w.style.height=w.offsetHeight+"px";void w.offsetHeight;w.style.transition="height .22s ease, opacity .22s ease";w.style.height="0px";w.style.opacity="0";
+      setTimeout(()=>{const t=LG().find(x=>String(x.id)===String(id));bLgRemove([id],(t&&t.name?t.name:"Transaction")+" deleted");bLgRe()},230)},200)};
+  window.addEventListener("pointerdown",e=>{const r=e.target.closest&&e.target.closest(".blg-r[data-lged]");document.querySelectorAll(".blg-sw.open").forEach(w=>{if(!r||!w.contains(r)){w.classList.remove("open");reset(w.querySelector(".blg-r"),true)}});
+    if(!r||e.button>0||e.target.closest(".blg-swd"))return;S={r,x:e.clientX,y:e.clientY,lock:null,dx:0,id:e.pointerId,base:r.parentElement&&r.parentElement.classList.contains("open")?-88:0}},true);
+  window.addEventListener("pointermove",e=>{if(!S||e.pointerId!==S.id)return;const dx=e.clientX-S.x,dy=e.clientY-S.y;
+    if(!S.lock&&(Math.abs(dx)>8||Math.abs(dy)>8))S.lock=Math.abs(dx)>Math.abs(dy)*1.2?"x":"y";if(S.lock!=="x")return;e.preventDefault();
+    if(!S.wrap){const r=S.r;let w=r.parentElement;if(!w.classList.contains("blg-sw")){w=document.createElement("div");w.className="blg-sw";r.before(w);w.append(r);w.insertAdjacentHTML("afterbegin",'<button type="button" class="blg-swd" aria-label="Delete">Delete</button>')}S.wrap=w;r.style.transition="";try{r.setPointerCapture(e.pointerId)}catch(_){}}
+    S.dx=Math.min(0,S.base+dx);S.r.style.transform=`translateX(${S.dx}px)`;S.wrap.classList.toggle("far",-S.dx>thr(S.r.offsetWidth))},{capture:true,passive:false});
+  const up=e=>{if(!S||e.pointerId!==S.id)return;const s=S;S=null;if(s.lock!=="x")return;window.__lgSwSkip=Date.now();const w=s.r.offsetWidth;
+    if(-s.dx>thr(w))kill(s.r);else if(-s.dx>50){s.wrap.classList.add("open");s.r.style.transition="transform .2s ease";s.r.style.transform="translateX(-88px)"}else{s.wrap.classList.remove("open");reset(s.r,true)}};
+  window.addEventListener("pointerup",up,true);window.addEventListener("pointercancel",up,true);
+  /* no edit-open right after a swipe; the red Delete button deletes */
+  window.addEventListener("click",e=>{const d=e.target.closest&&e.target.closest(".blg-swd");if(d){e.preventDefault();e.stopImmediatePropagation();const r=d.parentElement.querySelector(".blg-r");if(r)kill(r);return}
+    if(e.target.closest&&e.target.closest(".blg-r[data-lged]")&&(Date.now()-(window.__lgSwSkip||0)<450||e.target.closest(".blg-sw.open"))){e.preventDefault();e.stopImmediatePropagation();const w=e.target.closest(".blg-sw.open");if(w){w.classList.remove("open");reset(w.querySelector(".blg-r"),true)}}},true)}
+/* Clear */
+{const _i=bLgInner;bLgInner=function(){let h=_i.apply(this,arguments);if(LG().length&&h.indexOf('data-lgclr')<0)h=h.replace(/(<button type="button" class="blg-plus blg-impb" data-lgimp[^>]*>[^<]*<\/button>)/,'$1<button type="button" class="blg-plus blg-clrb" data-lgclr aria-label="Clear transactions">Clear</button>');return h}}
+function bLgClrWin(){let w=document.getElementById("bLgClrWin");if(w)w.remove();const mn=["January","February","March","April","May","June","July","August","September","October","November","December"][bLgMo]+" "+bLgYr;
+  const pre=bLgYr+"-"+String(bLgMo+1).padStart(2,"0");const nM=LG().filter(t=>(t.date||"").startsWith(pre)).length,nA=LG().length;
+  w=document.createElement("div");w.id="bLgClrWin";w.innerHTML=`<div class="blw-bg" data-lgclrx></div><div class="blw blclr" role="dialog" aria-label="Clear transactions"><div class="blw-h"><span><b>Clear transactions?</b><small>You can undo for 10 seconds after.</small></span><button type="button" class="blw-x" data-lgclrx aria-label="Close">✕</button></div>
+    <div class="blclr-b">${nM?`<button type="button" class="btn blclr-o" data-lgclrgo="m"><b>Clear ${esc(mn)}</b><small>${nM} transaction${nM===1?"":"s"}</small></button>`:""}<button type="button" class="btn blclr-o danger" data-lgclrgo="a"><b>Clear all</b><small>${nA} transaction${nA===1?"":"s"}, every month</small></button><button type="button" class="btn" data-lgclrx>Cancel</button></div></div>`;document.body.appendChild(w)}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgclr],[data-lgclrx],[data-lgclrgo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+  if(d.lgclr!=null){bLgClrWin();return}const w=document.getElementById("bLgClrWin");if(w)w.remove();if(d.lgclrx!=null)return;
+  const pre=bLgYr+"-"+String(bLgMo+1).padStart(2,"0");const ids=LG().filter(t=>d.lgclrgo==="a"||(t.date||"").startsWith(pre)).map(t=>t.id);bLgRemove(ids,ids.length+" transaction"+(ids.length===1?"":"s")+" cleared");bLgForm=null;bLgRe()},true);

@@ -1522,3 +1522,35 @@ html.phone #bLgImpWin .bltr-view{max-height:52vh}
 /* v1819: editable names / amounts in the import review */
 #bLgImpWin .blim-nt,#bLgImpWin .blim-at{outline:none;border-radius:5px;padding:1px 3px;margin:-1px -3px;cursor:text;-webkit-user-select:text;user-select:text}
 #bLgImpWin .blim-nt:focus,#bLgImpWin .blim-at:focus{background:rgba(255,255,255,.08);box-shadow:0 0 0 1.5px rgb(var(--tL))}
+
+/* v1822: transactions undo bar (same look as the mockup one, theme colour) */
+#bLgUndo{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:2100;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:999px;background:#151a2e;border:1px solid rgba(170,140,255,.7);box-shadow:0 10px 32px rgba(0,0,0,.55);color:#eef0f8;font:600 15px/1.2 Inter,-apple-system,system-ui,sans-serif;max-width:calc(100vw - 32px);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s;opacity:0;pointer-events:none}
+#bLgUndo.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#bLgUndo.bump{animation:buBump .25s ease}
+#bLgUndo .bu-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bLgUndo .bu-b{border:0;border-radius:999px;padding:9px 16px;background:#9b78ff;color:#140b2e;font:inherit;font-weight:800;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+#bLgUndo .bu-n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:rgba(20,11,46,.25);font-size:12px}
+#bLgUndo .bu-x{border:0;background:none;color:#8a90a8;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer}
+html.phone #bLgUndo{bottom:calc(92px + env(safe-area-inset-bottom,0px));border-radius:18px;font-size:14px;gap:8px}
+html.phone #bLgUndo .bu-t{white-space:normal;line-height:1.25}
+html.phone #bLgUndo{left:16px;right:16px;width:auto;max-width:none;transform:translate(0,140%)}
+html.phone #bLgUndo.on{transform:translate(0,0)}
+html.phone #bLgUndo .bu-t{flex:1;min-width:0}
+html.phone #bLgUndo.bump{animation-name:buBumpP}
+#bLgUndo .bu-b{background:rgb(var(--tL));color:#0b1020}
+/* v1822: swipe to delete + Clear */
+.blg-r[data-lged]{touch-action:pan-y}
+.blg-sw{position:relative;overflow:hidden;border-radius:12px}
+.blg-sw>.blg-r{position:relative;z-index:1;background:var(--card,#121726);will-change:transform}
+.blg-swd{position:absolute;inset:0;z-index:0;border:0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#e5484d;color:#fff;font:inherit;font-weight:800;cursor:pointer;transition:background .15s}
+.blg-sw.far .blg-swd{background:#ff3b3f}
+.blg-clrb{color:#ff7a85!important}
+#bLgClrWin{position:fixed;inset:0;z-index:2050;display:grid;place-items:center;padding:16px}
+#bLgClrWin .blw-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#bLgClrWin .blw{position:relative;width:min(420px,100%);border-radius:18px;background:#121726;border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}
+#bLgClrWin .blw-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 16px 6px}
+#bLgClrWin .blw-h b{display:block;font-size:17px}#bLgClrWin .blw-h small{color:var(--muted);font-size:13px}
+#bLgClrWin .blclr-b{display:flex;flex-direction:column;gap:8px;padding:10px 16px 16px}
+#bLgClrWin .blclr-o{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px}
+#bLgClrWin .blclr-o small{color:var(--muted);font-weight:500}
+#bLgClrWin .blclr-o.danger{border-color:rgba(255,72,77,.5);color:#ff7a85}
