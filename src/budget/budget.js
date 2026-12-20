@@ -858,7 +858,7 @@ function bLgWin(){let w=document.getElementById("bLgWin");if(!bLgOpen){if(w)w.re
     <div class="blw-f"><button type="button" class="btn ghost" data-lgpg="-1"${bLgPage<=0?" disabled":""}>‹ Prev</button><span>Page ${bLgPage+1} of ${P}</span><button type="button" class="btn ghost" data-lgpg="1"${bLgPage>=P-1?" disabled":""}>Next ›</button></div></div>`;
   if(!w){w=document.createElement("div");w.id="bLgWin";document.body.appendChild(w)}w.innerHTML=h}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgadd],[data-lgcancel],[data-lgk],[data-lgview],[data-lged],[data-lgdel],[data-lgcard],[data-lgwx],[data-lgpg]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
-  if(d.lgadd!=null){try{localStorage.setItem("aot-blgview","list")}catch(_){}bLgForm={kind:"exp",date:today()};bLgRe();setTimeout(()=>{const i=document.getElementById("lgN");i&&i.focus({preventScroll:true})},30);return}
+  if(d.lgadd!=null){try{localStorage.setItem("aot-blgview","list")}catch(_){}bLgForm={kind:"exp",date:bLgLastDate()};bLgRe();setTimeout(()=>{const i=document.getElementById("lgN");i&&i.focus({preventScroll:true})},30);return}
   if(d.lgcancel!=null){bLgForm=null;bLgRe();return}
   if(d.lgk){const f=bLgForm;if(!f)return;bLgRead();f.kind=d.lgk;f.cat="";bLgRe();const a=document.getElementById("lgA");if(a)a.focus({preventScroll:true});return}
   if(d.lgview){try{localStorage.setItem("aot-blgview",d.lgview)}catch(_){}bLgRe();return}
@@ -943,3 +943,11 @@ function bLgNameCol(){const f=bLgForm,n=document.getElementById("lgN");if(!f||!n
 new MutationObserver(()=>{const n=document.getElementById("lgN");if(n&&!n.__nc){n.__nc=1;bLgNameCol()}}).observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lgitset]"))setTimeout(bLgNameCol,0)});
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgC")setTimeout(bLgNameCol,0)});
+
+/* v1805: the date you last used becomes the default for the next transaction (pick Nov 1 once, every new row starts on Nov 1) */
+function bLgLastDate(){try{const d=localStorage.getItem("aot-blgdate");if(/^\d{4}-\d{2}-\d{2}$/.test(d||""))return d}catch(_){}return today()}
+function bLgSetDate(d){try{if(/^\d{4}-\d{2}-\d{2}$/.test(d||""))localStorage.setItem("aot-blgdate",d)}catch(_){}}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgD"){bLgSetDate(e.target.value);if(bLgForm)bLgForm.date=e.target.value}});
+document.addEventListener("submit",e=>{if(e.target&&e.target.id==="bLgForm"){const d=(document.getElementById("lgD")||{}).value;bLgSetDate(d)}},true);
+/* tapping the date opens the calendar */
+window.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest(".blg-dl");if(!l)return;const i=l.querySelector("input");if(!i)return;try{if(i.showPicker){e.preventDefault();i.showPicker()}}catch(_){i.focus()}},true);

@@ -3836,7 +3836,7 @@ function bLgWin(){let w=document.getElementById("bLgWin");if(!bLgOpen){if(w)w.re
     <div class="blw-f"><button type="button" class="btn ghost" data-lgpg="-1"${bLgPage<=0?" disabled":""}>‹ Prev</button><span>Page ${bLgPage+1} of ${P}</span><button type="button" class="btn ghost" data-lgpg="1"${bLgPage>=P-1?" disabled":""}>Next ›</button></div></div>`;
   if(!w){w=document.createElement("div");w.id="bLgWin";document.body.appendChild(w)}w.innerHTML=h}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgadd],[data-lgcancel],[data-lgk],[data-lgview],[data-lged],[data-lgdel],[data-lgcard],[data-lgwx],[data-lgpg]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
-  if(d.lgadd!=null){try{localStorage.setItem("aot-blgview","list")}catch(_){}bLgForm={kind:"exp",date:today()};bLgRe();setTimeout(()=>{const i=document.getElementById("lgN");i&&i.focus({preventScroll:true})},30);return}
+  if(d.lgadd!=null){try{localStorage.setItem("aot-blgview","list")}catch(_){}bLgForm={kind:"exp",date:bLgLastDate()};bLgRe();setTimeout(()=>{const i=document.getElementById("lgN");i&&i.focus({preventScroll:true})},30);return}
   if(d.lgcancel!=null){bLgForm=null;bLgRe();return}
   if(d.lgk){const f=bLgForm;if(!f)return;bLgRead();f.kind=d.lgk;f.cat="";bLgRe();const a=document.getElementById("lgA");if(a)a.focus({preventScroll:true});return}
   if(d.lgview){try{localStorage.setItem("aot-blgview",d.lgview)}catch(_){}bLgRe();return}
@@ -3921,6 +3921,14 @@ function bLgNameCol(){const f=bLgForm,n=document.getElementById("lgN");if(!f||!n
 new MutationObserver(()=>{const n=document.getElementById("lgN");if(n&&!n.__nc){n.__nc=1;bLgNameCol()}}).observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lgitset]"))setTimeout(bLgNameCol,0)});
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgC")setTimeout(bLgNameCol,0)});
+
+/* v1805: the date you last used becomes the default for the next transaction (pick Nov 1 once, every new row starts on Nov 1) */
+function bLgLastDate(){try{const d=localStorage.getItem("aot-blgdate");if(/^\d{4}-\d{2}-\d{2}$/.test(d||""))return d}catch(_){}return today()}
+function bLgSetDate(d){try{if(/^\d{4}-\d{2}-\d{2}$/.test(d||""))localStorage.setItem("aot-blgdate",d)}catch(_){}}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgD"){bLgSetDate(e.target.value);if(bLgForm)bLgForm.date=e.target.value}});
+document.addEventListener("submit",e=>{if(e.target&&e.target.id==="bLgForm"){const d=(document.getElementById("lgD")||{}).value;bLgSetDate(d)}},true);
+/* tapping the date opens the calendar */
+window.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest(".blg-dl");if(!l)return;const i=l.querySelector("input");if(!i)return;try{if(i.showPicker){e.preventDefault();i.showPicker()}}catch(_){i.focus()}},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -8580,7 +8588,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1804",APPT="2026-12-20T00:11:02Z";   /* APPT: when this update was made */
+const APPV="1805",APPT="2026-12-20T00:17:24Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
