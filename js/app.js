@@ -4232,11 +4232,12 @@ function bLgApplyTpl(src,t){const W=src.W,words=src.words;const hs=words.map(w=>
     if(!date){const h=heads.filter(h=>h.cy<y0+lh*.3).pop();date=h?h.d:lastDate}
     if(!name||/^(beginning|ending|total|available|current)?\s*balance|^total\b|^subtotal/i.test(name))return;
     /* v1823: use the amount all the reads agreed on (Show me one reads the picture once) */
-    let as=a.s;if(bLgImp&&bLgImp.vL){const vk=bLgImp.vK||1;let bestD=1e9;bLgImp.vL.forEach(l=>l.items.forEach(it=>{if(!BLGAMT.test(it.s))return;const dx=Math.abs((it.x+it.w)/vk-a.x1),dy=Math.abs(-it.y/vk-acy);if(dx<Math.max(14,(a.x1-a.x0)*.6)&&dy<Math.max(10,lh*.7)&&dx+dy<bestD){bestD=dx+dy;as=it.s}}))}
+    let as=a.s,vit=null;if(bLgImp&&bLgImp.vL){const vk=bLgImp.vK||1;let bestD=1e9;bLgImp.vL.forEach(l=>l.items.forEach(it=>{if(!BLGAMT.test(it.s))return;const dx=Math.abs((it.x+it.w)/vk-a.x1),dy=Math.abs(-it.y/vk-acy);if(dx<Math.max(14,(a.x1-a.x0)*.6)&&dy<Math.max(10,lh*.7)&&dx+dy<bestD){bestD=dx+dy;as=it.s;vit=it}}))}
     /* a separate + or - just left of the amount is its sign */
     if(!/^[+-]/.test(as.trim())){const sg=words.find(w=>/^[+\-\u2212]$/.test(w.s)&&Math.abs((w.y0+w.y1)/2-acy)<lh*.7&&w.x1<=a.x0+2&&a.x0-w.x1<lh*2.5);if(sg)as=(sg.s==="+"?"+":"-")+as}
     const p=bLgParseAmt(as);if(!(p.v>0))return;lastBot=y1;if(date)lastDate=date;
-    rows.push({date:date||today(),name,amt:Math.round(p.v*100)/100,neg:p.neg,cr:p.cr,pos:/^\+/.test(as.trim()),sect:"",kind:""})});
+    const ac=vit&&vit.c!=null?vit.c:null;const uns=bLgImp&&bLgImp.img&&(ac==null?1:ac<65||(vit.agree!=null&&vit.agree<.6)||!!vit.fixed||!date);
+    rows.push({unsure:uns?1:0,why:uns?(!date?"no date found for it":ac==null?"amount only read once":vit&&vit.fixed?"the decimal point was missing - I put it back":ac<65?"amount was hard to read":"different reads disagreed on the amount"):"",conf:ac,date:date||today(),name,amt:Math.round(p.v*100)/100,neg:p.neg,cr:p.cr,pos:/^\+/.test(as.trim()),sect:"",kind:""})});
   const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=r.pos?"inc":r.neg?"exp":anyPos?"exp":anyNeg?"inc":"exp";
     if(bLgImp&&/^(cashapp|paypal)$/.test(bLgImp.bank)&&/\b(from|to)\s+savings\b|\bround\s?ups?\b/i.test(r.name))r.kind="nt"});return rows}
 function bLgImpSetRows(rows,msg){const have=new Set(LG().map(t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().slice(0,12)));
@@ -4260,13 +4261,13 @@ async function bLgPrepImg(file,K){bLgPrepImg.k=1;try{const bm=await createImageB
    Best = most amounts + dates found. */
 {const _o=bLgOcrLines;const score=L=>L.reduce((n,l)=>n+l.items.filter(i=>BLGAMT.test(i.s)).length,0)*2+L.reduce((n,l)=>n+(/(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{1,2}(?!\d)|\b\d{1,2}\/\d{1,2}\b|today|yesterday/i.test(l.text)?1:0),0);
   const say=t=>{if(bLgImp){bLgImp.msg=t;const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=t}};
-  bLgOcrLines=async function(file,onp){let best=null,bs=-1,bk=1,bp="11";
-    const P=[];const run=async(k,psm,prog)=>{window.__psm=psm;try{const L=await _o(await bLgPrepImg(file,k),prog);const kk=bLgPrepImg.k||k;P.push({L,k:kk});const sc=score(L);if(sc>bs){best=L;bs=sc;bk=kk;bp=psm}return window.__ocrLH||0}catch(_){return 0}finally{window.__psm=null}};
+  bLgOcrLines=async function(file,onp){let best=null,bs=-1,bk=1,bp="11",bestLH=0;
+    const P=[];const run=async(k,psm,prog)=>{window.__psm=psm;try{const L=await _o(await bLgPrepImg(file,k),prog);const kk=bLgPrepImg.k||k;const lh0=window.__ocrLH||0;P.push({L,k:kk});const sc=score(L);if(sc>bs){best=L;bs=sc;bk=kk;bp=psm;bestLH=lh0/kk}return window.__ocrLH||0}catch(_){return 0}finally{window.__psm=null}};
     const lh=await run(1,"11",onp);say("Reading it another way…");await run(1,"6");
     const nA=()=>best?best.reduce((n,l)=>n+l.items.filter(i=>BLGAMT.test(i.s)).length,0):0;
     if((lh&&lh<22)||nA()<4){const k=lh&&lh<22?Math.max(1.6,Math.min(3,30/lh)):2;say("Reading it again bigger (small print)…");await run(k,"11");await run(k,"6");
       if(nA()<4&&k<2.9){await run(3,"11");await run(3,"6")}}
-    if(best)bLgVote(best,bk,P);if(bLgImp){bLgImp.ocrK=bk;bLgImp.ocrPsm=bp;bLgImp.vL=best;bLgImp.vK=bk}return best||[]}}
+    if(best)bLgVote(best,bk,P);if(bLgImp){bLgImp.ocrK=bk;bLgImp.ocrPsm=bp;bLgImp.vL=best;bLgImp.vK=bk;bLgImp.ocrLH=bestLH}return best||[]}}
 /* use a saved layout automatically when the usual rules find nothing (or find fewer rows) */
 {const _ri=bLgImpReadImg,_rp=bLgImpRead;
   const after=async()=>{if(!bLgImp)return;const t=bLgTplGet()[bLgImp.bank];if(!t)return;try{const src=await bLgTraceSrc();if(!src)return;const rows=bLgApplyTpl(src,t);if(rows.length>(bLgImp.rows||[]).length)bLgImpSetRows(rows,`Read with the layout you showed me before - found ${rows.length}. Check the list, then import.`)}catch(_){}};
@@ -4347,7 +4348,7 @@ function bLgVote(best,bk,P){const am=[];P.forEach(p=>p.L.forEach(l=>l.items.forE
   const key=s=>{const a=bLgParseAmt(s);return (/^\+/.test(s.trim())?"+":a.neg?"-":"")+a.v.toFixed(2)};
   best.forEach(l=>l.items.forEach(it=>{if(!BLGAMT.test(it.s))return;const xr=(it.x+it.w)/bk,cy=-it.y/bk;const tol=Math.max(10,(it.w/bk)*.6);
     const C=am.filter(a=>Math.abs(a.xr-xr)<tol&&Math.abs(a.cy-cy)<12);if(C.length<2)return;const T={};C.forEach(a=>{const k=key(a.s);(T[k]=T[k]||{s:a.s,t:0,n:0});T[k].t+=a.c+10;T[k].n++});
-    const win=Object.values(T).sort((a,b)=>b.t-a.t)[0];if(win&&key(win.s)!==key(it.s)){it.s=win.s;it.voted=1}}));
+    const win=Object.values(T).sort((a,b)=>b.t-a.t)[0];if(win){const agree=C.filter(a=>key(a.s)===key(win.s));it.c=Math.max(...agree.map(a=>a.c));it.agree=agree.length/C.length;if(key(win.s)!==key(it.s)){it.s=win.s;it.voted=1}}}));
   /* $ read as 5 / S */
   const col={};best.forEach(l=>l.items.forEach(it=>{if(!BLGAMT.test(it.s))return;const b=Math.round(((it.x+it.w)/bk)/40);(col[b]=col[b]||[]).push(it)}));
   Object.values(col).forEach(C=>{if(C.length<3)return;const withD=C.filter(i=>/\$/.test(i.s)).length;if(withD<C.length*.6)return;
@@ -4404,7 +4405,7 @@ async function bLgImpMulti(files){const I=bLgImp;if(!I)return;const groups=[],ro
     if(!bLgImp)return;let R=(I.rows||[]).map(r=>({...r}));
     /* a newest-first screenshot reads oldest-first, inside its own section */
     let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>0&&dn>=up*3)R.reverse();
-    groups.push({name:f.name,file:f,img,from:rows.length,n:R.length});R.forEach(r=>rows.push({...r,g:i,on:true,dup:false}))}
+    groups.push({name:f.name,file:f,img,from:rows.length,n:R.length,lh:img?I.ocrLH:0});R.forEach(r=>rows.push({...r,g:i,on:true,dup:false}))}
   I.multi=null;I.file=files.length+" files";I.rows=rows;I._sorted=rows;I.groups=groups;I.dupRun=null;bLgGroupDups();
   const none=groups.filter(g=>!g.n).length;I.msg=`Read ${files.length} files - found ${rows.length} transaction${rows.length===1?"":"s"}${none?` (nothing in ${none})`:""}. Each one is in its own section below. Check the list, then import.`;bLgImpWin()}
 window.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile"||!t.files||t.files.length<2||!bLgImp)return;e.stopImmediatePropagation();bLgImpMulti([...t.files])},true);
@@ -4471,6 +4472,30 @@ window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data
     /* keep the section you tapped exactly where it was on screen */
     if(A){const sec=w2.querySelector(`.blim-sec[data-g="${A.g}"]`);const sc=sec&&sec.closest(".blw-list");if(sec&&sc){const d=sec.getBoundingClientRect().top-A.top;if(Math.abs(d)>0.5)sc.scrollTop+=d}}};put();requestAnimationFrame(put)}}
 window.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("[data-lgdupg],[data-lgdup]");if(!t)return;const sec=t.closest(".blim-sec");if(sec)window.__lgAnchor={g:sec.dataset.g,top:sec.getBoundingClientRect().top}},true);
+
+/* v1829: be honest about how sure the picture read is.
+   Every letter the reader picks is a guess with a confidence score. A row is marked "Check" when the reader wasn't
+   confident about its amount (or the whole line), or when its different reads disagreed. The picture gets a plain
+   verdict when its text is too small to read reliably. */
+function bLgRowConf(rows,lines){if(!lines||!lines.length)return;const taken=new Set();
+  rows.forEach(r=>{const a=r.amt.toFixed(2),w=(r.name||"").split(" ")[0].toLowerCase();let li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a)&&l.text.toLowerCase().includes(w));if(li<0)li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a));
+    if(li<0){r.unsure=1;r.why="couldn't match it to a line";return}taken.add(li);const L=lines[li];const am=L.items.find(i=>BLGAMT.test(i.s)&&i.s.replace(/,/g,"").includes(a));
+    const ac=am&&am.c!=null?am.c:100,lc=L.items.length?L.items.reduce((s,i)=>s+(i.c!=null?i.c:100),0)/L.items.length:100;r.conf=Math.round(Math.min(ac,lc+10));
+    if(ac<65){r.unsure=1;r.why="amount was hard to read"}else if(am&&am.agree!=null&&am.agree<.6){r.unsure=1;r.why="different reads disagreed on the amount"}else if(am&&am.fixed){r.unsure=1;r.why="the decimal point was missing - I put it back"}else if(lc<55){r.unsure=1;r.why="text was hard to read"}})}
+{const _st=bLgStatement;bLgStatement=function(lines,bank){const S=_st(lines,bank);try{if(bLgImp&&bLgImp.img&&S&&S.rows)bLgRowConf(S.rows,lines)}catch(_){}return S}}
+function bLgVerdict(rows,lh){const n=rows.length,u=rows.filter(r=>r.unsure).length;const tiny=lh&&lh<11,small=lh&&lh<15;
+  if(!n&&!lh)return null;if(!tiny&&!small&&!u)return {ok:1,t:`Read clearly${lh?` (text about ${Math.round(lh)}px tall)`:""}.`};
+  const lvl=tiny||u>n*.3?"bad":"warn";
+  const size=tiny?`The text in this picture is very small (about ${Math.round(lh)}px tall) - too small to read reliably, so I'm guessing more. It may also have missed rows - compare the count with your screenshot.`:small?`The text in this picture is small (about ${Math.round(lh)}px tall), so some of this is a best guess.`:"";
+  const rowsT=u?`${u} of ${n} row${n===1?"":"s"} I'm not sure about - they're marked Check.`:"";
+  return {lvl,t:[size,rowsT].filter(Boolean).join(" "),tip:tiny||small?"For a better read: zoom in on the statement before taking the screenshot (bigger text), or import your bank's PDF - PDFs aren't guessed.":"Tap a name or amount to fix it."}}
+/* rows: Check tag; picture / section: the verdict */
+{const _w=bLgImpWin;bLgImpWin=function(){_w();const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||I.trace||!I.rows)return;
+  w.querySelectorAll(".blim-r").forEach(el=>{const b=el.querySelector("[data-lgimpck]");if(!b)return;const r=I.rows[+b.dataset.lgimpck];if(!r||!r.unsure||el.querySelector(".blim-chk"))return;el.classList.add("unsure");const n=el.querySelector(".blim-n");if(n)n.insertAdjacentHTML("beforeend",`<span class="blim-chk" title="${esc(r.why||"not sure")}">Check · ${esc(r.why||"not sure")}</span>`)});
+  const G=I.groups&&I.groups.length>1?I.groups:null;
+  const put=(host,V)=>{if(!V||!host||host.querySelector(".blverd"))return;host.insertAdjacentHTML("beforeend",`<div class="blverd ${V.ok?"ok":V.lvl}">${V.ok?"✓ ":""}${esc(V.t)}${V.tip&&!V.ok?`<small>${esc(V.tip)}</small>`:""}</div>`)};
+  if(G)G.forEach((g,gi)=>{if(!g.img)return;put(w.querySelector(`.blim-sec[data-g="${gi}"]`),bLgVerdict(I.rows.slice(g.from,g.from+g.n),g.lh))});
+  else if(I.img&&I.rows.length)put(w.querySelector(".blim-sec[data-g=\"0\"]")||w.querySelector(".blim-top"),bLgVerdict(I.rows,I.ocrLH))}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9130,7 +9155,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1828",APPT="2026-12-20T18:41:41Z";   /* APPT: when this update was made */
+const APPV="1829",APPT="2026-12-20T18:52:48Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
