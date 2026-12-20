@@ -4137,7 +4137,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile
    - Use both rules on every picture (date at the start of the row AND date headings) and keep every transaction found. */
 bLgOcrLines=async function(file,onp){const T=await bLgOcrLib();const base=new URL("js/vendor/tesseract/",location.href).href;
   if(!bLgOcrW)bLgOcrW=await T.createWorker("eng",1,{workerPath:base+"worker.min.js",corePath:base,langPath:base,gzip:true,logger:m=>{if(onp&&m&&m.status==="recognizing text")onp(m.progress)}});
-  try{await bLgOcrW.setParameters({tessedit_pageseg_mode:"4",preserve_interword_spaces:"1"})}catch(_){}
+  try{await bLgOcrW.setParameters({tessedit_pageseg_mode:window.__psm||"11",preserve_interword_spaces:"1"})}catch(_){}
   const {data}=await bLgOcrW.recognize(file);
   const fix=s=>{let t=s.trim().replace(/[\u2012\u2013\u2014\u2212]/g,"-");
     if(/^[+-]?[S$5]?\$?[\dOolI,]+[.,][\dOolI]{2}$/.test(t)&&/[.,][\dOolI]{2}$/.test(t)){t=t.replace(/^([+-]?)S(?=[\dOolI])/,"$1$").replace(/[Oo](?=[\d,.]|$)/g,"0").replace(/(?<=\d)[lI]|[lI](?=\d)/g,"1")}
@@ -4175,7 +4175,7 @@ function bLgHeadRule(lines){const now=new Date(),T0=today(),rows=[];let cur="";c
 const BLGTPLK="aot-imptpl";
 function bLgTplGet(){try{return JSON.parse(localStorage.getItem(BLGTPLK)||"{}")}catch(_){return {}}}
 function bLgTplSet(bank,t){try{const a=bLgTplGet();a[bank]=t;localStorage.setItem(BLGTPLK,JSON.stringify(a))}catch(_){}}
-const BLGDATERX=/(today|yesterday|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*\d{1,2}(?:(?:st|nd|rd|th))?(?:,?\s*20\d{2})?|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b|\b20\d{2}-\d{2}-\d{2}\b)/i;
+const BLGDATERX=/(today|yesterday|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*\d{1,2}(?!\d)(?:(?:st|nd|rd|th))?(?:,?\s*20\d{2})?|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b|\b20\d{2}-\d{2}-\d{2}\b)/i;
 function bLgAsDate(t){t=(t||"").trim().replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s*/i,"").replace(/(\d)(st|nd|rd|th)\b/i,"$1");const now=new Date(),T0=today();let m;
   if(/^today$/i.test(t))return T0;if(/^yesterday$/i.test(t)){const d=new Date(now);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)}
   if((m=/^(20\d{2})-(\d{2})-(\d{2})$/.exec(t)))return t;
@@ -4188,7 +4188,7 @@ function bLgGlueWords(ws){ws.sort((a,b)=>(a.y0+a.y1)/2-(b.y0+b.y1)/2||a.x0-b.x0)
   ws.forEach(w=>{const pv=out[out.length-1];if(pv&&/^[-+$]$|^[-+]\$$/.test(pv.s)&&/^\$?\d[\d,]*\.\d{2}$/.test(w.s)&&Math.abs((pv.y0+pv.y1)/2-(w.y0+w.y1)/2)<(w.y1-w.y0)*.6&&w.x0-pv.x1<(w.y1-w.y0)*1.5){pv.s=pv.s+w.s.replace(/^\$/,pv.s.endsWith("$")?"":"$");pv.x1=w.x1;pv.y0=Math.min(pv.y0,w.y0);pv.y1=Math.max(pv.y1,w.y1)}else out.push({...w})});return out}
 async function bLgTraceSrc(){const I=bLgImp;if(!I)return null;if(I.tsrc)return I.tsrc;
   if(I.img&&I.fileObj){const url=URL.createObjectURL(I.fileObj);const im=await new Promise((r,j)=>{const x=new Image();x.onload=()=>r(x);x.onerror=j;x.src=url});
-    if(!I.words){if(!bLgOcrW)await bLgOcrLines(I.fileObj);const {data}=await bLgOcrW.recognize(await bLgPrepImg(I.fileObj,I.ocrK||1));const K=bLgPrepImg.k||1;const fx=s=>s.trim().replace(/[\u2012\u2013\u2014\u2212]/g,"-").replace(/^([+-]?)S(?=\d)/,"$1$").replace(/,(\d{2})$/,".$1");
+    if(!I.words){if(!bLgOcrW)await bLgOcrLines(I.fileObj);try{await bLgOcrW.setParameters({tessedit_pageseg_mode:I.ocrPsm||"11"})}catch(_){}const {data}=await bLgOcrW.recognize(await bLgPrepImg(I.fileObj,I.ocrK||1));const K=bLgPrepImg.k||1;const fx=s=>s.trim().replace(/[\u2012\u2013\u2014\u2212]/g,"-").replace(/^([+-]?)S(?=\d)/,"$1$").replace(/,(\d{2})$/,".$1");
       I.words=bLgGlueWords((data.words||[]).filter(w=>w.text&&w.text.trim()).map(w=>({s:fx(w.text),x0:w.bbox.x0/K,x1:w.bbox.x1/K,y0:w.bbox.y0/K,y1:w.bbox.y1/K})))}
     return I.tsrc={url,W:im.naturalWidth,H:im.naturalHeight,words:I.words||[]}}
   if(I.buf){const lib=await bLgPdfLib();const doc=await lib.getDocument({data:I.buf.slice(0)}).promise;const n=Math.min(doc.numPages,6),sc=1.6;const pages=[];let W=0,H=0;
@@ -4245,12 +4245,17 @@ async function bLgPrepImg(file,K){bLgPrepImg.k=1;try{const bm=await createImageB
     for(let i=0,j=0;i<d.length;i+=4,j++){let v=dark?255-g[j]:g[j];v=(v-lo)*255/span;d[i]=d[i+1]=d[i+2]=v}cx.putImageData(id,0,0);bLgPrepImg.k=cv.width/bm.width;
     return await new Promise(r=>cv.toBlob(r,"image/png"))}catch(_){}return file}
 /* dark-mode screenshots: flip to dark text on light before reading - the reader is much better at that */
-/* v1820: measure the text first - if it's small (a statement page shown on a phone), read it again enlarged and keep the better read */
-{const _o=bLgOcrLines;const nAmt=L=>L.reduce((n,l)=>n+l.items.filter(i=>BLGAMT.test(i.s)).length,0);
-  bLgOcrLines=async function(file,onp){const L1=await _o(await bLgPrepImg(file,1),onp);const lh=window.__ocrLH||0;if(bLgImp)bLgImp.ocrK=1;
-    if(lh&&lh<22){const k=Math.max(1.6,Math.min(3,30/lh));let L2=null;try{if(bLgImp&&bLgImp.img){bLgImp.msg="Reading it again bigger (small print)…";const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg}L2=await _o(await bLgPrepImg(file,k))}catch(_){}
-      if(L2&&nAmt(L2)>=nAmt(L1)){if(bLgImp)bLgImp.ocrK=bLgPrepImg.k;return L2}}
-    return L1}}
+/* v1821: read the picture a couple of ways and keep the best:
+   - two layout modes: "sparse" (finds every word, good for statement tables with wide gaps) and "block"
+   - if the print is small, the same again enlarged
+   Best = most amounts + dates found. */
+{const _o=bLgOcrLines;const score=L=>L.reduce((n,l)=>n+l.items.filter(i=>BLGAMT.test(i.s)).length,0)*2+L.reduce((n,l)=>n+(/(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{1,2}(?!\d)|\b\d{1,2}\/\d{1,2}\b|today|yesterday/i.test(l.text)?1:0),0);
+  const say=t=>{if(bLgImp){bLgImp.msg=t;const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=t}};
+  bLgOcrLines=async function(file,onp){let best=null,bs=-1,bk=1,bp="11";
+    const run=async(k,psm,prog)=>{window.__psm=psm;try{const L=await _o(await bLgPrepImg(file,k),prog);const sc=score(L);if(sc>bs){best=L;bs=sc;bk=bLgPrepImg.k||k;bp=psm}return window.__ocrLH||0}catch(_){return 0}finally{window.__psm=null}};
+    const lh=await run(1,"11",onp);say("Reading it another way…");await run(1,"6");
+    if(lh&&lh<22){const k=Math.max(1.6,Math.min(3,30/lh));say("Reading it again bigger (small print)…");await run(k,"11");await run(k,"6")}
+    if(bLgImp){bLgImp.ocrK=bk;bLgImp.ocrPsm=bp}return best||[]}}
 /* use a saved layout automatically when the usual rules find nothing (or find fewer rows) */
 {const _ri=bLgImpReadImg,_rp=bLgImpRead;
   const after=async()=>{if(!bLgImp)return;const t=bLgTplGet()[bLgImp.bank];if(!t)return;try{const src=await bLgTraceSrc();if(!src)return;const rows=bLgApplyTpl(src,t);if(rows.length>(bLgImp.rows||[]).length)bLgImpSetRows(rows,`Read with the layout you showed me before - found ${rows.length}. Check the list, then import.`)}catch(_){}};
@@ -8943,7 +8948,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1820",APPT="2026-12-20T08:07:51Z";   /* APPT: when this update was made */
+const APPV="1821",APPT="2026-12-20T08:30:25Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
