@@ -4084,7 +4084,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
   if(d.lgimpck!=null){const r=bLgImp.rows[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
   if(d.lgimpk!=null){const r=bLgImp.rows[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
-  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));
+  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));
     try{save()}catch(_){}const last=A.map(r=>r.date).sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}try{localStorage.setItem("aot-blgorg","0")}catch(_){}bLgImp=null;bLgImpWin();toast(A.length+" transaction"+(A.length===1?"":"s")+" imported");bLgRe()}},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
 /* the Import button sits next to + Add transaction */
@@ -4295,7 +4295,7 @@ window.addEventListener("click",async e=>{const t=e.target.closest&&e.target.clo
   window.addEventListener("pointerup",()=>{if(!drag)return;drag=null;const T=bLgImp&&bLgImp.trace;if(T&&T.box&&(T.box.x1-T.box.x0<4||T.box.y1-T.box.y0<4)){T.box=null;bLgImpWin()}else{const er=document.querySelector("#bLgImpWin .bltr-err");if(er)er.remove()}},true)}
 
 /* v1819: the review list goes oldest first (like your transactions); names and amounts can be fixed by tapping them */
-{const _w=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(I&&I.rows&&I.rows.length&&I._sorted!==I.rows){let R=I.rows.slice();let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}
+{const _w=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(I&&I.rows&&I.rows.length&&I._sorted!==I.rows){if(I.groups&&I.groups.length>1){I._sorted=I.rows;_w();return}let R=I.rows.slice();let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}
     /* v1824: keep the document's own order - only flip the whole list when the document runs newest-first (an app screenshot) */
     if(dn>0&&dn>=up*3)R.reverse();I.rows=R;I._sorted=R}_w()}}
 document.addEventListener("input",e=>{const t=e.target;if(!bLgImp||!t||!t.dataset)return;if(t.dataset.lgimpn!=null){const r=bLgImp.rows[+t.dataset.lgimpn];if(r)r.name=t.textContent.replace(/\s+/g," ").trim()}},true);
@@ -4374,7 +4374,7 @@ function bLgDupMark(rows){const K=t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name|
   if(bLgImp)bLgImp.dupRun=run;
   return rows.map((r,i)=>({...r,n:i+1,on:true,dup:false}))}
 /* the question, at the top of the review */
-{const _w=bLgImpWin;bLgImpWin=function(){_w();const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||!I.dupRun||I.trace)return;const top=w.querySelector(".blim-top");if(!top||top.querySelector(".bldup"))return;const D=I.dupRun,n=D.to-D.from+1,all=n===I.rows.length;
+{const _w=bLgImpWin;bLgImpWin=function(){_w();const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||!I.dupRun||I.trace||(I.groups&&I.groups.length>1))return;const top=w.querySelector(".blim-top");if(!top||top.querySelector(".bldup"))return;const D=I.dupRun,n=D.to-D.from+1,all=n===I.rows.length;
   const R0=I.rows[D.from],R1=I.rows[D.to];const d0=bLgDate(R0.date).replace(/,? \d{4}$/,""),d1=bLgDate(R1.date).replace(/,? \d{4}$/,"");
   top.insertAdjacentHTML("beforeend",D.ask?`<div class="bldup" role="alert"><span><b>${D.edge?`The ${D.edge==="top"?"first":"last"} ${n===1?"row":n+" rows"} here ${n===1?"was":"were"} already in your last screenshot.`:all?`These ${n} look already imported.`:`Rows ${D.from+1}–${D.to+1} look already imported.`}</b> ${D.edge?`Looks like the screenshots overlap where you scrolled (${esc(d0)}${d1!==d0?" – "+esc(d1):""}).`:`The same ${n} transaction${n===1?"":"s"} (${esc(d0)}${d1!==d0?" – "+esc(d1):""}) are already in your list, in the same order.`}</span><div><button type="button" class="btn primary" data-lgdup="skip">Oops, skip ${all?"them":"those "+n}</button><button type="button" class="btn" data-lgdup="keep">Import anyway</button></div></div>`
     :`<div class="bldup done"><span>${D.skip?`Skipped ${n} already-imported row${n===1?"":"s"}.`:`Importing all, including the ${n} that match.`}</span><button type="button" class="btn" data-lgdup="undo">Change</button></div>`)}}
@@ -4384,6 +4384,49 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 /* v1826: remember how many rows each bank's screenshots usually have */
 function bLgImpSize(bank,n){try{const a=JSON.parse(localStorage.getItem("aot-impsizes")||"{}");(a[bank]=a[bank]||[]).push(n);a[bank]=a[bank].slice(-10);localStorage.setItem("aot-impsizes",JSON.stringify(a))}catch(_){}}
 function bLgImpTypical(bank){try{const v=(JSON.parse(localStorage.getItem("aot-impsizes")||"{}")[bank||"auto"]||[]).slice().sort((a,b)=>a-b);return v.length?v[v.length>>1]:0}catch(_){return 0}}
+
+/* v1826: several screenshots / photos / PDFs at once. Each is read in turn and shown in its own section
+   ("Screenshot 1 · IMG_3925.jpeg · 14 found"), with the overlap check done screenshot-to-screenshot (where scrolling repeats rows). */
+const BLGKEY=t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,10);
+function bLgGroupDups(){const I=bLgImp;if(!I||!I.groups)return;const L=LG().slice().sort(bLgByDate).map(BLGKEY);I.dupRuns=[];
+  const typ=bLgImpTypical(I.bank);const bank=I.bank;const prevImp=(()=>{const P=LG().filter(t=>t.imp&&(!bank||bank==="auto"||t.ibank===bank||t.ibank==="auto"));if(!P.length)return [];const li=P.reduce((a,t)=>(t.at||0)>(a.at||0)?t:a,P[0]).imp;return P.filter(t=>t.imp===li).sort((a,b)=>(a.no||0)-(b.no||0)).map(BLGKEY)})();
+  I.groups.forEach((g,gi)=>{const B=I.rows.slice(g.from,g.from+g.n).map(BLGKEY);if(!B.length)return;let best={len:0};
+    for(let i=0;i<B.length;i++)for(let j=0;j<L.length;j++){if(B[i]!==L[j])continue;let n=0;while(i+n<B.length&&j+n<L.length&&B[i+n]===L[j+n])n++;if(n>best.len)best={len:n,from:i}}
+    const need=Math.max(1,Math.min(3,typ||3,B.length));let run=best.len>=need?{from:best.from,to:best.from+best.len-1}:null;
+    const P=gi>0?I.rows.slice(I.groups[gi-1].from,I.groups[gi-1].from+I.groups[gi-1].n).map(BLGKEY):prevImp;
+    if(P.length){let k=0;for(let n=Math.min(P.length,B.length);n>=1;n--){if(B.slice(0,n).every((x,i)=>x===P[P.length-n+i])){k=n;break}}
+      let k2=0;for(let n=Math.min(P.length,B.length);n>=1;n--){if(B.slice(B.length-n).every((x,i)=>x===P[i])){k2=n;break}}
+      if(k&&(k<B.length||gi>0)&&(!run||k>run.to-run.from+1))run={from:0,to:k-1,edge:"top",prevShot:gi>0};else if(k2&&(k2<B.length||gi>0)&&(!run||k2>run.to-run.from+1))run={from:B.length-k2,to:B.length-1,edge:"end",prevShot:gi>0}}
+    if(run)I.dupRuns.push({g:gi,from:g.from+run.from,to:g.from+run.to,edge:run.edge,prevShot:run.prevShot,ask:1})})}
+async function bLgImpMulti(files){const I=bLgImp;if(!I)return;const groups=[],rows=[];I.multi={at:0,n:files.length};I.groups=null;I.dupRun=null;I.dupRuns=null;
+  for(let i=0;i<files.length;i++){if(!bLgImp)return;const f=files[i];I.multi.at=i+1;I.fileObj=f;I.words=null;I.tsrc=null;I.trace=null;I.vL=null;I.rows=[];
+    const img=/^image\//.test(f.type)||/\.(png|jpe?g|heic|heif|webp)$/i.test(f.name);try{if(img)await bLgImpReadImg(f);else{I.img=false;await bLgImpRead(f)}}catch(_){}
+    if(!bLgImp)return;let R=(I.rows||[]).map(r=>({...r}));
+    /* a newest-first screenshot reads oldest-first, inside its own section */
+    let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>0&&dn>=up*3)R.reverse();
+    groups.push({name:f.name,file:f,img,from:rows.length,n:R.length});R.forEach(r=>rows.push({...r,g:i,on:true,dup:false}))}
+  I.multi=null;I.file=files.length+" files";I.rows=rows;I._sorted=rows;I.groups=groups;I.dupRun=null;bLgGroupDups();
+  const none=groups.filter(g=>!g.n).length;I.msg=`Read ${files.length} files - found ${rows.length} transaction${rows.length===1?"":"s"}${none?` (nothing in ${none})`:""}. Each one is in its own section below. Check the list, then import.`;bLgImpWin()}
+window.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile"||!t.files||t.files.length<2||!bLgImp)return;e.stopImmediatePropagation();bLgImpMulti([...t.files])},true);
+/* the file picker takes several at once; sections in the review */
+{const _w=bLgImpWin;bLgImpWin=function(){_w();const w=document.getElementById("bLgImpWin");if(!w||!bLgImp)return;const inp=document.getElementById("lgImpFile");if(inp)inp.multiple=true;const I=bLgImp;
+  const top=w.querySelector(".blim-top");if(I.multi&&top&&!top.querySelector(".blim-multi"))top.insertAdjacentHTML("beforeend",`<p class="blim-multi">File ${I.multi.at} of ${I.multi.n}</p>`);
+  if(!I.groups||I.groups.length<2||I.trace)return;const list=w.querySelector(".blim-list");if(!list)return;const rowEl=i=>{const b=list.querySelector(`[data-lgimpck="${i}"]`);return b&&b.closest(".blim-r")};
+  I.groups.forEach((g,gi)=>{const on=I.rows.slice(g.from,g.from+g.n).filter(r=>r.on).length;const kind=g.img?"Screenshot":"File";const D=(I.dupRuns||[]).find(d=>d.g===gi);
+    let q="";if(D){const n=D.to-D.from+1;q=D.ask?`<div class="bldup" role="alert"><span><b>${D.edge?`The ${D.edge==="top"?"first":"last"} ${n===1?"row":n+" rows"} here ${n===1?"was":"were"} already in ${D.prevShot?`${kind.toLowerCase()} ${gi}`:"your last import"}.`:`${n===g.n?`These ${n}`:`${n} of these`} look already imported.`}</b> ${D.edge?"Looks like they overlap where you scrolled.":"The same transactions are already in your list, in the same order."}</span><div><button type="button" class="btn primary" data-lgdupg="skip" data-g="${gi}">Oops, skip ${n===1?"it":n===g.n?"them":"those "+n}</button><button type="button" class="btn" data-lgdupg="keep" data-g="${gi}">Import anyway</button></div></div>`
+      :`<div class="bldup done"><span>${D.skip?`Skipped ${n} repeated row${n===1?"":"s"}.`:`Keeping all, including ${n} that match.`}</span><button type="button" class="btn" data-lgdupg="undo" data-g="${gi}">Change</button></div>`}
+    const h=`<div class="blim-sec" data-g="${gi}"><div class="blim-sec-h"><b>${kind} ${gi+1}</b><span>${esc(g.name)}</span><small>${g.n?`${g.n} found${on!==g.n?` · ${on} selected`:""}`:"nothing found - try Show me one"}</small></div>${q}</div>`;
+    const first=g.n?rowEl(g.from):null;if(first)first.insertAdjacentHTML("beforebegin",h);else{const nx=I.groups.slice(gi+1).find(x=>x.n);const ne=nx?rowEl(nx.from):null;if(ne)ne.insertAdjacentHTML("beforebegin",h);else list.insertAdjacentHTML("beforeend",h)}})}}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgdupg]");if(!t||!bLgImp||!bLgImp.dupRuns)return;e.preventDefault();e.stopImmediatePropagation();const D=bLgImp.dupRuns.find(d=>d.g===+t.dataset.g);if(!D)return;const v=t.dataset.lgdupg;
+  if(v==="undo"){D.ask=1;for(let i=D.from;i<=D.to;i++)bLgImp.rows[i].on=true}else{D.ask=0;D.skip=v==="skip";for(let i=D.from;i<=D.to;i++)bLgImp.rows[i].on=!D.skip}bLgImpWin()},true);
+/* Show me one with several files: show the first one it found nothing in (or the first), then use the layout on all of them */
+window.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("[data-lgtr]");if(!t||!bLgImp||!bLgImp.groups||bLgImp.groups.length<2)return;const g=bLgImp.groups.find(x=>!x.n&&x.img)||bLgImp.groups.find(x=>x.img)||bLgImp.groups[0];bLgImp.fileObj=g.file;bLgImp.img=g.img;bLgImp.words=null;bLgImp.tsrc=null;bLgImp.buf=g.img?null:bLgImp.buf},true);
+{const _s=bLgImpSetRows;bLgImpSetRows=function(rows,msg){const I=bLgImp;if(!I||!I.groups||I.groups.length<2||I.__tplAll)return _s(rows,msg);
+  (async()=>{I.__tplAll=1;const t=bLgTplGet()[I.bank];const out=[],groups=[];I.trace=null;I.msg="Using that layout on every screenshot…";bLgImpWin();
+    for(let gi=0;gi<I.groups.length;gi++){const g=I.groups[gi];let R=[];if(g.img&&t){try{I.fileObj=g.file;I.img=true;I.words=null;I.tsrc=null;const src=await bLgTraceSrc();R=bLgApplyTpl(src,t)}catch(_){R=[]}}
+      if(!R.length)R=I.rows.filter(r=>r.g===gi).map(r=>({...r}));let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>0&&dn>=up*3)R.reverse();
+      groups.push({...g,from:out.length,n:R.length});R.forEach(r=>out.push({...r,g:gi,on:true,dup:false}))}
+    I.__tplAll=0;I.rows=out;I._sorted=out;I.groups=groups;bLgGroupDups();I.msg=`Found ${out.length} across ${groups.length} files using the layout you showed me. Check the list, then import.`;bLgImpWin()})()}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9043,7 +9086,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1825",APPT="2026-12-20T17:30:14Z";   /* APPT: when this update was made */
+const APPV="1826",APPT="2026-12-20T17:56:32Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
