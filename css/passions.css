@@ -1383,3 +1383,9 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1802 */
 .blg .blg-v button i{font-style:normal;font-size:11px;margin-left:5px;padding:0 6px;border-radius:8px;background:rgba(var(--tL),.3)}
 .blg .blg-orgb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:12px}
+/* v1802: passion badges = the right panel's colour-coded badges */
+.rf-src.rpb{display:inline-flex;align-items:center;cursor:pointer;line-height:1.3;border:0}
+.rf-src.rpb.un{background:#8a93ad;color:#081022}
+.rm-t .rm-crl>.rf-src.rpb{font-size:10px!important;color:#081022!important;opacity:1}
+.rcp .rf-src.rpb{cursor:default}
+#rmPassWin .rpw-o .rf-src.rpb{font-size:11px;padding:4px 9px}
