@@ -3967,7 +3967,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
    An older transaction slides up to its place. */
 function bLgByDate(a,b){return (a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||"")||(a.at||0)-(b.at||0)}
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="bLgForm")window.__lgSub=Date.now()},true);
-{const _re=bLgRe;bLgRe=function(){const el=document.getElementById("bLedger");const before={};if(el)el.querySelectorAll("[data-lged]").forEach(r=>{before[r.dataset.lged]=r.getBoundingClientRect().top});const had=new Set(Object.keys(before));
+{const _re=bLgRe;bLgRe=function(){if(window.__lgNoFlip&&Date.now()-window.__lgNoFlip<1500){_re();return}const el=document.getElementById("bLedger");const before={};if(el)el.querySelectorAll("[data-lged]").forEach(r=>{before[r.dataset.lged]=r.getBoundingClientRect().top});const had=new Set(Object.keys(before));
   _re();const now=document.getElementById("bLedger");if(!now)return;
   now.querySelectorAll("[data-lged]").forEach(r=>{const id=r.dataset.lged,top=r.getBoundingClientRect().top;
     if(had.has(id)){const dy=before[id]-top;if(Math.abs(dy)>1){r.animate([{transform:`translateY(${dy}px)`},{transform:"translateY(0)"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"})}}
@@ -4084,7 +4084,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
   if(d.lgimpck!=null){const r=bLgImp.rows[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
   if(d.lgimpk!=null){const r=bLgImp.rows[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
-  if(d.lgimpgo!=null){const A=bLgImp.rows.filter(r=>r.on);let at=Date.now();A.forEach(r=>LG().push({id:uid(),at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));
+  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);let at=Date.now();A.forEach(r=>LG().push({id:uid(),at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));
     try{save()}catch(_){}const last=A.map(r=>r.date).sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}try{localStorage.setItem("aot-blgorg","0")}catch(_){}bLgImp=null;bLgImpWin();toast(A.length+" transaction"+(A.length===1?"":"s")+" imported");bLgRe()}},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
 /* the Import button sits next to + Add transaction */
@@ -4157,7 +4157,10 @@ bLgOcrLines=async function(file,onp){const T=await bLgOcrLib();const base=new UR
   const A=_st(lines,bank);const save=bLgImp.img;bLgImp.img=true;
   /* force the date-heading rule by asking with no statement rows: run it on the lines that the statement rule didn't use */
   const used=new Set(A.rows.map(r=>r.date+"|"+r.amt+"|"+r.name));
-  const B=bLgHeadRule(lines);const rows=A.rows.slice();B.forEach(r=>{const m=rows.find(a=>a.amt===r.amt&&a.name===r.name&&a.date===r.date);if(m)m.kind=r.kind});B.forEach(r=>{const k=r.date+"|"+r.amt+"|"+r.name;if(!used.has(k)&&!A.rows.some(a=>a.amt===r.amt&&a.name===r.name)){rows.push(r);used.add(k)}});bLgImp.img=save;return {bank:A.bank,credit:A.credit,rows}}}
+  const B=bLgHeadRule(lines);const rows=A.rows.slice();B.forEach(r=>{const m=rows.find(a=>a.amt===r.amt&&a.name===r.name&&a.date===r.date);if(m)m.kind=r.kind});B.forEach(r=>{const k=r.date+"|"+r.amt+"|"+r.name;if(!used.has(k)&&!A.rows.some(a=>a.amt===r.amt&&a.name===r.name)){rows.push(r);used.add(k)}});bLgImp.img=save;
+  /* v1824: order by where each row sits on the page */
+  const lineOf=new Map(),taken=new Set();rows.forEach(r=>{const a=r.amt.toFixed(2),w=(r.name||"").split(" ")[0].toLowerCase();let li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a)&&l.text.toLowerCase().includes(w));if(li<0)li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a));if(li>=0)taken.add(li);lineOf.set(r,li<0?1e9:li)});
+  rows.map((r,i)=>[r,i]).sort((x,y)=>(lineOf.get(x[0])-lineOf.get(y[0]))||(x[1]-y[1])).forEach((x,i)=>rows[i]=x[0]);return {bank:A.bank,credit:A.credit,rows}}}
 function bLgHeadRule(lines){const now=new Date(),T0=today(),rows=[];let cur="";const MON="(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*";
   const asDate=t=>{t=t.trim().replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s*/i,"");let m;
     if(/^today$/i.test(t))return T0;if(/^yesterday$/i.test(t)){const d=new Date(now);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)}
@@ -4291,8 +4294,9 @@ window.addEventListener("click",async e=>{const t=e.target.closest&&e.target.clo
   window.addEventListener("pointerup",()=>{if(!drag)return;drag=null;const T=bLgImp&&bLgImp.trace;if(T&&T.box&&(T.box.x1-T.box.x0<4||T.box.y1-T.box.y0<4)){T.box=null;bLgImpWin()}else{const er=document.querySelector("#bLgImpWin .bltr-err");if(er)er.remove()}},true)}
 
 /* v1819: the review list goes oldest first (like your transactions); names and amounts can be fixed by tapping them */
-{const _w=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(I&&I.rows&&I.rows.length&&I._sorted!==I.rows){let R=I.rows.slice();let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>up)R.reverse();
-    R=R.map((r,k)=>[r,k]).sort((a,b)=>a[0].date<b[0].date?-1:a[0].date>b[0].date?1:a[1]-b[1]).map(x=>x[0]);I.rows=R;I._sorted=R}_w()}}
+{const _w=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(I&&I.rows&&I.rows.length&&I._sorted!==I.rows){let R=I.rows.slice();let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}
+    /* v1824: keep the document's own order - only flip the whole list when the document runs newest-first (an app screenshot) */
+    if(dn>0&&dn>=up*3)R.reverse();I.rows=R;I._sorted=R}_w()}}
 document.addEventListener("input",e=>{const t=e.target;if(!bLgImp||!t||!t.dataset)return;if(t.dataset.lgimpn!=null){const r=bLgImp.rows[+t.dataset.lgimpn];if(r)r.name=t.textContent.replace(/\s+/g," ").trim()}},true);
 document.addEventListener("keydown",e=>{const t=e.target;if(t&&t.dataset&&(t.dataset.lgimpn!=null||t.dataset.lgimpa!=null)&&e.key==="Enter"){e.preventDefault();t.blur()}},true);
 document.addEventListener("focusout",e=>{const t=e.target;if(!bLgImp||!t||!t.dataset||t.dataset.lgimpa==null)return;const r=bLgImp.rows[+t.dataset.lgimpa];if(!r)return;const v=parseFloat(t.textContent.replace(/[^\d.]/g,""));if(v>0)r.amt=Math.round(v*100)/100;t.textContent=(+r.amt).toFixed(2)},true);
@@ -9011,7 +9015,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1823",APPT="2026-12-20T16:53:47Z";   /* APPT: when this update was made */
+const APPV="1824",APPT="2026-12-20T17:08:17Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
