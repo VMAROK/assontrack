@@ -4239,7 +4239,7 @@ function bLgApplyTpl(src,t){const W=src.W,words=src.words;const hs=words.map(w=>
     if(!/^[+-]/.test(as.trim())){const sg=words.find(w=>/^[+\-\u2212]$/.test(w.s)&&Math.abs((w.y0+w.y1)/2-acy)<lh*.7&&w.x1<=a.x0+2&&a.x0-w.x1<lh*2.5);if(sg)as=(sg.s==="+"?"+":"-")+as}
     const p=bLgParseAmt(as);if(!(p.v>0))return;lastBot=y1;if(date)lastDate=date;
     const ac=vit&&vit.c!=null?vit.c:null;const uns=bLgImp&&bLgImp.img&&(ac==null?1:ac<65||(vit.agree!=null&&vit.agree<.6)||!!vit.fixed||!date);
-    rows.push({unsure:uns?1:0,why:uns?(!date?"no date found for it":ac==null?"amount only read once":vit&&vit.fixed?"the decimal point was missing - I put it back":ac<65?"amount was hard to read":"different reads disagreed on the amount"):"",conf:ac,date:date||today(),name,amt:Math.round(p.v*100)/100,neg:p.neg,cr:p.cr,pos:/^\+/.test(as.trim()),sect:"",kind:""})});
+    rows.push({loc:{y:acy,x:Math.max(0,t.x0*W),kind:src.pdf?"stack":"img"},unsure:uns?1:0,why:uns?(!date?"no date found for it":ac==null?"amount only read once":vit&&vit.fixed?"the decimal point was missing - I put it back":ac<65?"amount was hard to read":"different reads disagreed on the amount"):"",conf:ac,date:date||today(),name,amt:Math.round(p.v*100)/100,neg:p.neg,cr:p.cr,pos:/^\+/.test(as.trim()),sect:"",kind:""})});
   const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=r.pos?"inc":r.neg?"exp":anyPos?"exp":anyNeg?"inc":"exp";
     if(bLgImp&&/^(cashapp|paypal)$/.test(bLgImp.bank)&&/\b(from|to)\s+savings\b|\bround\s?ups?\b/i.test(r.name))r.kind="nt"});return rows}
 function bLgImpSetRows(rows,msg){const have=new Set(LG().map(t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().slice(0,12)));
@@ -4486,7 +4486,8 @@ window.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.clo
    verdict when its text is too small to read reliably. */
 function bLgRowConf(rows,lines){if(!lines||!lines.length)return;const taken=new Set();
   rows.forEach(r=>{const a=r.amt.toFixed(2),w=(r.name||"").split(" ")[0].toLowerCase();let li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a)&&l.text.toLowerCase().includes(w));if(li<0)li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a));
-    if(li<0){r.unsure=1;r.why="couldn't match it to a line";return}taken.add(li);const L=lines[li];const am=L.items.find(i=>BLGAMT.test(i.s)&&i.s.replace(/,/g,"").includes(a));
+    if(li<0){r.unsure=1;r.why="couldn't match it to a line";return}taken.add(li);const L=lines[li];
+    try{const k=L.norm?1:(bLgImp.vK||1);const it0=L.items[0];r.loc={y:-it0.y/k,x:it0.x/k,pg:L.page||1,kind:bLgImp.pdfGarbled?"ocr2":"img"}}catch(_){}const am=L.items.find(i=>BLGAMT.test(i.s)&&i.s.replace(/,/g,"").includes(a));
     const ac=am&&am.c!=null?am.c:100,lc=L.items.length?L.items.reduce((s,i)=>s+(i.c!=null?i.c:100),0)/L.items.length:100;r.conf=Math.round(Math.min(ac,lc+10));
     if(ac<65){r.unsure=1;r.why="amount was hard to read"}else if(am&&am.agree!=null&&am.agree<.6){r.unsure=1;r.why="different reads disagreed on the amount"}else if(am&&am.fixed){r.unsure=1;r.why="the decimal point was missing - I put it back"}else if(lc<55){r.unsure=1;r.why="text was hard to read"}})}
 {const _st=bLgStatement;bLgStatement=function(lines,bank){const S=_st(lines,bank);try{if(bLgImp&&bLgImp.img&&S&&S.rows)bLgRowConf(S.rows,lines)}catch(_){}return S}}
@@ -4600,7 +4601,7 @@ function bLgJoinFrags(items,X0,X1,setX1){/* items on one line, sorted by x; retu
 async function bLgPdfOcrAll(buf){const lib=await bLgPdfLib();const doc=await lib.getDocument({data:buf.slice(0)}).promise;let all=[];const n=Math.min(doc.numPages,20);if(bLgImp){bLgImp.ocrPages={};bLgImp.pdfGarbled=1}
   for(let pn=1;pn<=n;pn++){const pg=await doc.getPage(pn);const vp=pg.getViewport({scale:2});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
     if(bLgImp){bLgImp.msg=`This PDF's text can't be read directly, so I'm reading its pages as pictures - page ${pn} of ${n}…`;const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg}
-    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const L=await bLgOcrLines(blob);all=all.concat(L.map(l=>({...l,page:pn})));
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const L=await bLgOcrLines(blob);const kk=bLgImp?(bLgImp.vK||bLgImp.ocrK||1):1;all=all.concat(L.map(l=>({...l,page:pn,norm:1,items:l.items.map(it=>({...it,x:it.x/kk,w:it.w/kk,y:it.y/kk}))})));
     if(bLgImp){const k=bLgImp.vK||bLgImp.ocrK||1,h=Math.max(8,bLgImp.ocrLH||14);bLgImp.ocrPages[pn]=[].concat(...L.map(l=>l.items.map(it=>({s:it.s,x0:it.x/k,x1:(it.x+it.w)/k,y0:-it.y/k-h/2,y1:-it.y/k+h/2,c:it.c}))))}}
   if(bLgImp){bLgImp.img=true;bLgImp.pdfP=null;bLgImp.tsrc=null}return all}
 {const _pl=bLgPdfLines;bLgPdfLines=async function(buf){const keep=buf.slice(0);const lines=await _pl(buf);
@@ -4648,6 +4649,35 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 window.addEventListener("change",e=>{const t=e.target;if(!t||!bLgImp||!t.files||!t.files.length)return;
   if(t.id==="lgImpMore"){e.stopImmediatePropagation();bLgAddFiles([...t.files]);return}
   if(t.dataset&&t.dataset.lgrep!=null){e.stopImmediatePropagation();bLgReplaceGroup(+t.dataset.lgrep,t.files[0])}},true);
+
+/* v1837: numbered markers. Each section's picture gets 1, 2, 3… at each transaction it found, and the list under it is
+   numbered the same, top to bottom - so marker 3 on the picture is row 3 in the list. */
+/* 3) PDF text rows: page + position on the page */
+{const _st=bLgStatement;bLgStatement=function(lines,bank){const S=_st(lines,bank);try{if(bLgImp&&!bLgImp.img&&S&&S.rows){const taken=new Set();S.rows.forEach(r=>{if(r.loc)return;const a=r.amt.toFixed(2),w=(r.name||"").split(" ")[0].toLowerCase();
+  let li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a)&&l.text.toLowerCase().includes(w));if(li<0)li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a));if(li<0)return;taken.add(li);const it0=lines[li].items[0];r.loc={pg:lines[li].page||1,yPt:it0.y,xPt:it0.x,kind:"pdf"}})}}catch(_){}return S}}
+/* the PDF preview remembers where each page sits */
+{const _pv=bLgPreview;bLgPreview=async function(g){if(g.purl||g.img||!g.file||/^image\//.test(g.file.type))return _pv(g);
+  try{const lib=await bLgPdfLib();const doc=await lib.getDocument({data:await g.file.arrayBuffer()}).promise;const n=Math.min(doc.numPages,20),sc=1.6;const cvs=[];let W=0,H=0;g.pgeo=[];
+    for(let i=1;i<=n;i++){const pg=await doc.getPage(i);const vp=pg.getViewport({scale:sc});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;cvs.push(cv);g.pgeo.push({off:H,H:vp.height,vp});W=Math.max(W,vp.width);H+=vp.height+12}
+    const all=document.createElement("canvas");all.width=W;all.height=H;const cx=all.getContext("2d");cx.fillStyle="#e9ebf0";cx.fillRect(0,0,W,H);let y=0;cvs.forEach(c=>{cx.drawImage(c,0,y);y+=c.height+12});g.pw=W;g.ph=H;return g.purl=all.toDataURL("image/jpeg",.88)}catch(_){return ""}}}
+function bLgPosPx(g,p){if(!p)return null;if(p.kind==="img"||p.kind==="stack")return {x:p.x,y:p.y};const G=g.pgeo&&g.pgeo[(p.pg||1)-1];if(!G)return null;
+  if(p.kind==="pdf"){const [x,y]=G.vp.convertToViewportPoint(p.xPt,p.yPt);return {x,y:G.off+y-6}}if(p.kind==="ocr2")return {x:p.x*.8,y:G.off+p.y*.8};return null}
+function bLgMarks(grp,g){const I=bLgImp;const im=grp.querySelector(".blim-picw img");if(!im)return;const W=g.pw||im.naturalWidth,H=g.ph||im.naturalHeight;if(!W||!H)return;
+  let box=grp.querySelector(".blim-marks");if(!box){const wrap=document.createElement("div");wrap.className="blim-pimg";im.before(wrap);wrap.appendChild(im);wrap.insertAdjacentHTML("beforeend",'<div class="blim-marks"></div>');box=wrap.querySelector(".blim-marks")}
+  let h="";for(let i=g.from;i<g.from+g.n;i++){const r=I.rows[i];const P=bLgPosPx(g,r&&r.loc);if(!P)continue;const k=i-g.from+1;
+    h+=`<button type="button" class="blim-mk${r.on?"":" off"}${r.unsure?" uns":""}" data-lgmk="${i}" style="top:${Math.max(0,Math.min(100,P.y/H*100))}%;left:${Math.max(0,Math.min(96,P.x/W*100-3.2))}%" aria-label="Transaction ${k}">${k}</button>`}box.innerHTML=h}
+{const _w=bLgImpWin;bLgImpWin=function(){_w.apply(this,arguments);const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||I.trace||I.__silent)return;const G=bLgGroupsUI();
+  w.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling;const gi=sec&&sec.dataset?+sec.dataset.g:0;const g=G[gi]||G[0];if(!g)return;
+    /* numbers on the rows */
+    grp.querySelectorAll(".blim-r").forEach(r=>{const b=r.querySelector("[data-lgimpck]");if(!b||r.querySelector(".blim-no"))return;const i=+b.dataset.lgimpck;r.insertAdjacentHTML("afterbegin",`<b class="blim-no" data-lgno="${i}">${i-g.from+1}</b>`)});
+    const im=grp.querySelector(".blim-picw img");if(!im)return;if(im.complete&&im.naturalWidth)bLgMarks(grp,g);else im.addEventListener("load",()=>bLgMarks(grp,g),{once:true})});
+  /* the picture loads after the first draw - put the markers on when it arrives */
+  if(!w.__mkObs){w.__mkObs=new MutationObserver(()=>{w.querySelectorAll(".blim-grp").forEach(grp=>{const im=grp.querySelector(".blim-picw img");if(im&&!grp.querySelector(".blim-marks")){const sec=grp.previousElementSibling;const gi=sec&&sec.dataset?+sec.dataset.g:0;const g=bLgGroupsUI()[gi];if(g){if(im.complete&&im.naturalWidth)bLgMarks(grp,g);else im.addEventListener("load",()=>bLgMarks(grp,g),{once:true})}}})});w.__mkObs.observe(w,{childList:true,subtree:true})}}}
+/* tap a marker -> its row; tap a row number -> its marker */
+window.addEventListener("click",e=>{const m=e.target.closest&&e.target.closest("[data-lgmk],[data-lgno]");if(!m||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();const i=m.dataset.lgmk!=null?m.dataset.lgmk:m.dataset.lgno;const w=document.getElementById("bLgImpWin");if(!w)return;
+  const flash=el=>{if(!el)return;el.classList.remove("blim-flash");void el.offsetWidth;el.classList.add("blim-flash")};
+  if(m.dataset.lgmk!=null){const b=w.querySelector(`[data-lgimpck="${i}"]`);const row=b&&b.closest(".blim-r");if(row){row.scrollIntoView({block:"center",behavior:"smooth"});flash(row)}}
+  else{const mk=w.querySelector(`[data-lgmk="${i}"]`);if(mk){const pw=mk.closest(".blim-picw");if(pw){const t=mk.offsetTop-pw.clientHeight/2;pw.scrollTo({top:Math.max(0,t),behavior:"smooth"})}mk.closest(".blim-pic").scrollIntoView({block:"nearest",behavior:"smooth"});flash(mk)}}},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9307,7 +9337,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1836",APPT="2026-12-20T21:09:59Z";   /* APPT: when this update was made */
+const APPV="1837",APPT="2026-12-20T21:59:06Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

@@ -1682,3 +1682,14 @@ html:not(.phone) #bLgImpWin.pics .blw{width:min(760px,calc(100vw - 24px));height
 #bLgImpWin .blim-top label.btn:has(#lgImpFile),#bLgImpWin .blim-top .blim-more{display:inline-flex!important;align-items:center;width:auto!important;vertical-align:middle;margin-top:0}
 #bLgImpWin .blim-top .blim-more{margin-left:8px!important}
 #bLgImpWin .blim-files{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#bLgImpWin .blim-files .blim-more{margin-left:0!important}
+/* v1837: numbered markers on the picture + matching numbers on the rows */
+#bLgImpWin .blim-pimg{position:relative}
+#bLgImpWin .blim-marks{position:absolute;inset:0;pointer-events:none}
+#bLgImpWin .blim-mk{position:absolute;transform:translateY(-50%);pointer-events:auto;min-width:22px;height:22px;padding:0 5px;border-radius:999px;border:2px solid #fff;background:rgb(var(--tL));color:#0b1020;font:800 12px/18px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer}
+#bLgImpWin .blim-mk.uns{background:#ffb648}
+#bLgImpWin .blim-mk.off{background:#8a90a8;opacity:.7}
+#bLgImpWin .blim-grp .blim-r{position:relative;margin-left:28px}
+#bLgImpWin .blim-no{position:absolute;left:-26px;top:50%;transform:translateY(-50%);min-width:20px;height:20px;padding:0 4px;border-radius:999px;background:rgba(var(--tL),.18);color:rgb(var(--tL));font:800 11px/20px system-ui,sans-serif;text-align:center;cursor:pointer}
+#bLgImpWin .blim-r.unsure .blim-no{background:rgba(255,184,72,.2);color:#ffb648}
+#bLgImpWin .blim-flash{animation:blimFlash 1.2s ease}
+@keyframes blimFlash{0%,40%{box-shadow:0 0 0 3px rgb(var(--tL))}100%{box-shadow:0 0 0 0 transparent}}
