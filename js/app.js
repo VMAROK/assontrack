@@ -3965,7 +3965,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 
 /* v1810: the list is always in date order - oldest at the top, newest at the bottom (time breaks ties, then when it was added).
    An older transaction slides up to its place. */
-function bLgByDate(a,b){return (a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||"")||(a.at||0)-(b.at||0)}
+function bLgByDate(a,b){return (a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||"")||((a.no&&b.no)?a.no-b.no:0)||(a.at||0)-(b.at||0)}
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="bLgForm")window.__lgSub=Date.now()},true);
 {const _re=bLgRe;bLgRe=function(){if(window.__lgNoFlip&&Date.now()-window.__lgNoFlip<1500){_re();return}const el=document.getElementById("bLedger");const before={};if(el)el.querySelectorAll("[data-lged]").forEach(r=>{before[r.dataset.lged]=r.getBoundingClientRect().top});const had=new Set(Object.keys(before));
   _re();const now=document.getElementById("bLedger");if(!now)return;
@@ -4075,7 +4075,7 @@ function bLgImpWin(){let w=document.getElementById("bLgImpWin");if(!bLgImp){if(w
   if(!w){w=document.createElement("div");w.id="bLgImpWin";document.body.appendChild(w)}w.innerHTML=h}
 async function bLgImpRead(file){bLgImp.file=file.name;bLgImp.msg="Reading…";bLgImp.rows=[];bLgImpWin();try{const buf=await file.arrayBuffer();bLgImp.buf=buf;const lines=await bLgPdfLines(buf);bLgImpParse(lines)}catch(e){bLgImp.msg="Couldn't read that PDF. If it's a scan or photo of a paper statement, download the statement from your bank's website instead.";bLgImpWin()}}
 function bLgImpParse(lines){bLgImp.lines=lines;const S=bLgStatement(lines,bLgImp.bank);const have=new Set(LG().map(t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().slice(0,12)));
-  bLgImp.rows=S.rows.map(r=>{const dup=have.has(r.date+"|"+r.amt.toFixed(2)+"|"+r.name.toLowerCase().slice(0,12));return {...r,on:!dup,dup}});
+  bLgImp.rows=bLgDupMark(S.rows);
   const bn=(BLGBANKS.find(b=>b[0]===S.bank)||["","Other bank"])[1];bLgImp.msg=bLgImp.rows.length?`${bLgImp.bank==="auto"?"Looks like "+bn+". ":""}Check the list - untick anything that isn't a transaction, tap In / Out to fix a type.`:`No transactions found. If it's a scan or photo, download the statement from your bank's website instead${bLgImp.bank==="auto"?", or pick your bank above":""}.`;bLgImpWin()}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgimp],[data-lgimpx],[data-lgbank],[data-lgimpck],[data-lgimpk],[data-lgimpgo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
   if(d.lgimp!=null){bLgImp={bank:"auto",rows:[]};bLgImpWin();return}
@@ -4084,7 +4084,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
   if(d.lgimpck!=null){const r=bLgImp.rows[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
   if(d.lgimpk!=null){const r=bLgImp.rows[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
-  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);let at=Date.now();A.forEach(r=>LG().push({id:uid(),at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));
+  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));
     try{save()}catch(_){}const last=A.map(r=>r.date).sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}try{localStorage.setItem("aot-blgorg","0")}catch(_){}bLgImp=null;bLgImpWin();toast(A.length+" transaction"+(A.length===1?"":"s")+" imported");bLgRe()}},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
 /* the Import button sits next to + Add transaction */
@@ -4157,7 +4157,8 @@ bLgOcrLines=async function(file,onp){const T=await bLgOcrLib();const base=new UR
   const A=_st(lines,bank);const save=bLgImp.img;bLgImp.img=true;
   /* force the date-heading rule by asking with no statement rows: run it on the lines that the statement rule didn't use */
   const used=new Set(A.rows.map(r=>r.date+"|"+r.amt+"|"+r.name));
-  const B=bLgHeadRule(lines);const rows=A.rows.slice();B.forEach(r=>{const m=rows.find(a=>a.amt===r.amt&&a.name===r.name&&a.date===r.date);if(m)m.kind=r.kind});B.forEach(r=>{const k=r.date+"|"+r.amt+"|"+r.name;if(!used.has(k)&&!A.rows.some(a=>a.amt===r.amt&&a.name===r.name)){rows.push(r);used.add(k)}});bLgImp.img=save;
+  const B=bLgHeadRule(lines);const rows=A.rows.slice();B.forEach(r=>{const m=rows.find(a=>a.amt===r.amt&&a.name===r.name&&a.date===r.date);if(m)m.kind=r.kind});/* v1825: count, don't just match - if B found two "From Savings $20" and A found one, the second one is real too */
+  {const ka=r=>r.amt.toFixed(2)+"|"+(r.name||"").toLowerCase();const cA={},cB={};A.rows.forEach(r=>{cA[ka(r)]=(cA[ka(r)]||0)+1});B.forEach(r=>{const k=ka(r);cB[k]=(cB[k]||0)+1;if(cB[k]>(cA[k]||0))rows.push(r)})}bLgImp.img=save;
   /* v1824: order by where each row sits on the page */
   const lineOf=new Map(),taken=new Set();rows.forEach(r=>{const a=r.amt.toFixed(2),w=(r.name||"").split(" ")[0].toLowerCase();let li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a)&&l.text.toLowerCase().includes(w));if(li<0)li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a));if(li>=0)taken.add(li);lineOf.set(r,li<0?1e9:li)});
   rows.map((r,i)=>[r,i]).sort((x,y)=>(lineOf.get(x[0])-lineOf.get(y[0]))||(x[1]-y[1])).forEach((x,i)=>rows[i]=x[0]);return {bank:A.bank,credit:A.credit,rows}}}
@@ -4239,7 +4240,7 @@ function bLgApplyTpl(src,t){const W=src.W,words=src.words;const hs=words.map(w=>
   const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=r.pos?"inc":r.neg?"exp":anyPos?"exp":anyNeg?"inc":"exp";
     if(bLgImp&&/^(cashapp|paypal)$/.test(bLgImp.bank)&&/\b(from|to)\s+savings\b|\bround\s?ups?\b/i.test(r.name))r.kind="nt"});return rows}
 function bLgImpSetRows(rows,msg){const have=new Set(LG().map(t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().slice(0,12)));
-  bLgImp.rows=rows.map(r=>{const dup=have.has(r.date+"|"+r.amt.toFixed(2)+"|"+r.name.toLowerCase().slice(0,12));return {...r,on:!dup,dup}});bLgImp.msg=msg;bLgImp.trace=null;bLgImpWin()}
+  bLgImp.rows=bLgDupMark(rows);bLgImp.msg=msg;bLgImp.trace=null;bLgImpWin()}
 /* keep the file, and the words with their positions, for tracing */
 window.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgImpFile"&&t.files&&t.files[0]&&bLgImp){bLgImp.fileObj=t.files[0];bLgImp.words=null;bLgImp.tsrc=null;bLgImp.trace=null}},true);
 async function bLgPrepImg(file,K){bLgPrepImg.k=1;try{const bm=await createImageBitmap(file);
@@ -4356,6 +4357,33 @@ function bLgVote(best,bk,P){const am=[];P.forEach(p=>p.L.forEach(l=>l.items.forE
   best.forEach(l=>l.items.forEach(it=>{const m=/^([+-]?\s?\$)(\d{3,7})$/.exec(it.s.trim());if(!m)return;const xr=(it.x+it.w)/bk;const near=cols.filter(c=>Math.abs(c-xr)<Math.max(14,it.w/bk*.6)).length;if(near<2)return;
     it.s=m[1]+m[2].slice(0,-2)+"."+m[2].slice(-2);it.fixed=1}));
   best.forEach(l=>{l.text=l.items.map(i=>i.s).join(" ")})}
+
+/* v1825: rows are numbered 1, 2, 3… top to bottom. Nothing is a duplicate on its own - two identical
+   transactions on the same day are two transactions. Only a RUN of rows that matches the same run already in your
+   list (same date, amount, name, in the same order) is suspected, and then you decide: skip them, or import anyway. */
+function bLgDupMark(rows){const K=t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,10);
+  const L=LG().slice().sort(bLgByDate).map(K),B=rows.map(K);let best={len:0};
+  for(let i=0;i<B.length;i++)for(let j=0;j<L.length;j++){if(B[i]!==L[j])continue;let n=0;while(i+n<B.length&&j+n<L.length&&B[i+n]===L[j+n])n++;if(n>best.len)best={len:n,from:i}}
+  const typ=bLgImpTypical(bLgImp&&bLgImp.bank);const need=Math.max(1,Math.min(3,typ||3,B.length));let run=best.len>=need?{from:best.from,to:best.from+best.len-1,ask:1}:null;
+  /* scrolling: the new screenshot starts with the last rows of the previous one (or ends with its first rows) */
+  const bank=bLgImp&&bLgImp.bank;const prev=LG().filter(t=>t.imp&&(!bank||bank==="auto"||t.ibank===bank||t.ibank==="auto"));
+  if(prev.length){const lastImp=prev.reduce((a,t)=>(t.at||0)>(a.at||0)?t:a,prev[0]).imp;const P=prev.filter(t=>t.imp===lastImp).sort((a,b)=>(a.no||0)-(b.no||0)).map(K);
+    let k=0;for(let n=Math.min(P.length,B.length);n>=1;n--){if(B.slice(0,n).every((x,i)=>x===P[P.length-n+i])){k=n;break}}
+    let k2=0;for(let n=Math.min(P.length,B.length);n>=1;n--){if(B.slice(B.length-n).every((x,i)=>x===P[i])){k2=n;break}}
+    if(k&&k<B.length&&(!run||k>run.to-run.from+1))run={from:0,to:k-1,ask:1,edge:"top"};else if(k2&&k2<B.length&&(!run||k2>run.to-run.from+1))run={from:B.length-k2,to:B.length-1,ask:1,edge:"end"}}
+  if(bLgImp)bLgImp.dupRun=run;
+  return rows.map((r,i)=>({...r,n:i+1,on:true,dup:false}))}
+/* the question, at the top of the review */
+{const _w=bLgImpWin;bLgImpWin=function(){_w();const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||!I.dupRun||I.trace)return;const top=w.querySelector(".blim-top");if(!top||top.querySelector(".bldup"))return;const D=I.dupRun,n=D.to-D.from+1,all=n===I.rows.length;
+  const R0=I.rows[D.from],R1=I.rows[D.to];const d0=bLgDate(R0.date).replace(/,? \d{4}$/,""),d1=bLgDate(R1.date).replace(/,? \d{4}$/,"");
+  top.insertAdjacentHTML("beforeend",D.ask?`<div class="bldup" role="alert"><span><b>${D.edge?`The ${D.edge==="top"?"first":"last"} ${n===1?"row":n+" rows"} here ${n===1?"was":"were"} already in your last screenshot.`:all?`These ${n} look already imported.`:`Rows ${D.from+1}–${D.to+1} look already imported.`}</b> ${D.edge?`Looks like the screenshots overlap where you scrolled (${esc(d0)}${d1!==d0?" – "+esc(d1):""}).`:`The same ${n} transaction${n===1?"":"s"} (${esc(d0)}${d1!==d0?" – "+esc(d1):""}) are already in your list, in the same order.`}</span><div><button type="button" class="btn primary" data-lgdup="skip">Oops, skip ${all?"them":"those "+n}</button><button type="button" class="btn" data-lgdup="keep">Import anyway</button></div></div>`
+    :`<div class="bldup done"><span>${D.skip?`Skipped ${n} already-imported row${n===1?"":"s"}.`:`Importing all, including the ${n} that match.`}</span><button type="button" class="btn" data-lgdup="undo">Change</button></div>`)}}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgdup]");if(!t||!bLgImp||!bLgImp.dupRun)return;e.preventDefault();e.stopImmediatePropagation();const D=bLgImp.dupRun,v=t.dataset.lgdup;
+  if(v==="undo"){D.ask=1;bLgImp.rows.forEach((r,i)=>{if(i>=D.from&&i<=D.to)r.on=true})}else{D.ask=0;D.skip=v==="skip";bLgImp.rows.forEach((r,i)=>{if(i>=D.from&&i<=D.to)r.on=!D.skip})}bLgImpWin()},true);
+
+/* v1826: remember how many rows each bank's screenshots usually have */
+function bLgImpSize(bank,n){try{const a=JSON.parse(localStorage.getItem("aot-impsizes")||"{}");(a[bank]=a[bank]||[]).push(n);a[bank]=a[bank].slice(-10);localStorage.setItem("aot-impsizes",JSON.stringify(a))}catch(_){}}
+function bLgImpTypical(bank){try{const v=(JSON.parse(localStorage.getItem("aot-impsizes")||"{}")[bank||"auto"]||[]).slice().sort((a,b)=>a-b);return v.length?v[v.length>>1]:0}catch(_){return 0}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9015,7 +9043,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1824",APPT="2026-12-20T17:08:17Z";   /* APPT: when this update was made */
+const APPV="1825",APPT="2026-12-20T17:30:14Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

@@ -1554,3 +1554,7 @@ html.phone #bLgUndo.bump{animation-name:buBumpP}
 #bLgClrWin .blclr-o{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px}
 #bLgClrWin .blclr-o small{color:var(--muted);font-weight:500}
 #bLgClrWin .blclr-o.danger{border-color:rgba(255,72,77,.5);color:#ff7a85}
+/* v1825: already-imported question */
+#bLgImpWin .bldup{display:flex;flex-direction:column;gap:10px;margin-top:10px;padding:12px 14px;border-radius:12px;background:rgba(255,184,72,.12);border:1px solid rgba(255,184,72,.45);font-size:13px;color:var(--txt,#fff)}
+#bLgImpWin .bldup b{color:#ffb648}#bLgImpWin .bldup>div{display:flex;gap:8px;flex-wrap:wrap}
+#bLgImpWin .bldup.done{flex-direction:row;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:var(--muted)}
