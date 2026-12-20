@@ -1190,3 +1190,99 @@ function bLgHeadRule(lines){const now=new Date(),T0=today(),rows=[];let cur="";c
     const last=amts[amts.length-1];const a=bLgParseAmt(last.s);const name=l.items.filter(i=>!BLGAMT.test(i.s)&&!/^[+=-]$/.test(i.s)).map(i=>i.s).join(" ").replace(/\s+/g," ").trim();if(!name||a.v<=0)return;
     rows.push({date:cur,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,pos:/^\+/.test(last.s.trim())||l.items.some(i=>i.s==="+"),sect:"",kind:""})});
   const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=r.pos?"inc":r.neg?"exp":anyPos?"exp":anyNeg?"inc":"exp"});return rows}
+/* v1818: "Show me one" - the user draws a box around ONE transaction on their own statement/screenshot.
+   We learn the layout from it (where the amount column is, which line holds the name, whether the date is in the row
+   or a heading above), find every row laid out the same way, and remember the layout for that bank. */
+const BLGTPLK="aot-imptpl";
+function bLgTplGet(){try{return JSON.parse(localStorage.getItem(BLGTPLK)||"{}")}catch(_){return {}}}
+function bLgTplSet(bank,t){try{const a=bLgTplGet();a[bank]=t;localStorage.setItem(BLGTPLK,JSON.stringify(a))}catch(_){}}
+const BLGDATERX=/(today|yesterday|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*\d{1,2}(?:(?:st|nd|rd|th))?(?:,?\s*20\d{2})?|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b|\b20\d{2}-\d{2}-\d{2}\b)/i;
+function bLgAsDate(t){t=(t||"").trim().replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s*/i,"").replace(/(\d)(st|nd|rd|th)\b/i,"$1");const now=new Date(),T0=today();let m;
+  if(/^today$/i.test(t))return T0;if(/^yesterday$/i.test(t)){const d=new Date(now);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)}
+  if((m=/^(20\d{2})-(\d{2})-(\d{2})$/.exec(t)))return t;
+  const back=(y,mo,d,given)=>{let ds=y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");if(!given&&ds>T0)ds=(y-1)+ds.slice(4);return ds};
+  if((m=/^([a-z]+)\.?\s*(\d{1,2})(?:,?\s*(20\d{2}))?$/i.exec(t))){const k=m[1].toLowerCase();const mo=BLGMON[k]||BLGMON[k.slice(0,3)];if(!mo||+m[2]>31)return "";return back(m[3]?+m[3]:now.getFullYear(),mo,+m[2],!!m[3])}
+  if((m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(t))){if(+m[1]>12||+m[2]>31)return "";return back(m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):now.getFullYear(),+m[1],+m[2],!!m[3])}
+  return ""}
+/* words with positions, in the same pixels as the picture we show */
+function bLgGlueWords(ws){ws.sort((a,b)=>(a.y0+a.y1)/2-(b.y0+b.y1)/2||a.x0-b.x0);const out=[];
+  ws.forEach(w=>{const pv=out[out.length-1];if(pv&&/^[-+$]$|^[-+]\$$/.test(pv.s)&&/^\$?\d[\d,]*\.\d{2}$/.test(w.s)&&Math.abs((pv.y0+pv.y1)/2-(w.y0+w.y1)/2)<(w.y1-w.y0)*.6&&w.x0-pv.x1<(w.y1-w.y0)*1.5){pv.s=pv.s+w.s.replace(/^\$/,pv.s.endsWith("$")?"":"$");pv.x1=w.x1;pv.y0=Math.min(pv.y0,w.y0);pv.y1=Math.max(pv.y1,w.y1)}else out.push({...w})});return out}
+async function bLgTraceSrc(){const I=bLgImp;if(!I)return null;if(I.tsrc)return I.tsrc;
+  if(I.img&&I.fileObj){const url=URL.createObjectURL(I.fileObj);const im=await new Promise((r,j)=>{const x=new Image();x.onload=()=>r(x);x.onerror=j;x.src=url});
+    if(!I.words){if(!bLgOcrW)await bLgOcrLines(I.fileObj);const {data}=await bLgOcrW.recognize(await bLgPrepImg(I.fileObj));const fx=s=>s.trim().replace(/[\u2012\u2013\u2014\u2212]/g,"-").replace(/^([+-]?)S(?=\d)/,"$1$").replace(/,(\d{2})$/,".$1");
+      I.words=bLgGlueWords((data.words||[]).filter(w=>w.text&&w.text.trim()).map(w=>({s:fx(w.text),x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1})))}
+    return I.tsrc={url,W:im.naturalWidth,H:im.naturalHeight,words:I.words||[]}}
+  if(I.buf){const lib=await bLgPdfLib();const doc=await lib.getDocument({data:I.buf.slice(0)}).promise;const n=Math.min(doc.numPages,6),sc=1.6;const pages=[];let W=0,H=0;
+    for(let pn=1;pn<=n;pn++){const pg=await doc.getPage(pn);const vp=pg.getViewport({scale:sc});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;pages.push({pg,vp,cv,off:H});W=Math.max(W,vp.width);H+=vp.height+12}
+    const all=document.createElement("canvas");all.width=W;all.height=H;const cx=all.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,W,H);let words=[];
+    for(const P of pages){cx.drawImage(P.cv,0,P.off);let ws=[];if(I.ocrPages&&I.ocrPages[P.pg.pageNumber]){ws=I.ocrPages[P.pg.pageNumber].map(w=>({...w,y0:w.y0*0.8+P.off,y1:w.y1*0.8+P.off,x0:w.x0*0.8,x1:w.x1*0.8}))}
+      else{const tc=await P.pg.getTextContent();tc.items.forEach(it=>{if(!it.str||!it.str.trim())return;const [x,y]=P.vp.convertToViewportPoint(it.transform[4],it.transform[5]);const fh=Math.hypot(it.transform[2],it.transform[3])*sc||10;const tw=(it.width||0)*sc;
+        const parts=it.str.split(/\s+/).filter(Boolean);const tot=it.str.length||1;let o=0;parts.forEach(p=>{const i=it.str.indexOf(p,o);ws.push({s:p,x0:x+tw*(i/tot),x1:x+tw*((i+p.length)/tot),y0:y-fh+P.off,y1:y+fh*0.2+P.off});o=i+p.length})})}
+      words=words.concat(ws)}
+    return I.tsrc={url:all.toDataURL("image/jpeg",.85),W,H,words:bLgGlueWords(words)}}
+  return null}
+/* learn from the box */
+function bLgLearn(src,box){const W=src.W;const inb=src.words.filter(w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=box.x0&&cx<=box.x1&&cy>=box.y0&&cy<=box.y1});
+  if(!inb.length)return {err:"There's no text inside that box - draw it around the whole transaction."};
+  const amts=inb.filter(w=>BLGAMT.test(w.s));if(!amts.length)return {err:"I can't see an amount (like 12.34) in that box - make sure it includes the amount."};
+  const hs=src.words.map(w=>w.y1-w.y0).sort((a,b)=>a-b);const lh=Math.max(6,hs[hs.length>>1]||12);
+  const amt=amts.sort((a,b)=>b.x1-a.x1)[0];const acy=(amt.y0+amt.y1)/2;
+  /* lines inside the box */
+  const lines=[];inb.slice().sort((a,b)=>(a.y0+a.y1)/2-(b.y0+b.y1)/2).forEach(w=>{const cy=(w.y0+w.y1)/2;let l=lines.find(l=>Math.abs(l.cy-cy)<lh*.6);if(!l)lines.push(l={cy,ws:[]});l.ws.push(w)});
+  lines.forEach(l=>{l.ws.sort((a,b)=>a.x0-b.x0);l.text=l.ws.map(w=>w.s).join(" ")});
+  let dLine=lines.find(l=>{const m=BLGDATERX.exec(l.text);return m&&bLgAsDate(m[1])});
+  const nameOf=l=>l.ws.filter(w=>w!==amt&&!BLGAMT.test(w.s)).map(w=>w.s).join(" ").replace(BLGDATERX,"").replace(/\s+/g," ").trim();
+  const nLine=lines.find(l=>/[a-z]{2,}/i.test(nameOf(l)))||lines[0];
+  const t={v:1,ar:amt.x1/W,x0:box.x0/W,x1:box.x1/W,top:(box.y0-acy)/lh,bot:(box.y1-acy)/lh,dn:(nLine.cy-acy)/lh,dd:dLine?(dLine.cy-acy)/lh:null};
+  return {t}}
+/* find every row like it */
+function bLgApplyTpl(src,t){const W=src.W,words=src.words;const hs=words.map(w=>w.y1-w.y0).sort((a,b)=>a-b);const lh=Math.max(6,hs[hs.length>>1]||12);const tol=Math.max(W*.05,lh*2);
+  const isDateLine=(cy)=>{const ws=words.filter(w=>Math.abs((w.y0+w.y1)/2-cy)<lh*.6).sort((a,b)=>a.x0-b.x0);if(ws.some(w=>BLGAMT.test(w.s)))return "";const tx=ws.map(w=>w.s).join(" ").trim();const m=BLGDATERX.exec(tx);return m&&tx.length<=m[1].length+14?bLgAsDate(m[1]):""};
+  const heads=[];const seen=new Set();words.forEach(w=>{const cy=Math.round((w.y0+w.y1)/2);const key=Math.round(cy/(lh*.6));if(seen.has(key))return;seen.add(key);const d=isDateLine(cy);if(d)heads.push({cy,d})});heads.sort((a,b)=>a.cy-b.cy);
+  const anchors=words.filter(w=>BLGAMT.test(w.s)&&Math.abs(w.x1-t.ar*W)<tol).sort((a,b)=>a.y0-b.y0);const rows=[];let lastBot=-1e9,lastDate="";
+  anchors.forEach(a=>{const acy=(a.y0+a.y1)/2;const y0=acy+t.top*lh,y1=acy+t.bot*lh;if(y0<lastBot-lh*.4)return;
+    const x0=t.x0*W-lh,x1=t.x1*W+lh;const inr=words.filter(w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1});
+    const nl=inr.filter(w=>Math.abs((w.y0+w.y1)/2-(acy+t.dn*lh))<lh*.7&&w!==a&&!BLGAMT.test(w.s)).sort((p,q)=>p.x0-q.x0);
+    let name=nl.map(w=>w.s).join(" ");let date="";
+    if(t.dd!=null){const dl=inr.filter(w=>Math.abs((w.y0+w.y1)/2-(acy+t.dd*lh))<lh*.7).sort((p,q)=>p.x0-q.x0).map(w=>w.s).join(" ");const m=BLGDATERX.exec(dl);if(m)date=bLgAsDate(m[1])}
+    name=name.replace(BLGDATERX,"").replace(/^[\s\-–|·•]+|[\s\-–|·•]+$/g,"").replace(/\s+/g," ").trim();
+    if(!date){const h=heads.filter(h=>h.cy<y0+lh*.3).pop();date=h?h.d:lastDate}
+    if(!name||/^(beginning|ending|total|available|current)?\s*balance|^total\b|^subtotal/i.test(name))return;
+    const p=bLgParseAmt(a.s);if(!(p.v>0))return;lastBot=y1;if(date)lastDate=date;
+    rows.push({date:date||today(),name,amt:Math.round(p.v*100)/100,neg:p.neg,cr:p.cr,pos:/^\+/.test(a.s.trim()),sect:"",kind:""})});
+  const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=r.pos?"inc":r.neg?"exp":anyPos?"exp":anyNeg?"inc":"exp"});return rows}
+function bLgImpSetRows(rows,msg){const have=new Set(LG().map(t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().slice(0,12)));
+  bLgImp.rows=rows.map(r=>{const dup=have.has(r.date+"|"+r.amt.toFixed(2)+"|"+r.name.toLowerCase().slice(0,12));return {...r,on:!dup,dup}});bLgImp.msg=msg;bLgImp.trace=null;bLgImpWin()}
+/* keep the file, and the words with their positions, for tracing */
+window.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgImpFile"&&t.files&&t.files[0]&&bLgImp){bLgImp.fileObj=t.files[0];bLgImp.words=null;bLgImp.tsrc=null;bLgImp.trace=null}},true);
+async function bLgPrepImg(file){try{const bm=await createImageBitmap(file);const cv=document.createElement("canvas");cv.width=bm.width;cv.height=bm.height;const cx=cv.getContext("2d");cx.drawImage(bm,0,0);
+    const sm=document.createElement("canvas");sm.width=40;sm.height=40;sm.getContext("2d").drawImage(cv,0,0,40,40);const px=sm.getContext("2d").getImageData(0,0,40,40).data;let L=0;for(let i=0;i<px.length;i+=4)L+=.299*px[i]+.587*px[i+1]+.114*px[i+2];L/=px.length/4;
+    if(L<110){const id=cx.getImageData(0,0,cv.width,cv.height),d=id.data;for(let i=0;i<d.length;i+=4){d[i]=255-d[i];d[i+1]=255-d[i+1];d[i+2]=255-d[i+2]}cx.putImageData(id,0,0);return await new Promise(r=>cv.toBlob(r,"image/png"))}}catch(_){}return file}
+/* dark-mode screenshots: flip to dark text on light before reading - the reader is much better at that */
+{const _o=bLgOcrLines;bLgOcrLines=async function(file,onp){return _o(await bLgPrepImg(file),onp)}}
+/* use a saved layout automatically when the usual rules find nothing (or find fewer rows) */
+{const _ri=bLgImpReadImg,_rp=bLgImpRead;
+  const after=async()=>{if(!bLgImp)return;const t=bLgTplGet()[bLgImp.bank];if(!t)return;try{const src=await bLgTraceSrc();if(!src)return;const rows=bLgApplyTpl(src,t);if(rows.length>(bLgImp.rows||[]).length)bLgImpSetRows(rows,`Read with the layout you showed me before - found ${rows.length}. Check the list, then import.`)}catch(_){}};
+  bLgImpReadImg=async function(f){await _ri(f);await after()};bLgImpRead=async function(f){await _rp(f);await after()}}
+/* the trace screen inside the import window */
+function bLgTraceHTML(){const I=bLgImp,T=I.trace;if(!T.src)return `<div class="bltr"><p class="blim-msg">Getting the page ready…</p></div>`;
+  return `<div class="bltr"><p class="bltr-tip"><b>Draw a box around one transaction</b> - include its name, amount and date (if the date is on that row).</p>
+  <div class="bltr-view"><div class="bltr-pg" style="aspect-ratio:${T.src.W}/${T.src.H}"><img src="${T.src.url}" alt="" draggable="false"><div class="bltr-box"${T.box?"":" hidden"}></div>${(T.found||[]).map(b=>`<i class="bltr-f" style="left:${b.x0/T.src.W*100}%;top:${b.y0/T.src.H*100}%;width:${(b.x1-b.x0)/T.src.W*100}%;height:${(b.y1-b.y0)/T.src.H*100}%"></i>`).join("")}</div></div>
+  ${T.err?`<p class="bltr-err">${esc(T.err)}</p>`:""}
+  <div class="bltr-act"><button type="button" class="btn" data-lgtrx>Back</button><button type="button" class="btn primary" data-lgtrgo${T.box?"":" disabled"}>Find all like this</button></div></div>`}
+{const _w=bLgImpWin;bLgImpWin=function(){_w();const w=document.getElementById("bLgImpWin");if(!w||!bLgImp)return;
+  if(bLgImp.trace){const top=w.querySelector(".blim-top"),list=w.querySelector(".blim-list"),foot=w.querySelector(".blim-f,.blw-f");if(top)top.hidden=true;if(foot)foot.hidden=true;if(list){list.outerHTML=bLgTraceHTML()}bLgTraceBox();return}
+  /* the "Show me one" button: once a file is loaded */
+  if(bLgImp.file&&!/Reading/.test(bLgImp.msg||"")){const top=w.querySelector(".blim-top");if(top&&!top.querySelector("[data-lgtr]")){const none=!(bLgImp.rows||[]).length;top.insertAdjacentHTML("beforeend",`<div class="bltr-ask${none?" none":""}">${none?"<span>It didn't find any. Show it one transaction and it'll find the rest.</span>":"<span>Missing some? Show it one transaction.</span>"}<button type="button" class="btn${none?" primary":""}" data-lgtr>Show me one</button></div>`)}}}}
+function bLgTraceBox(){const T=bLgImp&&bLgImp.trace;const b=document.querySelector("#bLgImpWin .bltr-box");if(!T||!b||!T.box||!T.src)return;const B=T.box;b.hidden=false;b.style.left=B.x0/T.src.W*100+"%";b.style.top=B.y0/T.src.H*100+"%";b.style.width=(B.x1-B.x0)/T.src.W*100+"%";b.style.height=(B.y1-B.y0)/T.src.H*100+"%"}
+window.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-lgtr],[data-lgtrx],[data-lgtrgo]");if(!t||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();
+  if(t.dataset.lgtr!=null){bLgImp.trace={};bLgImpWin();try{const src=await bLgTraceSrc();if(!bLgImp||!bLgImp.trace)return;bLgImp.trace.src=src;if(!src)bLgImp.trace.err="Couldn't show this file."}catch(_){if(bLgImp&&bLgImp.trace)bLgImp.trace.err="Couldn't show this file."}bLgImpWin();return}
+  if(t.dataset.lgtrx!=null){bLgImp.trace=null;bLgImpWin();return}
+  const T=bLgImp.trace;if(!T||!T.box||!T.src)return;const L=bLgLearn(T.src,T.box);if(L.err){T.err=L.err;bLgImpWin();return}
+  const rows=bLgApplyTpl(T.src,L.t);if(!rows.length){T.err="That box didn't match any rows. Try drawing it again around the name, date and amount.";bLgImpWin();return}
+  bLgTplSet(bLgImp.bank,L.t);const bn=(BLGBANKS.find(b=>b[0]===bLgImp.bank)||["","this bank"])[1];
+  bLgImpSetRows(rows,`Found ${rows.length} laid out like the one you showed me. ${bLgImp.bank==="auto"?"":"Saved for "+bn+" - next time it reads this layout by itself. "}Check the list, then import.`)},true);
+/* drawing the box (mouse, finger, pen) */
+{let drag=null;window.addEventListener("pointerdown",e=>{const pg=e.target.closest&&e.target.closest("#bLgImpWin .bltr-pg");if(!pg||!bLgImp||!bLgImp.trace||!bLgImp.trace.src)return;e.preventDefault();const r=pg.getBoundingClientRect(),S=bLgImp.trace.src;const P=ev=>({x:Math.max(0,Math.min(S.W,(ev.clientX-r.left)/r.width*S.W)),y:Math.max(0,Math.min(S.H,(ev.clientY-r.top)/r.height*S.H))});drag={P,a:P(e)};try{pg.setPointerCapture(e.pointerId)}catch(_){}bLgImp.trace.err="";},true);
+  window.addEventListener("pointermove",e=>{if(!drag||!bLgImp||!bLgImp.trace)return;const b=drag.P(e),a=drag.a;bLgImp.trace.box={x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)};bLgTraceBox();const g=document.querySelector("#bLgImpWin [data-lgtrgo]");if(g)g.disabled=false},true);
+  window.addEventListener("pointerup",()=>{if(!drag)return;drag=null;const T=bLgImp&&bLgImp.trace;if(T&&T.box&&(T.box.x1-T.box.x0<4||T.box.y1-T.box.y0<4)){T.box=null;bLgImpWin()}else{const er=document.querySelector("#bLgImpWin .bltr-err");if(er)er.remove()}},true)}
