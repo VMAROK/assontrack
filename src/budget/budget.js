@@ -900,9 +900,9 @@ document.addEventListener("submit",e=>{if(!e.target||e.target.id!=="bLgForm")ret
 /* v1798: the flow is: a plain list you keep adding to (no months, no categories grouping). One "Organize" button sorts it all into Jan-Dec and category cards. "Back to list" returns. */
 const bLgOrg=()=>{try{return localStorage.getItem("aot-blgorg")==="1"}catch(_){return false}};
 const BLGSP=`<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9zM5 15l.7 1.8 1.8.7-1.8.7L5 20l-.7-1.8L2.5 17.5l1.8-.7z"/></svg>`;
-function bLgPlain(){const k=bLgKey(),L=LG().filter(t=>(t.date||"").slice(0,7)===k).sort(bLgByDate);const rows=L.map(t=>bLgForm&&bLgForm.id===t.id?bLgFormHTML():`<button type="button" class="blg-r" data-lged="${t.id}"><span class="blg-d">${esc(bLgDate(t.date).replace(/,? \d{4}$/,""))}${t.time?`<small class="blg-tm">${bLgT12(t.time)}</small>`:""}</span><span class="blg-t"><b${bLgLinked(t)?` class="blg-lk" style="color:${bLgCol(t.cat,bLgK(t.kind))}"`:""}>${esc(t.name)}</b><small>${t.merchant?esc(t.merchant)+" · ":""}<em style="--c:${bLgCol(t.cat,bLgK(t.kind))}">${esc(t.cat||"No category")}</em></small></span><span class="blg-a ${bLgAC(t)}">${t.ty?`<em class="blg-tyl">${esc(bLgTyName(t))}</em>`:""}${bLgAmt(t)}</span></button>`).join("");
+function bLgPlain(){const k=bLgKey(),L=LG().filter(t=>(t.date||"").slice(0,7)===k).sort(bLgSortCmp());const rows=L.map(t=>bLgForm&&bLgForm.id===t.id?bLgFormHTML():`<button type="button" class="blg-r" data-lged="${t.id}"><span class="blg-d">${esc(bLgDate(t.date).replace(/,? \d{4}$/,""))}${t.time?`<small class="blg-tm">${bLgT12(t.time)}</small>`:""}</span><span class="blg-t"><b${bLgLinked(t)?` class="blg-lk" style="color:${bLgCol(t.cat,bLgK(t.kind))}"`:""}>${esc(t.name)}</b><small>${t.merchant?esc(t.merchant)+" · ":""}<em style="--c:${bLgCol(t.cat,bLgK(t.kind))}">${esc(t.cat||"No category")}</em></small></span><span class="blg-a ${bLgAC(t)}">${t.ty?`<em class="blg-tyl">${esc(bLgTyName(t))}</em>`:""}${bLgAmt(t)}</span></button>`).join("");
   const add=bLgForm&&!bLgForm.id?`<div class="blg-new">${bLgFormHTML()}</div>`:`<button type="button" class="blg-plus" data-lgadd aria-label="Add a transaction">＋ Add transaction</button>`;
-  return `${L.length?`<div class="blg-plain">${rows}</div>`:(bLgForm?"":`<p class="blg-empty">No transactions listed for ${BLGMN[bLgMo]} ${bLgYr} yet.</p>`)}${add}`}
+  return `${L.length>1?bLgSortBar():""}${L.length?`<div class="blg-plain">${rows}</div>`:(bLgForm?"":`<p class="blg-empty">No transactions listed for ${BLGMN[bLgMo]} ${bLgYr} yet.</p>`)}${add}`}
 bLgInner=function(){const org=bLgOrg(),L=org?bLgMonth():LG();
   return `<div class="ph blg-h"><span>Transactions<i>${LG().length}</i></span><span class="blg-tools">${org?`<button type="button" class="btn ghost blg-back" data-lgorg="0">‹ Back to list</button>`:`<button type="button" class="btn blg-org" data-lgorg="1"${LG().length?"":" disabled"}>${BLGSP} Organize</button>`}</span></div>${org?bLgMonths()+bLgCardsHTML(L):bLgPlain()}`};
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgorg]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const on=t.dataset.lgorg==="1";try{localStorage.setItem("aot-blgorg",on?"1":"0")}catch(_){}
@@ -1745,3 +1745,22 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
     if(F.auto){const it=F.item?((data.budget&&data.budget.items)||[]).find(i=>String(i.id)===String(F.item)):null;bLgRules().push({terms:F.q.split(",").map(bLgFNorm).filter(Boolean),...R,itemName:it?it.name:""});rule=true}
     try{save()}catch(_){}bLgRe();F.done={before,rule,msg:`Changed ${M.length} transaction${M.length===1?"":"s"}${rule?" · rule saved for future imports":""}.`};bLgFindRender()}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgFind){bLgFind=null;bLgFindRender()}});
+/* v1839: switching month or Transactions/Organized doesn't move the page. When the list gets shorter the page used to
+   shrink under your finger; now the panel keeps its height and the button you tapped stays exactly where it was. */
+window.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("[data-lgmo],[data-lgorg],[data-lgyr],[data-lgsort],#bLedger .blg-tabs button");const L=document.getElementById("bLedger");if(!t||!L)return;
+  const key=t.dataset.lgmo!=null?'[data-lgmo="'+t.dataset.lgmo+'"]':t.dataset.lgorg!=null?'[data-lgorg="'+t.dataset.lgorg+'"]':t.dataset.lgsort!=null?'.blg-sort':null;window.__lgAnc={key,top:t.getBoundingClientRect().top,h:L.getBoundingClientRect().height}},true);
+{const _re=bLgRe;bLgRe=function(){const A=window.__lgAnc;_re.apply(this,arguments);if(!A)return;window.__lgAnc=null;const L=document.getElementById("bLedger");if(!L)return;
+  const fix=()=>{const h=L.getBoundingClientRect().height;if(h<A.h)L.style.minHeight=Math.round(A.h)+"px";const el=A.key?L.querySelector(A.key):null;if(el){const d=el.getBoundingClientRect().top-A.top;if(Math.abs(d)>.5){const v=document.getElementById("view");if(v&&v.scrollHeight>v.clientHeight)v.scrollTop+=d;else window.scrollBy(0,d)}}};fix();requestAnimationFrame(fix)}}
+/* the kept height is let go when you leave Budget or edit/add (normal list changes) */
+window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-tab],[data-lgadd]")){const L=document.getElementById("bLedger");if(L)L.style.minHeight=""}},true);
+
+/* v1840: sort the Transactions list for a look - Date (natural), Name, In/Out, Category. Only changes what you see,
+   never the stored order; Reset puts it back. */
+let bLgSortBy="";
+const BLGSORTS=[["","Date"],["name","Name"],["io","In / Out"],["cat","Category"]];
+function bLgSortCmp(){const by=bLgSortBy;if(!by)return bLgByDate;const ioR=t=>t.kind==="inc"?0:t.kind==="nt"?2:1;
+  if(by==="name")return (a,b)=>(a.name||"").localeCompare(b.name||"",undefined,{sensitivity:"base",numeric:true})||bLgByDate(a,b);
+  if(by==="io")return (a,b)=>ioR(a)-ioR(b)||bLgByDate(a,b);
+  if(by==="cat")return (a,b)=>((a.cat?0:1)-(b.cat?0:1))||(a.cat||"").localeCompare(b.cat||"",undefined,{sensitivity:"base"})||bLgByDate(a,b);return bLgByDate}
+function bLgSortBar(){return `<div class="blg-sort" role="group" aria-label="Sort"><span>Sort</span>${BLGSORTS.map(([k,n])=>`<button type="button" data-lgsort="${k}" aria-pressed="${bLgSortBy===k}">${n}</button>`).join("")}${bLgSortBy?`<button type="button" class="blg-sort-x" data-lgsort="" aria-label="Reset to natural order">↺ Reset</button>`:""}</div>`}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgsort]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();bLgSortBy=t.dataset.lgsort;bLgForm=null;bLgRe()},true);

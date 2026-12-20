@@ -1721,3 +1721,9 @@ html.phone #bLgFindWin .blw{height:calc(100vh - 170px);top:calc(50% - 30px)}
 #bLgFindWin .blw-f{display:flex;justify-content:flex-end;padding:12px 16px;border-top:1px solid rgba(255,255,255,.07)}
 #bLgFindWin [data-lgfgo][disabled]{opacity:.45}
 html.phone #bLgFindWin .blf-ch{grid-template-columns:1fr}
+/* v1840: sort bar */
+#bLedger .blg-sort{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 8px;font-size:12px}
+#bLedger .blg-sort>span{color:var(--muted);font-weight:700;margin-right:2px}
+#bLedger .blg-sort button{border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--txt,#fff);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+#bLedger .blg-sort button[aria-pressed="true"]{background:rgb(var(--tL));border-color:transparent;color:#0b1020;font-weight:700}
+#bLedger .blg-sort .blg-sort-x{margin-left:auto;border-style:dashed;color:rgb(var(--tL))}
