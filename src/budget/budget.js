@@ -1035,7 +1035,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgfwp!=null){bLgFlPage=+d.lgfwp;bLgFullWin()}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgFwOpen){bLgFwOpen=false;const w=document.getElementById("bLgWin");if(w)w.remove()}});
 /* v1812: Import a bank / card statement PDF into Transactions. Read on this device (nothing uploaded), pick the bank, review, then import. */
-const BLGBANKS=[["auto","Auto-detect"],["boa","Bank of America"],["chase","Chase"],["wf","Wells Fargo"],["citi","Citi"],["cap1","Capital One"],["other","Other bank"]];
+const BLGBANKS=[["auto","Auto-detect"],["boa","Bank of America"],["chase","Chase"],["wf","Wells Fargo"],["truist","Truist"],["alpine","Alpine Bank"],["citi","Citi"],["cap1","Capital One"],["paypal","PayPal"],["cashapp","Cash App"],["other","Other bank"]];
 let bLgImp=null;/* {bank, rows:[{on,date,name,amt,kind,dup}], file, msg} */
 function bLgPdfLib(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);return new Promise((ok,no)=>{const s=document.createElement("script");s.src="js/vendor/pdf.min.js";s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="js/vendor/pdf.worker.min.js"}catch(_){}ok(window.pdfjsLib)};s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
 async function bLgPdfLines(buf){const lib=await bLgPdfLib();const doc=await lib.getDocument({data:buf}).promise;const out=[];
@@ -1044,10 +1044,10 @@ async function bLgPdfLines(buf){const lib=await bLgPdfLib();const doc=await lib.
     L.sort((a,b)=>b.y-a.y).forEach(l=>{l.items.sort((a,b)=>a.x-b.x);out.push({page:pn,items:l.items,text:l.items.map(i=>i.s).join(" ").replace(/\s+/g," ").trim()})})}
   return out}
 const BLGMON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
-const BLGAMT=/^\(?-?\s?\$?\s?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?-?(?:\s?(?:CR|DR))?$/i;
+const BLGAMT=/^\(?[-+]?\s?\$?\s?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?-?(?:\s?(?:CR|DR))?$/i;
 function bLgParseAmt(s){let t=s.replace(/\s/g,"");const neg=/^\(.*\)$/.test(t)||/^-/.test(t)||/-$/.test(t)||/^\$?-/.test(t)||/DR$/i.test(t);const cr=/CR$/i.test(t);const v=parseFloat(t.replace(/[^\d.]/g,""));return {v,neg:neg&&!cr,cr}}
 function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
-  if(bank==="auto"){bank=/bank of america/i.test(all)?"boa":/wells fargo/i.test(all)?"wf":/\bchase\b|jpmorgan/i.test(all)?"chase":/capital one/i.test(all)?"cap1":/citi(bank|cards?|\b)/i.test(all)?"citi":"other"}
+  if(bank==="auto"){bank=/paypal/i.test(all)?"paypal":/cash app|cash\.app/i.test(all)?"cashapp":/truist/i.test(all)?"truist":/alpine bank/i.test(all)?"alpine":/bank of america/i.test(all)?"boa":/wells fargo/i.test(all)?"wf":/\bchase\b|jpmorgan/i.test(all)?"chase":/capital one/i.test(all)?"cap1":/citi(bank|cards?|\b)/i.test(all)?"citi":"other"}
   const credit=/new balance|minimum payment|credit limit|payment due date/i.test(all)||bank==="cap1"&&!/checking|360 performance savings/i.test(all);
   /* statement year + period end month (for Dec -> Jan statements) */
   const yrs=(all.match(/\b20\d{2}\b/g)||[]).map(Number);const yr=yrs.length?Math.max(...yrs):+today().slice(0,4);
@@ -1072,15 +1072,17 @@ function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
     /* amounts = money-looking tokens (with their x) */
     const amts=[];const desc=[];l.items.forEach((it,ix)=>{const s=it.s.trim();if(!s)return;if(BLGAMT.test(s))amts.push({...bLgParseAmt(s),x:it.x+it.w});});
     if(!amts.length)return;
-    const words=toks.slice(used).filter(s=>!BLGAMT.test(s));const name=words.join(" ").replace(/\s+/g," ").replace(/\s*\$\s*$/,"").trim();if(!name||/^balance$/i.test(name))return;
+    const words=toks.slice(used).filter(s=>!BLGAMT.test(s)&&!/^(USD|EUR|GBP|CAD|AUD|MXN)$/.test(s));let name=words.join(" ").replace(/\s+/g," ").replace(/\s*\$\s*$/,"").trim();if(/^\d{3,6}$/.test(name))name="Check #"+name;if(!name||/^balance$/i.test(name))return;
     let a=amts[0],kind="";
     if(colIn!=null&&colOut!=null){const cand=amts.filter(q=>colBal==null||Math.abs(q.x-colBal)>Math.abs(q.x-Math.min(Math.abs(q.x-colIn)<Math.abs(q.x-colOut)?colIn:colOut)));const q=cand[0]||amts[0];a=q;kind=Math.abs(q.x-colIn)<Math.abs(q.x-colOut)?"inc":"exp"}
-    else{if(amts.length>=2&&(colBal!=null||lines.some(x=>/balance/i.test(x.text)&&x.items.length<=8)))a=amts[amts.length-2];else a=amts[amts.length-1]}
+    else if(bank==="paypal"||bank==="cashapp"){a=amts[0]}else{if(amts.length>=2&&(colBal!=null||lines.some(x=>/balance/i.test(x.text)&&x.items.length<=8)))a=amts[amts.length-2];else a=amts[amts.length-1]}
     if(a.neg)anyNeg=true;
     if(!yy){yy=yr2;if(endMo<=2&&mo>=11)yy=yr2-1}
     const date=yy+"-"+String(mo).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
-    rows.push({date,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,sect,kind})});
+    rows.push({date,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,pos:/^\+/.test((l.items.find(i=>i.x+i.w===a.x)||{s:""}).s.trim()),sect,kind})});
+  const wallet=bank==="paypal"||bank==="cashapp";
   rows.forEach(r=>{if(r.kind)return;
+    if(wallet){r.kind=/transfer (to|from) (your )?bank|cash ?out|add(ed)? cash|bank deposit to pp|deposit from bank|standard deposit|instant deposit|general card deposit|withdraw(al)? to bank|transfer to debit/i.test(r.name)?"nt":r.neg?"exp":"inc";return}
     if(credit){r.kind=r.sect==="pay"||r.sect==="in"||r.neg||r.cr?(/payment|thank you|autopay/i.test(r.name)?"nt":"inc"):"exp";return}
     if(r.sect==="in")r.kind="inc";else if(r.sect==="out")r.kind="exp";else if(anyNeg)r.kind=r.neg?"exp":"inc";else r.kind="exp"});
   return {bank,credit,rows:rows.filter(r=>r.amt>0)}}
