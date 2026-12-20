@@ -1485,3 +1485,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgCmp){bLgCmp=null
   w.querySelectorAll(".blim-sec").forEach(s=>{const h=s.querySelector(".blim-sec-h");if(h&&!h.querySelector(".blim-vb"))h.insertAdjacentHTML("beforeend",btns(+s.dataset.g))})}}
 /* leaving the import closes Compare too */
 window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lgimpx],[data-lgimpgo]")&&bLgCmp){bLgCmp=null;const w=document.getElementById("bLgCmp");if(w)w.remove()}},true);
+/* v1828: the import window keeps its scroll position when it redraws (Oops skip, ticks, In/Out, sections) */
+{const _w=bLgImpWin;bLgImpWin=function(){const w=document.getElementById("bLgImpWin");const keep=[];if(w){w.querySelectorAll("*").forEach(el=>{if(el.scrollTop>0)keep.push([el.className&&typeof el.className==="string"?el.className.split(" ")[0]:"",el.tagName,el.scrollTop])})}
+  _w.apply(this,arguments);const w2=document.getElementById("bLgImpWin");if(!w2||!keep.length)return;
+  const A=window.__lgAnchor;window.__lgAnchor=null;
+  const put=()=>{keep.forEach(([c,t,y])=>{const el=c?w2.querySelector(t.toLowerCase()+"."+CSS.escape(c)):null;if(el)el.scrollTop=y});
+    /* keep the section you tapped exactly where it was on screen */
+    if(A){const sec=w2.querySelector(`.blim-sec[data-g="${A.g}"]`);const sc=sec&&sec.closest(".blw-list");if(sec&&sc){const d=sec.getBoundingClientRect().top-A.top;if(Math.abs(d)>0.5)sc.scrollTop+=d}}};put();requestAnimationFrame(put)}}
+window.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("[data-lgdupg],[data-lgdup]");if(!t)return;const sec=t.closest(".blim-sec");if(sec)window.__lgAnchor={g:sec.dataset.g,top:sec.getBoundingClientRect().top}},true);

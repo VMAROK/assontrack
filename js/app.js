@@ -4463,6 +4463,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgCmp){bLgCmp=null
   w.querySelectorAll(".blim-sec").forEach(s=>{const h=s.querySelector(".blim-sec-h");if(h&&!h.querySelector(".blim-vb"))h.insertAdjacentHTML("beforeend",btns(+s.dataset.g))})}}
 /* leaving the import closes Compare too */
 window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lgimpx],[data-lgimpgo]")&&bLgCmp){bLgCmp=null;const w=document.getElementById("bLgCmp");if(w)w.remove()}},true);
+/* v1828: the import window keeps its scroll position when it redraws (Oops skip, ticks, In/Out, sections) */
+{const _w=bLgImpWin;bLgImpWin=function(){const w=document.getElementById("bLgImpWin");const keep=[];if(w){w.querySelectorAll("*").forEach(el=>{if(el.scrollTop>0)keep.push([el.className&&typeof el.className==="string"?el.className.split(" ")[0]:"",el.tagName,el.scrollTop])})}
+  _w.apply(this,arguments);const w2=document.getElementById("bLgImpWin");if(!w2||!keep.length)return;
+  const A=window.__lgAnchor;window.__lgAnchor=null;
+  const put=()=>{keep.forEach(([c,t,y])=>{const el=c?w2.querySelector(t.toLowerCase()+"."+CSS.escape(c)):null;if(el)el.scrollTop=y});
+    /* keep the section you tapped exactly where it was on screen */
+    if(A){const sec=w2.querySelector(`.blim-sec[data-g="${A.g}"]`);const sc=sec&&sec.closest(".blw-list");if(sec&&sc){const d=sec.getBoundingClientRect().top-A.top;if(Math.abs(d)>0.5)sc.scrollTop+=d}}};put();requestAnimationFrame(put)}}
+window.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("[data-lgdupg],[data-lgdup]");if(!t)return;const sec=t.closest(".blim-sec");if(sec)window.__lgAnchor={g:sec.dataset.g,top:sec.getBoundingClientRect().top}},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9122,7 +9130,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1827",APPT="2026-12-20T18:14:45Z";   /* APPT: when this update was made */
+const APPV="1828",APPT="2026-12-20T18:41:41Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
