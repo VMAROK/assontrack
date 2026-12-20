@@ -1412,3 +1412,6 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-r>.blg-d .blg-tm{font-size:10.5px;opacity:.75}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-r{grid-template-columns:62px minmax(0,1fr) auto}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .blg-r.blg-edit{grid-template-columns:62px minmax(0,1fr) auto auto}
+/* v1808: "doesn't count" transactions are blue with no sign */
+.blg .nt,.blg-a.nt,#bLgWin .nt{color:#4cc9ff!important}
+.blg-card.nt .blg-ct{color:#4cc9ff}
