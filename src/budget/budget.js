@@ -1449,3 +1449,39 @@ window.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.clo
       if(!R.length)R=I.rows.filter(r=>r.g===gi).map(r=>({...r}));let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>0&&dn>=up*3)R.reverse();
       groups.push({...g,from:out.length,n:R.length});R.forEach(r=>out.push({...r,g:gi,on:true,dup:false}))}
     I.__tplAll=0;I.rows=out;I._sorted=out;I.groups=groups;bLgGroupDups();I.msg=`Found ${out.length} across ${groups.length} files using the layout you showed me. Check the list, then import.`;bLgImpWin()})()}}
+/* v1827: see the screenshot behind each section. "View" = the picture alone, full size. "Compare" = picture + that
+   section's transactions together: side by side on a wide screen (iPad, or a phone turned sideways), picture on top
+   and transactions below on a phone held upright. Ticks / In-Out / edits in Compare are the same rows as the review. */
+let bLgCmp=null;
+function bLgGroupsUI(){const I=bLgImp;if(!I)return [];if(I.groups&&I.groups.length)return I.groups;if(I.fileObj&&I.rows&&I.rows.length)return [{name:I.file||I.fileObj.name,file:I.fileObj,img:!!I.img,from:0,n:I.rows.length,single:1}];return []}
+async function bLgPreview(g){if(g.purl)return g.purl;const f=g.file;if(!f)return "";
+  if(g.img||/^image\//.test(f.type))return g.purl=URL.createObjectURL(f);
+  try{const lib=await bLgPdfLib();const doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;const n=Math.min(doc.numPages,8),sc=1.6;const cvs=[];let W=0,H=0;
+    for(let i=1;i<=n;i++){const pg=await doc.getPage(i);const vp=pg.getViewport({scale:sc});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;cvs.push(cv);W=Math.max(W,vp.width);H+=vp.height+12}
+    const all=document.createElement("canvas");all.width=W;all.height=H;const cx=all.getContext("2d");cx.fillStyle="#e9ebf0";cx.fillRect(0,0,W,H);let y=0;cvs.forEach(c=>{cx.drawImage(c,0,y);y+=c.height+12});return g.purl=all.toDataURL("image/jpeg",.88)}catch(_){return ""}}
+function bLgCmpWide(){return innerWidth>=700||innerWidth>innerHeight}
+function bLgCmpRender(){const C=bLgCmp,I=bLgImp;let w=document.getElementById("bLgCmp");if(!C||!I){if(w)w.remove();return}const G=bLgGroupsUI(),g=G[C.g];if(!g){bLgCmp=null;if(w)w.remove();return}
+  if(!w){w=document.createElement("div");w.id="bLgCmp";document.body.appendChild(w)}
+  const kind=g.img?"Screenshot":"File",label=g.single?kind:kind+" "+(C.g+1);const view=C.mode==="view";
+  w.className=(bLgCmpWide()?"wide":"tall")+(view?" view":"");
+  const keep={};const im=w.querySelector(".blc-img"),li=w.querySelector(".blc-list");if(im)keep.i=[im.scrollTop,im.scrollLeft];if(li)keep.l=li.scrollTop;
+  w.innerHTML=`<div class="blc-bg" data-lgcmpx></div><div class="blc" role="dialog" aria-label="${esc(label)}"><div class="blc-h"><span><b>${esc(label)}</b><small>${esc(g.name)}${g.n?` · ${g.n} found`:""}</small></span>
+    <div class="blc-hb">${view?`<button type="button" class="btn" data-lgcmp="${C.g}" data-m="cmp">Compare</button>`:`<button type="button" class="btn" data-lgcmp="${C.g}" data-m="view">Picture only</button>`}<button type="button" class="blw-x" data-lgcmpx aria-label="Close">✕</button></div></div>
+    <div class="blc-b"><div class="blc-img${C.zoom?" z":""}">${C.url?`<img src="${C.url}" alt="${esc(label)}" data-lgcmpz>`:`<p class="blim-msg">Getting the picture ready…</p>`}</div>${view?"":`<div class="blc-list"></div>`}</div>
+    ${view?"":`<div class="blc-f"><span>${I.rows.slice(g.from,g.from+g.n).filter(r=>r.on).length} of ${g.n} selected</span><button type="button" class="btn primary" data-lgcmpx>Done</button></div>`}</div>`;
+  if(!view){const L=w.querySelector(".blc-list");const src=document.querySelectorAll("#bLgImpWin .blim-list .blim-r");const rows=[];src.forEach(r=>{const b=r.querySelector("[data-lgimpck]");if(b){const i=+b.dataset.lgimpck;if(i>=g.from&&i<g.from+g.n)rows.push(r.cloneNode(true))}});
+    if(rows.length)rows.forEach(r=>L.appendChild(r));else L.innerHTML=`<p class="blg-empty">Nothing found in this one${g.img?" - close this and try Show me one":""}.</p>`}
+  const im2=w.querySelector(".blc-img"),li2=w.querySelector(".blc-list");if(keep.i&&im2){im2.scrollTop=keep.i[0];im2.scrollLeft=keep.i[1]}if(keep.l!=null&&li2)li2.scrollTop=keep.l}
+async function bLgCmpOpen(gi,mode){const G=bLgGroupsUI(),g=G[gi];if(!g)return;bLgCmp={g:gi,mode,url:g.purl||"",zoom:false};bLgCmpRender();if(!g.purl){const u=await bLgPreview(g);if(bLgCmp&&bLgCmp.g===gi){bLgCmp.url=u;bLgCmpRender()}}}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgcmp],[data-lgcmpx],[data-lgcmpz]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+  if(t.dataset.lgcmpz!=null){if(bLgCmp){bLgCmp.zoom=!bLgCmp.zoom;bLgCmpRender()}return}
+  if(t.dataset.lgcmpx!=null){bLgCmp=null;bLgCmpRender();return}bLgCmpOpen(+t.dataset.lgcmp,t.dataset.m||"cmp")},true);
+addEventListener("resize",()=>{if(bLgCmp)bLgCmpRender()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgCmp){bLgCmp=null;bLgCmpRender()}});
+/* the buttons on each section (and a header for a single file), and keep Compare in step with the review */
+{const _w=bLgImpWin;bLgImpWin=function(){_w();const w=document.getElementById("bLgImpWin");const I=bLgImp;if(bLgCmp)bLgCmpRender();if(!w||!I||I.trace)return;const G=bLgGroupsUI();if(!G.length)return;
+  const btns=gi=>`<span class="blim-vb"><button type="button" class="btn" data-lgcmp="${gi}" data-m="view">View</button><button type="button" class="btn" data-lgcmp="${gi}" data-m="cmp">Compare</button></span>`;
+  if(G.length===1&&G[0].single){const list=w.querySelector(".blim-list");if(list&&!list.querySelector(".blim-sec")){const g=G[0];list.insertAdjacentHTML("afterbegin",`<div class="blim-sec" data-g="0"><div class="blim-sec-h"><b>${g.img?"Screenshot":"File"}</b><span>${esc(g.name)}</span><small>${g.n} found</small>${btns(0)}</div></div>`)}return}
+  w.querySelectorAll(".blim-sec").forEach(s=>{const h=s.querySelector(".blim-sec-h");if(h&&!h.querySelector(".blim-vb"))h.insertAdjacentHTML("beforeend",btns(+s.dataset.g))})}}
+/* leaving the import closes Compare too */
+window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lgimpx],[data-lgimpgo]")&&bLgCmp){bLgCmp=null;const w=document.getElementById("bLgCmp");if(w)w.remove()}},true);

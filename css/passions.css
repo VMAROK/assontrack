@@ -1567,3 +1567,45 @@ html.phone #bLgUndo.bump{animation-name:buBumpP}
 #bLgImpWin .blim-sec-h small{margin-left:auto;font-size:12px;color:var(--muted)}
 #bLgImpWin .blim-sec .bldup{margin-top:8px}
 #bLgImpWin .blim-multi{margin:6px 0 0;font-size:12px;font-weight:700;color:rgb(var(--tL))}
+/* v1827: View / Compare */
+#bLgImpWin .blim-vb{display:inline-flex;gap:6px;margin-left:8px}
+#bLgImpWin .blim-vb .btn{padding:5px 11px;font-size:12px;border-radius:999px;min-height:0}
+#bLgImpWin .blim-sec-h small{margin-left:auto}
+#bLgCmp{position:fixed;inset:0;z-index:2150;display:grid;place-items:center;padding:12px}
+#bLgCmp .blc-bg{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+#bLgCmp .blc{position:relative;display:flex;flex-direction:column;width:min(1200px,100%);height:min(92vh,100%);border-radius:18px;background:#121726;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden}
+#bLgCmp .blc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+#bLgCmp .blc-h b{display:block;font-size:16px}#bLgCmp .blc-h small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+#bLgCmp .blc-hb{display:flex;align-items:center;gap:8px;flex:none}#bLgCmp .blc-hb .btn{padding:7px 12px;font-size:13px}
+#bLgCmp .blc-b{flex:1;min-height:0;display:flex;gap:0}
+#bLgCmp.wide .blc-b{flex-direction:row}#bLgCmp.tall .blc-b{flex-direction:column}
+#bLgCmp .blc-img{overflow:auto;-webkit-overflow-scrolling:touch;background:#0b0e18;min-height:0;min-width:0}
+#bLgCmp.wide .blc-img{flex:1 1 50%}#bLgCmp.tall .blc-img{flex:0 0 46%}#bLgCmp.view .blc-img{flex:1 1 100%}
+#bLgCmp .blc-img img{display:block;width:100%;height:auto;cursor:zoom-in}
+#bLgCmp .blc-img.z img{width:200%;max-width:none;cursor:zoom-out}
+#bLgCmp .blc-list{overflow:auto;-webkit-overflow-scrolling:touch;min-height:0;min-width:0;padding:4px 12px}
+#bLgCmp.wide .blc-list{flex:1 1 50%;border-left:1px solid rgba(255,255,255,.07)}#bLgCmp.tall .blc-list{flex:1 1 54%;border-top:1px solid rgba(255,255,255,.07)}
+#bLgCmp .blc-f{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--muted)}
+#bLgCmp .blim-r{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+#bLgCmp .blim-r.off{opacity:.45}
+#bLgCmp .blim-n{flex:1;min-width:0}
+html.phone #bLgCmp{padding:0}html.phone #bLgCmp .blc{height:100%;border-radius:0;border:0}
+
+/* v1827: review rows look the same inside Compare */
+#bLgCmp .blim-top{padding:0 16px 10px;display:grid;gap:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+#bLgCmp .blim-r{display:grid;grid-template-columns:28px 52px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+#bLgCmp .blim-r.off{opacity:.45}
+#bLgCmp .blim-ck{width:22px;height:22px;border-radius:6px;border:1.5px solid rgba(var(--tL),.6);background:none;color:#0b1020;font-weight:800;font-size:13px;cursor:pointer;padding:0}
+#bLgCmp .blim-ck[aria-pressed="true"]{background:rgb(var(--tL))}
+#bLgCmp .blim-d{font-size:12px;color:var(--muted)}
+#bLgCmp .blim-n{display:grid;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bLgCmp .blim-n small{font-size:11px;color:#ffb648}
+#bLgCmp .blim-k{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px dashed rgba(160,170,195,.5);background:none;color:var(--fg);cursor:pointer;white-space:nowrap}
+#bLgCmp .blim-a{font-weight:700;font-size:14px;white-space:nowrap}
+html.phone #bLgCmp .blim-r{grid-template-columns:24px 44px minmax(0,1fr) auto;row-gap:4px}
+html.phone #bLgCmp .blim-k{grid-column:3;justify-self:start}
+html.phone #bLgCmp .blim-a{grid-column:4;grid-row:1/span 2}
+#bLgCmp .blim-nt,#bLgCmp .blim-at{outline:none;border-radius:5px;padding:1px 3px;margin:-1px -3px;cursor:text;-webkit-user-select:text;user-select:text}
+#bLgCmp .blim-nt:focus,#bLgCmp .blim-at:focus{background:rgba(255,255,255,.08);box-shadow:0 0 0 1.5px rgb(var(--tL))}
+#bLgCmp .blc-list .blim-r{padding-left:2px;padding-right:2px}
+#bLgCmp{z-index:100500!important}
