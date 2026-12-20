@@ -1693,3 +1693,31 @@ html:not(.phone) #bLgImpWin.pics .blw{width:min(760px,calc(100vw - 24px));height
 #bLgImpWin .blim-r.unsure .blim-no{background:rgba(255,184,72,.2);color:#ffb648}
 #bLgImpWin .blim-flash{animation:blimFlash 1.2s ease}
 @keyframes blimFlash{0%,40%{box-shadow:0 0 0 3px rgb(var(--tL))}100%{box-shadow:0 0 0 0 transparent}}
+/* v1838: Find & change */
+#bLgFindWin{position:fixed;inset:0;z-index:100000}
+#bLgFindWin .blw-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#bLgFindWin .blw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 24px));height:min(820px,calc(100vh - 60px));display:flex;flex-direction:column;background:#11162a;border:1px solid rgba(var(--tL),.45);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden}
+html.phone #bLgFindWin .blw{height:calc(100vh - 170px);top:calc(50% - 30px)}
+#bLgFindWin .blw-h{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 16px 8px}
+#bLgFindWin .blw-h b{display:block;font-size:17px}#bLgFindWin .blw-h small{color:var(--muted);font-size:12px}
+#bLgFindWin .blf-body{flex:1;min-height:0;overflow:auto;padding:0 16px 12px;display:flex;flex-direction:column;gap:10px}
+#bLgFindWin .blf-q{height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#0d111d;color:#fff;padding:0 14px;font:inherit;font-size:15px}
+#bLgFindWin .blf-count{margin:0;font-size:13px;color:var(--muted)}#bLgFindWin .blf-count b{color:var(--txt,#fff)}
+#bLgFindWin .blf-list{border:1px solid rgba(255,255,255,.08);border-radius:12px;max-height:34vh;overflow:auto}
+#bLgFindWin .blf-r{display:grid;grid-template-columns:22px 52px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;font-size:14px}
+#bLgFindWin .blf-r.off{opacity:.45}#bLgFindWin .blf-r input{width:18px;height:18px;accent-color:rgb(var(--tL))}
+#bLgFindWin .blf-d{color:var(--muted);font-size:12px}#bLgFindWin .blf-n{min-width:0;overflow:hidden;text-overflow:ellipsis}#bLgFindWin .blf-n small{display:block;font-size:11px;color:var(--c,var(--muted))}
+#bLgFindWin .blf-a.out{color:#ff7a85}#bLgFindWin .blf-a.in{color:#3ddc84}#bLgFindWin .blf-a.nt{color:#4cc9ff}#bLgFindWin .blf-a{font-weight:700;white-space:nowrap}
+#bLgFindWin .blf-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:12px;background:rgba(var(--tL),.07);border:1px solid rgba(var(--tL),.25)}
+#bLgFindWin .blf-h{grid-column:1/-1;margin:0;font-size:13px;font-weight:700}
+#bLgFindWin .blf-ch label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+#bLgFindWin .blf-ch input:not([type=checkbox]),#bLgFindWin .blf-ch select{height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:#0d111d;color:#fff;padding:0 10px;font:inherit;font-size:14px}
+#bLgFindWin .blf-ch select[disabled]{opacity:.5}
+#bLgFindWin .blf-auto{grid-column:1/-1;flex-direction:row!important;align-items:center;gap:8px!important;color:var(--txt,#fff)!important;font-size:13px!important}
+#bLgFindWin .blf-auto input{width:18px;height:18px;accent-color:rgb(var(--tL))}
+#bLgFindWin .blf-done{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(61,220,132,.1);color:#7fe0a6;font-size:13px}
+#bLgFindWin .blf-rules summary{cursor:pointer;font-size:13px;color:var(--muted)}
+#bLgFindWin .blf-rule{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.06)}
+#bLgFindWin .blw-f{display:flex;justify-content:flex-end;padding:12px 16px;border-top:1px solid rgba(255,255,255,.07)}
+#bLgFindWin [data-lgfgo][disabled]{opacity:.45}
+html.phone #bLgFindWin .blf-ch{grid-template-columns:1fr}
