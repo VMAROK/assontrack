@@ -1880,3 +1880,5 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bsplit>.panel.bco{align-self:stretch!important}
 /* v1865: graph title = the selected point */
 .bchart .bstrip .bch-now{margin-left:8px;font-size:11px;font-weight:700;color:rgb(var(--tL));letter-spacing:.02em;vertical-align:middle}
+/* v1866: the selected month/week/year shows in the graph's title, so Income & expenses doesn't repeat it */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bsel-when{display:none!important}
