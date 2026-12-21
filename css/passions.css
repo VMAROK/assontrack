@@ -1816,3 +1816,11 @@ html body .blg-tr:hover,html body .blg-tr:active{background:linear-gradient(90de
 /* v1854: top cards don't stick */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view #bStick,html body #bStick{position:relative!important;top:auto!important;height:auto!important}
 html body #bStickS{display:none!important}
+/* v1857: donut switch + split legend */
+.bd-sw{display:flex;gap:2px;padding:3px;margin:4px auto 6px;width:max-content;border-radius:999px;background:rgba(255,255,255,.06)}
+.bd-sw button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:5px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.bd-sw button[aria-pressed="true"]{background:rgb(var(--tL));color:#0b1020}
+.bd-leg .bd-lg{display:flex;flex-direction:column;gap:2px;width:100%}.bd-leg .bd-lg+.bd-lg{margin-top:10px}
+.bd-lgh{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 4px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:2px}
+.bd-lgh b{font-size:11px;letter-spacing:.08em;text-transform:uppercase}.bd-lgh span{font-weight:800;font-variant-numeric:tabular-nums;font-size:13px}
+.bd-lg.in .bd-lgh b,.bd-lg.in .bd-lgh span{color:#3ddc84}.bd-lg.out .bd-lgh b,.bd-lg.out .bd-lgh span{color:#ff6b6b}

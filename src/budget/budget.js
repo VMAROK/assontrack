@@ -1874,10 +1874,7 @@ bStickChk=function(){const el=document.getElementById("bStick");if(el){el.classL
 bStickInit=function(){bStickChk()};
 /* v1855: "Where it goes" donut reads the Organized transactions (filed) - expenses by category, for the month the calendar shows. */
 function bDonutYM(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+(+bMon||0),1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
-if(typeof bDonut==="function"&&!bDonut.__org){const d0=bDonut;bDonut=function(S){if(bMockLive())return d0.call(this,S);const ym=bDonutYM(),byCat={};
-  (data.txns||[]).filter(t=>t.filed&&(t.date||"").slice(0,7)===ym&&bLgK(t.kind)===false).forEach(t=>{const c=t.cat||"No category";byCat[c]=(byCat[c]||0)+(+t.amt||0)});
-  const mo=bDate(ym+"-15").toLocaleDateString(undefined,{month:"long"});
-  return d0.call(this,{...S,byCat}).replace(/>out this month</,`>out in ${esc(mo)}<`).replace(/Add a subscription, bill or expense to see where your money goes\./,`No organized expenses in ${esc(mo)} yet. Organize your transactions to see where your money goes.`)};bDonut.__org=1}
+if(typeof bDonut==="function"&&!bDonut.__org){const d0=bDonut;bDonut=function(S){if(bMockLive())return d0.call(this,S);return bDonutOrg()};bDonut.__org=1}
 /* v1856: the donut animates - arcs sweep in one after another and the total counts up.
    Plays when the donut first shows or its numbers / month change (not on every redraw). */
 let bDonutSig="",bDonutT=0;
@@ -1887,3 +1884,25 @@ function bDonutPlay(){document.querySelectorAll("svg.bd-donut.bd-anim").forEach(
   arcs.forEach(c=>{const len=parseFloat(c.getAttribute("stroke-dasharray")),dur=Math.max(120,D*len/tot);try{c.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:`${len} ${C}`}],{duration:dur,delay:t0,easing:"cubic-bezier(.3,.7,.3,1)",fill:"backwards"})}catch(_){}t0+=dur});
   const tx=[...svg.querySelectorAll("text")].pop();if(tx){const fin=tx.textContent,m=fin.match(/[\d,.]+/);if(m){const tgt=parseFloat(m[0].replace(/,/g,""));if(tgt>0){const st=performance.now(),run=now=>{const k=Math.min(1,(now-st)/D),e=1-Math.pow(1-k,3);tx.textContent=k<1?fin.replace(m[0],Math.round(tgt*e).toLocaleString()):fin;if(k<1)requestAnimationFrame(run)};requestAnimationFrame(run)}}}
   const leg=svg.closest(".bd-wrap")&&svg.closest(".bd-wrap").querySelectorAll(".bd-leg>button");leg&&leg.forEach((b,i)=>{try{b.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:350,delay:150+i*70,easing:"ease-out",fill:"backwards"})}catch(_){}})})}
+
+/* v1857: donut shows income and expenses - income categories together on one side, expenses on the other, a gap between,
+   and a thin green / red outer ring marking each side. Switch: Both · Income · Expenses (remembered on this device). */
+let bDV=(()=>{try{return localStorage.getItem("aot-bdv")||"both"}catch(_){return "both"}})();
+function bDonutOrg(){const ym=bDonutYM(),mo=bDate(ym+"-15").toLocaleDateString(undefined,{month:"long"}),I={},E={};
+  (data.txns||[]).filter(t=>t.filed&&(t.date||"").slice(0,7)===ym).forEach(t=>{const k=bLgK(t.kind);if(k==="nt")return;const c=t.cat||"No category",o=k?I:E;o[c]=(o[c]||0)+(+t.amt||0)});
+  const srt=o=>Object.entries(o).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),SI=srt(I),SE=srt(E),ti=SI.reduce((a,x)=>a+x[1],0),te=SE.reduce((a,x)=>a+x[1],0);
+  const show=bDV,useI=show!=="out",useE=show!=="in",segs=[...(useI?SI.map(x=>[...x,1]):[]),...(useE?SE.map(x=>[...x,0]):[])],tot=(useI?ti:0)+(useE?te:0);
+  const R=58,C=2*Math.PI*R,R2=71,C2=2*Math.PI*R2,both=useI&&useE&&ti>0&&te>0,GAP=0,gapN=segs.length>1?2:0;
+  let off=0,arcs="",side="";const avail=C-(both?2*GAP:0);
+  const arc=(r,c,len,o,col,w)=>`<circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${Math.max(0,len).toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-o).toFixed(1)}" transform="rotate(-90 80 80)"/>`;
+  let startI=0,lenI=0,startE=0,lenE=0;
+  segs.forEach(([c,v,inc],n)=>{if(both&&!inc&&segs[n-1]&&segs[n-1][2])off+=GAP;if(inc&&n===0)startI=off;if(!inc&&(n===0||segs[n-1][2]))startE=off;const len=tot?avail*v/tot:0;arcs+=arc(R,C,len-gapN,off,bNameCol(c),18);off+=len;if(inc)lenI=off-startI;else lenE=off-startE});
+  if(useI&&ti>0)side+=arc(R2,C2,lenI/C*C2-1,startI/C*C2,"#3ddc84",3);if(useE&&te>0)side+=arc(R2,C2,lenE/C*C2-1,startE/C*C2,"#ff6b6b",3);
+  if(both){const ln=o=>{const a=(o/C)*2*Math.PI-Math.PI/2,x1=80+46*Math.cos(a),y1=80+46*Math.sin(a),x2=80+75*Math.cos(a),y2=80+75*Math.sin(a);return `<line class="bd-sep" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#000" stroke-width="3" stroke-linecap="butt"/>`};side+="";arcs+=ln(startE)+ln(0)}
+  const mid=show==="in"?[`in ${mo}`,"+"+bMoney(ti,0),"#3ddc84"]:show==="out"?[`out in ${mo}`,bMoney(te,0),"#eef3ff"]:[`left in ${mo}`,(ti-te<0?"\u2212":"")+bMoney(Math.abs(ti-te),0),ti-te<0?"#ff6b6b":"#3ddc84"];
+  const leg=(L,t,lab,cls,sg)=>L.length?`<div class="bd-lg ${cls}"><div class="bd-lgh"><b>${lab}</b><span>${sg}${bMoney(t,0)}</span></div>${L.map(([c,v])=>`<button type="button" ${bCat(c)?`data-bcat="${esc(c)}"`:""} style="--cc:${bNameCol(c)}"><i></i><span>${esc(c)}</span><b>${bMoney(v,0)}</b><em>${t?Math.round(v/t*100):0}%</em></button>`).join("")}</div>`:"";
+  const sw=`<div class="bd-sw" role="group" aria-label="Show">${[["both","Both"],["in","Income"],["out","Expenses"]].map(([k,n])=>`<button type="button" data-bdv="${k}" aria-pressed="${show===k}">${n}</button>`).join("")}</div>`;
+  const none=!segs.length?`<p class="note" style="margin:0">No organized ${show==="in"?"income":show==="out"?"expenses":"transactions"} in ${esc(mo)} yet. Organize your transactions to see where your money goes.</p>`:"";
+  return `${sw}<div class="bd-wrap"><svg class="bd-donut" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="none" stroke="rgba(150,180,240,.12)" stroke-width="18"/>${side}${arcs}<text x="80" y="74" text-anchor="middle" font-size="10.5" fill="#9fb0d0">${mid[0]}</text><text x="80" y="95" text-anchor="middle" font-size="19" font-weight="700" fill="${mid[2]}" font-family="var(--mono)">${mid[1]}</text></svg>
+    <div class="bd-leg">${none}${useI?leg(SI,ti,"Income","in","+"):""}${useE?leg(SE,te,"Expenses","out","\u2212"):""}</div></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bdv]");if(!t)return;e.preventDefault();e.stopPropagation();bDV=t.dataset.bdv;try{localStorage.setItem("aot-bdv",bDV)}catch(_){}try{render()}catch(_){}},true);
