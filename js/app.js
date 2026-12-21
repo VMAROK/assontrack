@@ -4043,7 +4043,7 @@ function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
     /* date at the start */
     let m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(toks[0]);let mo,dd,yy=null,used=1;
     if(m){mo=+m[1];dd=+m[2];if(m[3])yy=+m[3]<100?2000+ +m[3]:+m[3]}
-    else{const m2=/^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(?:\s+(\d{1,2}))?$/i.exec(toks[0]);if(!m2)return;mo=BLGMON[m2[1].toLowerCase()];if(m2[2])dd=+m2[2];else{dd=+toks[1];used=2;if(!dd)return}}
+    else{const m2=/^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|0ct|nov|dec)[a-z]*\.?(?:\s*(\d{1,2}))?,?$/i.exec(toks[0]);if(!m2)return;mo=BLGMON[m2[1].toLowerCase().replace(/^0/,"o")];/* v1884: "Oct3", "0ct3", "Oct.3," are the date column too - so they never end up in the name */if(m2[2])dd=+m2[2];else{dd=+toks[1];used=2;if(!dd)return}}
     if(!(mo>=1&&mo<=12&&dd>=1&&dd<=31))return;
     /* a second date (posting date) right after - skip it */
     if(toks[used]&&(/^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(toks[used])||/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}$/i.test(toks[used])))used++;
@@ -4085,7 +4085,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
   if(d.lgimpck!=null){const r=bLgRows()[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
   if(d.lgimpk!=null){const r=bLgRows()[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
-  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}
+  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}
     try{save()}catch(_){}const last=A.map(r=>r.date).sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}try{localStorage.setItem("aot-blgorg","0")}catch(_){}bLgImp=null;bLgImpWin();toast(A.length+" transaction"+(A.length===1?"":"s")+" imported");bLgRe()}},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
 /* the Import button sits next to + Add transaction */
@@ -5024,12 +5024,17 @@ setTimeout(()=>{const a0=window.attHold;window.attHold=()=>{try{if(a0&&a0())retu
   try{return _iw.apply(this,arguments)}finally{I.rows=k.rows;I._sorted=k._sorted;I.groups=k.groups;I.__silent=k.s;I.msg=k.msg}}return _iw.apply(this,arguments)}}
 /* v1882: a date written in the row's name (e.g. "Oct19", "Oct 19") wins over a misread date column; the date is then taken out of the name */
 const BLG_MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
-const BLG_NDRX=/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*(\d{1,2})(?!\d)(?:\s*,?\s*(\d{4}))?/i;
-function bLgNameDate(r){try{if(!r||!r.name)return r;const m=BLG_NDRX.exec(r.name);if(!m)return r;const mo=BLG_MON[m[1].slice(0,3).toLowerCase()],d=+m[2];if(mo==null||d<1||d>31)return r;
+const BLG_NDRX=/(^|[^a-z0-9])((?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|[o0]ct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*(\d{1,2})(?!\d)(?:\s*,?\s*(\d{4}))?)/i;
+const BLG_NUMDRX=/^\s*((\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?)(?!\d)/;
+/* v1884: a date that ended up in the transaction's name ("Oct3 ...", "0ct 3", "10/3 ...") is moved out of the name into the date */
+function bLgNameDate(r){try{if(!r||!r.name)return r;let mo=null,d=null,yr=null,tok=null;const m=BLG_NDRX.exec(r.name);
+  if(m){mo=BLG_MON[m[2].slice(0,3).toLowerCase().replace(/^0/,"o")];d=+m[3];yr=m[4]?+m[4]:null;tok=m[2]}
+  else{const n=BLG_NUMDRX.exec(r.name);if(n&&+n[2]>=1&&+n[2]<=12){mo=+n[2]-1;d=+n[3];yr=n[4]?(n[4].length===2?2000+ +n[4]:+n[4]):null;tok=n[1]}}
+  if(mo==null||!(d>=1&&d<=31))return r;
   const base=/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:today();const by=+base.slice(0,4);let best=null;
-  for(const y of m[3]?[+m[3]]:[by-1,by,by+1]){const nd=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const diff=Math.abs(bDate(nd)-bDate(base));if(!best||diff<best.diff)best={nd,diff}}
+  for(const y of yr?[yr]:[by-1,by,by+1]){const nd=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const diff=Math.abs(bDate(nd)-bDate(base));if(!best||diff<best.diff)best={nd,diff}}
   if(best&&best.nd!==r.date){r.date=best.nd;r.dateFromName=1}
-  /* v1883: the name is never changed - only the date is taken from it */}catch(_){}return r}
+  const rest=r.name.replace(tok," ").replace(/\s{2,}/g," ").replace(/^[\s\-–·,:|]+|[\s\-–·,:|]+$/g,"").trim();if(rest.length>=2)r.name=rest}catch(_){}return r}
 {const _s3=bLgImpSetRows;bLgImpSetRows=function(rows,msg){try{(rows||[]).forEach(bLgNameDate)}catch(_){}return _s3.apply(this,arguments)}}
 /* v1882: dates in the review list can be changed - tap the date for a date picker */
 {const _iw2=bLgImpWin;bLgImpWin=function(){const I=bLgImp,w0=document.getElementById("bLgImpWin"),ae=document.activeElement;
@@ -5039,6 +5044,11 @@ function bLgNameDate(r){try{if(!r||!r.name)return r;const m=BLG_NDRX.exec(r.name
     d.insertAdjacentHTML("beforeend",`<input type="date" class="blim-dx" data-lgimpd="${i}" value="${esc(rr.date||"")}" aria-label="Change date">`);d.title="Change date"})}catch(e){console.error(e)}return r}}
 document.addEventListener("focusout",e=>{const w=document.getElementById("bLgImpWin");if(!w||!w.contains(e.target)||!bLgImpWin.__pend)return;setTimeout(()=>{const ae=document.activeElement;if(ae&&w.contains(ae)&&(ae.isContentEditable||/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))return;bLgImpWin.__pend=0;bLgImpWin()},60)},true);
 document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset||t.dataset.lgimpd==null||!bLgImp)return;const r=bLgRows()[+t.dataset.lgimpd];if(!r||!t.value)return;r.date=t.value;r.dateFromName=0;const sp=t.closest(".blim-d");if(sp&&sp.firstChild&&sp.firstChild.nodeType===3)sp.firstChild.textContent=bLgDate(t.value).replace(/,? \d{4}$/,"");try{bLgImpWin()}catch(_){}},true);
+
+/* v1884: one-time clean-up of already imported transactions whose name starts with a date ("Oct3 Payment") - the date moves out of the name */
+setTimeout(()=>{try{if(localStorage.getItem("aot-namefix1"))return;const L=(typeof data!=="undefined"&&data.txns)||[];let n=0;
+  L.forEach(t=>{if(!t||!t.imp||!t.name)return;const lead=/^\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|[o0]ct|nov|dec)[a-z]*\.?\s*\d{1,2}(?!\d)|\d{1,2}[\/\-.]\d{1,2}(?!\d))/i;if(!lead.test(t.name))return;const was=t.name;bLgNameDate(t);if(t.name!==was)n++});
+  localStorage.setItem("aot-namefix1","1");if(n){save();try{bLgRe()}catch(_){}toast(n+" imported name"+(n===1?"":"s")+" had a date in front - moved it to the date")}}catch(e){console.error(e)}},2500);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9702,7 +9712,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1883",APPT="2026-12-21T15:15:21Z";   /* APPT: when this update was made */
+const APPV="1884",APPT="2026-12-21T15:38:40Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
