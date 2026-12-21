@@ -1960,3 +1960,14 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__pa){const pa0=bPaidMark0;bPaidM
     const plan=bActPlan(it),inc=it.kind==="inc",sg=inc?"+":"\u2212",cls=!plan?"":inc?(A.sum>=plan-0.005?"good":"under"):(A.sum>plan+0.005?"over":"good");
     const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa act ${cls}"><small>Actual</small><b>${sg}${bMoney(A.sum)}</b></span><span class="bpa plan"><small>Plan</small><b>${val}</b></span>`+y);
     return open.replace(/class="/,'class="has-pa ')+m2+close})};bPaidMark0.__pa=1}
+/* v1875: item buttons (calculator, hide, reset, remove-from-mockup) go into a ⋮ menu to the right of the check */
+const BKM_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
+function bKebab(){try{document.querySelectorAll("#view .bco-r").forEach(r=>{const bs=[...r.querySelectorAll(":scope>.bcalc-b,:scope>.bcalc-rs,:scope>.bi-x,:scope>.bmock-x")];let m=r.querySelector(":scope>.bkm-menu");if(!bs.length&&!m)return;
+  if(!m){m=document.createElement("span");m.className="bkm-menu";m.setAttribute("role","menu");const k=document.createElement("span");k.className="bkm";k.setAttribute("role","button");k.tabIndex=0;k.setAttribute("aria-label","More");k.title="More";k.innerHTML=BKM_SVG;r.append(k,m)}
+  bs.forEach(b=>m.append(b))})}catch(e){console.error(e)}}
+document.addEventListener("click",e=>{const k=e.target.closest&&e.target.closest(".bkm");const open=document.querySelector(".bkm-menu.open");
+  if(k){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const m=k.nextElementSibling;const was=m&&m.classList.contains("open");if(open)open.classList.remove("open");if(m&&!was)m.classList.add("open");return}
+  if(open&&!(e.target.closest&&e.target.closest(".bkm-menu")))open.classList.remove("open");
+  if(open&&e.target.closest&&e.target.closest(".bkm-menu"))setTimeout(()=>{const o=document.querySelector(".bkm-menu.open");o&&o.classList.remove("open")},0)},true);
+(()=>{let t=0;const go=()=>{clearTimeout(t);t=setTimeout(bKebab,0)};const start=()=>{const v=document.getElementById("view");if(!v)return setTimeout(start,300);new MutationObserver(go).observe(v,{childList:true,subtree:true});go()};start()})();
+window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".bkm-menu>*"))setTimeout(()=>{document.querySelectorAll(".bkm-menu.open").forEach(m=>m.classList.remove("open"))},0)},true);
