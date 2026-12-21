@@ -1785,3 +1785,7 @@ html.phone .blg-side .blg-card{min-width:0;padding:12px}html.phone .blg-side .bl
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view b>.btrk-ic,.btrk-ic{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:middle;flex:none;background:color-mix(in srgb,var(--pck,#9db0d0) 22%,transparent);color:var(--pck,#c9d2e6)}
 /* v1851: Organized cards keep their category colour as the fill */
 html body .blg-side .blg-card{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,var(--c) 10%,transparent))!important;border-color:color-mix(in srgb,var(--c) 70%,transparent)!important}
+/* v1852: messages always show above windows (they were hidden behind the item window) */
+html body #toast{z-index:100600!important}
+#bSheet .bamt-miss{outline:2px solid #ff6b6b;outline-offset:2px;border-radius:10px}
+#bSheet .bamt-note{grid-column:1/-1;margin:0;padding:8px 12px;border-radius:10px;background:rgba(255,107,107,.14);border:1px solid rgba(255,107,107,.5);font-size:13px}

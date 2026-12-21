@@ -1850,3 +1850,8 @@ document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.clos
   t.parentNode.querySelectorAll("[data-btrk]").forEach(x=>x.setAttribute("aria-pressed",String(x===t)));const h=document.querySelector('#bSheet .btrk-h');if(h)h.hidden=!on},true);
 /* v1850: tracked items have no due dates - their line says "From transactions" instead of "Monthly · next Jan 1" */
 if(typeof bPerLblI==="function"&&!bPerLblI.__trk){const p0=bPerLblI;bPerLblI=function(it){if(bTrk(it)&&!bMockLive())return "From transactions";return p0.apply(this,arguments)};bPerLblI.__trk=1}
+/* v1852: a missing amount is shown in the window itself - the Amount box is highlighted with a note, and focused */
+function bAmtMiss(){try{const i=document.getElementById("beAmt");if(!i)return;const box=i.closest(".tp-lab")||i.parentNode;box.classList.add("bamt-miss");const g=document.querySelector("#bSheet .bsh-g");
+  if(g&&!g.querySelector(".bamt-note"))g.insertAdjacentHTML("afterbegin",`<p class="bamt-note" role="alert">Enter an amount to save. Items you check off need one${bEdit&&bEdit.v&&!bTrk(bEdit.v)?" (only items tracked by transactions can be left empty)":""}.</p>`);
+  box.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>{try{i.focus()}catch(_){}},250);
+  i.addEventListener("input",function f(){box.classList.remove("bamt-miss");const n=document.querySelector("#bSheet .bamt-note");n&&n.remove();i.removeEventListener("input",f)})}catch(e){console.error(e)}}

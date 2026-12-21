@@ -4828,6 +4828,11 @@ document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.clos
   t.parentNode.querySelectorAll("[data-btrk]").forEach(x=>x.setAttribute("aria-pressed",String(x===t)));const h=document.querySelector('#bSheet .btrk-h');if(h)h.hidden=!on},true);
 /* v1850: tracked items have no due dates - their line says "From transactions" instead of "Monthly · next Jan 1" */
 if(typeof bPerLblI==="function"&&!bPerLblI.__trk){const p0=bPerLblI;bPerLblI=function(it){if(bTrk(it)&&!bMockLive())return "From transactions";return p0.apply(this,arguments)};bPerLblI.__trk=1}
+/* v1852: a missing amount is shown in the window itself - the Amount box is highlighted with a note, and focused */
+function bAmtMiss(){try{const i=document.getElementById("beAmt");if(!i)return;const box=i.closest(".tp-lab")||i.parentNode;box.classList.add("bamt-miss");const g=document.querySelector("#bSheet .bsh-g");
+  if(g&&!g.querySelector(".bamt-note"))g.insertAdjacentHTML("afterbegin",`<p class="bamt-note" role="alert">Enter an amount to save. Items you check off need one${bEdit&&bEdit.v&&!bTrk(bEdit.v)?" (only items tracked by transactions can be left empty)":""}.</p>`);
+  box.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>{try{i.focus()}catch(_){}},250);
+  i.addEventListener("input",function f(){box.classList.remove("bamt-miss");const n=document.querySelector("#bSheet .bamt-note");n&&n.remove();i.removeEventListener("input",f)})}catch(e){console.error(e)}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -5092,7 +5097,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.bmockrm!=null){const id=bEdit.v.id,nm=bTitle(bEdit.v);bShareSkip.add(id);B().items=B().items.filter(x=>x.id!==id);bEdit=null;bSheet();save();try{render()}catch(_){}toast(nm+" removed from the mockup · still in your real budget");return}
   if(d.bmutes!=null){bRead();bEdit.v.muted=!bEdit.v.muted;if(!bEdit.v.muted)delete bEdit.v.muted;bSheet();return}
   if(d.bsave!=null){bRead();const e=bEdit,v=e.v;
-    if(e.t==="item"){if(!v.name&&v.co)v.name=v.co;if(!v.name)return toast("Give it a name");if(!v.co)delete v.coTitle;if(!v.amt&&v.src!=="txn")return toast("Enter an amount");
+    if(e.t==="item"){if(!v.name&&v.co)v.name=v.co;if(!v.name)return toast("Give it a name");if(!v.co)delete v.coTitle;if(!v.amt&&v.src!=="txn"){bAmtMiss();return toast("Enter an amount")};
       if(v.endMode==="date"&&!v.until)return toast("Pick the end date");if(v.endMode==="total"&&!(+v.total>0))return toast("Enter the total to be paid");
       if(v.from&&v.endMode==="date"&&v.until&&v.until<v.from)return toast("The end date has to be after the start date");
       if(v.graceEnd&&v.kind!=="inc"){if(!v.start)return toast("Set the next charge date first, then the grace period");if(!["mo","qtr","yr"].includes(v.cyc)&&v.graceEnd<=v.start)return toast("The grace period has to end after the next charge date")}
@@ -9491,7 +9496,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1851",APPT="2026-12-21T01:26:00Z";   /* APPT: when this update was made */
+const APPV="1852",APPT="2026-12-21T01:41:57Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
