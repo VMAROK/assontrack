@@ -2011,3 +2011,5 @@ html.phone #bLgImpWin button{touch-action:manipulation}
 #bLgImpWin .blim-d{position:relative;cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px}
 #bLgImpWin .blim-dx{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;margin:0;cursor:pointer;font-size:16px}
 #bLgImpWin .blim-dx::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+/* v1885: the year under each date in the import list */
+#bLgImpWin .blim-d .blim-y{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em;line-height:1.1;margin-top:1px;text-decoration:none}

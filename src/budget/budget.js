@@ -1047,11 +1047,21 @@ async function bLgPdfLines(buf){const lib=await bLgPdfLib();const doc=await lib.
 const BLGMON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
 const BLGAMT=/^\(?[-+]?\s?\$?\s?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?-?(?:\s?(?:CR|DR))?$/i;
 function bLgParseAmt(s){let t=s.replace(/\s/g,"");const neg=/^\(.*\)$/.test(t)||/^-/.test(t)||/-$/.test(t)||/^\$?-/.test(t)||/DR$/i.test(t);const cr=/CR$/i.test(t);const v=parseFloat(t.replace(/[^\d.]/g,""));return {v,neg:neg&&!cr,cr}}
+/* v1885: statement year - only from text that is clearly a date: "Oct 3, 2026", "10/03/2026", "October 2026", "2026-10-03".
+   The most common such year wins; years more than 10 back or more than 1 ahead are ignored. */
+function bLgYearOk(y){const Y=+today().slice(0,4);return y>=Y-10&&y<=Y+1}
+function bLgStmtYear(all){const c={};const add=y=>{y=+y;if(y<100)y+=2000;if(bLgYearOk(y))c[y]=(c[y]||0)+1};
+  const MO="(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?";
+  (all.match(new RegExp(MO+"\\s*\\d{1,2}(?:st|nd|rd|th)?,?\\s+(20\\d{2})\\b","gi"))||[]).forEach(x=>add(x.match(/(20\d{2})\b/)[1]));
+  (all.match(new RegExp(MO+"\\s+(20\\d{2})\\b","gi"))||[]).forEach(x=>add(x.match(/(20\d{2})\b/)[1]));
+  (all.match(/\b\d{1,2}\/\d{1,2}\/(20\d{2}|\d{2})\b/g)||[]).forEach(x=>add(x.split("/")[2]));
+  (all.match(/\b(20\d{2})-\d{2}-\d{2}\b/g)||[]).forEach(x=>add(x.slice(0,4)));
+  const best=Object.entries(c).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0];return best?+best[0]:+today().slice(0,4)}
 function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
   if(bank==="auto"){bank=/paypal/i.test(all)?"paypal":/cash app|cash\.app|date\s+description\s+details\s+fee\s+amount/i.test(all)?"cashapp":/truist/i.test(all)?"truist":/alpine bank/i.test(all)?"alpine":/bank of america/i.test(all)?"boa":/wells fargo/i.test(all)?"wf":/\bchase\b|jpmorgan/i.test(all)?"chase":/capital one/i.test(all)?"cap1":/citi(bank|cards?|\b)/i.test(all)?"citi":"other"}
   const credit=/new balance|minimum payment|credit limit|payment due date/i.test(all)||bank==="cap1"&&!/checking|360 performance savings/i.test(all);
   /* statement year + period end month (for Dec -> Jan statements) */
-  const yrs=(all.match(/\b20\d{2}\b/g)||[]).map(Number);const yr=yrs.length?Math.max(...yrs):+today().slice(0,4);
+  const yr=bLgStmtYear(all);/* v1885: the year comes from real dates only (not store numbers / IDs) */
   let endMo=12,yr2=yr;const pm=all.match(/(?:to|through|thru|-|–)\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+(20\d{2})/i)||all.match(/(?:to|through|thru|-|–)\s*(\d{1,2})\/\d{1,2}\/((?:20)?\d{2})/i);if(!pm){const ao=all.match(/new balance as of\s*(\d{1,2})\/\d{1,2}\/((?:20)?\d{2})/i);if(ao){endMo=+ao[1];yr2=+ao[2]<100?2000+ +ao[2]:+ao[2]}}if(pm){endMo=isNaN(+pm[1])?BLGMON[pm[1].toLowerCase()]:+pm[1];yr2=+pm[2]<100?2000+ +pm[2]:+pm[2]}
   /* column positions for banks that split deposits / withdrawals into two columns */
   let colIn=null,colOut=null,colBal=null;
@@ -1064,7 +1074,7 @@ function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
     const toks=l.items.map(i=>i.s.trim()).filter(Boolean);if(toks.length<2)return;
     /* date at the start */
     let m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(toks[0]);let mo,dd,yy=null,used=1;
-    if(m){mo=+m[1];dd=+m[2];if(m[3])yy=+m[3]<100?2000+ +m[3]:+m[3]}
+    if(m){mo=+m[1];dd=+m[2];if(m[3])yy=+m[3]<100?2000+ +m[3]:+m[3];if(yy&&!bLgYearOk(yy))yy=null}
     else{const m2=/^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|0ct|nov|dec)[a-z]*\.?(?:\s*(\d{1,2}))?,?$/i.exec(toks[0]);if(!m2)return;mo=BLGMON[m2[1].toLowerCase().replace(/^0/,"o")];/* v1884: "Oct3", "0ct3", "Oct.3," are the date column too - so they never end up in the name */if(m2[2])dd=+m2[2];else{dd=+toks[1];used=2;if(!dd)return}}
     if(!(mo>=1&&mo<=12&&dd>=1&&dd<=31))return;
     /* a second date (posting date) right after - skip it */
@@ -1093,7 +1103,7 @@ function bLgImpWin(){let w=document.getElementById("bLgImpWin");if(!bLgImp){if(w
   const h=`<div class="blw-bg" data-lgimpx></div><div class="blw blim" role="dialog" aria-label="Import statement" style="--c:rgb(var(--tL))"><div class="blw-h"><span><b>Import statement</b><small>${I.file?esc(I.file):"PDF from your bank"}</small></span><button type="button" class="blw-x" data-lgimpx aria-label="Close">✕</button></div>
     <div class="blim-top"><div class="blim-banks">${BLGBANKS.map(([k,n])=>`<button type="button" data-lgbank="${k}" aria-pressed="${I.bank===k}">${n}</button>`).join("")}</div>
     <label class="btn blim-pick">${R.length?"Choose another PDF":"Choose statement PDF"}<input type="file" id="lgImpFile" accept="application/pdf,.pdf" hidden></label>${I.msg?`<p class="blim-msg">${I.msg}</p>`:""}</div>
-    <div class="blw-list blim-list">${R.length?R.map((r,i)=>`<div class="blim-r${r.on?"":" off"}"><button type="button" class="blim-ck" data-lgimpck="${i}" aria-pressed="${r.on}" aria-label="Include">${r.on?"✓":""}</button><span class="blim-d">${esc(bLgDate(r.date).replace(/,? \d{4}$/,""))}</span><span class="blim-n"><span class="blim-nt" contenteditable="true" spellcheck="false" enterkeyhint="done" data-lgimpn="${i}">${esc(r.name)}</span>${r.dup?`<small>Already in your transactions</small>`:""}</span><button type="button" class="blim-k ${r.kind}" data-lgimpk="${i}">${kindLbl(r.kind)}</button><span class="blim-a ${r.kind==="inc"?"in":r.kind==="nt"?"nt":"out"}">${r.kind==="inc"?"+":r.kind==="nt"?"":"\u2212"}$<span class="blim-at" contenteditable="true" inputmode="decimal" enterkeyhint="done" data-lgimpa="${i}">${(+r.amt).toFixed(2)}</span></span></div>`).join(""):`<p class="blg-empty">Pick your bank (or leave Auto-detect), then choose the statement PDF you downloaded from your bank. It's read on this device - nothing is uploaded.</p>`}</div>
+    <div class="blw-list blim-list">${R.length?R.map((r,i)=>`<div class="blim-r${r.on?"":" off"}"><button type="button" class="blim-ck" data-lgimpck="${i}" aria-pressed="${r.on}" aria-label="Include">${r.on?"✓":""}</button><span class="blim-d">${esc(bLgDate(r.date).replace(/,? \d{4}$/,""))}<small class="blim-y">${esc((r.date||"").slice(0,4))}</small></span><span class="blim-n"><span class="blim-nt" contenteditable="true" spellcheck="false" enterkeyhint="done" data-lgimpn="${i}">${esc(r.name)}</span>${r.dup?`<small>Already in your transactions</small>`:""}</span><button type="button" class="blim-k ${r.kind}" data-lgimpk="${i}">${kindLbl(r.kind)}</button><span class="blim-a ${r.kind==="inc"?"in":r.kind==="nt"?"nt":"out"}">${r.kind==="inc"?"+":r.kind==="nt"?"":"\u2212"}$<span class="blim-at" contenteditable="true" inputmode="decimal" enterkeyhint="done" data-lgimpa="${i}">${(+r.amt).toFixed(2)}</span></span></div>`).join(""):`<p class="blg-empty">Pick your bank (or leave Auto-detect), then choose the statement PDF you downloaded from your bank. It's read on this device - nothing is uploaded.</p>`}</div>
     <div class="blw-f">${R.length?`<span>${R.length} found · ${on} selected</span><button type="button" class="btn" data-lgimpgo${on?"":" disabled"}>Import ${on}</button>`:`<span></span>`}</div></div>`;
   if(!w){w=document.createElement("div");w.id="bLgImpWin";document.body.appendChild(w)}w.innerHTML=h}
 async function bLgImpRead(file){bLgImp.file=file.name;bLgImp.msg="Reading…";bLgImp.rows=[];bLgImpWin();try{const buf=await file.arrayBuffer();bLgImp.buf=buf;const lines=await bLgPdfLines(buf);bLgImpParse(lines)}catch(e){bLgImp.msg="Couldn't read that PDF. If it's a scan or photo of a paper statement, download the statement from your bank's website instead.";bLgImpWin()}}
@@ -1107,7 +1117,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
   if(d.lgimpck!=null){const r=bLgRows()[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
   if(d.lgimpk!=null){const r=bLgRows()[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
-  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}
+  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});{const c={};A.forEach(r=>{const y=+(r.date||"").slice(0,4);if(bLgYearOk(y))c[y]=(c[y]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0],Yb=b?+b[0]:+today().slice(0,4);A.forEach(r=>{if(/^\d{4}-/.test(r.date||"")&&!bLgYearOk(+r.date.slice(0,4)))r.date=Yb+r.date.slice(4)})}let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}
     try{save()}catch(_){}const last=A.map(r=>r.date).sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}try{localStorage.setItem("aot-blgorg","0")}catch(_){}bLgImp=null;bLgImpWin();toast(A.length+" transaction"+(A.length===1?"":"s")+" imported");bLgRe()}},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
 /* the Import button sits next to + Add transaction */
@@ -2071,3 +2081,14 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset||t.dat
 setTimeout(()=>{try{if(localStorage.getItem("aot-namefix1"))return;const L=(typeof data!=="undefined"&&data.txns)||[];let n=0;
   L.forEach(t=>{if(!t||!t.imp||!t.name)return;const lead=/^\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|[o0]ct|nov|dec)[a-z]*\.?\s*\d{1,2}(?!\d)|\d{1,2}[\/\-.]\d{1,2}(?!\d))/i;if(!lead.test(t.name))return;const was=t.name;bLgNameDate(t);if(t.name!==was)n++});
   localStorage.setItem("aot-namefix1","1");if(n){save();try{bLgRe()}catch(_){}toast(n+" imported name"+(n===1?"":"s")+" had a date in front - moved it to the date")}}catch(e){console.error(e)}},2500);
+
+/* v1885: last safety net - no imported transaction may land in an impossible year. A year outside (10 back .. 1 ahead) is replaced
+   by the year most of the other rows have (or this year). */
+{const _s4=bLgImpSetRows;bLgImpSetRows=function(rows){try{const L=rows||[];const c={};L.forEach(r=>{const y=+(r.date||"").slice(0,4);if(bLgYearOk(y))c[y]=(c[y]||0)+1});
+  const best=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];const Yb=best?+best[0]:+today().slice(0,4);
+  L.forEach(r=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||""))return;const y=+r.date.slice(0,4);if(!bLgYearOk(y)){r.date=Yb+r.date.slice(4);r.yearFixed=1}})}catch(_){}return _s4.apply(this,arguments)}}
+/* v1885: one-time repair - imported transactions saved in an impossible year (e.g. 2067) move to the year the rest of their import batch has */
+setTimeout(()=>{try{if(localStorage.getItem("aot-yearfix1"))return;const L=(typeof data!=="undefined"&&data.txns)||[];let n=0;const by={};
+  L.forEach(t=>{if(!t||!t.imp)return;const y=+(t.date||"").slice(0,4);if(bLgYearOk(y)){(by[t.imp]=by[t.imp]||{})[y]=((by[t.imp]||{})[y]||0)+1}});
+  L.forEach(t=>{if(!t||!t.imp||!/^\d{4}-/.test(t.date||""))return;const y=+t.date.slice(0,4);if(bLgYearOk(y))return;const c=by[t.imp]||{};const best=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];t.date=(best?best[0]:today().slice(0,4))+t.date.slice(4);n++});
+  localStorage.setItem("aot-yearfix1","1");if(n){save();try{bLgRe()}catch(_){}try{render()}catch(_){}toast(n+" imported transaction"+(n===1?"":"s")+" had a wrong year - fixed")}}catch(e){console.error(e)}},3000);
