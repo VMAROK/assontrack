@@ -68,7 +68,7 @@ function bCal(){const b=B(),T=today(),x=bDate(T);x.setDate(1);x.setMonth(x.getMo
   const anim=bDayShown!==bSel;bDayShown=bSel;   /* only animate when a new day is opened, not when a row is ticked */
   const day=`<div class="bc-day${anim?" bdw-open":""}">${bDayPop(b,bSel,SE,SS,T,true)}</div>`;
   return `<div class="bc"><div class="bc-h"><button type="button" class="bc-nav" data-bmon="-1" aria-label="Previous month">‹</button><b>${x.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</b><button type="button" class="bc-nav" data-bmon="1" aria-label="Next month">›</button>${bMon?`<button type="button" class="bc-today" data-bmon="0">Today</button>`:""}</div>
-    <div class="bc-grid">${WKO.map(i=>`<span class="bc-wd">${DAYS[i]}</span>`).join("")}${cells}</div>${day}</div>${(bDayArgs=[b,bSel,SE,SS,T],setTimeout(bDayPaint,0),"")}`}
+    <div class="bc-grid">${WKO.map(i=>`<span class="bc-wd">${DAYS[i]}</span>`).join("")}${cells}</div>${""/* v1855: day details under the calendar removed */}</div>${(bDayArgs=[b,bSel,SE,SS,T],setTimeout(bDayPaint,0),"")}`}
 let bDayArgs=null;
 function bDayPaint(){let h=document.getElementById("bdwHost");if(!bDayWin||tab!=="budget"||!bDayArgs||bDayArgs[1]!==bDayWin){if(h)h.remove();return}if(!h){h=document.createElement("div");h.id="bdwHost";document.body.appendChild(h)}h.innerHTML=bDayPop(...bDayArgs)}
 /* paid / received check-offs, one per item per date: b.paid["itemId|date"] = when it was crossed off */
@@ -1872,3 +1872,9 @@ bLgCardsHTML=function(L){if(!L.length)return `<p class="blg-empty">No transactio
 /* v1854: the four top cards (Income, Expenses, Spent, Savings) stay - they just don't stick to the top while scrolling */
 bStickChk=function(){const el=document.getElementById("bStick");if(el){el.classList.remove("stuck");el.style.height=""}};
 bStickInit=function(){bStickChk()};
+/* v1855: "Where it goes" donut reads the Organized transactions (filed) - expenses by category, for the month the calendar shows. */
+function bDonutYM(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+(+bMon||0),1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+if(typeof bDonut==="function"&&!bDonut.__org){const d0=bDonut;bDonut=function(S){if(bMockLive())return d0.call(this,S);const ym=bDonutYM(),byCat={};
+  (data.txns||[]).filter(t=>t.filed&&(t.date||"").slice(0,7)===ym&&bLgK(t.kind)===false).forEach(t=>{const c=t.cat||"No category";byCat[c]=(byCat[c]||0)+(+t.amt||0)});
+  const mo=bDate(ym+"-15").toLocaleDateString(undefined,{month:"long"});
+  return d0.call(this,{...S,byCat}).replace(/>out this month</,`>out in ${esc(mo)}<`).replace(/Add a subscription, bill or expense to see where your money goes\./,`No organized expenses in ${esc(mo)} yet. Organize your transactions to see where your money goes.`)};bDonut.__org=1}

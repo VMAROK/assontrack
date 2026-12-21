@@ -3046,7 +3046,7 @@ function bCal(){const b=B(),T=today(),x=bDate(T);x.setDate(1);x.setMonth(x.getMo
   const anim=bDayShown!==bSel;bDayShown=bSel;   /* only animate when a new day is opened, not when a row is ticked */
   const day=`<div class="bc-day${anim?" bdw-open":""}">${bDayPop(b,bSel,SE,SS,T,true)}</div>`;
   return `<div class="bc"><div class="bc-h"><button type="button" class="bc-nav" data-bmon="-1" aria-label="Previous month">‹</button><b>${x.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</b><button type="button" class="bc-nav" data-bmon="1" aria-label="Next month">›</button>${bMon?`<button type="button" class="bc-today" data-bmon="0">Today</button>`:""}</div>
-    <div class="bc-grid">${WKO.map(i=>`<span class="bc-wd">${DAYS[i]}</span>`).join("")}${cells}</div>${day}</div>${(bDayArgs=[b,bSel,SE,SS,T],setTimeout(bDayPaint,0),"")}`}
+    <div class="bc-grid">${WKO.map(i=>`<span class="bc-wd">${DAYS[i]}</span>`).join("")}${cells}</div>${""/* v1855: day details under the calendar removed */}</div>${(bDayArgs=[b,bSel,SE,SS,T],setTimeout(bDayPaint,0),"")}`}
 let bDayArgs=null;
 function bDayPaint(){let h=document.getElementById("bdwHost");if(!bDayWin||tab!=="budget"||!bDayArgs||bDayArgs[1]!==bDayWin){if(h)h.remove();return}if(!h){h=document.createElement("div");h.id="bdwHost";document.body.appendChild(h)}h.innerHTML=bDayPop(...bDayArgs)}
 /* paid / received check-offs, one per item per date: b.paid["itemId|date"] = when it was crossed off */
@@ -4850,6 +4850,12 @@ bLgCardsHTML=function(L){if(!L.length)return `<p class="blg-empty">No transactio
 /* v1854: the four top cards (Income, Expenses, Spent, Savings) stay - they just don't stick to the top while scrolling */
 bStickChk=function(){const el=document.getElementById("bStick");if(el){el.classList.remove("stuck");el.style.height=""}};
 bStickInit=function(){bStickChk()};
+/* v1855: "Where it goes" donut reads the Organized transactions (filed) - expenses by category, for the month the calendar shows. */
+function bDonutYM(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+(+bMon||0),1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+if(typeof bDonut==="function"&&!bDonut.__org){const d0=bDonut;bDonut=function(S){if(bMockLive())return d0.call(this,S);const ym=bDonutYM(),byCat={};
+  (data.txns||[]).filter(t=>t.filed&&(t.date||"").slice(0,7)===ym&&bLgK(t.kind)===false).forEach(t=>{const c=t.cat||"No category";byCat[c]=(byCat[c]||0)+(+t.amt||0)});
+  const mo=bDate(ym+"-15").toLocaleDateString(undefined,{month:"long"});
+  return d0.call(this,{...S,byCat}).replace(/>out this month</,`>out in ${esc(mo)}<`).replace(/Add a subscription, bill or expense to see where your money goes\./,`No organized expenses in ${esc(mo)} yet. Organize your transactions to see where your money goes.`)};bDonut.__org=1}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9513,7 +9519,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1854",APPT="2026-12-21T02:08:19Z";   /* APPT: when this update was made */
+const APPV="1855",APPT="2026-12-21T02:16:17Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
