@@ -2100,7 +2100,7 @@ function bLgTraceAdd(){const I=bLgImp,T=I&&I.trace;if(!T||!T.src||!T.box)return;
   const amts=inb.filter(w=>BLGAMT.test(w.s));if(!amts.length){T.err="I can't see an amount (like 12.34) in that box - make sure it includes the amount.";bLgImpWin();return}
   const aw=amts.sort((a,b)=>b.x1-a.x1)[0];const A=bLgParseAmt(aw.s);
   const txt=inb.map(w=>w.s).join(" ");let date="",dtok="";const dm=BLGDATERX.exec(txt);if(dm){date=bLgAsDate(dm[1])||"";dtok=dm[1]}
-  const cy=(B.y0+B.y1)/2;const gr=g?I.rows.slice(g.from,g.from+g.n):I.rows;
+  const cy=(B.y0+B.y1)/2;const ed=T.edit!=null&&g?T.edit:null;const ek=ed!=null?ed-g.from:-1;const was=ed!=null?I.rows[ed]:null;const gr=g?I.rows.slice(g.from,g.from+g.n).filter((_,k)=>k!==ek):I.rows;
   if(!date){/* no date in the box - use the row just above it on the picture */let best=null;gr.forEach(r=>{const y=r.loc&&r.loc.kind==="img"?r.loc.y:null;if(y!=null&&y<=cy&&(!best||y>best.y))best={y,d:r.date}});date=best?best.d:(gr[0]&&gr[0].date)||today()}
   /* stacked date (month word above/beside its day number, e.g. Cash App "Nov" over "1"): find the pair by position, use it, and keep both out of the name */
   const MRX=/^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|0ct|nov|dec)[a-z]*\.?,?$/i;const skip=new Set();
@@ -2113,7 +2113,7 @@ function bLgTraceAdd(){const I=bLgImp,T=I&&I.trace;if(!T||!T.src||!T.box)return;
   const row={date,name,amt:Math.round(A.v*100)/100,kind:/^\+/.test(aw.s)?"inc":kind,on:true,checked:1,traced:1,loc:{kind:"img",y:cy,x:B.x0}};
   if(g){const L=gr.concat([row]).sort((a,b)=>{const ya=a.loc&&a.loc.kind==="img"?a.loc.y:null,yb=b.loc&&b.loc.kind==="img"?b.loc.y:null;return ya!=null&&yb!=null?ya-yb:0});I.traceG=null;I.trace=null;bLgGroupSetRows(gi,L)}
   else{I.rows.push(row);I.trace=null}
-  I.msg=`Added ${esc(name)} · ${bMoney(row.amt)} · ${esc(bLgDate(date))}. Trace another, or check it below.`;window.__lgAnchor=null;bLgImpWin()}
+  if(was){row.on=was.on!==false;row.no=was.no}I.msg=was?`Updated ${esc(name)} · ${bMoney(row.amt)} · ${esc(bLgDate(date))}.`:`Added ${esc(name)} · ${bMoney(row.amt)} · ${esc(bLgDate(date))}. Trace another, or check it below.`;window.__lgAnchor=null;bLgImpWin()}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgtradd]");if(!t||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();const gi=+t.dataset.lgtradd;
   const p=bLgTraceGroup(gi);if(bLgImp&&bLgImp.trace)bLgImp.trace.add=gi;Promise.resolve(p).then(()=>{if(bLgImp&&bLgImp.trace)bLgImp.trace.add=gi;bLgImpWin()})},true);
 {const _th=bLgTraceHTML;bLgTraceHTML=function(){let h=_th.apply(this,arguments);const T=bLgImp&&bLgImp.trace;if(!T||T.add==null)return h;
@@ -2138,3 +2138,20 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
     setTimeout(()=>{const a=document.getElementById("lgA");if(a){try{a.focus({preventScroll:true});a.select()}catch(_){}}},30);return}
   if(t.hasAttribute("data-lgtidel")){const i=bTxItems().findIndex(y=>y.id===t.dataset.lgtidel);if(i<0)return;const [x]=bTxItems().splice(i,1);save();bLgRead();bLgRe();toast(`Removed ${x.nick||x.name} from transaction items`)}
 },true);
+
+/* v1888: (1) re-trace a transaction in the import review - the box icon on a row opens its picture; draw a box around that
+   transaction and its name, amount and date are read again from it. (2) while tracing, the numbers stay on the picture so
+   you can see which transactions are already in. */
+const BLGRT=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M9 12h6"/></svg>`;
+{const _w=bLgImpWin;bLgImpWin=function(){_w.apply(this,arguments);const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||I.trace||I.__silent||!I.groups)return;
+  w.querySelectorAll(".blim-r").forEach(r=>{const b=r.querySelector("[data-lgimpck]");if(!b||r.querySelector("[data-lgretr]"))return;const i=+b.dataset.lgimpck;const g=I.groups.find(g=>i>=g.from&&i<g.from+g.n);if(!g||!g.file)return;
+    r.insertAdjacentHTML("beforeend",`<button type="button" class="blim-retr" data-lgretr="${i}" aria-label="Trace this transaction again" title="Trace again">${BLGRT}</button>`)})}}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgretr]");if(!t||!bLgImp||!bLgImp.groups)return;e.preventDefault();e.stopImmediatePropagation();
+  const i=+t.dataset.lgretr,gi=bLgImp.groups.findIndex(g=>i>=g.from&&i<g.from+g.n);if(gi<0)return;
+  const set=()=>{if(bLgImp&&bLgImp.trace){bLgImp.trace.add=gi;bLgImp.trace.edit=i}};const p=bLgTraceGroup(gi);set();Promise.resolve(p).then(()=>{set();bLgImpWin()})},true);
+{const _th=bLgTraceHTML;bLgTraceHTML=function(){let h=_th.apply(this,arguments);const I=bLgImp,T=I&&I.trace;if(!T||!T.src)return h;const g=I.groups&&I.traceG!=null?I.groups[I.traceG]:null;
+  if(T.edit!=null&&g){const k=T.edit-g.from+1;h=h.replace(/<p class="bltr-tip">[\s\S]*?<\/p>/,`<p class="bltr-tip"><b>Draw a box around transaction ${k} again</b> - its name and amount (and date, if it\u2019s on that row). It replaces what was read before.</p>`).replace(/(data-lgtrgo[^>]*>)[^<]*/,"$1Update "+k)}
+  if(g){let mk="";for(let i=g.from;i<g.from+g.n;i++){const r=I.rows[i];const L=r&&r.loc;if(!L||(L.kind!=="img"&&L.kind!=="stack"))continue;
+      mk+=`<i class="bltr-mk${i===T.edit?" ed":""}${r.on===false?" off":""}" style="top:${Math.max(0,Math.min(100,L.y/T.src.H*100))}%;left:max(4px,calc(${Math.max(0,Math.min(100,L.x/T.src.W*100))}% - 6px))">${i-g.from+1}</i>`}
+    if(mk)h=h.replace('<div class="bltr-box"',`<div class="bltr-mks">${mk}</div><div class="bltr-box"`)}
+  return h}}
