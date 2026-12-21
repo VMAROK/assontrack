@@ -1941,3 +1941,7 @@ bSplit=function(){try{if(tab!=="budget")return;const v=document.getElementById("
 /* v1865: picking a point (which only redraws Income & expenses) also updates the graph's title */
 function bChTitle(){try{const b=document.querySelector("#view .panel.bchart .bstrip>b");if(!b)return;const W=bSelWhen(),mk=b.querySelector(".bch-mock");b.innerHTML=esc(W.txt)+(W.now?`<span class="bch-now">${esc(W.tag)}</span>`:"");if(mk)b.append(mk)}catch(e){console.error(e)}}
 if(typeof bSelRe==="function"&&!bSelRe.__title){const t0=bSelRe;bSelRe=function(){const r=t0.apply(this,arguments);bChTitle();return r};bSelRe.__title=1}
+/* v1868: phone - group each INCOME / EXPENSES header with its rows into a bordered box */
+function bPxBox(){try{const P=document.querySelector("#view .panel.bpx");if(!P||P.querySelector(":scope>.bpx-box"))return;[...P.querySelectorAll(":scope>.bpx-h")].forEach(h=>{const box=document.createElement("div");box.className="bpx-box "+(h.classList.contains("pos")?"inc":"exp");h.before(box);let n=h,next;while(n){next=n.nextElementSibling;box.append(n);if(!next||next.classList.contains("bpx-h")||!/(^|\s)bpx-/.test(next.className))break;n=next}})}catch(e){console.error(e)}}
+if(typeof render==="function"&&!render.__pxbox){const r2=render;render=function(){const r=r2.apply(this,arguments);bPxBox();return r};render.__pxbox=1}
+if(typeof bSelRe==="function"&&!bSelRe.__pxbox){const s2=bSelRe;bSelRe=function(){const r=s2.apply(this,arguments);bPxBox();return r};bSelRe.__pxbox=1}
