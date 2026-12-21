@@ -1878,3 +1878,5 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bsplit-r .bs-vw button{white-space:nowrap}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bsplit-r .bsg-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bsplit>.panel.bco{align-self:stretch!important}
+/* v1865: graph title = the selected point */
+.bchart .bstrip .bch-now{margin-left:8px;font-size:11px;font-weight:700;color:rgb(var(--tL));letter-spacing:.02em;vertical-align:middle}
