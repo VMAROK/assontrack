@@ -1919,7 +1919,7 @@ addEventListener("resize",()=>{if(tab==="budget")setTimeout(bCalFill,50)});
 function bActOf(it){const id=String(it.id),all=(data.txns||[]).filter(t=>String(t.item||"")===id);if(!all.length)return null;const [a,z]=bSelRange(),L=all.filter(t=>(t.date||"")>=a&&(t.date||"")<=z);return {n:L.length,sum:L.reduce((s,t)=>s+(+t.amt||0),0)}}
 function bActPlan(it){try{return bPXi(it,bMo(it))}catch(_){return +it.amt||0}}
 if(typeof bPaidMark0==="function"&&!bPaidMark0.__act){const q0=bPaidMark0;bPaidMark0=function(h){h=q0.call(this,h);if(bMockLive())return h;const b=B();
-  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=bActOf(it);if(!A)return all;
+  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=null;/* v1870: the actual moved to the group header */if(!A)return all;
     const plan=bActPlan(it),inc=it.kind==="inc",cls=!plan?"":inc?(A.sum>=plan-0.005?"good":"under"):(A.sum>plan+0.005?"over":"good");
     const tip=plan?(inc?(A.sum>=plan-0.005?"reached":`${bMoney(plan-A.sum)} to go`):(A.sum>plan+0.005?`${bMoney(A.sum-plan)} over`:`${bMoney(plan-A.sum)} left`)):"";
     const tag=`<span class="bact ${cls}" title="${A.n} linked transaction${A.n===1?"":"s"}"><em>Actual</em> ${bMoney(A.sum)}${tip?` <small>· ${tip}</small>`:""}</span>`;
@@ -1945,3 +1945,11 @@ if(typeof bSelRe==="function"&&!bSelRe.__title){const t0=bSelRe;bSelRe=function(
 function bPxBox(){try{const P=document.querySelector("#view .panel.bpx");if(!P||P.querySelector(":scope>.bpx-box"))return;[...P.querySelectorAll(":scope>.bpx-h")].forEach(h=>{const box=document.createElement("div");box.className="bpx-box "+(h.classList.contains("pos")?"inc":"exp");h.before(box);let n=h,next;while(n){next=n.nextElementSibling;box.append(n);if(!next||next.classList.contains("bpx-h")||!/(^|\s)bpx-/.test(next.className))break;n=next}})}catch(e){console.error(e)}}
 if(typeof render==="function"&&!render.__pxbox){const r2=render;render=function(){const r=r2.apply(this,arguments);bPxBox();return r};render.__pxbox=1}
 if(typeof bSelRe==="function"&&!bSelRe.__pxbox){const s2=bSelRe;bSelRe=function(){const r=s2.apply(this,arguments);bPxBox();return r};bSelRe.__pxbox=1}
+
+/* v1870: a group's header shows what was actually spent / received (its items' linked transactions, picked period) instead of the planned figure.
+   Groups with no linked transactions keep their usual number. */
+function bGrpAct(name){const b=B(),ids=new Set(b.items.filter(i=>{try{return bItCat(i)===name}catch(_){return i.cat===name}}).map(i=>String(i.id)));if(!ids.size)return null;const all=(data.txns||[]).filter(t=>ids.has(String(t.item||"")));if(!all.length)return null;const [a,z]=bSelRange();return all.filter(t=>(t.date||"")>=a&&(t.date||"")<=z).reduce((s,t)=>s+(+t.amt||0),0)}
+if(typeof bPaidMark0==="function"&&!bPaidMark0.__gact){const g0=bPaidMark0;bPaidMark0=function(h){h=g0.call(this,h);if(bMockLive())return h;const b=B(),inc=n=>{const c=b.cats.find(c=>c.n===n);return !!(c&&c.inc)};
+  h=h.replace(/(<div class="bco-c" data-bkcat="([^"]+)"[^>]*>[\s\S]*?<\/button>)<b>[^<]*<\/b>/g,(all,pre,nm)=>{const n=nm.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'");const v=bGrpAct(n);if(v==null)return all;return pre+`<b class="bgrp-act" title="Actual, from linked transactions">${inc(n)?"+":"\u2212"}${bMoney(v)}</b>`});
+  h=h.replace(/(<div class="bpx-ch"[^>]*><i><\/i><span>([^<]+)<\/span>)<b>[^<]*<\/b>/g,(all,pre,nm)=>{const n=nm.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'");const v=bGrpAct(n);if(v==null)return all;return pre+`<b class="bgrp-act" title="Actual, from linked transactions">${inc(n)?"+":"\u2212"}${bMoney(v)}</b>`});
+  return h};bPaidMark0.__gact=1}

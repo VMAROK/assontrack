@@ -4897,7 +4897,7 @@ addEventListener("resize",()=>{if(tab==="budget")setTimeout(bCalFill,50)});
 function bActOf(it){const id=String(it.id),all=(data.txns||[]).filter(t=>String(t.item||"")===id);if(!all.length)return null;const [a,z]=bSelRange(),L=all.filter(t=>(t.date||"")>=a&&(t.date||"")<=z);return {n:L.length,sum:L.reduce((s,t)=>s+(+t.amt||0),0)}}
 function bActPlan(it){try{return bPXi(it,bMo(it))}catch(_){return +it.amt||0}}
 if(typeof bPaidMark0==="function"&&!bPaidMark0.__act){const q0=bPaidMark0;bPaidMark0=function(h){h=q0.call(this,h);if(bMockLive())return h;const b=B();
-  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=bActOf(it);if(!A)return all;
+  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=null;/* v1870: the actual moved to the group header */if(!A)return all;
     const plan=bActPlan(it),inc=it.kind==="inc",cls=!plan?"":inc?(A.sum>=plan-0.005?"good":"under"):(A.sum>plan+0.005?"over":"good");
     const tip=plan?(inc?(A.sum>=plan-0.005?"reached":`${bMoney(plan-A.sum)} to go`):(A.sum>plan+0.005?`${bMoney(A.sum-plan)} over`:`${bMoney(plan-A.sum)} left`)):"";
     const tag=`<span class="bact ${cls}" title="${A.n} linked transaction${A.n===1?"":"s"}"><em>Actual</em> ${bMoney(A.sum)}${tip?` <small>· ${tip}</small>`:""}</span>`;
@@ -4923,6 +4923,14 @@ if(typeof bSelRe==="function"&&!bSelRe.__title){const t0=bSelRe;bSelRe=function(
 function bPxBox(){try{const P=document.querySelector("#view .panel.bpx");if(!P||P.querySelector(":scope>.bpx-box"))return;[...P.querySelectorAll(":scope>.bpx-h")].forEach(h=>{const box=document.createElement("div");box.className="bpx-box "+(h.classList.contains("pos")?"inc":"exp");h.before(box);let n=h,next;while(n){next=n.nextElementSibling;box.append(n);if(!next||next.classList.contains("bpx-h")||!/(^|\s)bpx-/.test(next.className))break;n=next}})}catch(e){console.error(e)}}
 if(typeof render==="function"&&!render.__pxbox){const r2=render;render=function(){const r=r2.apply(this,arguments);bPxBox();return r};render.__pxbox=1}
 if(typeof bSelRe==="function"&&!bSelRe.__pxbox){const s2=bSelRe;bSelRe=function(){const r=s2.apply(this,arguments);bPxBox();return r};bSelRe.__pxbox=1}
+
+/* v1870: a group's header shows what was actually spent / received (its items' linked transactions, picked period) instead of the planned figure.
+   Groups with no linked transactions keep their usual number. */
+function bGrpAct(name){const b=B(),ids=new Set(b.items.filter(i=>{try{return bItCat(i)===name}catch(_){return i.cat===name}}).map(i=>String(i.id)));if(!ids.size)return null;const all=(data.txns||[]).filter(t=>ids.has(String(t.item||"")));if(!all.length)return null;const [a,z]=bSelRange();return all.filter(t=>(t.date||"")>=a&&(t.date||"")<=z).reduce((s,t)=>s+(+t.amt||0),0)}
+if(typeof bPaidMark0==="function"&&!bPaidMark0.__gact){const g0=bPaidMark0;bPaidMark0=function(h){h=g0.call(this,h);if(bMockLive())return h;const b=B(),inc=n=>{const c=b.cats.find(c=>c.n===n);return !!(c&&c.inc)};
+  h=h.replace(/(<div class="bco-c" data-bkcat="([^"]+)"[^>]*>[\s\S]*?<\/button>)<b>[^<]*<\/b>/g,(all,pre,nm)=>{const n=nm.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'");const v=bGrpAct(n);if(v==null)return all;return pre+`<b class="bgrp-act" title="Actual, from linked transactions">${inc(n)?"+":"\u2212"}${bMoney(v)}</b>`});
+  h=h.replace(/(<div class="bpx-ch"[^>]*><i><\/i><span>([^<]+)<\/span>)<b>[^<]*<\/b>/g,(all,pre,nm)=>{const n=nm.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'");const v=bGrpAct(n);if(v==null)return all;return pre+`<b class="bgrp-act" title="Actual, from linked transactions">${inc(n)?"+":"\u2212"}${bMoney(v)}</b>`});
+  return h};bPaidMark0.__gact=1}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9586,7 +9594,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1869",APPT="2026-12-21T04:58:56Z";   /* APPT: when this update was made */
+const APPV="1870",APPT="2026-12-21T05:14:16Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
