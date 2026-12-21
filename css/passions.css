@@ -2016,3 +2016,18 @@ html.phone #bLgImpWin button{touch-action:manipulation}
 /* v1886: trace / type a missed row */
 #bLgImpWin .blfix-adds{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 html.phone #bLgImpWin .blfix-adds .btn{flex:1 1 140px;min-height:44px}
+/* v1887: transaction items */
+.blg-r.blg-edit>.blg-tis-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}
+.blg-tis-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.blg-tic{display:inline-flex;align-items:center;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);overflow:hidden}
+.blg-tic button{background:none;border:0;color:var(--c);font:600 13px/1 inherit;padding:7px 4px 7px 11px;cursor:pointer;white-space:nowrap}
+.blg-tic button small{font-weight:500;opacity:.8;margin-left:3px}
+.blg-tic button.x{padding:7px 10px 7px 6px;opacity:.6;font-size:15px}
+.blg-ic.blg-tis.on{color:rgb(var(--tL))}.blg-ic.blg-tis.on svg{fill:currentColor}
+/* v1887: phone - the transaction items row sits on top of the form, everything else moves down one row */
+html.phone .blg .blg-r.blg-edit>.blg-tis-row{grid-row:1}
+html.phone .blg .blg-r.blg-edit:has(>.blg-tis-row)>.blg-dtl{grid-row:2/span 2}
+html.phone .blg .blg-r.blg-edit:has(>.blg-tis-row)>.blg-ex{grid-row:2}
+html.phone .blg .blg-r.blg-edit:has(>.blg-tis-row)>.blg-a{grid-row:3}
+html.phone .blg .blg-r.blg-edit:has(>.blg-tis-row)>.blg-t{grid-row:2}
+.blg-r.blg-edit>.blg-tis-row{padding-left:2px}

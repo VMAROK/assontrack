@@ -2118,3 +2118,23 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   const p=bLgTraceGroup(gi);if(bLgImp&&bLgImp.trace)bLgImp.trace.add=gi;Promise.resolve(p).then(()=>{if(bLgImp&&bLgImp.trace)bLgImp.trace.add=gi;bLgImpWin()})},true);
 {const _th=bLgTraceHTML;bLgTraceHTML=function(){let h=_th.apply(this,arguments);const T=bLgImp&&bLgImp.trace;if(!T||T.add==null)return h;
   return h.replace(/<p class="bltr-tip">[\s\S]*?<\/p>/,'<p class="bltr-tip"><b>Draw a box around the transaction it missed</b> - its name and amount (and date, if it\u2019s on that row).</p>').replace(/>Find all like this</,'>Add this one<')}}
+/* v1887: Transaction items - saved transactions (not income & expenses items). Save one from any transaction row with the
+   bookmark; tap it above a new transaction to fill in every detail: real name, nickname, merchant, category, linked item,
+   type, in/out and amount. Matched by real name, so saving again updates it. */
+function bTxItems(){if(!Array.isArray(data.txnItems))data.txnItems=[];return data.txnItems}
+function bTxItemOf(f){const n=((f&&f.name)||"").trim().toLowerCase();return n?bTxItems().find(x=>x.name.trim().toLowerCase()===n):null}
+const BLGBM=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`;
+{const _f=bLgFormHTML;bLgFormHTML=function(){let h=_f.apply(this,arguments);const f=bLgForm||{};
+  const on=!!bTxItemOf(f);h=h.replace('<span class="blg-ex">',`<span class="blg-ex"><button type="button" class="blg-ic blg-tis${on?" on":""}" data-lgtisave aria-label="${on?"Saved as transaction item - tap to update":"Save as transaction item"}" title="${on?"Saved - tap to update":"Save as transaction item"}">${BLGBM}</button>`);
+  const L=bTxItems();if(!f.id&&L.length){const chips=L.map(x=>{const inc=bLgK(x.kind);const c=x.cat?bLgCol(x.cat,inc):"#8a93ad";return `<span class="blg-tic" style="--c:${c}"><button type="button" data-lgtiuse="${x.id}">${esc(x.nick||x.name)}${x.amt!==""&&x.amt!=null?` <small>${bMoney(+x.amt)}</small>`:""}</button><button type="button" class="x" data-lgtidel="${x.id}" aria-label="Remove ${esc(x.nick||x.name)} from transaction items">×</button></span>`}).join("");
+    h=h.replace(/(<form class="blg-r blg-edit" id="bLgForm"[^>]*>)/,`$1<div class="blg-tis-row"><span class="blg-tis-h">Transaction items</span>${chips}</div>`)}
+  return h}}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgtisave],[data-lgtiuse],[data-lgtidel]");if(!t||!bLgForm)return;e.preventDefault();e.stopPropagation();
+  if(t.hasAttribute("data-lgtisave")){bLgRead();const f=bLgForm;const name=(f.name||"").trim();if(!name){toast("Give it a name first");return}
+    const v={name,nick:(f.nick||"").trim(),merchant:(f.merchant||"").trim(),cat:f.cat||"",item:f.item||"",kind:f.kind||"exp",ty:f.ty||"",amt:f.amt===""||f.amt==null?"":Math.round(+f.amt*100)/100};
+    const ex=bTxItemOf(f);if(ex){Object.assign(ex,v);toast(`Updated transaction item: ${v.nick||name}`)}else{bTxItems().push(Object.assign({id:uid()},v));toast(`Saved transaction item: ${v.nick||name}`)}
+    save();bLgRe();return}
+  if(t.hasAttribute("data-lgtiuse")){const x=bTxItems().find(y=>y.id===t.dataset.lgtiuse);if(!x)return;bLgRead();Object.assign(bLgForm,{name:x.name,nick:x.nick||"",merchant:x.merchant||"",cat:x.cat||"",item:x.item||"",kind:x.kind||"exp",ty:x.ty||"",amt:x.amt===""||x.amt==null?bLgForm.amt:x.amt});bLgRe();
+    setTimeout(()=>{const a=document.getElementById("lgA");if(a){try{a.focus({preventScroll:true});a.select()}catch(_){}}},30);return}
+  if(t.hasAttribute("data-lgtidel")){const i=bTxItems().findIndex(y=>y.id===t.dataset.lgtidel);if(i<0)return;const [x]=bTxItems().splice(i,1);save();bLgRead();bLgRe();toast(`Removed ${x.nick||x.name} from transaction items`)}
+},true);
