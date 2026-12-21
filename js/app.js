@@ -4304,7 +4304,7 @@ window.addEventListener("click",async e=>{const t=e.target.closest&&e.target.clo
   bLgTplSet(bLgImp.bank,L.t);const bn=(BLGBANKS.find(b=>b[0]===bLgImp.bank)||["","this bank"])[1];
   bLgImpSetRows(rows,`Found ${rows.length} laid out like the one you showed me. ${bLgImp.bank==="auto"?"":"Saved for "+bn+" - next time it reads this layout by itself. "}Check the list, then import.`)},true);
 /* drawing the box (mouse, finger, pen) */
-{let drag=null;window.addEventListener("pointerdown",e=>{const pg=e.target.closest&&e.target.closest("#bLgImpWin .bltr-pg");if(!pg||!bLgImp||!bLgImp.trace||!bLgImp.trace.src)return;e.preventDefault();const r=pg.getBoundingClientRect(),S=bLgImp.trace.src;const P=ev=>({x:Math.max(0,Math.min(S.W,(ev.clientX-r.left)/r.width*S.W)),y:Math.max(0,Math.min(S.H,(ev.clientY-r.top)/r.height*S.H))});drag={P,a:P(e)};try{pg.setPointerCapture(e.pointerId)}catch(_){}bLgImp.trace.err="";},true);
+{let drag=null;window.addEventListener("pointerdown",e=>{if(bLgCropDown(e))return;const pg=e.target.closest&&e.target.closest("#bLgImpWin .bltr-pg");if(!pg||!bLgImp||!bLgImp.trace||!bLgImp.trace.src)return;e.preventDefault();const r=pg.getBoundingClientRect(),S=bLgImp.trace.src;const P=ev=>({x:Math.max(0,Math.min(S.W,(ev.clientX-r.left)/r.width*S.W)),y:Math.max(0,Math.min(S.H,(ev.clientY-r.top)/r.height*S.H))});drag={P,a:P(e)};try{pg.setPointerCapture(e.pointerId)}catch(_){}bLgImp.trace.err="";},true);
   window.addEventListener("pointermove",e=>{if(!drag||!bLgImp||!bLgImp.trace)return;const b=drag.P(e),a=drag.a;bLgImp.trace.box={x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)};bLgTraceBox();const g=document.querySelector("#bLgImpWin [data-lgtrgo]");if(g)g.disabled=false},true);
   window.addEventListener("pointerup",()=>{if(!drag)return;drag=null;const T=bLgImp&&bLgImp.trace;if(T&&T.box&&(T.box.x1-T.box.x0<4||T.box.y1-T.box.y0<4)){T.box=null;bLgImpWin()}else{const er=document.querySelector("#bLgImpWin .bltr-err");if(er)er.remove()}},true)}
 
@@ -4562,7 +4562,7 @@ const bLgTP=()=>{const T=bLgImp&&bLgImp.trace;if(!T||!T.src)return null;if(!T.sr
   <div class="bltr-act"><button type="button" class="btn" data-lgtrx>Back</button><button type="button" class="btn primary" data-lgtrgo${T.box?"":" disabled"}>Find all like this</button></div></div>`}}
 /* box drawing / showing works in the shown page's own size; the box remembers its page */
 bLgTraceBox=function(){const T=bLgImp&&bLgImp.trace;const b=document.querySelector("#bLgImpWin .bltr-box");const cur=bLgTP();if(!T||!b||!T.box||!cur)return;if(T.src.pdf&&T.box.page!==T.src.page){b.hidden=true;return}const B=T.box;b.hidden=false;b.style.left=B.x0/cur.W*100+"%";b.style.top=B.y0/cur.H*100+"%";b.style.width=(B.x1-B.x0)/cur.W*100+"%";b.style.height=(B.y1-B.y0)/cur.H*100+"%"};
-window.addEventListener("pointerdown",e=>{const pg=e.target.closest&&e.target.closest("#bLgImpWin .bltr-pg");const T=bLgImp&&bLgImp.trace;if(!pg||!T||!T.src||!T.src.pdf)return;e.preventDefault();e.stopImmediatePropagation();const r=pg.getBoundingClientRect(),cur=bLgTP();
+window.addEventListener("pointerdown",e=>{if(bLgCropDown(e))return;const pg=e.target.closest&&e.target.closest("#bLgImpWin .bltr-pg");const T=bLgImp&&bLgImp.trace;if(!pg||!T||!T.src||!T.src.pdf)return;e.preventDefault();e.stopImmediatePropagation();const r=pg.getBoundingClientRect(),cur=bLgTP();
   const P=ev=>({x:Math.max(0,Math.min(cur.W,(ev.clientX-r.left)/r.width*cur.W)),y:Math.max(0,Math.min(cur.H,(ev.clientY-r.top)/r.height*cur.H))});const a=P(e);T.err="";try{pg.setPointerCapture(e.pointerId)}catch(_){}
   const mv=ev=>{const b=P(ev);T.box={page:T.src.page,x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)};bLgTraceBox();const g=document.querySelector("#bLgImpWin [data-lgtrgo]");if(g)g.disabled=false};
   const up=()=>{removeEventListener("pointermove",mv,true);removeEventListener("pointerup",up,true);if(T.box&&(T.box.x1-T.box.x0<4||T.box.y1-T.box.y0<4)){T.box=null;bLgImpWin()}};addEventListener("pointermove",mv,true);addEventListener("pointerup",up,true)},true);
@@ -5133,6 +5133,36 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
       mk+=`<i class="bltr-mk${i===T.edit?" ed":""}${r.on===false?" off":""}" style="top:${Math.max(0,Math.min(100,L.y/T.src.H*100))}%;left:max(4px,calc(${Math.max(0,Math.min(100,L.x/T.src.W*100))}% - 6px))">${i-g.from+1}</i>`}
     if(mk)h=h.replace('<div class="bltr-box"',`<div class="bltr-mks">${mk}</div><div class="bltr-box"`)}
   return h}}
+
+/* v1889: the trace box works like a crop box (nothing is cropped). A box is always there - around the transaction being
+   re-traced, or across the middle of what you can see. Drag inside it to move it, drag its corners or edges to resize it.
+   A swipe anywhere else on the picture scrolls; a mouse can still draw a fresh box. */
+let bLgCrop=null;
+function bLgCropDims(){const T=bLgImp&&bLgImp.trace;if(!T||!T.src)return null;const d=bLgTP();return d?{W:d.W,H:d.H}:{W:T.src.W,H:T.src.H}}
+function bLgCropDown(e){const T=bLgImp&&bLgImp.trace;const pg=e.target.closest&&e.target.closest("#bLgImpWin .bltr-pg");if(!pg||!T||!T.src)return false;
+  const hb=e.target.closest(".bltr-box");if(hb&&T.box){e.preventDefault();e.stopImmediatePropagation();const D=bLgCropDims(),r=pg.getBoundingClientRect();
+    bLgCrop={h:(e.target.closest("[data-crh]")||{}).dataset?.crh||"m",sx:e.clientX,sy:e.clientY,b0:Object.assign({},T.box),kx:D.W/r.width,ky:D.H/r.height,D};try{hb.setPointerCapture(e.pointerId)}catch(_){}T.err="";return true}
+  if(e.pointerType!=="mouse"){/* a finger on the picture outside the box scrolls */e.stopImmediatePropagation();return true}
+  return false}
+window.addEventListener("pointermove",e=>{const C=bLgCrop,T=bLgImp&&bLgImp.trace;if(!C||!T||!T.box)return;e.preventDefault();const dx=(e.clientX-C.sx)*C.kx,dy=(e.clientY-C.sy)*C.ky,b=C.b0,W=C.D.W,H=C.D.H,M=8;let {x0,y0,x1,y1}=b;
+  if(C.h==="m"){const w=x1-x0,h=y1-y0;x0=Math.max(0,Math.min(W-w,b.x0+dx));y0=Math.max(0,Math.min(H-h,b.y0+dy));x1=x0+w;y1=y0+h}
+  else{if(C.h.includes("w"))x0=Math.max(0,Math.min(x1-M,b.x0+dx));if(C.h.includes("e"))x1=Math.min(W,Math.max(x0+M,b.x1+dx));if(C.h.includes("n"))y0=Math.max(0,Math.min(y1-M,b.y0+dy));if(C.h.includes("s"))y1=Math.min(H,Math.max(y0+M,b.y1+dy))}
+  T.box=Object.assign({},T.box,{x0,y0,x1,y1});bLgTraceBox();const g=document.querySelector("#bLgImpWin [data-lgtrgo]");if(g)g.disabled=false},{capture:true,passive:false});
+window.addEventListener("pointerup",()=>{bLgCrop=null},true);window.addEventListener("pointercancel",()=>{bLgCrop=null},true);
+{const _th=bLgTraceHTML;bLgTraceHTML=function(){let h=_th.apply(this,arguments);const T=bLgImp&&bLgImp.trace;if(!T||!T.src)return h;
+  const hs=["nw","n","ne","e","se","s","sw","w"].map(k=>`<i class="bltr-h ${k}" data-crh="${k}"></i>`).join("");
+  return h.replace(/<div class="bltr-box"([^>]*)><\/div>/,`<div class="bltr-box"$1>${hs}</div>`).replace(/<p class="bltr-tip">([\s\S]*?)<\/p>/,(m,t)=>`<p class="bltr-tip">${t.replace(/Draw a box around/,"Fit the box around")} <span class="bltr-how">Drag the box to move it, its corners or edges to resize it. Swipe the picture to scroll.</span></p>`)}}
+/* after the trace screen draws: no box yet -> put one in place */
+{const _w=bLgImpWin;bLgImpWin=function(){_w.apply(this,arguments);const T=bLgImp&&bLgImp.trace;if(!T||!T.src||T.box)return;const v=document.querySelector("#bLgImpWin .bltr-view"),pg=document.querySelector("#bLgImpWin .bltr-pg");if(!v||!pg)return;
+  const D=bLgCropDims();if(!D)return;const words=(T.src.words||[]).map(w=>w.y1-w.y0).filter(x=>x>0).sort((a,b)=>a-b);const lh=Math.max(D.H*.012,words.length?words[words.length>>1]:D.H*.02);
+  let cy=null;const I=bLgImp,g=I.groups&&I.traceG!=null?I.groups[I.traceG]:null;
+  if(T.edit!=null&&I.rows[T.edit]&&I.rows[T.edit].loc&&!T.src.pdf){cy=I.rows[T.edit].loc.y}
+  const set=()=>{const r=pg.getBoundingClientRect(),vr=v.getBoundingClientRect();if(!r.height)return;const ky=D.H/r.height;
+    if(cy==null){const mid=(Math.max(vr.top,r.top)+Math.min(vr.bottom,r.bottom))/2;cy=(mid-r.top)*ky}
+    const hh=lh*1.6;T.box={x0:D.W*.02,x1:D.W*.98,y0:Math.max(0,cy-hh),y1:Math.min(D.H,cy+hh)};if(T.src.pdf)T.box.page=T.src.page;bLgTraceBox();
+    const g2=document.querySelector("#bLgImpWin [data-lgtrgo]");if(g2)g2.disabled=false;
+    if(T.edit!=null){const top=r.top-vr.top+v.scrollTop+T.box.y0/ky-vr.height/2+ (T.box.y1-T.box.y0)/ky/2;v.scrollTop=Math.max(0,top)}};
+  const im=pg.querySelector("img");if(im&&!(im.complete&&im.naturalWidth))im.addEventListener("load",set,{once:true});else requestAnimationFrame(set)}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9796,7 +9826,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1888",APPT="2026-12-21T19:44:24Z";   /* APPT: when this update was made */
+const APPV="1889",APPT="2026-12-21T20:02:47Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
