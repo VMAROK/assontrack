@@ -4884,6 +4884,12 @@ function bDonutOrg(){const ym=bDonutYM(),mo=bDate(ym+"-15").toLocaleDateString(u
   return `${sw}<div class="bd-wrap"><svg class="bd-donut" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="none" stroke="rgba(150,180,240,.12)" stroke-width="18"/>${side}${arcs}<text x="80" y="74" text-anchor="middle" font-size="10.5" fill="#9fb0d0">${mid[0]}</text><text x="80" y="95" text-anchor="middle" font-size="19" font-weight="700" fill="${mid[2]}" font-family="var(--mono)">${mid[1]}</text></svg>
     <div class="bd-leg">${none}${useI?leg(SI,ti,"Income","in","+"):""}${useE?leg(SE,te,"Expenses","out","\u2212"):""}</div></div>`}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bdv]");if(!t)return;e.preventDefault();e.stopPropagation();bDV=t.dataset.bdv;try{localStorage.setItem("aot-bdv",bDV)}catch(_){}try{render()}catch(_){}},true);
+/* v1858: how far the calendar must reach on each side to fill its area (panel edge -> divider, or panel edge -> panel edge) */
+function bCalFill(){try{const bc=document.querySelector(".panel.bm>.bc");if(!bc||document.documentElement.classList.contains("phone"))return;const P=bc.parentElement,pr=P.getBoundingClientRect(),cs=getComputedStyle(P),sep=P.querySelector(".bm-sep");
+  bc.style.setProperty("--bcl","0px");bc.style.setProperty("--bcr","0px");const r=bc.getBoundingClientRect(),bl=parseFloat(cs.borderLeftWidth)||0,br=parseFloat(cs.borderRightWidth)||0;
+  const L=r.left-(pr.left+bl),sr=sep&&sep.getBoundingClientRect(),R=(sr&&sr.width>0?sr.left:pr.right-br)-r.right;bc.style.setProperty("--bcl",Math.max(0,L)+"px");bc.style.setProperty("--bcr",Math.max(0,R)+"px")}catch(e){console.error(e)}}
+if(typeof bStickInit==="function"&&!bStickInit.__cal){const s0=bStickInit;bStickInit=function(){const r=s0.apply(this,arguments);bCalFill();return r};bStickInit.__cal=1}
+addEventListener("resize",()=>{if(tab==="budget")setTimeout(bCalFill,50)});
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9547,7 +9553,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1857",APPT="2026-12-21T02:31:58Z";   /* APPT: when this update was made */
+const APPV="1858",APPT="2026-12-21T02:36:23Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

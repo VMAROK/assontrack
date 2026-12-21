@@ -1906,3 +1906,9 @@ function bDonutOrg(){const ym=bDonutYM(),mo=bDate(ym+"-15").toLocaleDateString(u
   return `${sw}<div class="bd-wrap"><svg class="bd-donut" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="none" stroke="rgba(150,180,240,.12)" stroke-width="18"/>${side}${arcs}<text x="80" y="74" text-anchor="middle" font-size="10.5" fill="#9fb0d0">${mid[0]}</text><text x="80" y="95" text-anchor="middle" font-size="19" font-weight="700" fill="${mid[2]}" font-family="var(--mono)">${mid[1]}</text></svg>
     <div class="bd-leg">${none}${useI?leg(SI,ti,"Income","in","+"):""}${useE?leg(SE,te,"Expenses","out","\u2212"):""}</div></div>`}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bdv]");if(!t)return;e.preventDefault();e.stopPropagation();bDV=t.dataset.bdv;try{localStorage.setItem("aot-bdv",bDV)}catch(_){}try{render()}catch(_){}},true);
+/* v1858: how far the calendar must reach on each side to fill its area (panel edge -> divider, or panel edge -> panel edge) */
+function bCalFill(){try{const bc=document.querySelector(".panel.bm>.bc");if(!bc||document.documentElement.classList.contains("phone"))return;const P=bc.parentElement,pr=P.getBoundingClientRect(),cs=getComputedStyle(P),sep=P.querySelector(".bm-sep");
+  bc.style.setProperty("--bcl","0px");bc.style.setProperty("--bcr","0px");const r=bc.getBoundingClientRect(),bl=parseFloat(cs.borderLeftWidth)||0,br=parseFloat(cs.borderRightWidth)||0;
+  const L=r.left-(pr.left+bl),sr=sep&&sep.getBoundingClientRect(),R=(sr&&sr.width>0?sr.left:pr.right-br)-r.right;bc.style.setProperty("--bcl",Math.max(0,L)+"px");bc.style.setProperty("--bcr",Math.max(0,R)+"px")}catch(e){console.error(e)}}
+if(typeof bStickInit==="function"&&!bStickInit.__cal){const s0=bStickInit;bStickInit=function(){const r=s0.apply(this,arguments);bCalFill();return r};bStickInit.__cal=1}
+addEventListener("resize",()=>{if(tab==="budget")setTimeout(bCalFill,50)});
