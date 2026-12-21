@@ -2025,3 +2025,13 @@ function bBusy(){try{if(typeof bLgImp!=="undefined"&&bLgImp)return true;if(docum
   if(typeof bEdit!=="undefined"&&bEdit)return true;if(typeof bxOpen!=="undefined"&&bxOpen)return true;if(bFilePickAt&&Date.now()-bFilePickAt<10*60000)return true;
   const sh=document.getElementById("bSheet");if(sh&&sh.childElementCount&&getComputedStyle(sh).display!=="none")return true}catch(_){}return false}
 setTimeout(()=>{const a0=window.attHold;window.attHold=()=>{try{if(a0&&a0())return true}catch(_){}return bBusy()}},0);
+/* v1880: import window - on touch (iPhone / iPad), buttons and checkboxes act on finger-up instead of waiting for the tap Safari can drop.
+   The touch's own click is cancelled (touchend preventDefault) so nothing fires twice. A drag/scroll (moved > 10px) is ignored. Mouse clicks are unchanged. */
+(()=>{const SEL="[data-lgimpck],[data-lgfixok],[data-lgfixno],[data-lgfixall],[data-lgfixadd],[data-lgdupg],[data-lgdup],[data-lgimpgo],[data-lgimpk],[data-lgbank],[data-lgimpx]";
+  let down=null,eat=0;
+  window.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){down=null;return}const t=e.target.closest&&e.target.closest(SEL);down=t&&t.closest("#bLgImpWin,#bLgCmp")?{t,x:e.clientX,y:e.clientY,id:e.pointerId}:null},true);
+  window.addEventListener("pointercancel",()=>{down=null},true);
+  window.addEventListener("pointerup",e=>{const d=down;down=null;if(!d||e.pointerId!==d.id)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;const t=document.elementFromPoint(e.clientX,e.clientY);const hit=t&&t.closest&&t.closest(SEL);if(hit!==d.t&&!(d.t.contains&&d.t.contains(t)))return;
+    eat=Date.now();d.t.click()},true);
+  window.addEventListener("touchend",e=>{if(eat&&Date.now()-eat<400){e.preventDefault();eat=0}},{capture:true,passive:false});
+})();

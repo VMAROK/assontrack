@@ -5003,6 +5003,16 @@ function bBusy(){try{if(typeof bLgImp!=="undefined"&&bLgImp)return true;if(docum
   if(typeof bEdit!=="undefined"&&bEdit)return true;if(typeof bxOpen!=="undefined"&&bxOpen)return true;if(bFilePickAt&&Date.now()-bFilePickAt<10*60000)return true;
   const sh=document.getElementById("bSheet");if(sh&&sh.childElementCount&&getComputedStyle(sh).display!=="none")return true}catch(_){}return false}
 setTimeout(()=>{const a0=window.attHold;window.attHold=()=>{try{if(a0&&a0())return true}catch(_){}return bBusy()}},0);
+/* v1880: import window - on touch (iPhone / iPad), buttons and checkboxes act on finger-up instead of waiting for the tap Safari can drop.
+   The touch's own click is cancelled (touchend preventDefault) so nothing fires twice. A drag/scroll (moved > 10px) is ignored. Mouse clicks are unchanged. */
+(()=>{const SEL="[data-lgimpck],[data-lgfixok],[data-lgfixno],[data-lgfixall],[data-lgfixadd],[data-lgdupg],[data-lgdup],[data-lgimpgo],[data-lgimpk],[data-lgbank],[data-lgimpx]";
+  let down=null,eat=0;
+  window.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){down=null;return}const t=e.target.closest&&e.target.closest(SEL);down=t&&t.closest("#bLgImpWin,#bLgCmp")?{t,x:e.clientX,y:e.clientY,id:e.pointerId}:null},true);
+  window.addEventListener("pointercancel",()=>{down=null},true);
+  window.addEventListener("pointerup",e=>{const d=down;down=null;if(!d||e.pointerId!==d.id)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;const t=document.elementFromPoint(e.clientX,e.clientY);const hit=t&&t.closest&&t.closest(SEL);if(hit!==d.t&&!(d.t.contains&&d.t.contains(t)))return;
+    eat=Date.now();d.t.click()},true);
+  window.addEventListener("touchend",e=>{if(eat&&Date.now()-eat<400){e.preventDefault();eat=0}},{capture:true,passive:false});
+})();
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9666,7 +9676,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1879",APPT="2026-12-21T14:32:01Z";   /* APPT: when this update was made */
+const APPV="1880",APPT="2026-12-21T14:39:28Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
