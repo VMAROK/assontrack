@@ -5022,6 +5022,23 @@ setTimeout(()=>{const a0=window.attHold;window.attHold=()=>{try{if(a0&&a0())retu
 /* v1881: redraws while a file is being read show the rows already loaded (not the half-read file), so taps change what you see */
 {const _iw=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(I&&I.__silent&&I.allRows){const k={rows:I.rows,_sorted:I._sorted,groups:I.groups,s:I.__silent,msg:I.msg};I.rows=I.allRows;I._sorted=I.allRows;I.groups=I.allGroups&&I.allGroups.length?I.allGroups.slice():null;I.__silent=0;
   try{return _iw.apply(this,arguments)}finally{I.rows=k.rows;I._sorted=k._sorted;I.groups=k.groups;I.__silent=k.s;I.msg=k.msg}}return _iw.apply(this,arguments)}}
+/* v1882: a date written in the row's name (e.g. "Oct19", "Oct 19") wins over a misread date column; the date is then taken out of the name */
+const BLG_MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+const BLG_NDRX=/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*(\d{1,2})(?!\d)(?:\s*,?\s*(\d{4}))?/i;
+function bLgNameDate(r){try{if(!r||!r.name)return r;const m=BLG_NDRX.exec(r.name);if(!m)return r;const mo=BLG_MON[m[1].slice(0,3).toLowerCase()],d=+m[2];if(mo==null||d<1||d>31)return r;
+  const base=/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:today();const by=+base.slice(0,4);let best=null;
+  for(const y of m[3]?[+m[3]]:[by-1,by,by+1]){const nd=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const diff=Math.abs(bDate(nd)-bDate(base));if(!best||diff<best.diff)best={nd,diff}}
+  if(best&&best.nd!==r.date){r.date=best.nd;r.dateFromName=1}
+  const rest=r.name.replace(m[0]," ").replace(/\s{2,}/g," ").replace(/^[\s\-–·,:]+|[\s\-–·,:]+$/g,"").trim();if(rest.length>=2)r.name=rest}catch(_){}return r}
+{const _s3=bLgImpSetRows;bLgImpSetRows=function(rows,msg){try{(rows||[]).forEach(bLgNameDate)}catch(_){}return _s3.apply(this,arguments)}}
+/* v1882: dates in the review list can be changed - tap the date for a date picker */
+{const _iw2=bLgImpWin;bLgImpWin=function(){const I=bLgImp,w0=document.getElementById("bLgImpWin"),ae=document.activeElement;
+  /* while you're typing a name/amount in the list, don't redraw under you (files still loading) - redraw once you're done */
+  if(I&&w0&&ae&&w0.contains(ae)&&(ae.isContentEditable||/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))&&(I.multi||I.__silent)){bLgImpWin.__pend=1;return}
+  const r=_iw2.apply(this,arguments);try{const w=document.getElementById("bLgImpWin");if(w&&bLgImp)w.querySelectorAll(".blim-r").forEach(row=>{const ck=row.querySelector("[data-lgimpck]"),d=row.querySelector(".blim-d");if(!ck||!d||d.querySelector(".blim-dx"))return;const i=+ck.dataset.lgimpck,rr=bLgRows()[i];if(!rr)return;
+    d.insertAdjacentHTML("beforeend",`<input type="date" class="blim-dx" data-lgimpd="${i}" value="${esc(rr.date||"")}" aria-label="Change date">`);d.title="Change date"})}catch(e){console.error(e)}return r}}
+document.addEventListener("focusout",e=>{const w=document.getElementById("bLgImpWin");if(!w||!w.contains(e.target)||!bLgImpWin.__pend)return;setTimeout(()=>{const ae=document.activeElement;if(ae&&w.contains(ae)&&(ae.isContentEditable||/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))return;bLgImpWin.__pend=0;bLgImpWin()},60)},true);
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset||t.dataset.lgimpd==null||!bLgImp)return;const r=bLgRows()[+t.dataset.lgimpd];if(!r||!t.value)return;r.date=t.value;r.dateFromName=0;const sp=t.closest(".blim-d");if(sp&&sp.firstChild&&sp.firstChild.nodeType===3)sp.firstChild.textContent=bLgDate(t.value).replace(/,? \d{4}$/,"");try{bLgImpWin()}catch(_){}},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9685,7 +9702,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1881",APPT="2026-12-21T14:52:42Z";   /* APPT: when this update was made */
+const APPV="1882",APPT="2026-12-21T15:06:30Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

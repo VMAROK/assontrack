@@ -2007,3 +2007,7 @@ html.phone #bLgImpWin [data-lgimpck]{min-width:36px!important;min-height:36px!im
 html.phone #bLgImpWin [data-lgimpck]::after{content:"";position:absolute;inset:-6px}
 html.phone #bLgImpWin :is([data-lgfixok],[data-lgfixno],[data-lgfixall],[data-lgdupg],.blfix-add){min-height:44px!important;padding-left:16px!important;padding-right:16px!important;touch-action:manipulation}
 html.phone #bLgImpWin button{touch-action:manipulation}
+/* v1882: tappable dates in the import list */
+#bLgImpWin .blim-d{position:relative;cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px}
+#bLgImpWin .blim-dx{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;margin:0;cursor:pointer;font-size:16px}
+#bLgImpWin .blim-dx::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
