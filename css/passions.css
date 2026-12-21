@@ -1836,3 +1836,9 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.bm>.bc>.bc-h{margin:0!important}
 html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.bm>.bc>.bc-h{min-height:56px;box-sizing:border-box;align-items:center}
 html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.bm>.bc>.bc-h{min-height:56px!important;padding:8px 12px!important}
+/* v1860: actual (from transactions) under each item's planned amount */
+.bact{display:block;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:#c9d2e6;white-space:nowrap;margin-top:2px;text-align:right}
+.bact em{font-style:normal;font-weight:600;color:var(--muted);margin-right:2px}.bact small{font-weight:600;font-size:11px;opacity:.9}
+.bact.over{color:#ff6b6b}.bact.good{color:#3ddc84}.bact.under{color:#ffb648}
+.has-act :is(.bco-v,.bpx-a,.bi-amt,.bl-v){display:inline-flex!important;flex-direction:column;align-items:flex-end;line-height:1.15}
+.has-act :is(.bco-v,.bpx-a,.bi-amt,.bl-v) .bact{margin-top:3px;font-size:11.5px}

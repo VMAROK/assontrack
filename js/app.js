@@ -3776,7 +3776,7 @@ const bCK=id=>(bMockLive()?"m:":"")+id;/* v1785: mockup calculations are kept ap
 const bCalcHas=id=>Object.prototype.hasOwnProperty.call(bCalcN,bCK(id));
 function bCalcVal(it){const n=bCalcN[bCK(it.id)];return {n,txt:(it.kind==="inc"?"+":"\u2212")+bMoney(bMo(it)/(bCycF(it)||1)*n)}}
 function bCalcAmt(h){return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{if(!bCalcHas(id))return all;const it=B().items.find(i=>String(i.id)===String(id));if(!it)return all;const v=bCalcVal(it);
-  mid=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)[^"]*">)[\s\S]*?(<\/span>)/,(m,a,b)=>a+v.txt+`<i class="bcalc-tag">\u00d7${v.n}</i>`+b).replace(/(<span class="bcalc-b)"/,`<span class="bcalc-rs" role="button" tabindex="0" data-bcalcrs="${id}" aria-label="Reset calculation" title="Reset">${BCRS}</span>$1 on"`);return open+mid+close})}
+  mid=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)[\s\S]*?(<\/span>)/,(m,a,b)=>a+v.txt+`<i class="bcalc-tag">\u00d7${v.n}</i>`+b).replace(/(<span class="bcalc-b)"/,`<span class="bcalc-rs" role="button" tabindex="0" data-bcalcrs="${id}" aria-label="Reset calculation" title="Reset">${BCRS}</span>$1 on"`);return open+mid+close})}
 /* v1788: redraws keep scroll positions - including the Income / Expenses columns' own scroll, which get replaced by the redraw */
 function bScrollSnap(){const out=[],cnt={};document.querySelectorAll("*").forEach(n=>{const k=n.id?"#"+n.id:n.tagName+"."+String(n.className||"").trim().split(/\s+/).sort().join(".")+"|"+(n.getAttribute("data-bsec")||n.getAttribute("data-bsecid")||"");cnt[k]=(cnt[k]||0)+1;if(n.scrollTop||n.scrollLeft)out.push([k,cnt[k]-1,n.scrollTop,n.scrollLeft])});return {out,sx:scrollX,sy:scrollY}}
 function bScrollPut(S){const cnt={},want={};S.out.forEach(([k,i,t,l])=>{want[k+"#"+i]=[t,l]});document.querySelectorAll("*").forEach(n=>{const k=n.id?"#"+n.id:n.tagName+"."+String(n.className||"").trim().split(/\s+/).sort().join(".")+"|"+(n.getAttribute("data-bsec")||n.getAttribute("data-bsecid")||"");cnt[k]=(cnt[k]||0)+1;const w=want[k+"#"+(cnt[k]-1)];if(w){if(n.scrollTop!==w[0])n.scrollTop=w[0];if(n.scrollLeft!==w[1])n.scrollLeft=w[1]}});if(scrollX!==S.sx||scrollY!==S.sy)scrollTo(S.sx,S.sy)}
@@ -4811,17 +4811,17 @@ bLgCardsHTML=function(L){if(!L.length)return `<p class="blg-empty">No transactio
 /* v1850: an item can be "tracked by transactions" instead of checked off.
    Its number = the total of the transactions linked to it (Transactions -> link an item) in the picked period (day / week / month / year).
    No paid check, no due bubbles. Only the amounts are taken. Mockup keeps planned amounts (it has no transactions). */
-const bTrk=it=>!!(it&&it.src==="txn");
+const bTrk=it=>false;/* v1860: "tracked by transactions" is merged into every item (plan + actual). Old src:"txn" flags are left in the data but no longer change anything. */
 function bTrkTx(it){const [a,z]=bSelRange(),id=String(it.id);return (data.txns||[]).filter(t=>String(t.item||"")===id&&(t.date||"")>=a&&(t.date||"")<=z)}
 function bTrkSum(it){return bTrkTx(it).reduce((s,t)=>s+(+t.amt||0),0)}
 if(typeof bPaidMark1==="function"&&!bPaidMark1.__trk){const f0=bPaidMark1;bPaidMark1=function(h){const T=new Set(B().items.filter(bTrk).map(i=>String(i.id)));if(!T.size)return f0.call(this,h);
   h=h.replace(/data-bedit="([^"]+)"/g,(m,id)=>T.has(id)?`data-bedtk="${id}"`:m);h=f0.call(this,h);return h.replace(/data-bedtk="([^"]+)"/g,'data-bedit="$1"')};bPaidMark1.__trk=1}
 if(typeof bPaidMark0==="function"&&!bPaidMark0.__trk){const g0=bPaidMark0;bPaidMark0=function(h){h=g0.call(this,h);if(bMockLive())return h;const b=B();
   return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!bTrk(it))return all;const L=bTrkTx(it),sum=L.reduce((s,t)=>s+(+t.amt||0),0);
-    mid=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)[^"]*">)[\s\S]*?(<\/span>)/,(m,x,y)=>x+(it.kind==="inc"?"+":"\u2212")+bMoney(sum)+`<i class="btrk-tag">${L.length} txn${L.length===1?"":"s"}</i>`+y);mid=mid.replace(/(<b(?:\s[^>]*)?>)/,'$1<span class="btrk-ic" title="Tracked by transactions" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10"><path d="M7 7h10M7 12h10M7 17h6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>');return open.replace(/class="/,'class="is-trk ')+mid+close})};bPaidMark0.__trk=1}
+    mid=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)[\s\S]*?(<\/span>)/,(m,x,y)=>x+(it.kind==="inc"?"+":"\u2212")+bMoney(sum)+`<i class="btrk-tag">${L.length} txn${L.length===1?"":"s"}</i>`+y);mid=mid.replace(/(<b(?:\s[^>]*)?>)/,'$1<span class="btrk-ic" title="Tracked by transactions" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10"><path d="M7 7h10M7 12h10M7 17h6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>');return open.replace(/class="/,'class="is-trk ')+mid+close})};bPaidMark0.__trk=1}
 if(typeof bLeftAmt==="function"&&!bLeftAmt.__trk){const l0=bLeftAmt;bLeftAmt=function(it){if(bTrk(it)&&!bMockLive()){try{return bTrkSum(it)}catch(_){return 0}}return l0.apply(this,arguments)};bLeftAmt.__trk=1}
 /* the choice in the item window */
-function bTrkNote(){try{const e=bEdit;if(!e||e.t!=="item")return;const o=document.querySelector('#bSheet .bsh-g');if(!o||o.querySelector('.btrk-f'))return;const on=bTrk(e.v);
+function bTrkNote(){return;try{const e=bEdit;if(!e||e.t!=="item")return;const o=document.querySelector('#bSheet .bsh-g');if(!o||o.querySelector('.btrk-f'))return;const on=bTrk(e.v);
   o.insertAdjacentHTML("beforeend",`<div class="tp-lab btrk-f">Track it by<div class="bsh-seg"><button type="button" data-btrk="chk" aria-pressed="${!on}">Checking it off</button><button type="button" data-btrk="txn" aria-pressed="${on}">Transactions</button></div><p class="note bsh-gn btrk-h"${on?"":" hidden"}>No check needed. Its number is the total of the transactions you link to it. The amount above is optional.</p></div>`)}catch(err){console.error(err)}}
 if(typeof bSheet==="function"&&!bSheet.__trk){const s0=bSheet;bSheet=function(){const r=s0.apply(this,arguments);bTrkNote();return r};bSheet.__trk=1}
 document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("[data-btrk]");if(!t||!bEdit)return;ev.preventDefault();ev.stopPropagation();const on=t.dataset.btrk==="txn";if(on)bEdit.v.src="txn";else delete bEdit.v.src;
@@ -4890,6 +4890,18 @@ function bCalFill(){try{const bc=document.querySelector(".panel.bm>.bc");if(!bc|
   const L=r.left-(pr.left+bl),sr=sep&&sep.getBoundingClientRect(),R=(sr&&sr.width>0?sr.left:pr.right-br)-r.right;bc.style.setProperty("--bcl",Math.max(0,L)+"px");bc.style.setProperty("--bcr",Math.max(0,R)+"px")}catch(e){console.error(e)}}
 if(typeof bStickInit==="function"&&!bStickInit.__cal){const s0=bStickInit;bStickInit=function(){const r=s0.apply(this,arguments);bCalFill();return r};bStickInit.__cal=1}
 addEventListener("resize",()=>{if(tab==="budget")setTimeout(bCalFill,50)});
+
+/* v1860: every item = plan + reality. The plan is the amount you set (and the check-off). The reality is what its linked
+   transactions add up to in the picked period - shown under the amount as "Actual $400" (red if an expense went over plan,
+   green if under; income green when it reached the plan). Shown once an item has any linked transaction. */
+function bActOf(it){const id=String(it.id),all=(data.txns||[]).filter(t=>String(t.item||"")===id);if(!all.length)return null;const [a,z]=bSelRange(),L=all.filter(t=>(t.date||"")>=a&&(t.date||"")<=z);return {n:L.length,sum:L.reduce((s,t)=>s+(+t.amt||0),0)}}
+function bActPlan(it){try{return bPXi(it,bMo(it))}catch(_){return +it.amt||0}}
+if(typeof bPaidMark0==="function"&&!bPaidMark0.__act){const q0=bPaidMark0;bPaidMark0=function(h){h=q0.call(this,h);if(bMockLive())return h;const b=B();
+  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=bActOf(it);if(!A)return all;
+    const plan=bActPlan(it),inc=it.kind==="inc",cls=!plan?"":inc?(A.sum>=plan-0.005?"good":"under"):(A.sum>plan+0.005?"over":"good");
+    const tip=plan?(inc?(A.sum>=plan-0.005?"reached":`${bMoney(plan-A.sum)} to go`):(A.sum>plan+0.005?`${bMoney(A.sum-plan)} over`:`${bMoney(plan-A.sum)} left`)):"";
+    const tag=`<span class="bact ${cls}" title="${A.n} linked transaction${A.n===1?"":"s"}"><em>Actual</em> ${bMoney(A.sum)}${tip?` <small>· ${tip}</small>`:""}</span>`;
+    const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">[\s\S]*?)(<\/span>)/,(m,x,y)=>x+tag+y);return open.replace(/class="/,'class="has-act ')+(m2===mid?mid:m2)+close})};bPaidMark0.__act=1}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9553,7 +9565,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1859",APPT="2026-12-21T02:42:43Z";   /* APPT: when this update was made */
+const APPV="1860",APPT="2026-12-21T02:52:49Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
