@@ -4808,6 +4808,26 @@ bLgCardsHTML=function(L){if(!L.length)return `<p class="blg-empty">No transactio
     return `<section class="blg-side ${k}"><div class="blg-sh"><b>${lab}</b><span class="blg-st">${sign}${bMoney(tot)}</span></div>${A.length?`<div class="blg-cards">${A.map(card).join("")}</div>`:`<p class="blg-sempty">No ${lab.toLowerCase()} this month</p>`}</section>`};
   const N=G.filter(g=>g.inc==="nt");
   return `<div class="blg-sides">${side("in","Income","+")}${side("out","Expenses","\u2212")}</div>${N.length?`<section class="blg-side nt"><div class="blg-sh"><b>Doesn't count</b></div><div class="blg-cards">${N.map(card).join("")}</div></section>`:""}`};
+/* v1850: an item can be "tracked by transactions" instead of checked off.
+   Its number = the total of the transactions linked to it (Transactions -> link an item) in the picked period (day / week / month / year).
+   No paid check, no due bubbles. Only the amounts are taken. Mockup keeps planned amounts (it has no transactions). */
+const bTrk=it=>!!(it&&it.src==="txn");
+function bTrkTx(it){const [a,z]=bSelRange(),id=String(it.id);return (data.txns||[]).filter(t=>String(t.item||"")===id&&(t.date||"")>=a&&(t.date||"")<=z)}
+function bTrkSum(it){return bTrkTx(it).reduce((s,t)=>s+(+t.amt||0),0)}
+if(typeof bPaidMark1==="function"&&!bPaidMark1.__trk){const f0=bPaidMark1;bPaidMark1=function(h){const T=new Set(B().items.filter(bTrk).map(i=>String(i.id)));if(!T.size)return f0.call(this,h);
+  h=h.replace(/data-bedit="([^"]+)"/g,(m,id)=>T.has(id)?`data-bedtk="${id}"`:m);h=f0.call(this,h);return h.replace(/data-bedtk="([^"]+)"/g,'data-bedit="$1"')};bPaidMark1.__trk=1}
+if(typeof bPaidMark0==="function"&&!bPaidMark0.__trk){const g0=bPaidMark0;bPaidMark0=function(h){h=g0.call(this,h);if(bMockLive())return h;const b=B();
+  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!bTrk(it))return all;const L=bTrkTx(it),sum=L.reduce((s,t)=>s+(+t.amt||0),0);
+    mid=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)[^"]*">)[\s\S]*?(<\/span>)/,(m,x,y)=>x+(it.kind==="inc"?"+":"\u2212")+bMoney(sum)+`<i class="btrk-tag">${L.length} txn${L.length===1?"":"s"}</i>`+y);mid=mid.replace(/(<b(?:\s[^>]*)?>)/,'$1<span class="btrk-ic" title="Tracked by transactions" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10"><path d="M7 7h10M7 12h10M7 17h6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>');return open.replace(/class="/,'class="is-trk ')+mid+close})};bPaidMark0.__trk=1}
+if(typeof bLeftAmt==="function"&&!bLeftAmt.__trk){const l0=bLeftAmt;bLeftAmt=function(it){if(bTrk(it)&&!bMockLive()){try{return bTrkSum(it)}catch(_){return 0}}return l0.apply(this,arguments)};bLeftAmt.__trk=1}
+/* the choice in the item window */
+function bTrkNote(){try{const e=bEdit;if(!e||e.t!=="item")return;const o=document.querySelector('#bSheet .bsh-g');if(!o||o.querySelector('.btrk-f'))return;const on=bTrk(e.v);
+  o.insertAdjacentHTML("beforeend",`<div class="tp-lab btrk-f">Track it by<div class="bsh-seg"><button type="button" data-btrk="chk" aria-pressed="${!on}">Checking it off</button><button type="button" data-btrk="txn" aria-pressed="${on}">Transactions</button></div><p class="note bsh-gn btrk-h"${on?"":" hidden"}>No check needed. Its number is the total of the transactions you link to it. The amount above is optional.</p></div>`)}catch(err){console.error(err)}}
+if(typeof bSheet==="function"&&!bSheet.__trk){const s0=bSheet;bSheet=function(){const r=s0.apply(this,arguments);bTrkNote();return r};bSheet.__trk=1}
+document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("[data-btrk]");if(!t||!bEdit)return;ev.preventDefault();ev.stopPropagation();const on=t.dataset.btrk==="txn";if(on)bEdit.v.src="txn";else delete bEdit.v.src;
+  t.parentNode.querySelectorAll("[data-btrk]").forEach(x=>x.setAttribute("aria-pressed",String(x===t)));const h=document.querySelector('#bSheet .btrk-h');if(h)h.hidden=!on},true);
+/* v1850: tracked items have no due dates - their line says "From transactions" instead of "Monthly · next Jan 1" */
+if(typeof bPerLblI==="function"&&!bPerLblI.__trk){const p0=bPerLblI;bPerLblI=function(it){if(bTrk(it)&&!bMockLive())return "From transactions";return p0.apply(this,arguments)};bPerLblI.__trk=1}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -5072,7 +5092,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.bmockrm!=null){const id=bEdit.v.id,nm=bTitle(bEdit.v);bShareSkip.add(id);B().items=B().items.filter(x=>x.id!==id);bEdit=null;bSheet();save();try{render()}catch(_){}toast(nm+" removed from the mockup · still in your real budget");return}
   if(d.bmutes!=null){bRead();bEdit.v.muted=!bEdit.v.muted;if(!bEdit.v.muted)delete bEdit.v.muted;bSheet();return}
   if(d.bsave!=null){bRead();const e=bEdit,v=e.v;
-    if(e.t==="item"){if(!v.name&&v.co)v.name=v.co;if(!v.name)return toast("Give it a name");if(!v.co)delete v.coTitle;if(!v.amt)return toast("Enter an amount");
+    if(e.t==="item"){if(!v.name&&v.co)v.name=v.co;if(!v.name)return toast("Give it a name");if(!v.co)delete v.coTitle;if(!v.amt&&v.src!=="txn")return toast("Enter an amount");
       if(v.endMode==="date"&&!v.until)return toast("Pick the end date");if(v.endMode==="total"&&!(+v.total>0))return toast("Enter the total to be paid");
       if(v.from&&v.endMode==="date"&&v.until&&v.until<v.from)return toast("The end date has to be after the start date");
       if(v.graceEnd&&v.kind!=="inc"){if(!v.start)return toast("Set the next charge date first, then the grace period");if(!["mo","qtr","yr"].includes(v.cyc)&&v.graceEnd<=v.start)return toast("The grace period has to end after the next charge date")}
@@ -9471,7 +9491,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1849",APPT="2026-12-21T01:03:34Z";   /* APPT: when this update was made */
+const APPV="1850",APPT="2026-12-21T01:15:15Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

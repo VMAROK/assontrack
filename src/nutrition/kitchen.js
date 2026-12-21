@@ -260,7 +260,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.bmockrm!=null){const id=bEdit.v.id,nm=bTitle(bEdit.v);bShareSkip.add(id);B().items=B().items.filter(x=>x.id!==id);bEdit=null;bSheet();save();try{render()}catch(_){}toast(nm+" removed from the mockup · still in your real budget");return}
   if(d.bmutes!=null){bRead();bEdit.v.muted=!bEdit.v.muted;if(!bEdit.v.muted)delete bEdit.v.muted;bSheet();return}
   if(d.bsave!=null){bRead();const e=bEdit,v=e.v;
-    if(e.t==="item"){if(!v.name&&v.co)v.name=v.co;if(!v.name)return toast("Give it a name");if(!v.co)delete v.coTitle;if(!v.amt)return toast("Enter an amount");
+    if(e.t==="item"){if(!v.name&&v.co)v.name=v.co;if(!v.name)return toast("Give it a name");if(!v.co)delete v.coTitle;if(!v.amt&&v.src!=="txn")return toast("Enter an amount");
       if(v.endMode==="date"&&!v.until)return toast("Pick the end date");if(v.endMode==="total"&&!(+v.total>0))return toast("Enter the total to be paid");
       if(v.from&&v.endMode==="date"&&v.until&&v.until<v.from)return toast("The end date has to be after the start date");
       if(v.graceEnd&&v.kind!=="inc"){if(!v.start)return toast("Set the next charge date first, then the grace period");if(!["mo","qtr","yr"].includes(v.cyc)&&v.graceEnd<=v.start)return toast("The grace period has to end after the next charge date")}

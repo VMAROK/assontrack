@@ -1830,3 +1830,23 @@ bLgCardsHTML=function(L){if(!L.length)return `<p class="blg-empty">No transactio
     return `<section class="blg-side ${k}"><div class="blg-sh"><b>${lab}</b><span class="blg-st">${sign}${bMoney(tot)}</span></div>${A.length?`<div class="blg-cards">${A.map(card).join("")}</div>`:`<p class="blg-sempty">No ${lab.toLowerCase()} this month</p>`}</section>`};
   const N=G.filter(g=>g.inc==="nt");
   return `<div class="blg-sides">${side("in","Income","+")}${side("out","Expenses","\u2212")}</div>${N.length?`<section class="blg-side nt"><div class="blg-sh"><b>Doesn't count</b></div><div class="blg-cards">${N.map(card).join("")}</div></section>`:""}`};
+/* v1850: an item can be "tracked by transactions" instead of checked off.
+   Its number = the total of the transactions linked to it (Transactions -> link an item) in the picked period (day / week / month / year).
+   No paid check, no due bubbles. Only the amounts are taken. Mockup keeps planned amounts (it has no transactions). */
+const bTrk=it=>!!(it&&it.src==="txn");
+function bTrkTx(it){const [a,z]=bSelRange(),id=String(it.id);return (data.txns||[]).filter(t=>String(t.item||"")===id&&(t.date||"")>=a&&(t.date||"")<=z)}
+function bTrkSum(it){return bTrkTx(it).reduce((s,t)=>s+(+t.amt||0),0)}
+if(typeof bPaidMark1==="function"&&!bPaidMark1.__trk){const f0=bPaidMark1;bPaidMark1=function(h){const T=new Set(B().items.filter(bTrk).map(i=>String(i.id)));if(!T.size)return f0.call(this,h);
+  h=h.replace(/data-bedit="([^"]+)"/g,(m,id)=>T.has(id)?`data-bedtk="${id}"`:m);h=f0.call(this,h);return h.replace(/data-bedtk="([^"]+)"/g,'data-bedit="$1"')};bPaidMark1.__trk=1}
+if(typeof bPaidMark0==="function"&&!bPaidMark0.__trk){const g0=bPaidMark0;bPaidMark0=function(h){h=g0.call(this,h);if(bMockLive())return h;const b=B();
+  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!bTrk(it))return all;const L=bTrkTx(it),sum=L.reduce((s,t)=>s+(+t.amt||0),0);
+    mid=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)[^"]*">)[\s\S]*?(<\/span>)/,(m,x,y)=>x+(it.kind==="inc"?"+":"\u2212")+bMoney(sum)+`<i class="btrk-tag">${L.length} txn${L.length===1?"":"s"}</i>`+y);mid=mid.replace(/(<b(?:\s[^>]*)?>)/,'$1<span class="btrk-ic" title="Tracked by transactions" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10"><path d="M7 7h10M7 12h10M7 17h6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>');return open.replace(/class="/,'class="is-trk ')+mid+close})};bPaidMark0.__trk=1}
+if(typeof bLeftAmt==="function"&&!bLeftAmt.__trk){const l0=bLeftAmt;bLeftAmt=function(it){if(bTrk(it)&&!bMockLive()){try{return bTrkSum(it)}catch(_){return 0}}return l0.apply(this,arguments)};bLeftAmt.__trk=1}
+/* the choice in the item window */
+function bTrkNote(){try{const e=bEdit;if(!e||e.t!=="item")return;const o=document.querySelector('#bSheet .bsh-g');if(!o||o.querySelector('.btrk-f'))return;const on=bTrk(e.v);
+  o.insertAdjacentHTML("beforeend",`<div class="tp-lab btrk-f">Track it by<div class="bsh-seg"><button type="button" data-btrk="chk" aria-pressed="${!on}">Checking it off</button><button type="button" data-btrk="txn" aria-pressed="${on}">Transactions</button></div><p class="note bsh-gn btrk-h"${on?"":" hidden"}>No check needed. Its number is the total of the transactions you link to it. The amount above is optional.</p></div>`)}catch(err){console.error(err)}}
+if(typeof bSheet==="function"&&!bSheet.__trk){const s0=bSheet;bSheet=function(){const r=s0.apply(this,arguments);bTrkNote();return r};bSheet.__trk=1}
+document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("[data-btrk]");if(!t||!bEdit)return;ev.preventDefault();ev.stopPropagation();const on=t.dataset.btrk==="txn";if(on)bEdit.v.src="txn";else delete bEdit.v.src;
+  t.parentNode.querySelectorAll("[data-btrk]").forEach(x=>x.setAttribute("aria-pressed",String(x===t)));const h=document.querySelector('#bSheet .btrk-h');if(h)h.hidden=!on},true);
+/* v1850: tracked items have no due dates - their line says "From transactions" instead of "Monthly · next Jan 1" */
+if(typeof bPerLblI==="function"&&!bPerLblI.__trk){const p0=bPerLblI;bPerLblI=function(it){if(bTrk(it)&&!bMockLive())return "From transactions";return p0.apply(this,arguments)};bPerLblI.__trk=1}

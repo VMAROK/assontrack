@@ -1778,3 +1778,8 @@ html.phone .blg-sides{grid-template-columns:1fr}
 .blg-side .blg-card .blg-ch b{color:var(--c)}
 html body .blg-card.in .blg-ct{color:#3ddc84}html body .blg-card.out .blg-ct{color:#ff6b6b}html body .blg-card.nt .blg-ct{color:#4cc9ff}
 html.phone .blg-side .blg-card{min-width:0;padding:12px}html.phone .blg-side .blg-ct{font-size:20px;overflow-wrap:anywhere}html.phone .blg-side .blg-cards{grid-template-columns:1fr 1fr}
+/* v1850: tracked-by-transactions items */
+.btrk-tag{font-style:normal;font-size:11px;font-weight:600;margin-left:6px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--muted);vertical-align:middle}
+#bSheet .btrk-f .btrk-h{margin:8px 0 0!important;padding:0!important}
+/* v1850: tracked items get a small list icon in the check's slot - names line up, no empty gap */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view b>.btrk-ic,.btrk-ic{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:middle;flex:none;background:color-mix(in srgb,var(--pck,#9db0d0) 22%,transparent);color:var(--pck,#c9d2e6)}
