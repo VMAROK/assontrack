@@ -1968,3 +1968,32 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bco-r>.bkm-menu svg{width:18px;height:18px;flex:none}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.bco .bsecs>.bco-sec{overflow:visible!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bco-r.has-pa{min-height:50px!important;overflow:visible!important}
+/* v1876: Extras - Expense / Income switch, income amounts green */
+.bs-kind{grid-column:1/-1;display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);width:max-content;margin-bottom:6px}
+.bs-kind button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:5px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.bs-kind button[data-bskind="exp"][aria-pressed="true"]{background:#ff6b6b;color:#1a0505}
+.bs-kind button[data-bskind="inc"][aria-pressed="true"]{background:#3ddc84;color:#04150b}
+.bs-pos{color:#3ddc84!important}
+/* v1876: Extras sticky button + popup */
+#bxFab{position:fixed;right:22px;bottom:88px;z-index:9000;display:flex;align-items:center;gap:8px;padding:12px 18px 12px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgb(var(--tL,90 140 255));color:#0b1020;font:inherit;font-weight:800;font-size:15px;box-shadow:0 10px 28px rgba(0,0,0,.45);cursor:pointer}
+#bxFab:active{transform:scale(.96)}
+#bxPop{position:fixed;right:22px;bottom:88px;z-index:9001;width:400px;max-width:calc(100vw - 32px);max-height:min(640px,calc(100vh - 140px));display:flex;flex-direction:column;border-radius:18px;background:#0e1524;border:1px solid rgba(255,255,255,.14);box-shadow:0 22px 60px rgba(0,0,0,.6);overflow:hidden;animation:bxIn .18s ease-out}
+@keyframes bxIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+#bxPop .bx-h{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+#bxPop .bx-h b{font-size:16px}#bxPop .bx-h small{flex:1;color:var(--muted);font-size:12px}
+#bxPop .bx-x{width:32px;height:32px;border-radius:10px;border:0;background:rgba(255,255,255,.06);color:#e6ecf7;display:grid;place-items:center;cursor:pointer}
+#bxPop .bx-b{flex:1;overflow:auto;padding:12px 14px 16px;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;max-width:none!important;width:auto!important}
+#bxPop #bsForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;row-gap:8px}
+#bxPop #bsForm>.mny{grid-column:1/2}#bxPop #bsForm>#bsNote{grid-column:2/4;min-width:0}#bxPop #bsForm>#bsCat{grid-column:1/3;min-width:0}#bxPop #bsForm>.bs-plus{grid-column:3/4}
+#bxPop .bs-vwrow{flex-wrap:wrap;gap:8px}#bxPop .bsg-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html.phone #bxFab{right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 140px)}
+html.phone #bxPop{left:0;right:0;bottom:0;width:auto;max-width:none;max-height:80vh;border-radius:20px 20px 0 0}
+/* v1876: Organized what-if */
+.blg-th,.blg-tr{grid-template-columns:minmax(0,1.6fr) 0.9fr 0.9fr 1.1fr 30px!important}
+html.phone .blg-th,html.phone .blg-tr{grid-template-columns:minmax(0,1.5fr) 40px 52px minmax(0,1.1fr) 28px!important}
+.blg-wif{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--muted);justify-self:end}
+.blg-wif:hover{background:rgba(255,255,255,.08);color:#fff}
+.blg-tr.wif-off{opacity:.45}.blg-tr.wif-off .blg-ta{text-decoration:line-through}.blg-tr.wif-off .blg-wif{opacity:1;color:#ffb648}
+.blg-was{margin-left:8px;font-size:13px;font-weight:600;color:var(--muted);text-decoration:line-through}
+.blg-wifbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 0;padding:10px 14px;border-radius:12px;background:rgba(255,182,72,.1);border:1px solid rgba(255,182,72,.4);font-size:14px}
+.blg-wifbar span{flex:1;min-width:200px}.blg-wifbar em{font-style:normal;font-weight:700;color:var(--c)}.blg-wifbar .pos{color:#3ddc84}.blg-wifbar .neg{color:#ff6b6b}
