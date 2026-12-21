@@ -1822,3 +1822,11 @@ if(typeof bSheet==="function"&&!bSheet.__dup){const s0=bSheet;bSheet=function(){
 function bDupAct(a){const e=bEdit;if(!e||!e.dupOf)return;const x=B().items.find(i=>i.id===e.dupOf);
   if(a==="open"){if(!x)return;bEdit=null;bSheet();setTimeout(()=>bOpen("item",x,false),200);return}
   e.dupOk=e.dupOf;delete e.dupOf;const sv=document.querySelector('#bSheet [data-bsave]');if(sv)sv.click();else{const n=document.querySelector('#bSheet .bdup-n');n&&n.remove()}}
+/* v1849: Organized view - two panels: Income (green) on one side, Expenses (red) on the other, category cards inside each.
+   The category name keeps its own colour; the only other colour is the numbers: income green, expense red. "Doesn't count" sits under both. */
+bLgCardsHTML=function(L){if(!L.length)return `<p class="blg-empty">No transactions in ${["January","February","March","April","May","June","July","August","September","October","November","December"][bLgMo]} ${bLgYr}.</p>`;
+  const G=bLgGroups(L),card=g=>`<button type="button" class="blg-card ${g.inc==="nt"?"nt":g.inc?"in":"out"}" data-lgcard="${esc(g.k)}" style="--c:${bLgCol(g.cat,g.inc)}"><span class="blg-ch"><i></i><b>${esc(g.cat||"No category")}</b></span><span class="blg-ct">${g.inc==="nt"?"":g.inc?"+":"\u2212"}${bMoney(g.sum)}</span><span class="blg-cn">${g.n} transaction${g.n===1?"":"s"}${g.last?" · last "+esc(bLgDate(g.last).replace(/,? \d{4}$/,"")):""}</span></button>`;
+  const side=(k,lab,sign)=>{const A=G.filter(g=>k==="in"?g.inc===true:g.inc===false),tot=A.reduce((s,g)=>s+(+g.sum||0),0);
+    return `<section class="blg-side ${k}"><div class="blg-sh"><b>${lab}</b><span class="blg-st">${sign}${bMoney(tot)}</span></div>${A.length?`<div class="blg-cards">${A.map(card).join("")}</div>`:`<p class="blg-sempty">No ${lab.toLowerCase()} this month</p>`}</section>`};
+  const N=G.filter(g=>g.inc==="nt");
+  return `<div class="blg-sides">${side("in","Income","+")}${side("out","Expenses","\u2212")}</div>${N.length?`<section class="blg-side nt"><div class="blg-sh"><b>Doesn't count</b></div><div class="blg-cards">${N.map(card).join("")}</div></section>`:""}`};

@@ -4800,6 +4800,14 @@ if(typeof bSheet==="function"&&!bSheet.__dup){const s0=bSheet;bSheet=function(){
 function bDupAct(a){const e=bEdit;if(!e||!e.dupOf)return;const x=B().items.find(i=>i.id===e.dupOf);
   if(a==="open"){if(!x)return;bEdit=null;bSheet();setTimeout(()=>bOpen("item",x,false),200);return}
   e.dupOk=e.dupOf;delete e.dupOf;const sv=document.querySelector('#bSheet [data-bsave]');if(sv)sv.click();else{const n=document.querySelector('#bSheet .bdup-n');n&&n.remove()}}
+/* v1849: Organized view - two panels: Income (green) on one side, Expenses (red) on the other, category cards inside each.
+   The category name keeps its own colour; the only other colour is the numbers: income green, expense red. "Doesn't count" sits under both. */
+bLgCardsHTML=function(L){if(!L.length)return `<p class="blg-empty">No transactions in ${["January","February","March","April","May","June","July","August","September","October","November","December"][bLgMo]} ${bLgYr}.</p>`;
+  const G=bLgGroups(L),card=g=>`<button type="button" class="blg-card ${g.inc==="nt"?"nt":g.inc?"in":"out"}" data-lgcard="${esc(g.k)}" style="--c:${bLgCol(g.cat,g.inc)}"><span class="blg-ch"><i></i><b>${esc(g.cat||"No category")}</b></span><span class="blg-ct">${g.inc==="nt"?"":g.inc?"+":"\u2212"}${bMoney(g.sum)}</span><span class="blg-cn">${g.n} transaction${g.n===1?"":"s"}${g.last?" · last "+esc(bLgDate(g.last).replace(/,? \d{4}$/,"")):""}</span></button>`;
+  const side=(k,lab,sign)=>{const A=G.filter(g=>k==="in"?g.inc===true:g.inc===false),tot=A.reduce((s,g)=>s+(+g.sum||0),0);
+    return `<section class="blg-side ${k}"><div class="blg-sh"><b>${lab}</b><span class="blg-st">${sign}${bMoney(tot)}</span></div>${A.length?`<div class="blg-cards">${A.map(card).join("")}</div>`:`<p class="blg-sempty">No ${lab.toLowerCase()} this month</p>`}</section>`};
+  const N=G.filter(g=>g.inc==="nt");
+  return `<div class="blg-sides">${side("in","Income","+")}${side("out","Expenses","\u2212")}</div>${N.length?`<section class="blg-side nt"><div class="blg-sh"><b>Doesn't count</b></div><div class="blg-cards">${N.map(card).join("")}</div></section>`:""}`};
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9463,7 +9471,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1848",APPT="2026-12-21T01:00:12Z";   /* APPT: when this update was made */
+const APPV="1849",APPT="2026-12-21T01:03:34Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
