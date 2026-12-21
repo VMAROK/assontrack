@@ -1700,7 +1700,7 @@ function bLgPosPx(g,p){if(!p)return null;if(p.kind==="img"||p.kind==="stack")ret
 function bLgMarks(grp,g){const I=bLgImp;const im=grp.querySelector(".blim-picw img");if(!im)return;const W=g.pw||im.naturalWidth,H=g.ph||im.naturalHeight;if(!W||!H)return;
   let box=grp.querySelector(".blim-marks");if(!box){const wrap=document.createElement("div");wrap.className="blim-pimg";im.before(wrap);wrap.appendChild(im);wrap.insertAdjacentHTML("beforeend",'<div class="blim-marks"></div>');box=wrap.querySelector(".blim-marks")}
   let h="";for(let i=g.from;i<g.from+g.n;i++){const r=I.rows[i];const P=bLgPosPx(g,r&&r.loc);if(!P)continue;const k=i-g.from+1;
-    h+=`<button type="button" class="blim-mk${r.on?"":" off"}${r.unsure?" uns":""}" data-lgmk="${i}" style="top:${Math.max(0,Math.min(100,P.y/H*100))}%;left:max(26px,calc(${Math.max(0,Math.min(100,P.x/W*100))}% - 6px))" aria-label="Transaction ${k}">${k}</button>`}box.innerHTML=h}
+    h+=`<button type="button" class="blim-mk${r.on?"":" off"}${r.unsure?" uns":""}" data-lgmk="${i}" style="top:${Math.max(0,Math.min(100,P.y/H*100))}%;left:max(32px,calc(${Math.max(0,Math.min(100,P.x/W*100))}% - 6px))" aria-label="Transaction ${k}">${k}</button>`}box.innerHTML=h}
 {const _w=bLgImpWin;bLgImpWin=function(){_w.apply(this,arguments);const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||I.trace||I.__silent)return;const G=bLgGroupsUI();
   w.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling;const gi=sec&&sec.dataset?+sec.dataset.g:0;const g=G[gi]||G[0];if(!g)return;
     /* numbers on the rows */
@@ -2110,7 +2110,7 @@ function bLgTraceAdd(){const I=bLgImp,T=I&&I.trace;if(!T||!T.src||!T.box)return;
   let name=inb.filter(w=>w!==aw&&!skip.has(w)&&!BLGAMT.test(w.s)&&!(dWords.length&&dWords.includes(w.s.toLowerCase().replace(/,$/,"")))).map(w=>w.s).join(" ").replace(/\s+/g," ").replace(/^[\s\-–·,:|+]+|[\s\-–·,:|]+$/g,"").trim();
   if(dtok)name=name.replace(new RegExp(dtok.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),"").trim();if(!name)name="Transaction";
   const kind=/^\+/.test(aw.s)||/\+\s*$/.test(txt.slice(0,txt.indexOf(aw.s)))?"inc":A.neg?"exp":(gr.find(r=>r.kind)||{}).kind==="inc"&&!A.neg?"exp":"exp";
-  const row={date,name,amt:Math.round(A.v*100)/100,kind:/^\+/.test(aw.s)?"inc":kind,on:true,checked:1,traced:1,loc:{kind:"img",y:cy,x:B.x0}};
+  const row={date,name,amt:Math.round(A.v*100)/100,kind:/^\+/.test(aw.s)?"inc":kind,on:true,checked:1,traced:1,loc:{kind:"img",y:cy,x:Math.max(0,Math.min.apply(null,inb.map(w=>w.x0))-8)}};
   if(g){const L=gr.concat([row]).sort((a,b)=>{const ya=a.loc&&a.loc.kind==="img"?a.loc.y:null,yb=b.loc&&b.loc.kind==="img"?b.loc.y:null;return ya!=null&&yb!=null?ya-yb:0});I.traceG=null;I.trace=null;bLgGroupSetRows(gi,L)}
   else{I.rows.push(row);I.trace=null}
   if(was){row.on=was.on!==false;row.no=was.no}I.msg=was?`Updated ${esc(name)} · ${bMoney(row.amt)} · ${esc(bLgDate(date))}.`:`Added ${esc(name)} · ${bMoney(row.amt)} · ${esc(bLgDate(date))}. Trace another, or check it below.`;window.__lgAnchor=null;bLgImpWin()}
@@ -2152,7 +2152,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 {const _th=bLgTraceHTML;bLgTraceHTML=function(){let h=_th.apply(this,arguments);const I=bLgImp,T=I&&I.trace;if(!T||!T.src)return h;const g=I.groups&&I.traceG!=null?I.groups[I.traceG]:null;
   if(T.edit!=null&&g){const k=T.edit-g.from+1;h=h.replace(/<p class="bltr-tip">[\s\S]*?<\/p>/,`<p class="bltr-tip"><b>Draw a box around transaction ${k} again</b> - its name and amount (and date, if it\u2019s on that row). It replaces what was read before.</p>`).replace(/(data-lgtrgo[^>]*>)[^<]*/,"$1Update "+k)}
   if(g){let mk="";for(let i=g.from;i<g.from+g.n;i++){const r=I.rows[i];const L=r&&r.loc;if(!L||(L.kind!=="img"&&L.kind!=="stack"))continue;
-      mk+=`<i class="bltr-mk${i===T.edit?" ed":""}${r.on===false?" off":""}" style="top:${Math.max(0,Math.min(100,L.y/T.src.H*100))}%;left:max(4px,calc(${Math.max(0,Math.min(100,L.x/T.src.W*100))}% - 6px))">${i-g.from+1}</i>`}
+      mk+=`<i class="bltr-mk${i===T.edit?" ed":""}${r.on===false?" off":""}" style="top:${Math.max(0,Math.min(100,L.y/T.src.H*100))}%;left:max(32px,calc(${Math.max(0,Math.min(100,L.x/T.src.W*100))}% - 6px))">${i-g.from+1}</i>`}
     if(mk)h=h.replace('<div class="bltr-box"',`<div class="bltr-mks">${mk}</div><div class="bltr-box"`)}
   return h}}
 

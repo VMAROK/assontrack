@@ -2049,3 +2049,4 @@ html.phone .blg .blg-r.blg-edit:has(>.blg-tis-row)>.blg-t{grid-row:2}
 #bLgImpWin .bltr-h.sw{left:0;top:100%;cursor:nesw-resize}#bLgImpWin .bltr-h.w{left:0;top:50%;cursor:ew-resize}
 #bLgImpWin .bltr-how{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
 #bLgImpWin .bltr-pg{overflow:visible}#bLgImpWin .bltr-view{overflow:auto}
+/* v1890: numbers never sit past the picture's left edge (review picture and trace window) */

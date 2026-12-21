@@ -4678,7 +4678,7 @@ function bLgPosPx(g,p){if(!p)return null;if(p.kind==="img"||p.kind==="stack")ret
 function bLgMarks(grp,g){const I=bLgImp;const im=grp.querySelector(".blim-picw img");if(!im)return;const W=g.pw||im.naturalWidth,H=g.ph||im.naturalHeight;if(!W||!H)return;
   let box=grp.querySelector(".blim-marks");if(!box){const wrap=document.createElement("div");wrap.className="blim-pimg";im.before(wrap);wrap.appendChild(im);wrap.insertAdjacentHTML("beforeend",'<div class="blim-marks"></div>');box=wrap.querySelector(".blim-marks")}
   let h="";for(let i=g.from;i<g.from+g.n;i++){const r=I.rows[i];const P=bLgPosPx(g,r&&r.loc);if(!P)continue;const k=i-g.from+1;
-    h+=`<button type="button" class="blim-mk${r.on?"":" off"}${r.unsure?" uns":""}" data-lgmk="${i}" style="top:${Math.max(0,Math.min(100,P.y/H*100))}%;left:max(26px,calc(${Math.max(0,Math.min(100,P.x/W*100))}% - 6px))" aria-label="Transaction ${k}">${k}</button>`}box.innerHTML=h}
+    h+=`<button type="button" class="blim-mk${r.on?"":" off"}${r.unsure?" uns":""}" data-lgmk="${i}" style="top:${Math.max(0,Math.min(100,P.y/H*100))}%;left:max(32px,calc(${Math.max(0,Math.min(100,P.x/W*100))}% - 6px))" aria-label="Transaction ${k}">${k}</button>`}box.innerHTML=h}
 {const _w=bLgImpWin;bLgImpWin=function(){_w.apply(this,arguments);const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||I.trace||I.__silent)return;const G=bLgGroupsUI();
   w.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling;const gi=sec&&sec.dataset?+sec.dataset.g:0;const g=G[gi]||G[0];if(!g)return;
     /* numbers on the rows */
@@ -5088,7 +5088,7 @@ function bLgTraceAdd(){const I=bLgImp,T=I&&I.trace;if(!T||!T.src||!T.box)return;
   let name=inb.filter(w=>w!==aw&&!skip.has(w)&&!BLGAMT.test(w.s)&&!(dWords.length&&dWords.includes(w.s.toLowerCase().replace(/,$/,"")))).map(w=>w.s).join(" ").replace(/\s+/g," ").replace(/^[\s\-–·,:|+]+|[\s\-–·,:|]+$/g,"").trim();
   if(dtok)name=name.replace(new RegExp(dtok.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),"").trim();if(!name)name="Transaction";
   const kind=/^\+/.test(aw.s)||/\+\s*$/.test(txt.slice(0,txt.indexOf(aw.s)))?"inc":A.neg?"exp":(gr.find(r=>r.kind)||{}).kind==="inc"&&!A.neg?"exp":"exp";
-  const row={date,name,amt:Math.round(A.v*100)/100,kind:/^\+/.test(aw.s)?"inc":kind,on:true,checked:1,traced:1,loc:{kind:"img",y:cy,x:B.x0}};
+  const row={date,name,amt:Math.round(A.v*100)/100,kind:/^\+/.test(aw.s)?"inc":kind,on:true,checked:1,traced:1,loc:{kind:"img",y:cy,x:Math.max(0,Math.min.apply(null,inb.map(w=>w.x0))-8)}};
   if(g){const L=gr.concat([row]).sort((a,b)=>{const ya=a.loc&&a.loc.kind==="img"?a.loc.y:null,yb=b.loc&&b.loc.kind==="img"?b.loc.y:null;return ya!=null&&yb!=null?ya-yb:0});I.traceG=null;I.trace=null;bLgGroupSetRows(gi,L)}
   else{I.rows.push(row);I.trace=null}
   if(was){row.on=was.on!==false;row.no=was.no}I.msg=was?`Updated ${esc(name)} · ${bMoney(row.amt)} · ${esc(bLgDate(date))}.`:`Added ${esc(name)} · ${bMoney(row.amt)} · ${esc(bLgDate(date))}. Trace another, or check it below.`;window.__lgAnchor=null;bLgImpWin()}
@@ -5130,7 +5130,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 {const _th=bLgTraceHTML;bLgTraceHTML=function(){let h=_th.apply(this,arguments);const I=bLgImp,T=I&&I.trace;if(!T||!T.src)return h;const g=I.groups&&I.traceG!=null?I.groups[I.traceG]:null;
   if(T.edit!=null&&g){const k=T.edit-g.from+1;h=h.replace(/<p class="bltr-tip">[\s\S]*?<\/p>/,`<p class="bltr-tip"><b>Draw a box around transaction ${k} again</b> - its name and amount (and date, if it\u2019s on that row). It replaces what was read before.</p>`).replace(/(data-lgtrgo[^>]*>)[^<]*/,"$1Update "+k)}
   if(g){let mk="";for(let i=g.from;i<g.from+g.n;i++){const r=I.rows[i];const L=r&&r.loc;if(!L||(L.kind!=="img"&&L.kind!=="stack"))continue;
-      mk+=`<i class="bltr-mk${i===T.edit?" ed":""}${r.on===false?" off":""}" style="top:${Math.max(0,Math.min(100,L.y/T.src.H*100))}%;left:max(4px,calc(${Math.max(0,Math.min(100,L.x/T.src.W*100))}% - 6px))">${i-g.from+1}</i>`}
+      mk+=`<i class="bltr-mk${i===T.edit?" ed":""}${r.on===false?" off":""}" style="top:${Math.max(0,Math.min(100,L.y/T.src.H*100))}%;left:max(32px,calc(${Math.max(0,Math.min(100,L.x/T.src.W*100))}% - 6px))">${i-g.from+1}</i>`}
     if(mk)h=h.replace('<div class="bltr-box"',`<div class="bltr-mks">${mk}</div><div class="bltr-box"`)}
   return h}}
 
@@ -9826,7 +9826,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1889",APPT="2026-12-21T20:02:47Z";   /* APPT: when this update was made */
+const APPV="1890",APPT="2026-12-21T20:20:59Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
