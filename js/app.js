@@ -4512,8 +4512,8 @@ function bLgFixHTML(from,n,gi){const I=bLgImp;const R=[];for(let i=from;i<from+n
   const rowH=([i,r])=>`<div class="blfix-r" data-lgfix="${i}"><div class="blfix-t"><b>Row ${i-from+1}</b><span>${esc(r.why||"not sure")}</span></div>
     <div class="blfix-f"><input type="date" data-lgfx="date" value="${esc(r.date||"")}" aria-label="Date"><input type="text" data-lgfx="name" value="${esc(r.name||"")}" placeholder="Name" aria-label="Name"><input type="text" inputmode="decimal" data-lgfx="amt" value="${r.amt?(+r.amt).toFixed(2):""}" placeholder="0.00" aria-label="Amount">
     <select data-lgfx="kind" aria-label="Type"><option value="exp"${r.kind==="exp"?" selected":""}>Out</option><option value="inc"${r.kind==="inc"?" selected":""}>In</option><option value="nt"${r.kind==="nt"?" selected":""}>Doesn't count</option></select>
-    <button type="button" class="btn primary" data-lgfixok="${i}">Looks right</button></div></div>`;
-  return `${R.length?`<div class="blfix"><p class="blfix-h">Not sure about ${R.length===1?"this one":"these "+R.length} - check against the screenshot${I.groups&&I.groups.length>1?"":""}:</p>${R.map(rowH).join("")}</div>`:""}<button type="button" class="btn blfix-add" data-lgfixadd="${gi}">+ Add a row it missed</button>`}
+    <button type="button" class="btn primary" data-lgfixok="${i}">Looks right</button><button type="button" class="btn ghost blfix-no" data-lgfixno="${i}">Wrong, skip it</button></div></div>`;
+  return `${R.length?`<div class="blfix"><div class="blfix-top"><p class="blfix-h">Not sure about ${R.length===1?"this one":"these "+R.length} - check against the screenshot:</p>${R.length>1?`<div class="blfix-all"><button type="button" class="btn ghost" data-lgfixall="ok" data-from="${from}" data-n="${n}">All look right</button><button type="button" class="btn ghost blfix-no" data-lgfixall="skip" data-from="${from}" data-n="${n}">Skip all</button></div>`:""}</div>${R.map(rowH).join("")}</div>`:""}<button type="button" class="btn blfix-add" data-lgfixadd="${gi}">+ Add a row it missed</button>`}
 document.addEventListener("input",e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.lgfx||!bLgImp)return;const box=t.closest("[data-lgfix]");if(!box)return;const r=bLgImp.rows[+box.dataset.lgfix];if(!r)return;const k=t.dataset.lgfx;
   if(k==="amt"){const v=parseFloat(t.value.replace(/[^\d.]/g,""));if(v>0)r.amt=Math.round(v*100)/100}else if(k==="name")r.name=t.value;else if(k==="date"){if(t.value)r.date=t.value}else if(k==="kind")r.kind=t.value;
   /* keep the row in the list in step without redrawing (so typing isn't interrupted) */
@@ -4666,7 +4666,7 @@ function bLgPosPx(g,p){if(!p)return null;if(p.kind==="img"||p.kind==="stack")ret
 function bLgMarks(grp,g){const I=bLgImp;const im=grp.querySelector(".blim-picw img");if(!im)return;const W=g.pw||im.naturalWidth,H=g.ph||im.naturalHeight;if(!W||!H)return;
   let box=grp.querySelector(".blim-marks");if(!box){const wrap=document.createElement("div");wrap.className="blim-pimg";im.before(wrap);wrap.appendChild(im);wrap.insertAdjacentHTML("beforeend",'<div class="blim-marks"></div>');box=wrap.querySelector(".blim-marks")}
   let h="";for(let i=g.from;i<g.from+g.n;i++){const r=I.rows[i];const P=bLgPosPx(g,r&&r.loc);if(!P)continue;const k=i-g.from+1;
-    h+=`<button type="button" class="blim-mk${r.on?"":" off"}${r.unsure?" uns":""}" data-lgmk="${i}" style="top:${Math.max(0,Math.min(100,P.y/H*100))}%;left:${Math.max(0,Math.min(96,P.x/W*100-3.2))}%" aria-label="Transaction ${k}">${k}</button>`}box.innerHTML=h}
+    h+=`<button type="button" class="blim-mk${r.on?"":" off"}${r.unsure?" uns":""}" data-lgmk="${i}" style="top:${Math.max(0,Math.min(100,P.y/H*100))}%;left:max(26px,calc(${Math.max(0,Math.min(100,P.x/W*100))}% - 6px))" aria-label="Transaction ${k}">${k}</button>`}box.innerHTML=h}
 {const _w=bLgImpWin;bLgImpWin=function(){_w.apply(this,arguments);const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||I.trace||I.__silent)return;const G=bLgGroupsUI();
   w.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling;const gi=sec&&sec.dataset?+sec.dataset.g:0;const g=G[gi]||G[0];if(!g)return;
     /* numbers on the rows */
@@ -4989,6 +4989,13 @@ bLgCardsHTML=function(L){if(!L.length)return `<p class="blg-empty">No transactio
   return `${banner}<div class="blg-sides">${side("in","Income","+")}${side("out","Expenses","\u2212")}</div>${N.length?`<section class="blg-side nt"><div class="blg-sh"><b>Doesn't count</b></div><div class="blg-tbl">${head}${N.map(row).join("")}</div></section>`:""}`};
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgwif],[data-lgwifall]");if(!t)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   if(t.hasAttribute("data-lgwifall"))bLgWif.clear();else{const k=t.dataset.lgwif;bLgWif.has(k)?bLgWif.delete(k):bLgWif.add(k)}bLgWifSave();try{bLgRe()}catch(_){try{render()}catch(__){}}},true);
+
+/* v1877: guessed rows - "Wrong, skip it" (leave it out of the import) and section-wide "All look right" / "Skip all" */
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgfixno],[data-lgfixall]");if(!t||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();const I=bLgImp;
+  const skip=r=>{r.unsure=0;r.checked=1;r.on=false;r.skipped=1},ok=r=>{if(r.amt>0&&r.date){r.unsure=0;r.checked=1;r.on=true;return true}return false};
+  if(t.dataset.lgfixno!=null){const r=I.rows[+t.dataset.lgfixno];if(r)skip(r)}
+  else{const from=+t.dataset.from,n=+t.dataset.n;let left=0;for(let i=from;i<from+n;i++){const r=I.rows[i];if(!r||!r.unsure)continue;if(t.dataset.lgfixall==="skip")skip(r);else if(!ok(r))left++}if(left)toast(left+" still need a date or amount")}
+  window.__lgAnchor=null;bLgImpWin()},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9652,7 +9659,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1876",APPT="2026-12-21T14:16:56Z";   /* APPT: when this update was made */
+const APPV="1877",APPT="2026-12-21T14:21:57Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

@@ -1997,3 +1997,8 @@ html.phone .blg-th,html.phone .blg-tr{grid-template-columns:minmax(0,1.5fr) 40px
 .blg-was{margin-left:8px;font-size:13px;font-weight:600;color:var(--muted);text-decoration:line-through}
 .blg-wifbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 0;padding:10px 14px;border-radius:12px;background:rgba(255,182,72,.1);border:1px solid rgba(255,182,72,.4);font-size:14px}
 .blg-wifbar span{flex:1;min-width:200px}.blg-wifbar em{font-style:normal;font-weight:700;color:var(--c)}.blg-wifbar .pos{color:#3ddc84}.blg-wifbar .neg{color:#ff6b6b}
+/* v1877: import - markers sit left of the row text; skip buttons */
+#bLgImpWin .blim-mk{transform:translate(-100%,-50%)!important}
+#bLgImpWin .blfix-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#bLgImpWin .blfix-all{display:flex;gap:8px;flex-wrap:wrap}
+#bLgImpWin .blfix-no{color:#ff9a9a!important;border-color:rgba(255,107,107,.45)!important}
