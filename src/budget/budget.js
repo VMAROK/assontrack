@@ -1924,3 +1924,10 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__act){const q0=bPaidMark0;bPaidM
     const tip=plan?(inc?(A.sum>=plan-0.005?"reached":`${bMoney(plan-A.sum)} to go`):(A.sum>plan+0.005?`${bMoney(A.sum-plan)} over`:`${bMoney(plan-A.sum)} left`)):"";
     const tag=`<span class="bact ${cls}" title="${A.n} linked transaction${A.n===1?"":"s"}"><em>Actual</em> ${bMoney(A.sum)}${tip?` <small>· ${tip}</small>`:""}</span>`;
     const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">[\s\S]*?)(<\/span>)/,(m,x,y)=>x+tag+y);return open.replace(/class="/,'class="has-act ')+(m2===mid?mid:m2)+close})};bPaidMark0.__act=1}
+/* v1862 (demo): wide screens - Income & expenses on the left, Transactions on the right. Inside Income & expenses, income and expenses stack. */
+let bSplitOn=(()=>{try{return localStorage.getItem("aot-bsplit")==="1"}catch(_){return false}})();/* off until approved */
+function bSplit(){try{if(tab!=="budget")return;if(!bSplitOn&&!document.querySelector(".bsplit"))return;const v=document.getElementById("view"),wide=bSplitOn&&!document.documentElement.classList.contains("phone")&&v&&v.getBoundingClientRect().width>=1000;const ie=v&&v.querySelector(".panel.bco"),lg=document.getElementById("bLedger");if(!ie||!lg)return;
+  let w=v.querySelector(".bsplit");if(!wide){if(w){w.replaceWith(ie);const ex=ie.nextElementSibling;(ex&&ex.classList.contains("panel")?ex:ie).after(lg)}return}
+  if(w&&w.contains(ie)&&w.contains(lg))return;if(!w){w=document.createElement("div");w.className="bsplit"}ie.before(w);w.append(ie,lg)}catch(e){console.error(e)}}
+if(typeof render==="function"&&!render.__split){const r0=render;render=function(){const r=r0.apply(this,arguments);bSplit();return r};render.__split=1}
+addEventListener("resize",()=>setTimeout(bSplit,60));

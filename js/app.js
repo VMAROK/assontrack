@@ -4902,6 +4902,13 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__act){const q0=bPaidMark0;bPaidM
     const tip=plan?(inc?(A.sum>=plan-0.005?"reached":`${bMoney(plan-A.sum)} to go`):(A.sum>plan+0.005?`${bMoney(A.sum-plan)} over`:`${bMoney(plan-A.sum)} left`)):"";
     const tag=`<span class="bact ${cls}" title="${A.n} linked transaction${A.n===1?"":"s"}"><em>Actual</em> ${bMoney(A.sum)}${tip?` <small>· ${tip}</small>`:""}</span>`;
     const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">[\s\S]*?)(<\/span>)/,(m,x,y)=>x+tag+y);return open.replace(/class="/,'class="has-act ')+(m2===mid?mid:m2)+close})};bPaidMark0.__act=1}
+/* v1862 (demo): wide screens - Income & expenses on the left, Transactions on the right. Inside Income & expenses, income and expenses stack. */
+let bSplitOn=(()=>{try{return localStorage.getItem("aot-bsplit")==="1"}catch(_){return false}})();/* off until approved */
+function bSplit(){try{if(tab!=="budget")return;if(!bSplitOn&&!document.querySelector(".bsplit"))return;const v=document.getElementById("view"),wide=bSplitOn&&!document.documentElement.classList.contains("phone")&&v&&v.getBoundingClientRect().width>=1000;const ie=v&&v.querySelector(".panel.bco"),lg=document.getElementById("bLedger");if(!ie||!lg)return;
+  let w=v.querySelector(".bsplit");if(!wide){if(w){w.replaceWith(ie);const ex=ie.nextElementSibling;(ex&&ex.classList.contains("panel")?ex:ie).after(lg)}return}
+  if(w&&w.contains(ie)&&w.contains(lg))return;if(!w){w=document.createElement("div");w.className="bsplit"}ie.before(w);w.append(ie,lg)}catch(e){console.error(e)}}
+if(typeof render==="function"&&!render.__split){const r0=render;render=function(){const r=r0.apply(this,arguments);bSplit();return r};render.__split=1}
+addEventListener("resize",()=>setTimeout(bSplit,60));
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9565,7 +9572,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1861",APPT="2026-12-21T02:57:44Z";   /* APPT: when this update was made */
+const APPV="1862",APPT="2026-12-21T03:04:34Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
