@@ -4780,6 +4780,17 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
    merchant come after it, so nothing pushes it to the right. */
 function bLgCatTag(t){return t.cat?`<span class="rf-src blg-ctag" style="--cc:${bLgCol(t.cat,bLgK(t.kind))}">${esc(t.cat)}</span>`:`<span class="rf-src blg-ctag none">No category</span>`}
 
+/* v1847: new item sheet - grab an item from the other world (mockup <-> real), same kind only:
+   income items when adding income, expense items (bills/subscriptions) when adding an expense. Never crossed.
+   The copy keeps the same id, so it is shared/linked like every item in both worlds (v1760). It lands in the group you're adding to. */
+function bFetchItHTML(v){try{const O=bOtherWorld(),b=B();if(!O||!Array.isArray(O.items))return "";const inc=v.kind==="inc",have=new Set((b.items||[]).map(i=>String(i.id)));
+  const L=O.items.filter(i=>(i.kind==="inc")===inc&&!have.has(String(i.id)));if(!L.length)return "";
+  return `<div class="tp-lab">${bMockLive()?"From your real budget":"From your mockup"}<div class="bsh-sug">${L.map(i=>`<button type="button" data-befetchit="${esc(String(i.id))}" style="--cc:${esc(((O.cats||[]).find(c=>c.n===i.cat)||{}).c||"#9db0d0")}"><i></i>${esc(i.coTitle&&i.co?i.co:(i.name||i.co||"Item"))}</button>`).join("")}</div></div>`}catch(e){console.error(e);return ""}}
+function bFetchItem(id){const O=bOtherWorld(),b=B();if(!O||!bEdit)return;const src=(O.items||[]).find(i=>String(i.id)===String(id));if(!src)return;
+  const inc=bEdit.v&&bEdit.v.kind==="inc";if((src.kind==="inc")!==inc)return;if((b.items||[]).some(i=>String(i.id)===String(src.id)))return toast("Already here");
+  const cp=JSON.parse(JSON.stringify(src));const g=bEdit.v&&bEdit.v.cat;if(g&&b.cats.some(c=>c.n===g))cp.cat=g;
+  b.items.push(cp);bEdit=null;bSheet();save();try{render()}catch(_){}toast((cp.name||cp.co||"Item")+" added · linked with your "+(bMockLive()?"real budget":"mockup"))}
+
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
    and its ingredient prices can go into Budget as a Food expense ---------- */
@@ -4907,7 +4918,7 @@ function bSheet(){let o=document.getElementById("bSheet");if(!bEdit){if(o){o.cla
   const catChips=(sel,inc)=>`<div class="bsh-cats">${b.cats.filter(c=>!!c.inc===!!inc).map(c=>`<button type="button" data-becat="${esc(c.n)}" aria-pressed="${sel===c.n}" style="--cc:${c.c}">${/^#[0-9a-f]{3,8}$/i.test(c.c||"")?"<i></i>":""}${esc(c.n)}</button>`).join("")}${e.nc?`<span class="bsh-nc"><input id="beNC" aria-label="New category name"><button type="button" class="btn" data-bncadd>Add</button></span>`:`<button type="button" class="bsh-plus" data-bnc>＋ New</button>`}</div>`;
   if(e.t==="item"){h=`<b>${isNew?"New":"Edit"} ${isNew&&bNewExp&&v.kind!=="inc"?"expense":BKN[v.kind][0].toLowerCase()}</b>`;
     o.dataset.t="item";acts=`${!isNew?`<button type="button" class="btn ghost${v.muted?" on":""}" data-bmutes>${v.muted?"Include":"Exclude"}</button>`:""}${v.kind==="sub"&&!isNew?`<button type="button" class="btn ghost" data-bpause>${v.paused?"Resume":"Pause"}</button>`:""}${isNew?"":bHoldBtn}`;
-    var body=`<div class="bsh-2"><label class="tp-lab">Name<input id="beName" value="${esc(v.name||"")}"></label><label class="tp-lab">Company<input id="beCo" value="${esc(v.co||"")}"></label></div>
+    var body=`${isNew?bFetchItHTML(v):""}<div class="bsh-2"><label class="tp-lab">Name<input id="beName" value="${esc(v.name||"")}"></label><label class="tp-lab">Company<input id="beCo" value="${esc(v.co||"")}"></label></div>
       <div class="tp-lab bsh-ct"${v.co?"":" hidden"}>Show as the title<div class="bsh-seg"><button type="button" data-becot="0" aria-pressed="${!v.coTitle}">Name</button><button type="button" data-becot="1" aria-pressed="${!!v.coTitle}">Company</button></div></div>
       <div class="bsh-2"><label class="tp-lab">Amount${moneyIn("beAmt",v.amt,v.cur||bHome(),true)}</label><label class="tp-lab">${v.kind==="inc"?"Next payday":"Next charge"}<input id="beStart" type="date" value="${v.start||""}"></label></div>
       <div class="bsh-2"><label class="tp-lab">Start date · optional<input id="beFrom" type="date" value="${v.from||""}"></label>
@@ -5003,7 +5014,7 @@ document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closes
 /* hold-to-delete buttons (sheet and menu) */
 document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("[data-bhold]");if(!h)return;e.preventDefault();e.stopPropagation();h.classList.add("go");clearTimeout(bHoldT);bHoldT=setTimeout(()=>{bHoldT=null;const k=h.dataset.bhold;if(k==="sheet")bDelSheet();else{const id=k.slice(3),b=B(),it=b.items.find(x=>x.id===id);cmHeld=true;cmAt=Date.now();cmShow(null);if(it){b.items=b.items.filter(x=>x.id!==id);toast(it.name+" deleted");render();save()}}},1200)},true);
 ["pointerup","pointercancel","pointerleave"].forEach(k=>document.addEventListener(k,e=>{if(!bHoldT)return;if(k==="pointerleave"&&!(e.target.closest&&e.target.closest("[data-bhold]")))return;clearTimeout(bHoldT);bHoldT=null;document.querySelectorAll("[data-bhold].go").forEach(b=>b.classList.remove("go"))},true));
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-btab],[data-bnew],[data-bedit],[data-bsedit],[data-bcat],[data-bnewcat],[data-bday],[data-bmon],[data-bclose],[data-becyc],[data-becusp],[data-becot],[data-becat],[data-begrp],[data-belv],[data-beend],[data-bng],[data-bngadd],[data-bgrp],[data-bnewgrp],[data-becol],[data-besug],[data-bmockrm],[data-befetch],[data-bnc],[data-bncadd],[data-bsave],[data-bpause],[data-bhold],[data-bmode],[data-bview],[data-bxt],[data-bmedit],[data-bmpause],[data-bmdup],[data-bmmute],[data-bunmute],[data-bmutes],#bSheet");if(!t)return;const b=B(),d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-btab],[data-bnew],[data-bedit],[data-bsedit],[data-bcat],[data-bnewcat],[data-bday],[data-bmon],[data-bclose],[data-becyc],[data-becusp],[data-becot],[data-becat],[data-begrp],[data-belv],[data-beend],[data-bng],[data-bngadd],[data-bgrp],[data-bnewgrp],[data-becol],[data-besug],[data-bmockrm],[data-befetch],[data-befetchit],[data-bnc],[data-bncadd],[data-bsave],[data-bpause],[data-bhold],[data-bmode],[data-bview],[data-bxt],[data-bmedit],[data-bmpause],[data-bmdup],[data-bmmute],[data-bunmute],[data-bmutes],#bSheet");if(!t)return;const b=B(),d=t.dataset;
   if(t.id==="bSheet"){if(e.target.id==="bSheet")bTryClose();return}
   if(d.bhold!=null){e.stopPropagation();return}
   if(d.bmode){B().mode=d.bmode;render();save();return}
@@ -5033,6 +5044,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.bng!=null){bRead();bEdit.ng=true;bSheet();setTimeout(()=>{const i=document.getElementById("beNG");i&&i.focus()},30);return}
   if(d.bngadd!=null){const i=document.getElementById("beNG"),n=(i&&i.value||"").trim();bRead();if(n){const c=bCat(bEdit.v.cat);if(c){c.groups=c.groups||[];if(!c.groups.includes(n))c.groups.push(n);save()}bEdit.v.grp=n}bEdit.ng=false;bSheet();return}
   if(d.becol){bRead();bEdit.v.c=d.becol;bSheet();return}
+  if(d.befetchit){bFetchItem(d.befetchit);return}
   if(d.befetch){bFetchGroup(d.befetch);return}
   if(d.besug){bRead();bEdit.v.n=d.besug;if(d.besugc)bEdit.v.c=d.besugc;bSheet();return}
   if(d.bnc!=null){bRead();bEdit.nc=true;bSheet();setTimeout(()=>{const i=document.getElementById("beNC");i&&i.focus()},30);return}
@@ -9438,7 +9450,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1846",APPT="2026-12-21T00:38:32Z";   /* APPT: when this update was made */
+const APPV="1847",APPT="2026-12-21T00:48:44Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

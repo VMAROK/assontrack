@@ -1801,3 +1801,14 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 /* v1846: the category is a coloured tag (like the passion tags on reminders), always first on the line - real name /
    merchant come after it, so nothing pushes it to the right. */
 function bLgCatTag(t){return t.cat?`<span class="rf-src blg-ctag" style="--cc:${bLgCol(t.cat,bLgK(t.kind))}">${esc(t.cat)}</span>`:`<span class="rf-src blg-ctag none">No category</span>`}
+
+/* v1847: new item sheet - grab an item from the other world (mockup <-> real), same kind only:
+   income items when adding income, expense items (bills/subscriptions) when adding an expense. Never crossed.
+   The copy keeps the same id, so it is shared/linked like every item in both worlds (v1760). It lands in the group you're adding to. */
+function bFetchItHTML(v){try{const O=bOtherWorld(),b=B();if(!O||!Array.isArray(O.items))return "";const inc=v.kind==="inc",have=new Set((b.items||[]).map(i=>String(i.id)));
+  const L=O.items.filter(i=>(i.kind==="inc")===inc&&!have.has(String(i.id)));if(!L.length)return "";
+  return `<div class="tp-lab">${bMockLive()?"From your real budget":"From your mockup"}<div class="bsh-sug">${L.map(i=>`<button type="button" data-befetchit="${esc(String(i.id))}" style="--cc:${esc(((O.cats||[]).find(c=>c.n===i.cat)||{}).c||"#9db0d0")}"><i></i>${esc(i.coTitle&&i.co?i.co:(i.name||i.co||"Item"))}</button>`).join("")}</div></div>`}catch(e){console.error(e);return ""}}
+function bFetchItem(id){const O=bOtherWorld(),b=B();if(!O||!bEdit)return;const src=(O.items||[]).find(i=>String(i.id)===String(id));if(!src)return;
+  const inc=bEdit.v&&bEdit.v.kind==="inc";if((src.kind==="inc")!==inc)return;if((b.items||[]).some(i=>String(i.id)===String(src.id)))return toast("Already here");
+  const cp=JSON.parse(JSON.stringify(src));const g=bEdit.v&&bEdit.v.cat;if(g&&b.cats.some(c=>c.n===g))cp.cat=g;
+  b.items.push(cp);bEdit=null;bSheet();save();try{render()}catch(_){}toast((cp.name||cp.co||"Item")+" added · linked with your "+(bMockLive()?"real budget":"mockup"))}
