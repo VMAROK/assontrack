@@ -1105,8 +1105,8 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgimpx!=null){bLgImp=null;bLgImpWin();return}
   if(!bLgImp)return;
   if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
-  if(d.lgimpck!=null){const r=bLgImp.rows[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
-  if(d.lgimpk!=null){const r=bLgImp.rows[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
+  if(d.lgimpck!=null){const r=bLgRows()[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
+  if(d.lgimpk!=null){const r=bLgRows()[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
   if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}
     try{save()}catch(_){}const last=A.map(r=>r.date).sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}try{localStorage.setItem("aot-blgorg","0")}catch(_){}bLgImp=null;bLgImpWin();toast(A.length+" transaction"+(A.length===1?"":"s")+" imported");bLgRe()}},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
@@ -1324,9 +1324,9 @@ window.addEventListener("click",async e=>{const t=e.target.closest&&e.target.clo
 {const _w=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(I&&I.rows&&I.rows.length&&I._sorted!==I.rows){if(I.groups&&I.groups.length>1){I._sorted=I.rows;_w();return}let R=I.rows.slice();let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}
     /* v1824: keep the document's own order - only flip the whole list when the document runs newest-first (an app screenshot) */
     if(dn>0&&dn>=up*3)R.reverse();I.rows=R;I._sorted=R}_w()}}
-document.addEventListener("input",e=>{const t=e.target;if(!bLgImp||!t||!t.dataset)return;if(t.dataset.lgimpn!=null){const r=bLgImp.rows[+t.dataset.lgimpn];if(r)r.name=t.textContent.replace(/\s+/g," ").trim()}},true);
+document.addEventListener("input",e=>{const t=e.target;if(!bLgImp||!t||!t.dataset)return;if(t.dataset.lgimpn!=null){const r=bLgRows()[+t.dataset.lgimpn];if(r)r.name=t.textContent.replace(/\s+/g," ").trim()}},true);
 document.addEventListener("keydown",e=>{const t=e.target;if(t&&t.dataset&&(t.dataset.lgimpn!=null||t.dataset.lgimpa!=null)&&e.key==="Enter"){e.preventDefault();t.blur()}},true);
-document.addEventListener("focusout",e=>{const t=e.target;if(!bLgImp||!t||!t.dataset||t.dataset.lgimpa==null)return;const r=bLgImp.rows[+t.dataset.lgimpa];if(!r)return;const v=parseFloat(t.textContent.replace(/[^\d.]/g,""));if(v>0)r.amt=Math.round(v*100)/100;t.textContent=(+r.amt).toFixed(2)},true);
+document.addEventListener("focusout",e=>{const t=e.target;if(!bLgImp||!t||!t.dataset||t.dataset.lgimpa==null)return;const r=bLgRows()[+t.dataset.lgimpa];if(!r)return;const v=parseFloat(t.textContent.replace(/[^\d.]/g,""));if(v>0)r.amt=Math.round(v*100)/100;t.textContent=(+r.amt).toFixed(2)},true);
 /* v1822: delete transactions by swiping left (row slides away, then closes up), and Clear with a confirmation.
    Both can be undone for 10 seconds. */
 const bLgUndoSt=[];let bLgUndoT=0,bLgUndoN=0;
@@ -1424,7 +1424,9 @@ function bLgGroupDups(){const I=bLgImp;if(!I||!I.groups)return;const L=LG().slic
       let k2=0;for(let n=Math.min(P.length,B.length);n>=1;n--){if(B.slice(B.length-n).every((x,i)=>x===P[i])){k2=n;break}}
       if(k&&(k<B.length||gi>0)&&(!run||k>run.to-run.from+1))run={from:0,to:k-1,edge:"top",prevShot:gi>0};else if(k2&&(k2<B.length||gi>0)&&(!run||k2>run.to-run.from+1))run={from:B.length-k2,to:B.length-1,edge:"end",prevShot:gi>0}}
     if(run){const D={g:gi,from:g.from+run.from,to:g.from+run.to,edge:run.edge,prevShot:run.prevShot,ask:1};const o=old.find(x=>x.g===gi&&x.from===D.from&&x.to===D.to);if(o){D.ask=o.ask;D.skip=o.skip}I.dupRuns.push(D)}})}
-async function bLgImpMulti(files){const I=bLgImp;if(!I)return;const groups=[],rows=[];I.multi={at:0,n:files.length};I.groups=null;I.dupRun=null;I.dupRuns=null;
+/* v1881: while files are still loading, the import keeps reading the next file in the background; buttons act on the rows already on screen */
+function bLgRows(){const I=bLgImp;if(!I)return [];return I.__silent&&I.allRows?I.allRows:(I.rows||[])}
+async function bLgImpMulti(files){const I=bLgImp;if(!I)return;const groups=[],rows=[];I.allRows=rows;I.allGroups=groups;I.multi={at:0,n:files.length};I.groups=null;I.dupRun=null;I.dupRuns=null;
   for(let i=0;i<files.length;i++){if(!bLgImp)return;const f=files[i];I.multi.at=i+1;I.multi.name=f.name;
     /* v1831: what's already read stays on screen - this file is read quietly, then added as its own section */
     I.rows=rows;I._sorted=rows;I.groups=groups.length?groups.slice():null;if(I.groups)bLgGroupDups();I.msg=`Reading ${files.length} files…`;bLgImpWin();
@@ -1436,7 +1438,7 @@ async function bLgImpMulti(files){const I=bLgImp;if(!I)return;const groups=[],ro
     /* a newest-first screenshot reads oldest-first, inside its own section */
     let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>0&&dn>=up*3)R.reverse();
     groups.push({name:f.name,file:f,img,from:rows.length,n:R.length,lh:(img||I.pdfGarbled)?I.ocrLH:0,pdfGarbled:I.pdfGarbled||0,ocrPages:I.ocrPages||null});R.forEach(r=>rows.push({...r,g:i,on:true,dup:false}))}
-  I.__silent=0;I.multi=null;I.file=files.length+" files";I.rows=rows;I._sorted=rows;I.groups=groups;I.dupRun=null;bLgGroupDups();
+  I.__silent=0;I.allRows=null;I.allGroups=null;I.multi=null;I.file=files.length+" files";I.rows=rows;I._sorted=rows;I.groups=groups;I.dupRun=null;bLgGroupDups();
   const none=groups.filter(g=>!g.n).length;I.msg=`Read ${files.length} files - found ${rows.length} transaction${rows.length===1?"":"s"}${none?` (nothing in ${none})`:""}. Each one is in its own section below. Check the list, then import.`;bLgImpWin()}
 window.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile"||!t.files||t.files.length<2||!bLgImp)return;e.stopImmediatePropagation();bLgImpMulti([...t.files])},true);
 /* the file picker takes several at once; sections in the review */
@@ -1536,14 +1538,14 @@ function bLgFixHTML(from,n,gi){const I=bLgImp;const R=[];for(let i=from;i<from+n
     <select data-lgfx="kind" aria-label="Type"><option value="exp"${r.kind==="exp"?" selected":""}>Out</option><option value="inc"${r.kind==="inc"?" selected":""}>In</option><option value="nt"${r.kind==="nt"?" selected":""}>Doesn't count</option></select>
     <button type="button" class="btn primary" data-lgfixok="${i}">Looks right</button><button type="button" class="btn ghost blfix-no" data-lgfixno="${i}">Wrong, skip it</button></div></div>`;
   return `${R.length?`<div class="blfix"><div class="blfix-top"><p class="blfix-h">Not sure about ${R.length===1?"this one":"these "+R.length} - check against the screenshot:</p>${R.length>1?`<div class="blfix-all"><button type="button" class="btn ghost" data-lgfixall="ok" data-from="${from}" data-n="${n}">All look right</button><button type="button" class="btn ghost blfix-no" data-lgfixall="skip" data-from="${from}" data-n="${n}">Skip all</button></div>`:""}</div>${R.map(rowH).join("")}</div>`:""}<button type="button" class="btn blfix-add" data-lgfixadd="${gi}">+ Add a row it missed</button>`}
-document.addEventListener("input",e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.lgfx||!bLgImp)return;const box=t.closest("[data-lgfix]");if(!box)return;const r=bLgImp.rows[+box.dataset.lgfix];if(!r)return;const k=t.dataset.lgfx;
+document.addEventListener("input",e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.lgfx||!bLgImp)return;const box=t.closest("[data-lgfix]");if(!box)return;const r=bLgRows()[+box.dataset.lgfix];if(!r)return;const k=t.dataset.lgfx;
   if(k==="amt"){const v=parseFloat(t.value.replace(/[^\d.]/g,""));if(v>0)r.amt=Math.round(v*100)/100}else if(k==="name")r.name=t.value;else if(k==="date"){if(t.value)r.date=t.value}else if(k==="kind")r.kind=t.value;
   /* keep the row in the list in step without redrawing (so typing isn't interrupted) */
   const ck=document.querySelector(`#bLgImpWin [data-lgimpck="${box.dataset.lgfix}"]`);const row=ck&&ck.closest(".blim-r");if(row){const nt=row.querySelector(".blim-nt");if(nt&&k==="name")nt.textContent=r.name;const at=row.querySelector(".blim-at");if(at&&k==="amt")at.textContent=(+r.amt).toFixed(2)}},true);
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&(t.dataset.lgfx==="kind"||t.dataset.lgfx==="date")&&t.closest("[data-lgfix]"))bLgImpWin()},true);
 document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t&&t.dataset&&t.dataset.lgfx){e.preventDefault();const box=t.closest("[data-lgfix]");const b=box&&box.querySelector("[data-lgfixok]");if(b)b.click()}},true);
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgfixok],[data-lgfixadd]");if(!t||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();const I=bLgImp;
-  if(t.dataset.lgfixok!=null){const r=I.rows[+t.dataset.lgfixok];if(r){if(!(r.amt>0)||!r.date){const b=t.closest("[data-lgfix]");const f=b&&b.querySelector(!(r.amt>0)?'[data-lgfx="amt"]':'[data-lgfx="date"]');if(f){f.focus();f.classList.add("bad")}return}r.unsure=0;r.checked=1;r.on=true}window.__lgAnchor=null;bLgImpWin();return}
+  if(t.dataset.lgfixok!=null){const r=bLgRows()[+t.dataset.lgfixok];if(r){if(!(r.amt>0)||!r.date){const b=t.closest("[data-lgfix]");const f=b&&b.querySelector(!(r.amt>0)?'[data-lgfx="amt"]':'[data-lgfx="date"]');if(f){f.focus();f.classList.add("bad")}return}r.unsure=0;r.checked=1;r.on=true}window.__lgAnchor=null;bLgImpWin();return}
   /* add a row it missed, at the end of that screenshot's section */
   const gi=+t.dataset.lgfixadd;const G=I.groups&&I.groups.length>1?I.groups:null;const g=G?G[gi]:{from:0,n:I.rows.length};const at=g.from+g.n;const prev=I.rows[at-1];
   const nr={date:prev?prev.date:today(),name:"",amt:0,kind:"exp",on:true,dup:false,unsure:1,why:"added by you - fill it in",manual:1,g:G?gi:undefined};I.rows.splice(at,0,nr);
@@ -1640,10 +1642,10 @@ async function bLgPdfOcrAll(buf){const lib=await bLgPdfLib();const doc=await lib
    Pages don't always hold the same number of rows: if one section came out wrong, trace that one and only it is redone. */
 function bLgToGroups(){const I=bLgImp;if(!I)return;if(I.groups&&I.groups.length)return;if(!I.fileObj||!I.rows)return;I.groups=[{name:I.file||I.fileObj.name,file:I.fileObj,img:!!I.img,from:0,n:I.rows.length,lh:I.ocrLH||0,pdfGarbled:I.pdfGarbled||0,ocrPages:I.ocrPages||null}];I.rows.forEach(r=>r.g=0);I._sorted=I.rows;I.dupRun=null}
 function bLgGroupSetRows(gi,R){const I=bLgImp,G=I.groups,g=G[gi];if(!g)return;const d=R.length-g.n;R=R.map(r=>({...r,g:gi,on:r.on!==false,dup:false}));I.rows.splice(g.from,g.n,...R);g.n=R.length;G.forEach((x,k)=>{if(k>gi)x.from+=d});I._sorted=I.rows;bLgGroupDups()}
-async function bLgReadOneQuiet(f){const I=bLgImp;const save={rows:I.rows,groups:I.groups,file:I.file,msg:I.msg,dupRuns:I.dupRuns};I.__silent=1;I.fileObj=f;I.words=null;I.tsrc=null;I.trace=null;I.vL=null;I.pdfP=null;I.pdfGarbled=0;I.ocrPages=null;I.rows=[];I.groups=null;
+async function bLgReadOneQuiet(f){const I=bLgImp;const save={rows:I.rows,groups:I.groups,file:I.file,msg:I.msg,dupRuns:I.dupRuns};I.__silent=1;I.allRows=save.rows;I.allGroups=save.groups;I.fileObj=f;I.words=null;I.tsrc=null;I.trace=null;I.vL=null;I.pdfP=null;I.pdfGarbled=0;I.ocrPages=null;I.rows=[];I.groups=null;
   const img=/^image\//.test(f.type)||/\.(png|jpe?g|heic|heif|webp)$/i.test(f.name);try{if(img)await bLgImpReadImg(f);else{I.img=false;await bLgImpRead(f)}}catch(_){}
   let R=(I.rows||[]).map(r=>({...r}));let up=0,dn=0;for(let k=1;k<R.length;k++){if(R[k].date>R[k-1].date)up++;else if(R[k].date<R[k-1].date)dn++}if(dn>0&&dn>=up*3)R.reverse();
-  const meta={name:f.name,file:f,img,lh:(img||I.pdfGarbled)?I.ocrLH:0,pdfGarbled:I.pdfGarbled||0,ocrPages:I.ocrPages||null};Object.assign(I,save);I.__silent=0;return {R,meta}}
+  const meta={name:f.name,file:f,img,lh:(img||I.pdfGarbled)?I.ocrLH:0,pdfGarbled:I.pdfGarbled||0,ocrPages:I.ocrPages||null};Object.assign(I,save);I.__silent=0;I.allRows=null;I.allGroups=null;return {R,meta}}
 async function bLgAddFiles(files){const I=bLgImp;if(!I)return;bLgToGroups();if(!I.groups)I.groups=[];if(!I.rows)I.rows=[];const n0=I.groups.length;
   for(let k=0;k<files.length;k++){const f=files[k];I.multi={at:n0+k+1,n:n0+files.length,name:f.name};I.msg=`Adding ${files.length} file${files.length===1?"":"s"}…`;bLgImpWin();
     const {R,meta}=await bLgReadOneQuiet(f);if(!bLgImp)return;const gi=I.groups.length;I.groups.push({...meta,from:I.rows.length,n:R.length});R.forEach(r=>I.rows.push({...r,g:gi,on:true,dup:false}))}
@@ -2015,8 +2017,8 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 /* v1877: guessed rows - "Wrong, skip it" (leave it out of the import) and section-wide "All look right" / "Skip all" */
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgfixno],[data-lgfixall]");if(!t||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();const I=bLgImp;
   const skip=r=>{r.unsure=0;r.checked=1;r.on=false;r.skipped=1},ok=r=>{if(r.amt>0&&r.date){r.unsure=0;r.checked=1;r.on=true;return true}return false};
-  if(t.dataset.lgfixno!=null){const r=I.rows[+t.dataset.lgfixno];if(r)skip(r)}
-  else{const from=+t.dataset.from,n=+t.dataset.n;let left=0;for(let i=from;i<from+n;i++){const r=I.rows[i];if(!r||!r.unsure)continue;if(t.dataset.lgfixall==="skip")skip(r);else if(!ok(r))left++}if(left)toast(left+" still need a date or amount")}
+  if(t.dataset.lgfixno!=null){const r=bLgRows()[+t.dataset.lgfixno];if(r)skip(r)}
+  else{const from=+t.dataset.from,n=+t.dataset.n;let left=0;for(let i=from;i<from+n;i++){const r=bLgRows()[i];if(!r||!r.unsure)continue;if(t.dataset.lgfixall==="skip")skip(r);else if(!ok(r))left++}if(left)toast(left+" still need a date or amount")}
   window.__lgAnchor=null;bLgImpWin()},true);
 /* v1878: never auto-update (reload) while you're in the middle of something - importing, editing, a popup open, a file being picked */
 let bFilePickAt=0;document.addEventListener("click",e=>{const t=e.target;if(t&&(t.matches&&t.matches('input[type="file"]')||t.closest&&t.closest('label')&&t.closest('label').querySelector('input[type="file"]')))bFilePickAt=Date.now()},true);
@@ -2031,7 +2033,14 @@ setTimeout(()=>{const a0=window.attHold;window.attHold=()=>{try{if(a0&&a0())retu
   let down=null,eat=0;
   window.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){down=null;return}const t=e.target.closest&&e.target.closest(SEL);down=t&&t.closest("#bLgImpWin,#bLgCmp")?{t,x:e.clientX,y:e.clientY,id:e.pointerId}:null},true);
   window.addEventListener("pointercancel",()=>{down=null},true);
-  window.addEventListener("pointerup",e=>{const d=down;down=null;if(!d||e.pointerId!==d.id)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;const t=document.elementFromPoint(e.clientX,e.clientY);const hit=t&&t.closest&&t.closest(SEL);if(hit!==d.t&&!(d.t.contains&&d.t.contains(t)))return;
-    eat=Date.now();d.t.click()},true);
+  window.addEventListener("pointerup",e=>{const d=down;down=null;if(!d||e.pointerId!==d.id)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;
+    /* the window may have been redrawn while the finger was down (files still loading) - press the same button's new copy */
+    let el=d.t;if(!el.isConnected){const a=[...el.attributes].find(x=>/^data-lg/.test(x.name));el=a?document.querySelector(`#bLgImpWin [${a.name}="${CSS.escape(a.value)}"],#bLgCmp [${a.name}="${CSS.escape(a.value)}"]`):null;if(!el)return}
+    else{const t=document.elementFromPoint(e.clientX,e.clientY);const hit=t&&t.closest&&t.closest(SEL);if(hit!==el&&!(el.contains&&el.contains(t)))return}
+    eat=Date.now();el.click()},true);
   window.addEventListener("touchend",e=>{if(eat&&Date.now()-eat<400){e.preventDefault();eat=0}},{capture:true,passive:false});
 })();
+
+/* v1881: redraws while a file is being read show the rows already loaded (not the half-read file), so taps change what you see */
+{const _iw=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(I&&I.__silent&&I.allRows){const k={rows:I.rows,_sorted:I._sorted,groups:I.groups,s:I.__silent,msg:I.msg};I.rows=I.allRows;I._sorted=I.allRows;I.groups=I.allGroups&&I.allGroups.length?I.allGroups.slice():null;I.__silent=0;
+  try{return _iw.apply(this,arguments)}finally{I.rows=k.rows;I._sorted=k._sorted;I.groups=k.groups;I.__silent=k.s;I.msg=k.msg}}return _iw.apply(this,arguments)}}
