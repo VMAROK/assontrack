@@ -2018,3 +2018,10 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(t.dataset.lgfixno!=null){const r=I.rows[+t.dataset.lgfixno];if(r)skip(r)}
   else{const from=+t.dataset.from,n=+t.dataset.n;let left=0;for(let i=from;i<from+n;i++){const r=I.rows[i];if(!r||!r.unsure)continue;if(t.dataset.lgfixall==="skip")skip(r);else if(!ok(r))left++}if(left)toast(left+" still need a date or amount")}
   window.__lgAnchor=null;bLgImpWin()},true);
+/* v1878: never auto-update (reload) while you're in the middle of something - importing, editing, a popup open, a file being picked */
+let bFilePickAt=0;document.addEventListener("click",e=>{const t=e.target;if(t&&(t.matches&&t.matches('input[type="file"]')||t.closest&&t.closest('label')&&t.closest('label').querySelector('input[type="file"]')))bFilePickAt=Date.now()},true);
+document.addEventListener("change",e=>{if(e.target&&e.target.type==="file")bFilePickAt=Date.now()},true);
+function bBusy(){try{if(typeof bLgImp!=="undefined"&&bLgImp)return true;if(document.querySelector("#bLgImpWin,#bLgFindWin,#bLgCmp,#bLgClrWin,#bCalc"))return true;if(typeof bLgForm!=="undefined"&&bLgForm)return true;
+  if(typeof bEdit!=="undefined"&&bEdit)return true;if(typeof bxOpen!=="undefined"&&bxOpen)return true;if(bFilePickAt&&Date.now()-bFilePickAt<10*60000)return true;
+  const sh=document.getElementById("bSheet");if(sh&&sh.childElementCount&&getComputedStyle(sh).display!=="none")return true}catch(_){}return false}
+setTimeout(()=>{const a0=window.attHold;window.attHold=()=>{try{if(a0&&a0())return true}catch(_){}return bBusy()}},0);
