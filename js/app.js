@@ -5163,6 +5163,22 @@ window.addEventListener("pointerup",()=>{bLgCrop=null},true);window.addEventList
     const g2=document.querySelector("#bLgImpWin [data-lgtrgo]");if(g2)g2.disabled=false;
     if(T.edit!=null){const top=r.top-vr.top+v.scrollTop+T.box.y0/ky-vr.height/2+ (T.box.y1-T.box.y0)/ky/2;v.scrollTop=Math.max(0,top)}};
   const im=pg.querySelector("img");if(im&&!(im.complete&&im.naturalWidth))im.addEventListener("load",set,{once:true});else requestAnimationFrame(set)}}
+/* v1891: no jumping while files load. Each redraw puts the pictures back before they've loaded (0 tall for a moment), so
+   the list got shorter and the scroll position dropped. Now: (1) every picture keeps the height it had while it reloads,
+   (2) the row (or section) you were looking at is pinned to the same spot on screen after every redraw, and kept there
+   while pictures finish loading - (3) unless you touch or scroll, then it leaves the scroll alone. */
+window.__lgPicH=window.__lgPicH||{};let bLgUserT=0;["pointerdown","wheel","touchmove","keydown"].forEach(ev=>window.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest("#bLgImpWin"))bLgUserT=Date.now()},{capture:true,passive:true}));
+function bLgListEl(){return document.querySelector("#bLgImpWin .blw-list")}
+function bLgAnchorGet(){const sc=bLgListEl();if(!sc||sc.scrollTop<2)return null;const R0=sc.getBoundingClientRect();const mid=(Math.max(R0.top,0)+Math.min(R0.bottom,innerHeight))/2;let best=null,bd=1e9;
+  sc.querySelectorAll(".blim-r [data-lgimpck]").forEach(el=>{const r=el.closest(".blim-r").getBoundingClientRect();if(r.bottom<R0.top||r.top>R0.bottom)return;const d=Math.abs((r.top+r.bottom)/2-mid);if(d<bd){bd=d;const row=bLgRows()[+el.dataset.lgimpck];best={row,sig:row?[row.date,row.name,row.amt].join("|"):"",off:r.top}}});return best}
+function bLgPicRemember(){const sc=bLgListEl();if(!sc)return;sc.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling,im=grp.querySelector(".blim-picw img");if(sec&&sec.dataset&&im&&im.offsetHeight>20)window.__lgPicH[sec.dataset.g+"|"+(im.getAttribute("src")||"").slice(-40)]=im.offsetHeight})}
+function bLgPicHold(){const sc=bLgListEl();if(!sc)return;sc.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling,im=grp.querySelector(".blim-picw img");if(!sec||!sec.dataset||!im)return;const h=window.__lgPicH[sec.dataset.g+"|"+(im.getAttribute("src")||"").slice(-40)];const pw=im.closest(".blim-picw");
+  if(h&&pw&&!(im.complete&&im.naturalWidth)){pw.style.minHeight=h+"px";im.addEventListener("load",()=>{pw.style.minHeight=""},{once:true})}})}
+{const _w=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(!I||I.trace){return _w.apply(this,arguments)}
+  bLgPicRemember();if(!window.__lgPin||window.__lgPin.u!==bLgUserT){const a0=bLgAnchorGet();window.__lgPin=a0?Object.assign(a0,{u:bLgUserT}):null}const A=window.__lgPin,t0=Date.now();const gen=window.__lgPinGen=(window.__lgPinGen||0)+1;const r=_w.apply(this,arguments);bLgPicHold();
+  if(A&&!window.__lgAnchor){const fix=()=>{if(bLgUserT>t0||gen!==window.__lgPinGen&&Date.now()-t0>2000)return;const sc=bLgListEl();if(!sc)return;const R=bLgRows();let ix=R.indexOf(A.row);if(ix<0&&A.sig)ix=R.findIndex(r=>[r.date,r.name,r.amt].join("|")===A.sig);if(ix<0)return;const el=sc.querySelector(`.blim-r [data-lgimpck="${ix}"]`);if(!el)return;const box=el.classList&&el.classList.contains("blim-sec")?el:el.closest(".blim-r");const d=box.getBoundingClientRect().top-A.off;if(Math.abs(d)>0.5)sc.scrollTop+=d};
+    fix();requestAnimationFrame(fix);[60,150,300,600,1000,1600].forEach(ms=>setTimeout(fix,ms));const sc=bLgListEl();if(sc)sc.querySelectorAll("img").forEach(im=>{if(!(im.complete&&im.naturalWidth))im.addEventListener("load",()=>{fix();requestAnimationFrame(fix)},{once:true})})}
+  return r}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9826,7 +9842,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1890",APPT="2026-12-21T20:20:59Z";   /* APPT: when this update was made */
+const APPV="1891",APPT="2026-12-21T20:55:52Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
