@@ -1948,8 +1948,15 @@ if(typeof bSelRe==="function"&&!bSelRe.__pxbox){const s2=bSelRe;bSelRe=function(
 
 /* v1870: a group's header shows what was actually spent / received (its items' linked transactions, picked period) instead of the planned figure.
    Groups with no linked transactions keep their usual number. */
-function bGrpAct(name){const b=B(),ids=new Set(b.items.filter(i=>{try{return bItCat(i)===name}catch(_){return i.cat===name}}).map(i=>String(i.id)));if(!ids.size)return null;const all=(data.txns||[]).filter(t=>ids.has(String(t.item||"")));if(!all.length)return null;const [a,z]=bSelRange();return all.filter(t=>(t.date||"")>=a&&(t.date||"")<=z).reduce((s,t)=>s+(+t.amt||0),0)}
+function bGrpAct(name){return null;/* v1871: actual is shown per item, next to the plan - headers keep the plan */const b=B(),ids=new Set(b.items.filter(i=>{try{return bItCat(i)===name}catch(_){return i.cat===name}}).map(i=>String(i.id)));if(!ids.size)return null;const all=(data.txns||[]).filter(t=>ids.has(String(t.item||"")));if(!all.length)return null;const [a,z]=bSelRange();return all.filter(t=>(t.date||"")>=a&&(t.date||"")<=z).reduce((s,t)=>s+(+t.amt||0),0)}
 if(typeof bPaidMark0==="function"&&!bPaidMark0.__gact){const g0=bPaidMark0;bPaidMark0=function(h){h=g0.call(this,h);if(bMockLive())return h;const b=B(),inc=n=>{const c=b.cats.find(c=>c.n===n);return !!(c&&c.inc)};
   h=h.replace(/(<div class="bco-c" data-bkcat="([^"]+)"[^>]*>[\s\S]*?<\/button>)<b>[^<]*<\/b>/g,(all,pre,nm)=>{const n=nm.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'");const v=bGrpAct(n);if(v==null)return all;return pre+`<b class="bgrp-act" title="Actual, from linked transactions">${inc(n)?"+":"\u2212"}${bMoney(v)}</b>`});
   h=h.replace(/(<div class="bpx-ch"[^>]*><i><\/i><span>([^<]+)<\/span>)<b>[^<]*<\/b>/g,(all,pre,nm)=>{const n=nm.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'");const v=bGrpAct(n);if(v==null)return all;return pre+`<b class="bgrp-act" title="Actual, from linked transactions">${inc(n)?"+":"\u2212"}${bMoney(v)}</b>`});
   return h};bPaidMark0.__gact=1}
+
+/* v1871: per item - ACTUAL and PLAN side by side (actual = linked transactions in the picked period; red when over plan, green when under) */
+if(typeof bPaidMark0==="function"&&!bPaidMark0.__pa){const pa0=bPaidMark0;bPaidMark0=function(h){h=pa0.call(this,h);if(bMockLive())return h;const b=B();
+  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=bActOf(it);if(!A)return all;
+    const plan=bActPlan(it),inc=it.kind==="inc",sg=inc?"+":"\u2212",cls=!plan?"":inc?(A.sum>=plan-0.005?"good":"under"):(A.sum>plan+0.005?"over":"good");
+    const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa act ${cls}"><small>Actual</small><b>${sg}${bMoney(A.sum)}</b></span><span class="bpa plan"><small>Plan</small><b>${val}</b></span>`+y);
+    return open.replace(/class="/,'class="has-pa ')+m2+close})};bPaidMark0.__pa=1}
