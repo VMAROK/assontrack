@@ -1878,3 +1878,12 @@ if(typeof bDonut==="function"&&!bDonut.__org){const d0=bDonut;bDonut=function(S)
   (data.txns||[]).filter(t=>t.filed&&(t.date||"").slice(0,7)===ym&&bLgK(t.kind)===false).forEach(t=>{const c=t.cat||"No category";byCat[c]=(byCat[c]||0)+(+t.amt||0)});
   const mo=bDate(ym+"-15").toLocaleDateString(undefined,{month:"long"});
   return d0.call(this,{...S,byCat}).replace(/>out this month</,`>out in ${esc(mo)}<`).replace(/Add a subscription, bill or expense to see where your money goes\./,`No organized expenses in ${esc(mo)} yet. Organize your transactions to see where your money goes.`)};bDonut.__org=1}
+/* v1856: the donut animates - arcs sweep in one after another and the total counts up.
+   Plays when the donut first shows or its numbers / month change (not on every redraw). */
+let bDonutSig="",bDonutT=0;
+if(typeof bDonut==="function"&&!bDonut.__anim){const a0=bDonut;bDonut=function(S){let h=a0.apply(this,arguments);const sig=h.replace(/\s+/g,""),now=Date.now();if(sig!==bDonutSig||now-bDonutT<80){if(sig!==bDonutSig){bDonutSig=sig;bDonutT=now}h=h.replace('class="bd-donut"','class="bd-donut bd-anim"');setTimeout(bDonutPlay,0)}return h};bDonut.__anim=1}
+function bDonutPlay(){document.querySelectorAll("svg.bd-donut.bd-anim").forEach(svg=>{svg.classList.remove("bd-anim");if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const arcs=[...svg.querySelectorAll("circle[stroke-dasharray]")],C=2*Math.PI*58,D=900;let t0=0;const tot=arcs.reduce((a,c)=>a+parseFloat(c.getAttribute("stroke-dasharray")),0)||1;
+  arcs.forEach(c=>{const len=parseFloat(c.getAttribute("stroke-dasharray")),dur=Math.max(120,D*len/tot);try{c.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:`${len} ${C}`}],{duration:dur,delay:t0,easing:"cubic-bezier(.3,.7,.3,1)",fill:"backwards"})}catch(_){}t0+=dur});
+  const tx=[...svg.querySelectorAll("text")].pop();if(tx){const fin=tx.textContent,m=fin.match(/[\d,.]+/);if(m){const tgt=parseFloat(m[0].replace(/,/g,""));if(tgt>0){const st=performance.now(),run=now=>{const k=Math.min(1,(now-st)/D),e=1-Math.pow(1-k,3);tx.textContent=k<1?fin.replace(m[0],Math.round(tgt*e).toLocaleString()):fin;if(k<1)requestAnimationFrame(run)};requestAnimationFrame(run)}}}
+  const leg=svg.closest(".bd-wrap")&&svg.closest(".bd-wrap").querySelectorAll(".bd-leg>button");leg&&leg.forEach((b,i)=>{try{b.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:350,delay:150+i*70,easing:"ease-out",fill:"backwards"})}catch(_){}})})}
