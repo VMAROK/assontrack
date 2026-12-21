@@ -5029,7 +5029,7 @@ function bLgNameDate(r){try{if(!r||!r.name)return r;const m=BLG_NDRX.exec(r.name
   const base=/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:today();const by=+base.slice(0,4);let best=null;
   for(const y of m[3]?[+m[3]]:[by-1,by,by+1]){const nd=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const diff=Math.abs(bDate(nd)-bDate(base));if(!best||diff<best.diff)best={nd,diff}}
   if(best&&best.nd!==r.date){r.date=best.nd;r.dateFromName=1}
-  const rest=r.name.replace(m[0]," ").replace(/\s{2,}/g," ").replace(/^[\s\-–·,:]+|[\s\-–·,:]+$/g,"").trim();if(rest.length>=2)r.name=rest}catch(_){}return r}
+  /* v1883: the name is never changed - only the date is taken from it */}catch(_){}return r}
 {const _s3=bLgImpSetRows;bLgImpSetRows=function(rows,msg){try{(rows||[]).forEach(bLgNameDate)}catch(_){}return _s3.apply(this,arguments)}}
 /* v1882: dates in the review list can be changed - tap the date for a date picker */
 {const _iw2=bLgImpWin;bLgImpWin=function(){const I=bLgImp,w0=document.getElementById("bLgImpWin"),ae=document.activeElement;
@@ -9702,7 +9702,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1882",APPT="2026-12-21T15:06:30Z";   /* APPT: when this update was made */
+const APPV="1883",APPT="2026-12-21T15:15:21Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

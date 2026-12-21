@@ -2051,7 +2051,7 @@ function bLgNameDate(r){try{if(!r||!r.name)return r;const m=BLG_NDRX.exec(r.name
   const base=/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:today();const by=+base.slice(0,4);let best=null;
   for(const y of m[3]?[+m[3]]:[by-1,by,by+1]){const nd=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const diff=Math.abs(bDate(nd)-bDate(base));if(!best||diff<best.diff)best={nd,diff}}
   if(best&&best.nd!==r.date){r.date=best.nd;r.dateFromName=1}
-  const rest=r.name.replace(m[0]," ").replace(/\s{2,}/g," ").replace(/^[\s\-–·,:]+|[\s\-–·,:]+$/g,"").trim();if(rest.length>=2)r.name=rest}catch(_){}return r}
+  /* v1883: the name is never changed - only the date is taken from it */}catch(_){}return r}
 {const _s3=bLgImpSetRows;bLgImpSetRows=function(rows,msg){try{(rows||[]).forEach(bLgNameDate)}catch(_){}return _s3.apply(this,arguments)}}
 /* v1882: dates in the review list can be changed - tap the date for a date picker */
 {const _iw2=bLgImpWin;bLgImpWin=function(){const I=bLgImp,w0=document.getElementById("bLgImpWin"),ae=document.activeElement;
