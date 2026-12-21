@@ -2013,3 +2013,6 @@ html.phone #bLgImpWin button{touch-action:manipulation}
 #bLgImpWin .blim-dx::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 /* v1885: the year under each date in the import list */
 #bLgImpWin .blim-d .blim-y{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em;line-height:1.1;margin-top:1px;text-decoration:none}
+/* v1886: trace / type a missed row */
+#bLgImpWin .blfix-adds{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+html.phone #bLgImpWin .blfix-adds .btn{flex:1 1 140px;min-height:44px}

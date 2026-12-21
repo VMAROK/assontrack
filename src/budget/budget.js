@@ -1321,7 +1321,7 @@ function bLgTraceBox(){const T=bLgImp&&bLgImp.trace;const b=document.querySelect
 window.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-lgtr],[data-lgtrx],[data-lgtrgo]");if(!t||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();
   if(t.dataset.lgtr!=null){bLgImp.trace={};bLgImpWin();try{const src=await bLgTraceSrc();if(!bLgImp||!bLgImp.trace)return;bLgImp.trace.src=src;if(!src)bLgImp.trace.err="Couldn't show this file."}catch(_){if(bLgImp&&bLgImp.trace)bLgImp.trace.err="Couldn't show this file."}bLgImpWin();return}
   if(t.dataset.lgtrx!=null){bLgImp.trace=null;bLgImpWin();return}
-  const T=bLgImp.trace;if(!T||!T.box||!T.src)return;const L=bLgLearn(T.src,T.box);if(L.err){T.err=L.err;bLgImpWin();return}
+  const T=bLgImp.trace;if(!T||!T.box||!T.src)return;if(T.add!=null){bLgTraceAdd();return}const L=bLgLearn(T.src,T.box);if(L.err){T.err=L.err;bLgImpWin();return}
   const rows=bLgApplyTpl(T.src,L.t);if(!rows.length){T.err="That box didn't match any rows. Try drawing it again around the name, date and amount.";bLgImpWin();return}
   bLgTplSet(bLgImp.bank,L.t);const bn=(BLGBANKS.find(b=>b[0]===bLgImp.bank)||["","this bank"])[1];
   bLgImpSetRows(rows,`Found ${rows.length} laid out like the one you showed me. ${bLgImp.bank==="auto"?"":"Saved for "+bn+" - next time it reads this layout by itself. "}Check the list, then import.`)},true);
@@ -1547,7 +1547,7 @@ function bLgFixHTML(from,n,gi){const I=bLgImp;const R=[];for(let i=from;i<from+n
     <div class="blfix-f"><input type="date" data-lgfx="date" value="${esc(r.date||"")}" aria-label="Date"><input type="text" data-lgfx="name" value="${esc(r.name||"")}" placeholder="Name" aria-label="Name"><input type="text" inputmode="decimal" data-lgfx="amt" value="${r.amt?(+r.amt).toFixed(2):""}" placeholder="0.00" aria-label="Amount">
     <select data-lgfx="kind" aria-label="Type"><option value="exp"${r.kind==="exp"?" selected":""}>Out</option><option value="inc"${r.kind==="inc"?" selected":""}>In</option><option value="nt"${r.kind==="nt"?" selected":""}>Doesn't count</option></select>
     <button type="button" class="btn primary" data-lgfixok="${i}">Looks right</button><button type="button" class="btn ghost blfix-no" data-lgfixno="${i}">Wrong, skip it</button></div></div>`;
-  return `${R.length?`<div class="blfix"><div class="blfix-top"><p class="blfix-h">Not sure about ${R.length===1?"this one":"these "+R.length} - check against the screenshot:</p>${R.length>1?`<div class="blfix-all"><button type="button" class="btn ghost" data-lgfixall="ok" data-from="${from}" data-n="${n}">All look right</button><button type="button" class="btn ghost blfix-no" data-lgfixall="skip" data-from="${from}" data-n="${n}">Skip all</button></div>`:""}</div>${R.map(rowH).join("")}</div>`:""}<button type="button" class="btn blfix-add" data-lgfixadd="${gi}">+ Add a row it missed</button>`}
+  return `${R.length?`<div class="blfix"><div class="blfix-top"><p class="blfix-h">Not sure about ${R.length===1?"this one":"these "+R.length} - check against the screenshot:</p>${R.length>1?`<div class="blfix-all"><button type="button" class="btn ghost" data-lgfixall="ok" data-from="${from}" data-n="${n}">All look right</button><button type="button" class="btn ghost blfix-no" data-lgfixall="skip" data-from="${from}" data-n="${n}">Skip all</button></div>`:""}</div>${R.map(rowH).join("")}</div>`:""}<div class="blfix-adds"><button type="button" class="btn primary blfix-tr" data-lgtradd="${gi}">Trace one it missed</button><button type="button" class="btn blfix-add" data-lgfixadd="${gi}">Type one in</button></div>`}
 document.addEventListener("input",e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.lgfx||!bLgImp)return;const box=t.closest("[data-lgfix]");if(!box)return;const r=bLgRows()[+box.dataset.lgfix];if(!r)return;const k=t.dataset.lgfx;
   if(k==="amt"){const v=parseFloat(t.value.replace(/[^\d.]/g,""));if(v>0)r.amt=Math.round(v*100)/100}else if(k==="name")r.name=t.value;else if(k==="date"){if(t.value)r.date=t.value}else if(k==="kind")r.kind=t.value;
   /* keep the row in the list in step without redrawing (so typing isn't interrupted) */
@@ -2039,7 +2039,7 @@ function bBusy(){try{if(typeof bLgImp!=="undefined"&&bLgImp)return true;if(docum
 setTimeout(()=>{const a0=window.attHold;window.attHold=()=>{try{if(a0&&a0())return true}catch(_){}return bBusy()}},0);
 /* v1880: import window - on touch (iPhone / iPad), buttons and checkboxes act on finger-up instead of waiting for the tap Safari can drop.
    The touch's own click is cancelled (touchend preventDefault) so nothing fires twice. A drag/scroll (moved > 10px) is ignored. Mouse clicks are unchanged. */
-(()=>{const SEL="[data-lgimpck],[data-lgfixok],[data-lgfixno],[data-lgfixall],[data-lgfixadd],[data-lgdupg],[data-lgdup],[data-lgimpgo],[data-lgimpk],[data-lgbank],[data-lgimpx]";
+(()=>{const SEL="[data-lgimpck],[data-lgfixok],[data-lgfixno],[data-lgfixall],[data-lgfixadd],[data-lgtradd],[data-lgdupg],[data-lgdup],[data-lgimpgo],[data-lgimpk],[data-lgbank],[data-lgimpx]";
   let down=null,eat=0;
   window.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){down=null;return}const t=e.target.closest&&e.target.closest(SEL);down=t&&t.closest("#bLgImpWin,#bLgCmp")?{t,x:e.clientX,y:e.clientY,id:e.pointerId}:null},true);
   window.addEventListener("pointercancel",()=>{down=null},true);
@@ -2092,3 +2092,29 @@ setTimeout(()=>{try{if(localStorage.getItem("aot-yearfix1"))return;const L=(type
   L.forEach(t=>{if(!t||!t.imp)return;const y=+(t.date||"").slice(0,4);if(bLgYearOk(y)){(by[t.imp]=by[t.imp]||{})[y]=((by[t.imp]||{})[y]||0)+1}});
   L.forEach(t=>{if(!t||!t.imp||!/^\d{4}-/.test(t.date||""))return;const y=+t.date.slice(0,4);if(bLgYearOk(y))return;const c=by[t.imp]||{};const best=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];t.date=(best?best[0]:today().slice(0,4))+t.date.slice(4);n++});
   localStorage.setItem("aot-yearfix1","1");if(n){save();try{bLgRe()}catch(_){}try{render()}catch(_){}toast(n+" imported transaction"+(n===1?"":"s")+" had a wrong year - fixed")}}catch(e){console.error(e)}},3000);
+
+/* v1886: "Trace one it missed" - draw a box around a transaction the reader skipped; it reads that box and adds it in its place */
+function bLgTraceAdd(){const I=bLgImp,T=I&&I.trace;if(!T||!T.src||!T.box)return;const gi=T.add,g=I.groups&&I.groups[gi];const B=T.box,src=T.src;
+  const inb=src.words.filter(w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=B.x0&&cx<=B.x1&&cy>=B.y0&&cy<=B.y1}).sort((a,b)=>(a.y0-b.y0)||(a.x0-b.x0));
+  if(!inb.length){T.err="There's no text inside that box - draw it around the whole transaction.";bLgImpWin();return}
+  const amts=inb.filter(w=>BLGAMT.test(w.s));if(!amts.length){T.err="I can't see an amount (like 12.34) in that box - make sure it includes the amount.";bLgImpWin();return}
+  const aw=amts.sort((a,b)=>b.x1-a.x1)[0];const A=bLgParseAmt(aw.s);
+  const txt=inb.map(w=>w.s).join(" ");let date="",dtok="";const dm=BLGDATERX.exec(txt);if(dm){date=bLgAsDate(dm[1])||"";dtok=dm[1]}
+  const cy=(B.y0+B.y1)/2;const gr=g?I.rows.slice(g.from,g.from+g.n):I.rows;
+  if(!date){/* no date in the box - use the row just above it on the picture */let best=null;gr.forEach(r=>{const y=r.loc&&r.loc.kind==="img"?r.loc.y:null;if(y!=null&&y<=cy&&(!best||y>best.y))best={y,d:r.date}});date=best?best.d:(gr[0]&&gr[0].date)||today()}
+  /* stacked date (month word above/beside its day number, e.g. Cash App "Nov" over "1"): find the pair by position, use it, and keep both out of the name */
+  const MRX=/^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|0ct|nov|dec)[a-z]*\.?,?$/i;const skip=new Set();
+  {const mw=inb.find(w=>w!==aw&&MRX.test(w.s));if(mw){const cxm=(mw.x0+mw.x1)/2,cym=(mw.y0+mw.y1)/2;let dw=null,bd=1e9;inb.forEach(w=>{if(w===mw||w===aw||!/^\d{1,2},?$/.test(w.s)||+w.s.replace(",","")<1||+w.s.replace(",","")>31)return;const dd=Math.hypot((w.x0+w.x1)/2-cxm,(w.y0+w.y1)/2-cym);if(dd<bd){bd=dd;dw=w}});
+    if(dw&&bd<(mw.y1-mw.y0)*4+(mw.x1-mw.x0)*2){skip.add(mw);skip.add(dw);const mi=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(mw.s.toLowerCase().replace(/^0/,"o").slice(0,3));const yr=((gr.find(r=>r.date)||{}).date||today()).slice(0,4);const dd2=`${yr}-${String(mi+1).padStart(2,"0")}-${String(+dw.s.replace(",","")).padStart(2,"0")}`;if(mi>=0&&!dtok){date=dd2}}}}
+  const dWords=dtok?dtok.toLowerCase().split(/\s+/):[];
+  let name=inb.filter(w=>w!==aw&&!skip.has(w)&&!BLGAMT.test(w.s)&&!(dWords.length&&dWords.includes(w.s.toLowerCase().replace(/,$/,"")))).map(w=>w.s).join(" ").replace(/\s+/g," ").replace(/^[\s\-–·,:|+]+|[\s\-–·,:|]+$/g,"").trim();
+  if(dtok)name=name.replace(new RegExp(dtok.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),"").trim();if(!name)name="Transaction";
+  const kind=/^\+/.test(aw.s)||/\+\s*$/.test(txt.slice(0,txt.indexOf(aw.s)))?"inc":A.neg?"exp":(gr.find(r=>r.kind)||{}).kind==="inc"&&!A.neg?"exp":"exp";
+  const row={date,name,amt:Math.round(A.v*100)/100,kind:/^\+/.test(aw.s)?"inc":kind,on:true,checked:1,traced:1,loc:{kind:"img",y:cy,x:B.x0}};
+  if(g){const L=gr.concat([row]).sort((a,b)=>{const ya=a.loc&&a.loc.kind==="img"?a.loc.y:null,yb=b.loc&&b.loc.kind==="img"?b.loc.y:null;return ya!=null&&yb!=null?ya-yb:0});I.traceG=null;I.trace=null;bLgGroupSetRows(gi,L)}
+  else{I.rows.push(row);I.trace=null}
+  I.msg=`Added ${esc(name)} · ${bMoney(row.amt)} · ${esc(bLgDate(date))}. Trace another, or check it below.`;window.__lgAnchor=null;bLgImpWin()}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgtradd]");if(!t||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();const gi=+t.dataset.lgtradd;
+  const p=bLgTraceGroup(gi);if(bLgImp&&bLgImp.trace)bLgImp.trace.add=gi;Promise.resolve(p).then(()=>{if(bLgImp&&bLgImp.trace)bLgImp.trace.add=gi;bLgImpWin()})},true);
+{const _th=bLgTraceHTML;bLgTraceHTML=function(){let h=_th.apply(this,arguments);const T=bLgImp&&bLgImp.trace;if(!T||T.add==null)return h;
+  return h.replace(/<p class="bltr-tip">[\s\S]*?<\/p>/,'<p class="bltr-tip"><b>Draw a box around the transaction it missed</b> - its name and amount (and date, if it\u2019s on that row).</p>').replace(/>Find all like this</,'>Add this one<')}}
