@@ -4791,6 +4791,16 @@ function bFetchItem(id){const O=bOtherWorld(),b=B();if(!O||!bEdit)return;const s
   const cp=JSON.parse(JSON.stringify(src));const g=bEdit.v&&bEdit.v.cat;if(g&&b.cats.some(c=>c.n===g))cp.cat=g;
   b.items.push(cp);bEdit=null;bSheet();save();try{render()}catch(_){}toast((cp.name||cp.co||"Item")+" added · linked with your "+(bMockLive()?"real budget":"mockup"))}
 
+/* v1848: adding an item whose name already exists (same side: income or expense) no longer saves a silent copy / does nothing.
+   The window says so, in the window itself, with Open existing / Save anyway. */
+function bDupNote(){try{const e=bEdit;if(!e||e.t!=="item"||!e.dupOf)return;const x=B().items.find(i=>i.id===e.dupOf);const o=document.querySelector('#bSheet .bsh-g');if(!x||!o||o.querySelector('.bdup-n'))return;
+  const g=x.cat?` in <b>${esc(x.cat)}</b>`:"";o.insertAdjacentHTML("afterbegin",`<div class="bdup-n" role="alert"><div><b>${esc(bTitle(x))}</b> already exists${g}.</div><div class="bdup-a"><button type="button" class="btn ghost" data-bedup="open">Open existing</button><button type="button" class="btn ghost" data-bedup="ok">Save anyway</button></div></div>`);
+  const r=o.querySelector('.bdup-n');r&&r.scrollIntoView({block:"nearest"})}catch(err){console.error(err)}}
+if(typeof bSheet==="function"&&!bSheet.__dup){const s0=bSheet;bSheet=function(){const r=s0.apply(this,arguments);bDupNote();return r};bSheet.__dup=1}
+function bDupAct(a){const e=bEdit;if(!e||!e.dupOf)return;const x=B().items.find(i=>i.id===e.dupOf);
+  if(a==="open"){if(!x)return;bEdit=null;bSheet();setTimeout(()=>bOpen("item",x,false),200);return}
+  e.dupOk=e.dupOf;delete e.dupOf;const sv=document.querySelector('#bSheet [data-bsave]');if(sv)sv.click();else{const n=document.querySelector('#bSheet .bdup-n');n&&n.remove()}}
+
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
    and its ingredient prices can go into Budget as a Food expense ---------- */
@@ -5014,7 +5024,7 @@ document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closes
 /* hold-to-delete buttons (sheet and menu) */
 document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("[data-bhold]");if(!h)return;e.preventDefault();e.stopPropagation();h.classList.add("go");clearTimeout(bHoldT);bHoldT=setTimeout(()=>{bHoldT=null;const k=h.dataset.bhold;if(k==="sheet")bDelSheet();else{const id=k.slice(3),b=B(),it=b.items.find(x=>x.id===id);cmHeld=true;cmAt=Date.now();cmShow(null);if(it){b.items=b.items.filter(x=>x.id!==id);toast(it.name+" deleted");render();save()}}},1200)},true);
 ["pointerup","pointercancel","pointerleave"].forEach(k=>document.addEventListener(k,e=>{if(!bHoldT)return;if(k==="pointerleave"&&!(e.target.closest&&e.target.closest("[data-bhold]")))return;clearTimeout(bHoldT);bHoldT=null;document.querySelectorAll("[data-bhold].go").forEach(b=>b.classList.remove("go"))},true));
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-btab],[data-bnew],[data-bedit],[data-bsedit],[data-bcat],[data-bnewcat],[data-bday],[data-bmon],[data-bclose],[data-becyc],[data-becusp],[data-becot],[data-becat],[data-begrp],[data-belv],[data-beend],[data-bng],[data-bngadd],[data-bgrp],[data-bnewgrp],[data-becol],[data-besug],[data-bmockrm],[data-befetch],[data-befetchit],[data-bnc],[data-bncadd],[data-bsave],[data-bpause],[data-bhold],[data-bmode],[data-bview],[data-bxt],[data-bmedit],[data-bmpause],[data-bmdup],[data-bmmute],[data-bunmute],[data-bmutes],#bSheet");if(!t)return;const b=B(),d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-btab],[data-bnew],[data-bedit],[data-bsedit],[data-bcat],[data-bnewcat],[data-bday],[data-bmon],[data-bclose],[data-becyc],[data-becusp],[data-becot],[data-becat],[data-begrp],[data-belv],[data-beend],[data-bng],[data-bngadd],[data-bgrp],[data-bnewgrp],[data-becol],[data-besug],[data-bmockrm],[data-befetch],[data-befetchit],[data-bedup],[data-bnc],[data-bncadd],[data-bsave],[data-bpause],[data-bhold],[data-bmode],[data-bview],[data-bxt],[data-bmedit],[data-bmpause],[data-bmdup],[data-bmmute],[data-bunmute],[data-bmutes],#bSheet");if(!t)return;const b=B(),d=t.dataset;
   if(t.id==="bSheet"){if(e.target.id==="bSheet")bTryClose();return}
   if(d.bhold!=null){e.stopPropagation();return}
   if(d.bmode){B().mode=d.bmode;render();save();return}
@@ -5044,6 +5054,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.bng!=null){bRead();bEdit.ng=true;bSheet();setTimeout(()=>{const i=document.getElementById("beNG");i&&i.focus()},30);return}
   if(d.bngadd!=null){const i=document.getElementById("beNG"),n=(i&&i.value||"").trim();bRead();if(n){const c=bCat(bEdit.v.cat);if(c){c.groups=c.groups||[];if(!c.groups.includes(n))c.groups.push(n);save()}bEdit.v.grp=n}bEdit.ng=false;bSheet();return}
   if(d.becol){bRead();bEdit.v.c=d.becol;bSheet();return}
+  if(d.bedup!=null){bDupAct(d.bedup);return}
   if(d.befetchit){bFetchItem(d.befetchit);return}
   if(d.befetch){bFetchGroup(d.befetch);return}
   if(d.besug){bRead();bEdit.v.n=d.besug;if(d.besugc)bEdit.v.c=d.besugc;bSheet();return}
@@ -5057,6 +5068,8 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
       if(v.endMode==="date"&&!v.until)return toast("Pick the end date");if(v.endMode==="total"&&!(+v.total>0))return toast("Enter the total to be paid");
       if(v.from&&v.endMode==="date"&&v.until&&v.until<v.from)return toast("The end date has to be after the start date");
       if(v.graceEnd&&v.kind!=="inc"){if(!v.start)return toast("Set the next charge date first, then the grace period");if(!["mo","qtr","yr"].includes(v.cyc)&&v.graceEnd<=v.start)return toast("The grace period has to end after the next charge date")}
+      {const nm=String(v.name||"").trim().toLowerCase(),inc=v.kind==="inc",dup=b.items.find(x=>x.id!==v.id&&(x.kind==="inc")===inc&&String(x.name||"").trim().toLowerCase()===nm);
+       if(dup&&e.dupOk!==dup.id){e.dupOf=dup.id;bSheet();toast(bTitle(dup)+" already exists");return}}
       const i=b.items.findIndex(x=>x.id===v.id);if(i>=0)b.items[i]=v;else b.items.push(v);toast(bTitle(v)+" saved")}
     else if(e.t==="grp"){if(!v.n)return toast("Give the group a name");const c=bCat(v.cat);if(!c)return;c.groups=c.groups||[];if(v.n!==e.orig&&c.groups.includes(v.n))return toast(v.n+" already exists");if(e.isNew)c.groups.push(v.n);else{c.groups=c.groups.map(x=>x===e.orig?v.n:x);b.items.forEach(i=>{if(bItCat(i)===v.cat&&i.grp===e.orig)i.grp=v.n})}toast(v.n+" saved")}
     else if(e.t==="spend"){if(!v.amt)return toast("Enter an amount");const i=b.spends.findIndex(x=>x.id===v.id);if(i>=0)b.spends[i]=v;else b.spends.push(v);toast("Expense saved")}
@@ -9450,7 +9463,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1847",APPT="2026-12-21T00:48:44Z";   /* APPT: when this update was made */
+const APPV="1848",APPT="2026-12-21T01:00:12Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

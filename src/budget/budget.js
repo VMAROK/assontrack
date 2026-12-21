@@ -1812,3 +1812,13 @@ function bFetchItem(id){const O=bOtherWorld(),b=B();if(!O||!bEdit)return;const s
   const inc=bEdit.v&&bEdit.v.kind==="inc";if((src.kind==="inc")!==inc)return;if((b.items||[]).some(i=>String(i.id)===String(src.id)))return toast("Already here");
   const cp=JSON.parse(JSON.stringify(src));const g=bEdit.v&&bEdit.v.cat;if(g&&b.cats.some(c=>c.n===g))cp.cat=g;
   b.items.push(cp);bEdit=null;bSheet();save();try{render()}catch(_){}toast((cp.name||cp.co||"Item")+" added · linked with your "+(bMockLive()?"real budget":"mockup"))}
+
+/* v1848: adding an item whose name already exists (same side: income or expense) no longer saves a silent copy / does nothing.
+   The window says so, in the window itself, with Open existing / Save anyway. */
+function bDupNote(){try{const e=bEdit;if(!e||e.t!=="item"||!e.dupOf)return;const x=B().items.find(i=>i.id===e.dupOf);const o=document.querySelector('#bSheet .bsh-g');if(!x||!o||o.querySelector('.bdup-n'))return;
+  const g=x.cat?` in <b>${esc(x.cat)}</b>`:"";o.insertAdjacentHTML("afterbegin",`<div class="bdup-n" role="alert"><div><b>${esc(bTitle(x))}</b> already exists${g}.</div><div class="bdup-a"><button type="button" class="btn ghost" data-bedup="open">Open existing</button><button type="button" class="btn ghost" data-bedup="ok">Save anyway</button></div></div>`);
+  const r=o.querySelector('.bdup-n');r&&r.scrollIntoView({block:"nearest"})}catch(err){console.error(err)}}
+if(typeof bSheet==="function"&&!bSheet.__dup){const s0=bSheet;bSheet=function(){const r=s0.apply(this,arguments);bDupNote();return r};bSheet.__dup=1}
+function bDupAct(a){const e=bEdit;if(!e||!e.dupOf)return;const x=B().items.find(i=>i.id===e.dupOf);
+  if(a==="open"){if(!x)return;bEdit=null;bSheet();setTimeout(()=>bOpen("item",x,false),200);return}
+  e.dupOk=e.dupOf;delete e.dupOf;const sv=document.querySelector('#bSheet [data-bsave]');if(sv)sv.click();else{const n=document.querySelector('#bSheet .bdup-n');n&&n.remove()}}

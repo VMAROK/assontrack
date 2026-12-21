@@ -220,7 +220,7 @@ document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closes
 /* hold-to-delete buttons (sheet and menu) */
 document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("[data-bhold]");if(!h)return;e.preventDefault();e.stopPropagation();h.classList.add("go");clearTimeout(bHoldT);bHoldT=setTimeout(()=>{bHoldT=null;const k=h.dataset.bhold;if(k==="sheet")bDelSheet();else{const id=k.slice(3),b=B(),it=b.items.find(x=>x.id===id);cmHeld=true;cmAt=Date.now();cmShow(null);if(it){b.items=b.items.filter(x=>x.id!==id);toast(it.name+" deleted");render();save()}}},1200)},true);
 ["pointerup","pointercancel","pointerleave"].forEach(k=>document.addEventListener(k,e=>{if(!bHoldT)return;if(k==="pointerleave"&&!(e.target.closest&&e.target.closest("[data-bhold]")))return;clearTimeout(bHoldT);bHoldT=null;document.querySelectorAll("[data-bhold].go").forEach(b=>b.classList.remove("go"))},true));
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-btab],[data-bnew],[data-bedit],[data-bsedit],[data-bcat],[data-bnewcat],[data-bday],[data-bmon],[data-bclose],[data-becyc],[data-becusp],[data-becot],[data-becat],[data-begrp],[data-belv],[data-beend],[data-bng],[data-bngadd],[data-bgrp],[data-bnewgrp],[data-becol],[data-besug],[data-bmockrm],[data-befetch],[data-befetchit],[data-bnc],[data-bncadd],[data-bsave],[data-bpause],[data-bhold],[data-bmode],[data-bview],[data-bxt],[data-bmedit],[data-bmpause],[data-bmdup],[data-bmmute],[data-bunmute],[data-bmutes],#bSheet");if(!t)return;const b=B(),d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-btab],[data-bnew],[data-bedit],[data-bsedit],[data-bcat],[data-bnewcat],[data-bday],[data-bmon],[data-bclose],[data-becyc],[data-becusp],[data-becot],[data-becat],[data-begrp],[data-belv],[data-beend],[data-bng],[data-bngadd],[data-bgrp],[data-bnewgrp],[data-becol],[data-besug],[data-bmockrm],[data-befetch],[data-befetchit],[data-bedup],[data-bnc],[data-bncadd],[data-bsave],[data-bpause],[data-bhold],[data-bmode],[data-bview],[data-bxt],[data-bmedit],[data-bmpause],[data-bmdup],[data-bmmute],[data-bunmute],[data-bmutes],#bSheet");if(!t)return;const b=B(),d=t.dataset;
   if(t.id==="bSheet"){if(e.target.id==="bSheet")bTryClose();return}
   if(d.bhold!=null){e.stopPropagation();return}
   if(d.bmode){B().mode=d.bmode;render();save();return}
@@ -250,6 +250,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.bng!=null){bRead();bEdit.ng=true;bSheet();setTimeout(()=>{const i=document.getElementById("beNG");i&&i.focus()},30);return}
   if(d.bngadd!=null){const i=document.getElementById("beNG"),n=(i&&i.value||"").trim();bRead();if(n){const c=bCat(bEdit.v.cat);if(c){c.groups=c.groups||[];if(!c.groups.includes(n))c.groups.push(n);save()}bEdit.v.grp=n}bEdit.ng=false;bSheet();return}
   if(d.becol){bRead();bEdit.v.c=d.becol;bSheet();return}
+  if(d.bedup!=null){bDupAct(d.bedup);return}
   if(d.befetchit){bFetchItem(d.befetchit);return}
   if(d.befetch){bFetchGroup(d.befetch);return}
   if(d.besug){bRead();bEdit.v.n=d.besug;if(d.besugc)bEdit.v.c=d.besugc;bSheet();return}
@@ -263,6 +264,8 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
       if(v.endMode==="date"&&!v.until)return toast("Pick the end date");if(v.endMode==="total"&&!(+v.total>0))return toast("Enter the total to be paid");
       if(v.from&&v.endMode==="date"&&v.until&&v.until<v.from)return toast("The end date has to be after the start date");
       if(v.graceEnd&&v.kind!=="inc"){if(!v.start)return toast("Set the next charge date first, then the grace period");if(!["mo","qtr","yr"].includes(v.cyc)&&v.graceEnd<=v.start)return toast("The grace period has to end after the next charge date")}
+      {const nm=String(v.name||"").trim().toLowerCase(),inc=v.kind==="inc",dup=b.items.find(x=>x.id!==v.id&&(x.kind==="inc")===inc&&String(x.name||"").trim().toLowerCase()===nm);
+       if(dup&&e.dupOk!==dup.id){e.dupOf=dup.id;bSheet();toast(bTitle(dup)+" already exists");return}}
       const i=b.items.findIndex(x=>x.id===v.id);if(i>=0)b.items[i]=v;else b.items.push(v);toast(bTitle(v)+" saved")}
     else if(e.t==="grp"){if(!v.n)return toast("Give the group a name");const c=bCat(v.cat);if(!c)return;c.groups=c.groups||[];if(v.n!==e.orig&&c.groups.includes(v.n))return toast(v.n+" already exists");if(e.isNew)c.groups.push(v.n);else{c.groups=c.groups.map(x=>x===e.orig?v.n:x);b.items.forEach(i=>{if(bItCat(i)===v.cat&&i.grp===e.orig)i.grp=v.n})}toast(v.n+" saved")}
     else if(e.t==="spend"){if(!v.amt)return toast("Enter an amount");const i=b.spends.findIndex(x=>x.id===v.id);if(i>=0)b.spends[i]=v;else b.spends.push(v);toast("Expense saved")}
