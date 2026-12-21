@@ -1931,3 +1931,10 @@ function bSplit(){try{if(tab!=="budget")return;if(!bSplitOn&&!document.querySele
   if(w&&w.contains(ie)&&w.contains(lg))return;if(!w){w=document.createElement("div");w.className="bsplit"}ie.before(w);w.append(ie,lg)}catch(e){console.error(e)}}
 if(typeof render==="function"&&!render.__split){const r0=render;render=function(){const r=r0.apply(this,arguments);bSplit();return r};render.__split=1}
 addEventListener("resize",()=>setTimeout(bSplit,60));
+/* v1864: wide screens - right column = Transactions on top, Extras below it; Extras' bottom lines up with the bottom of Income & expenses */
+function bExtrasPanel(v){return [...v.querySelectorAll(".panel.bpan:not(.bco)")].find(p=>{const s=p.querySelector(".bstrip>b,.bstrip b");return s&&/^\s*Extras\s*$/.test(s.textContent)})||null}
+bSplit=function(){try{if(tab!=="budget")return;const v=document.getElementById("view");if(!v)return;const wide=bSplitOn&&!document.documentElement.classList.contains("phone")&&v.getBoundingClientRect().width>=1000;
+  const ie=v.querySelector(".panel.bco"),lg=document.getElementById("bLedger"),ex=bExtrasPanel(v);if(!ie||!lg)return;let w=v.querySelector(".bsplit");
+  if(!wide){if(w){w.replaceWith(ie);if(ex)ie.after(ex);(ex||ie).after(lg)}return}
+  if(!w){w=document.createElement("div");w.className="bsplit"}let r=w.querySelector(":scope>.bsplit-r");if(!r){r=document.createElement("div");r.className="bsplit-r"}
+  if(w.parentNode!==v)ie.before(w);if(ie.parentNode!==w)w.prepend(ie);if(r.parentNode!==w)w.append(r);if(lg.parentNode!==r)r.prepend(lg);if(ex&&ex.parentNode!==r)r.append(ex)}catch(e){console.error(e)}};
