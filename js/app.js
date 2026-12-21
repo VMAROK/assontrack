@@ -4837,6 +4837,19 @@ function bAmtMiss(){try{const i=document.getElementById("beAmt");if(!i)return;co
 document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("[data-lgfby]");if(!t||!bLgFind)return;ev.preventDefault();ev.stopPropagation();
   const q=document.getElementById("lgFQ");if(q)bLgFind.q=q.value;bLgFind.by=t.dataset.lgfby;bLgFind.off=new Set();bLgFind.done=null;bLgFindRender();
   setTimeout(()=>{const j=document.getElementById("lgFQ");if(j){j.focus({preventScroll:true});try{j.setSelectionRange(j.value.length,j.value.length)}catch(_){}}},30)},true);
+/* v1854: Organized - inside the Income / Expenses panels the categories are a list (Category · Transactions · Latest · Amount), not cards.
+   Each row still opens its full transaction window. */
+bLgCardsHTML=function(L){if(!L.length)return `<p class="blg-empty">No transactions in ${["January","February","March","April","May","June","July","August","September","October","November","December"][bLgMo]} ${bLgYr}.</p>`;
+  const G=bLgGroups(L);
+  const row=g=>`<button type="button" class="blg-tr ${g.inc==="nt"?"nt":g.inc?"in":"out"}" data-lgcard="${esc(g.k)}" style="--c:${bLgCol(g.cat,g.inc)}"><span class="blg-tc"><i></i><b>${esc(g.cat||"No category")}</b></span><span class="blg-tn">${g.n}</span><span class="blg-tl">${g.last?esc(bLgDate(g.last).replace(/,? \d{4}$/,"")):"—"}</span><span class="blg-ta">${g.inc==="nt"?"":g.inc?"+":"\u2212"}${bMoney(g.sum)}</span></button>`;
+  const head=`<div class="blg-th"><span>Category</span><span>Transactions</span><span>Latest</span><span>Amount</span></div>`;
+  const side=(k,lab,sign)=>{const A=G.filter(g=>k==="in"?g.inc===true:g.inc===false).sort((a,b)=>b.sum-a.sum),tot=A.reduce((s,g)=>s+(+g.sum||0),0);
+    return `<section class="blg-side ${k}"><div class="blg-sh"><b>${lab}</b><span class="blg-st">${sign}${bMoney(tot)}</span></div>${A.length?`<div class="blg-tbl">${head}${A.map(row).join("")}</div>`:`<p class="blg-sempty">No ${lab.toLowerCase()} this month</p>`}</section>`};
+  const N=G.filter(g=>g.inc==="nt");
+  return `<div class="blg-sides">${side("in","Income","+")}${side("out","Expenses","\u2212")}</div>${N.length?`<section class="blg-side nt"><div class="blg-sh"><b>Doesn't count</b></div><div class="blg-tbl">${head}${N.map(row).join("")}</div></section>`:""}`};
+/* v1854: the four top cards (Income, Expenses, Spent, Savings) stay - they just don't stick to the top while scrolling */
+bStickChk=function(){const el=document.getElementById("bStick");if(el){el.classList.remove("stuck");el.style.height=""}};
+bStickInit=function(){bStickChk()};
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9500,7 +9513,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1853",APPT="2026-12-21T01:51:24Z";   /* APPT: when this update was made */
+const APPV="1854",APPT="2026-12-21T02:08:19Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

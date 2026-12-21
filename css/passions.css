@@ -1795,3 +1795,24 @@ html body #toast{z-index:100600!important}
 #bLgFindWin .blg-hidby{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.06);vertical-align:middle}
 #bLgFindWin .blg-hidby button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 #bLgFindWin .blg-hidby button[aria-pressed="true"]{background:rgb(var(--tL));color:#0b1020}
+/* v1854: Organized category list */
+.blg-tbl{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.18)}
+.blg-th,.blg-tr{display:grid;grid-template-columns:minmax(0,1.6fr) 0.9fr 0.9fr 1.1fr;align-items:center;gap:8px;padding:10px 14px}
+.blg-th{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid rgba(255,255,255,.1)}
+.blg-th span:nth-child(2),.blg-th span:nth-child(3){text-align:center}.blg-th span:last-child{text-align:right}
+.blg-tr{width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.blg-tr:last-child{border-bottom:0}.blg-tr:hover,.blg-tr:active{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.blg-tc{display:flex;align-items:center;gap:10px;min-width:0}.blg-tc i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.blg-tc b{color:var(--c);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blg-tn,.blg-tl{text-align:center;font-variant-numeric:tabular-nums;color:#dfe5f2;font-size:14px}
+.blg-ta{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+.blg-tr.in .blg-ta{color:#3ddc84}.blg-tr.out .blg-ta{color:#ff6b6b}.blg-tr.nt .blg-ta{color:#4cc9ff}
+html.phone .blg-th,html.phone .blg-tr{grid-template-columns:minmax(0,1.5fr) 44px 56px minmax(0,1.1fr);gap:6px;padding:10px 10px}
+html.phone .blg-th{font-size:10px;letter-spacing:.04em}html.phone .blg-th span:nth-child(2){font-size:0}html.phone .blg-th span:nth-child(2)::after{content:"#";font-size:10px}
+html.phone .blg-tc b,html.phone .blg-ta{font-size:14px}html.phone .blg-tn,html.phone .blg-tl{font-size:13px}
+/* v1854: rows stay colour coded - category tint + colour bar */
+html body .blg-tr{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:inset 4px 0 0 var(--c);border-bottom-color:rgba(0,0,0,.25)}
+html body .blg-tr:hover,html body .blg-tr:active{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 38%,transparent),color-mix(in srgb,var(--c) 14%,transparent))}
+/* v1854: top cards don't stick */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view #bStick,html body #bStick{position:relative!important;top:auto!important;height:auto!important}
+html body #bStickS{display:none!important}
