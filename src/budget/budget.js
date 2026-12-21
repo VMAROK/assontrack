@@ -864,7 +864,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.lgcancel!=null){bLgForm=null;bLgRe();return}
   if(d.lgk){const f=bLgForm;if(!f)return;bLgRead();f.kind=d.lgk;f.cat="";bLgRe();const a=document.getElementById("lgA");if(a)a.focus({preventScroll:true});return}
   if(d.lgview){try{localStorage.setItem("aot-blgview",d.lgview)}catch(_){}bLgRe();return}
-  if(d.lged){const x=LG().find(t=>t.id===d.lged);if(!x)return;bLgForm=Object.assign({},x);bLgRe();const f=document.getElementById("bLgForm");f&&f.scrollIntoView({block:"nearest"});return}
+  if(d.lged){const x=LG().find(t=>t.id===d.lged);if(!x)return;/* v1845: save the row you were editing before opening another */if(bLgForm&&bLgForm.id&&bLgForm.id!==x.id){try{bLgAutoSave();save()}catch(_){}}bLgForm=Object.assign({},x);bLgRe();const f=document.getElementById("bLgForm");f&&f.scrollIntoView({block:"nearest"});return}
   if(d.lgdel){const i=LG().findIndex(t=>t.id===d.lgdel);if(i>=0){LG().splice(i,1);try{save()}catch(_){}toast("Deleted")}bLgForm=null;bLgRe();return}
   if(d.lgcard){bLgOpen=d.lgcard;bLgPage=0;bLgWin();return}
   if(d.lgwx!=null){bLgOpen=null;bLgWin();return}
@@ -936,7 +936,7 @@ window.addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest("[
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgitem],[data-lgitset],[data-lgitx]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
   if(d.lgitem!=null){bLgRead();bLgItemWin();return}
   const w=document.getElementById("bLgItemWin");if(d.lgitx!=null){if(w)w.remove();return}
-  if(d.lgitset!=null){const f=bLgForm;if(f){f.item=d.lgitset;const it=bLgItems(f.cat,bLgK(f.kind)).find(i=>String(i.id)===d.lgitset);if(it){const n=document.getElementById("lgN"),a=document.getElementById("lgA");if(n&&!n.value.trim()){n.value=it.name;f.name=it.name}if(a&&!a.value){const v=(bMo(it)/(bCycF(it)||1)).toFixed(2);a.value=v;f.amt=v;try{bLgFit()}catch(_){}}}const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(f);bLgNameCol()}if(w)w.remove();const n=document.getElementById("lgN");n&&n.focus({preventScroll:true})}},true);
+  if(d.lgitset!=null){const f=bLgForm;if(f){f.item=d.lgitset;/* v1845: the link is saved the moment you pick it */setTimeout(()=>{try{if(bLgForm&&bLgForm.id){const x=LG().find(t=>t.id===bLgForm.id);if(x){x.cat=bLgForm.cat||x.cat;x.item=bLgForm.cat&&bLgForm.item?bLgForm.item:"";save()}}}catch(_){}},0);const it=bLgItems(f.cat,bLgK(f.kind)).find(i=>String(i.id)===d.lgitset);if(it){const n=document.getElementById("lgN"),a=document.getElementById("lgA");if(n&&!n.value.trim()){n.value=it.name;f.name=it.name}if(a&&!a.value){const v=(bMo(it)/(bCycF(it)||1)).toFixed(2);a.value=v;f.amt=v;try{bLgFit()}catch(_){}}}const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(f);bLgNameCol()}if(w)w.remove();const n=document.getElementById("lgN");n&&n.focus({preventScroll:true})}},true);
 /* picking a category updates the item link in place (no redraw, so typing isn't interrupted) */
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgC"&&bLgForm){bLgForm.cat=t.value;bLgForm.item="";const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(bLgForm)}});
 

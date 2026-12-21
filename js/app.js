@@ -3842,7 +3842,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.lgcancel!=null){bLgForm=null;bLgRe();return}
   if(d.lgk){const f=bLgForm;if(!f)return;bLgRead();f.kind=d.lgk;f.cat="";bLgRe();const a=document.getElementById("lgA");if(a)a.focus({preventScroll:true});return}
   if(d.lgview){try{localStorage.setItem("aot-blgview",d.lgview)}catch(_){}bLgRe();return}
-  if(d.lged){const x=LG().find(t=>t.id===d.lged);if(!x)return;bLgForm=Object.assign({},x);bLgRe();const f=document.getElementById("bLgForm");f&&f.scrollIntoView({block:"nearest"});return}
+  if(d.lged){const x=LG().find(t=>t.id===d.lged);if(!x)return;/* v1845: save the row you were editing before opening another */if(bLgForm&&bLgForm.id&&bLgForm.id!==x.id){try{bLgAutoSave();save()}catch(_){}}bLgForm=Object.assign({},x);bLgRe();const f=document.getElementById("bLgForm");f&&f.scrollIntoView({block:"nearest"});return}
   if(d.lgdel){const i=LG().findIndex(t=>t.id===d.lgdel);if(i>=0){LG().splice(i,1);try{save()}catch(_){}toast("Deleted")}bLgForm=null;bLgRe();return}
   if(d.lgcard){bLgOpen=d.lgcard;bLgPage=0;bLgWin();return}
   if(d.lgwx!=null){bLgOpen=null;bLgWin();return}
@@ -3914,7 +3914,7 @@ window.addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest("[
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgitem],[data-lgitset],[data-lgitx]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
   if(d.lgitem!=null){bLgRead();bLgItemWin();return}
   const w=document.getElementById("bLgItemWin");if(d.lgitx!=null){if(w)w.remove();return}
-  if(d.lgitset!=null){const f=bLgForm;if(f){f.item=d.lgitset;const it=bLgItems(f.cat,bLgK(f.kind)).find(i=>String(i.id)===d.lgitset);if(it){const n=document.getElementById("lgN"),a=document.getElementById("lgA");if(n&&!n.value.trim()){n.value=it.name;f.name=it.name}if(a&&!a.value){const v=(bMo(it)/(bCycF(it)||1)).toFixed(2);a.value=v;f.amt=v;try{bLgFit()}catch(_){}}}const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(f);bLgNameCol()}if(w)w.remove();const n=document.getElementById("lgN");n&&n.focus({preventScroll:true})}},true);
+  if(d.lgitset!=null){const f=bLgForm;if(f){f.item=d.lgitset;/* v1845: the link is saved the moment you pick it */setTimeout(()=>{try{if(bLgForm&&bLgForm.id){const x=LG().find(t=>t.id===bLgForm.id);if(x){x.cat=bLgForm.cat||x.cat;x.item=bLgForm.cat&&bLgForm.item?bLgForm.item:"";save()}}}catch(_){}},0);const it=bLgItems(f.cat,bLgK(f.kind)).find(i=>String(i.id)===d.lgitset);if(it){const n=document.getElementById("lgN"),a=document.getElementById("lgA");if(n&&!n.value.trim()){n.value=it.name;f.name=it.name}if(a&&!a.value){const v=(bMo(it)/(bCycF(it)||1)).toFixed(2);a.value=v;f.amt=v;try{bLgFit()}catch(_){}}}const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(f);bLgNameCol()}if(w)w.remove();const n=document.getElementById("lgN");n&&n.focus({preventScroll:true})}},true);
 /* picking a category updates the item link in place (no redraw, so typing isn't interrupted) */
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgC"&&bLgForm){bLgForm.cat=t.value;bLgForm.item="";const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(bLgForm)}});
 
@@ -9434,7 +9434,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1844",APPT="2026-12-21T00:18:15Z";   /* APPT: when this update was made */
+const APPV="1845",APPT="2026-12-21T00:25:29Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
