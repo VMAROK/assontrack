@@ -5293,6 +5293,28 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   const N=F.querySelector("#lgN"),K=F.querySelector("#lgNk"),t=F.querySelector(".blg-t"),sub=F.querySelector(".blg-nsub");if(!N||!K||!t||!sub)return h;
   const nick=(K.getAttribute("value")||"").trim();if(!nick&&!f.__ed)return h;
   F.classList.add("blg-nkmode");t.insertBefore(K,t.firstChild);sub.appendChild(N);K.setAttribute("placeholder","Nickname");N.setAttribute("placeholder","Real name");return T.innerHTML}}
+/* v1898: link a transaction to a specific Transaction item (or None) - for items that share a name, like two "LANDS".
+   Edit -> 🔗 button in the bar -> pick the item (nickname, real name and category shown so look-alikes can be told apart).
+   The pick fills in the item's nickname, category and linked item, and is kept: Match, imports and auto-fill never
+   change a transaction you linked yourself (t.tix = item id, or "none"). */
+{const _fill=bTxFill;bTxFill=function(t,x){if(t&&t.tix)return false;return _fill.apply(this,arguments)}}
+let bLgTiMenu=false;
+function bLgTiOf(f){const t=f&&f.id?LG().find(t=>t.id===f.id):null;const id=t&&t.tix||f&&f.tix;if(id==="none")return {none:true};const x=bTxItems().find(y=>y.id===(id||(t&&t.auto)));return x?{x,manual:!!id}:null}
+{const _f=bLgFormHTML;bLgFormHTML=function(){const h=_f.apply(this,arguments);const f=bLgForm||{};if(!f.id||!f.__ed)return h;
+  const T=document.createElement("template");T.innerHTML=h;const F=T.content.querySelector("#bLgForm.blg-norm");if(!F)return h;const x=F.querySelector(".blg-xtra");if(!x)return h;
+  const L=bLgTiOf(f);const lab=L&&L.x?esc(L.x.nick||L.x.name):L&&L.none?"None":"Link item";
+  let menu="";if(bLgTiMenu){const I=bTxItems();const cur=L&&L.x?L.x.id:L&&L.none?"none":"";
+    menu=`<div class="blg-timenu" role="menu"><div class="blg-timenu-h">Link to a Transaction item</div>${I.length?I.map(it=>{const c=it.cat?bLgCol(it.cat,bLgK(it.kind)):"";return `<button type="button" role="menuitemradio" aria-checked="${cur===it.id}" data-lgtipick="${it.id}"><span class="ck">${cur===it.id?"✓":""}</span><span class="tx"><b>${esc(it.nick||it.name)}</b><small>${esc(it.name)}</small></span>${it.cat?`<span class="rf-src blg-ctag" style="--cc:${c}">${esc(it.cat)}</span>`:""}</button>`}).join(""):`<div class="blg-timenu-e">No Transaction items yet - tap the bookmark on a transaction to save one.</div>`}<button type="button" role="menuitemradio" aria-checked="${cur==="none"}" data-lgtipick="none"><span class="ck">${cur==="none"?"✓":""}</span><span class="tx"><b>None</b><small>Not a Transaction item - leave it out of Match</small></span></button></div>`}
+  if(bLgTiMenu){const tm=F.querySelector(".blg-tim");if(tm)tm.remove()}
+  x.insertAdjacentHTML("afterbegin",`<button type="button" class="blg-tilink${L&&L.manual?" on":""}" data-lgtilink aria-haspopup="true" aria-expanded="${bLgTiMenu}" title="Transaction item">🔗 ${lab}</button>${menu}`);
+  return T.innerHTML}}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgtilink],[data-lgtipick]");if(!t||!bLgForm)return;e.preventDefault();e.stopImmediatePropagation();window.__lgSub=Date.now();
+  if(t.hasAttribute("data-lgtilink")){bLgRead();bLgTiMenu=!bLgTiMenu;setTimeout(bLgRe,0);return}
+  const id=t.dataset.lgtipick;bLgRead();const f=bLgForm;const tr=LG().find(x=>x.id===f.id);bLgTiMenu=false;if(!tr){setTimeout(bLgRe,0);return}
+  if(id==="none"){tr.tix="none";delete tr.auto;toast("Not linked - Match will leave this one alone")}
+  else{const it=bTxItems().find(y=>y.id===id);if(it){tr.tix=id;delete tr.auto;const v={};if(it.nick)v.nick=it.nick;if(it.cat){v.cat=it.cat;v.item=it.item||""}if(it.merchant)v.merchant=it.merchant;if(it.ty)v.ty=it.ty;Object.assign(tr,v);Object.assign(f,v);toast(`Linked to ${it.nick||it.name}`)}}
+  try{save()}catch(_){}setTimeout(bLgRe,0)},true);
+window.addEventListener("pointerdown",e=>{if(!bLgTiMenu)return;if(e.target.closest&&e.target.closest(".blg-timenu,[data-lgtilink]"))return;bLgTiMenu=false;document.querySelectorAll(".blg-timenu").forEach(m=>m.remove())},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9956,7 +9978,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1897",APPT="2026-12-22T05:05:59Z";   /* APPT: when this update was made */
+const APPV="1898",APPT="2026-12-22T05:13:22Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
