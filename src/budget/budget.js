@@ -2365,8 +2365,8 @@ window.addEventListener("pointerdown",e=>{const f=bLgForm;if(!f||!f.__ed)return;
   else{bTxRestore();bLgForm=null;window.__lgSnap=null;window.__lgSub=Date.now();setTimeout(bLgRe,0)}},true);
 /* Enter = save; the "focus left the row" auto-submit asks first */
 window.addEventListener("submit",e=>{const F=e.target;if(!F||F.id!=="bLgForm"||!bLgForm||!bLgForm.__ed)return;e.preventDefault();e.stopImmediatePropagation();
-  if(document.getElementById("lgConfirm"))return;if(F.contains(document.activeElement)){bLgCommit();return}
-  if(bLgDirty())bLgConfirm();else{bTxRestore();bLgForm=null;window.__lgSnap=null;setTimeout(bLgRe,0)}},true);
+  /* v1905: only Enter (focus still in the row) saves. Focus leaving the row - e.g. the phone's own category or date picker opening/closing - is not "tapping away"; real taps outside are handled by the pointerdown check. */
+  if(document.getElementById("lgConfirm"))return;if(F.contains(document.activeElement))bLgCommit()},true);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("lgConfirm")){e.preventDefault();e.stopImmediatePropagation();bLgConfirmClose()}},true);
 /* v1903: the month bar runs edge to edge across the Transactions panel (no side inset) */
 function bLgMoBleed(){const P=document.getElementById("bLedger"),T=P&&P.querySelector(".blg-mo>.blg-tabs");if(!T)return;const pr=P.getBoundingClientRect(),cs=getComputedStyle(P);const bl=parseFloat(cs.borderLeftWidth)||0,br=parseFloat(cs.borderRightWidth)||0;
