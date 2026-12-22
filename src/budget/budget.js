@@ -907,7 +907,7 @@ function bLgPlain(){const k=bLgKey(),L0=LG().filter(t=>(t.date||"").slice(0,7)==
 bLgInner=function(){const org=bLgOrg(),L=org?bLgMonth():LG();
   return `<div class="ph blg-h"><span>Transactions<i>${LG().length}</i></span><span class="blg-tools">${org?`<button type="button" class="btn ghost blg-back" data-lgorg="0">‹ Back to list</button>`:`<button type="button" class="btn blg-org" data-lgorg="1"${LG().length?"":" disabled"}>${BLGSP} Organize</button>`}</span></div>${org?bLgMonths()+bLgCardsHTML(L):bLgPlain()}`};
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgorg]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const on=t.dataset.lgorg==="1";try{localStorage.setItem("aot-blgorg",on?"1":"0")}catch(_){}
-  if(on){const L=LG();if(L.length){const last=L.map(x=>x.date||"").sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}}}bLgForm=null;bLgRe()},true);
+  /* v1904: switching views keeps the month you are on (it used to jump to the newest transaction's month) */bLgForm=null;bLgRe()},true);
 /* keep the picked month tab in view (phones show only a few tabs at once) */
 function bLgTabsCenter(){const c=document.querySelector("#bLedger .blg-tabs"),a=c&&c.querySelector('[aria-selected="true"]');if(c&&a)c.scrollLeft=Math.max(0,a.offsetLeft-c.offsetLeft-(c.clientWidth-a.offsetWidth)/2)}
 {const _re=bLgRe;bLgRe=function(){_re();bLgTabsCenter()}}
