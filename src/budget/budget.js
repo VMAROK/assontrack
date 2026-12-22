@@ -2305,7 +2305,7 @@ const BLGPEN=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke
   if(!f.__ed){F.classList.add("blg-view");["#lgN","#lgA","#lgNk","#lgM"].forEach(s=>{const e=q(s);if(e){e.setAttribute("readonly","");e.setAttribute("tabindex","-1")}});const c=q("#lgC");if(c)c.setAttribute("disabled","")}
   else F.classList.add("blg-editing");
   return T.innerHTML}}
-window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgeditbtn]");if(!t||!bLgForm)return;e.preventDefault();e.stopImmediatePropagation();bLgForm.__ed=1;window.__lgSub=Date.now();
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgeditbtn]");if(!t||!bLgForm)return;e.preventDefault();e.stopImmediatePropagation();bLgForm.__ed=1;window.__lgSub=Date.now();window.__lgSnap=JSON.parse(JSON.stringify(LG().find(t=>t.id===bLgForm.id)||{}));
   setTimeout(()=>{bLgRe();setTimeout(()=>{const n=document.getElementById("lgN");if(n){try{n.focus({preventScroll:true});const L=n.value.length;n.setSelectionRange(L,L)}catch(_){}}},40)},0)},true);
 /* v1897: with Names: Nickname on, a selected transaction showed its real name in the name spot (looked like the nickname
    was undone). Now the selected row shows the same name as the list, and in Edit the nickname takes the top spot with the
@@ -2321,7 +2321,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
    change a transaction you linked yourself (t.tix = item id, or "none"). */
 {const _fill=bTxFill;bTxFill=function(t,x){if(t&&t.tix)return false;return _fill.apply(this,arguments)}}
 let bLgTiMenu=false;
-function bLgTiOf(f){const t=f&&f.id?LG().find(t=>t.id===f.id):null;const id=t&&t.tix||f&&f.tix;if(id==="none")return {none:true};const x=bTxItems().find(y=>y.id===(id||(t&&t.auto)));return x?{x,manual:!!id}:null}
+function bLgTiOf(f){const t=f&&f.id?LG().find(t=>t.id===f.id):null;const id=f&&f.tix!==undefined?f.tix:t&&t.tix;if(id==="none")return {none:true};const x=bTxItems().find(y=>y.id===(id||(t&&t.auto)));return x?{x,manual:!!id}:null}
 {const _f=bLgFormHTML;bLgFormHTML=function(){const h=_f.apply(this,arguments);const f=bLgForm||{};if(!f.id||!f.__ed)return h;
   const T=document.createElement("template");T.innerHTML=h;const F=T.content.querySelector("#bLgForm.blg-norm");if(!F)return h;const x=F.querySelector(".blg-xtra");if(!x)return h;
   const L=bLgTiOf(f);const lab=L&&L.x?esc(L.x.nick||L.x.name):L&&L.none?"None":"Link item";
@@ -2333,7 +2333,38 @@ function bLgTiOf(f){const t=f&&f.id?LG().find(t=>t.id===f.id):null;const id=t&&t
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgtilink],[data-lgtipick]");if(!t||!bLgForm)return;e.preventDefault();e.stopImmediatePropagation();window.__lgSub=Date.now();
   if(t.hasAttribute("data-lgtilink")){bLgRead();bLgTiMenu=!bLgTiMenu;setTimeout(bLgRe,0);return}
   const id=t.dataset.lgtipick;bLgRead();const f=bLgForm;const tr=LG().find(x=>x.id===f.id);bLgTiMenu=false;if(!tr){setTimeout(bLgRe,0);return}
+  if(f.__ed){if(id==="none"){f.tix="none";toast("None - tap ✓ to save")}else{const it=bTxItems().find(y=>y.id===id);if(it){f.tix=id;if(it.nick)f.nick=it.nick;if(it.cat){f.cat=it.cat;f.item=it.item||""}if(it.merchant)f.merchant=it.merchant;if(it.ty)f.ty=it.ty;toast(`${it.nick||it.name} - tap ✓ to save`)}}setTimeout(bLgRe,0);return}
   if(id==="none"){tr.tix="none";delete tr.auto;toast("Not linked - Match will leave this one alone")}
   else{const it=bTxItems().find(y=>y.id===id);if(it){tr.tix=id;delete tr.auto;const v={};if(it.nick)v.nick=it.nick;if(it.cat){v.cat=it.cat;v.item=it.item||""}if(it.merchant)v.merchant=it.merchant;if(it.ty)v.ty=it.ty;Object.assign(tr,v);Object.assign(f,v);toast(`Linked to ${it.nick||it.name}`)}}
   try{save()}catch(_){}setTimeout(bLgRe,0)},true);
 window.addEventListener("pointerdown",e=>{if(!bLgTiMenu)return;if(e.target.closest&&e.target.closest(".blg-timenu,[data-lgtilink]"))return;bLgTiMenu=false;document.querySelectorAll(".blg-timenu").forEach(m=>m.remove())},true);
+
+/* v1900: editing a transaction is confirmed. ✓ saves (Enter too). ✕ cancels and throws the changes away. Tapping anywhere
+   else while editing: if you changed something, "Save your changes?" (Save / Discard / Keep editing); if you didn't,
+   it just closes. Nothing is saved as you type while editing. */
+function bTxRestore(){const S=window.__lgSnap;if(!S||!S.id)return;const t=LG().find(x=>x.id===S.id);if(!t)return;Object.keys(t).forEach(k=>{if(!(k in S))delete t[k]});Object.assign(t,JSON.parse(JSON.stringify(S)))}
+{const _a=bLgAutoSave;bLgAutoSave=function(){if(bLgForm&&bLgForm.__ed&&!window.__lgCommit){bTxRestore();return}return _a.apply(this,arguments)}}
+function bLgDirty(){const f=bLgForm;if(!f||!f.__ed)return false;bLgRead();const S=window.__lgSnap||{};const n=v=>String(v==null?"":v).trim();
+  if(Math.round((parseFloat(f.amt)||0)*100)!==Math.round((parseFloat(S.amt)||0)*100))return true;
+  if(["name","nick","date","time","merchant","cat","item","kind","ty"].some(k=>n(f[k])!==n(S[k])))return true;
+  if(f.tix!==undefined&&f.tix!==S.tix)return true;return false}
+function bLgCommit(){const f=bLgForm;if(!f||!f.id)return;bLgRead();window.__lgCommit=1;try{bLgAutoSave()}finally{window.__lgCommit=0}
+  const t=LG().find(x=>x.id===f.id);if(t&&f.tix!==undefined){t.tix=f.tix;delete t.auto}try{save()}catch(_){}bLgConfirmClose();bLgForm=null;window.__lgSnap=null;window.__lgSub=Date.now();setTimeout(bLgRe,0);toast("Saved")}
+function bLgDiscard(){bLgConfirmClose();bTxRestore();try{save()}catch(_){}bLgForm=null;window.__lgSnap=null;window.__lgSub=Date.now();setTimeout(bLgRe,0)}
+function bLgConfirmClose(){const c=document.getElementById("lgConfirm");if(c)c.remove()}
+function bLgConfirm(){if(document.getElementById("lgConfirm"))return;document.body.insertAdjacentHTML("beforeend",`<div id="lgConfirm" class="lgc-wrap" role="dialog" aria-modal="true" aria-label="Save your changes?"><div class="lgc"><b>Save your changes?</b><p>You edited this transaction.</p><div class="lgc-b"><button type="button" class="btn primary" data-lgcf="save">Save</button><button type="button" class="btn" data-lgcf="discard">Discard</button><button type="button" class="btn" data-lgcf="keep">Keep editing</button></div></div></div>`)}
+/* ✓ button in the bar while editing */
+{const _f=bLgFormHTML;bLgFormHTML=function(){const h=_f.apply(this,arguments);const f=bLgForm||{};if(!f.id||!f.__ed)return h;return h.replace('<span class="blg-ex">','<span class="blg-ex"><button type="button" class="blg-ic blg-okb" data-lgok aria-label="Save changes" title="Save">✓</button>')}}
+let bLgEatClick=0;
+window.addEventListener("click",e=>{if(bLgEatClick&&Date.now()-bLgEatClick<700&&!(e.target.closest&&e.target.closest("#lgConfirm"))){e.preventDefault();e.stopImmediatePropagation();bLgEatClick=0;return}
+  const ok=e.target.closest&&e.target.closest("[data-lgok]");if(ok&&bLgForm&&bLgForm.__ed){e.preventDefault();e.stopImmediatePropagation();bLgCommit();return}
+  const cf=e.target.closest&&e.target.closest("[data-lgcf]");if(cf){e.preventDefault();e.stopImmediatePropagation();const k=cf.dataset.lgcf;if(k==="save")bLgCommit();else if(k==="discard")bLgDiscard();else{bLgConfirmClose();window.__lgSub=Date.now();setTimeout(()=>{const n=document.getElementById("lgN");if(n)try{n.focus({preventScroll:true})}catch(_){}},30)}}},true);
+/* tapping anywhere outside the row while editing */
+window.addEventListener("pointerdown",e=>{const f=bLgForm;if(!f||!f.__ed)return;const t=e.target;if(t.closest&&(t.closest("#bLgForm")||t.closest("#lgConfirm")))return;
+  if(bLgDirty()){e.preventDefault();e.stopImmediatePropagation();bLgEatClick=Date.now();window.__lgSub=Date.now();bLgConfirm()}
+  else{bTxRestore();bLgForm=null;window.__lgSnap=null;window.__lgSub=Date.now();setTimeout(bLgRe,0)}},true);
+/* Enter = save; the "focus left the row" auto-submit asks first */
+window.addEventListener("submit",e=>{const F=e.target;if(!F||F.id!=="bLgForm"||!bLgForm||!bLgForm.__ed)return;e.preventDefault();e.stopImmediatePropagation();
+  if(document.getElementById("lgConfirm"))return;if(F.contains(document.activeElement)){bLgCommit();return}
+  if(bLgDirty())bLgConfirm();else{bTxRestore();bLgForm=null;window.__lgSnap=null;setTimeout(bLgRe,0)}},true);
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("lgConfirm")){e.preventDefault();e.stopImmediatePropagation();bLgConfirmClose()}},true);
