@@ -5179,6 +5179,21 @@ function bLgPicHold(){const sc=bLgListEl();if(!sc)return;sc.querySelectorAll(".b
   if(A&&!window.__lgAnchor){const fix=()=>{if(bLgUserT>t0||gen!==window.__lgPinGen&&Date.now()-t0>2000)return;const sc=bLgListEl();if(!sc)return;const R=bLgRows();let ix=R.indexOf(A.row);if(ix<0&&A.sig)ix=R.findIndex(r=>[r.date,r.name,r.amt].join("|")===A.sig);if(ix<0)return;const el=sc.querySelector(`.blim-r [data-lgimpck="${ix}"]`);if(!el)return;const box=el.classList&&el.classList.contains("blim-sec")?el:el.closest(".blim-r");const d=box.getBoundingClientRect().top-A.off;if(Math.abs(d)>0.5)sc.scrollTop+=d};
     fix();requestAnimationFrame(fix);[60,150,300,600,1000,1600].forEach(ms=>setTimeout(fix,ms));const sc=bLgListEl();if(sc)sc.querySelectorAll("img").forEach(im=>{if(!(im.complete&&im.naturalWidth))im.addEventListener("load",()=>{fix();requestAnimationFrame(fix)},{once:true})})}
   return r}}
+/* v1892: Sort and Names are dropdowns (like house-search filters): one row - [Sort: Date ▾] [Names: Real ▾] [Hide…].
+   The menu items are the same buttons as before (data-lgsort / data-lgnick), so everything they do stays the same. */
+let bLgDD=null;
+bLgSortBar=function(){const sN=(BLGSORTS.find(([k])=>k===bLgSortBy)||BLGSORTS[0])[1],nk=bLgNickOn();
+  const chk=on=>`<span class="blg-dd-ck" aria-hidden="true">${on?"✓":""}</span>`;
+  const sort=`<div class="blg-dd${bLgDD==="sort"?" open":""}"><button type="button" class="blg-dd-b${bLgSortBy?" on":""}" data-lgdd="sort" aria-haspopup="true" aria-expanded="${bLgDD==="sort"}"><span>Sort:</span> <b>${sN}</b> <i aria-hidden="true">▾</i></button>${bLgDD==="sort"?`<div class="blg-dd-m" role="menu">${BLGSORTS.map(([k,n])=>`<button type="button" role="menuitemradio" aria-checked="${bLgSortBy===k}" data-lgsort="${k}">${chk(bLgSortBy===k)}${n}${k===""?' <small>(natural order)</small>':""}</button>`).join("")}</div>`:""}</div>`;
+  const names=`<div class="blg-dd${bLgDD==="nick"?" open":""}"><button type="button" class="blg-dd-b${nk?" on":""}" data-lgdd="nick" aria-haspopup="true" aria-expanded="${bLgDD==="nick"}"><span>Names:</span> <b>${nk?"Nickname":"Real"}</b> <i aria-hidden="true">▾</i></button>${bLgDD==="nick"?`<div class="blg-dd-m" role="menu"><button type="button" role="menuitemradio" aria-checked="${!nk}" data-lgnick="0">${chk(!nk)}Real name</button><button type="button" role="menuitemradio" aria-checked="${nk}" data-lgnick="1">${chk(nk)}Nickname</button></div>`:""}</div>`;
+  return `<div class="blg-sort blg-ddrow">${sort}${names}<button type="button" class="blg-hidb" data-lghidp aria-pressed="${bLgHidOpen}">Hide${bLgHid().length?` (${bLgHid().length})`:""}…</button></div>`};
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgdd]");
+  if(t){e.preventDefault();e.stopImmediatePropagation();bLgDD=bLgDD===t.dataset.lgdd?null:t.dataset.lgdd;bLgRe();return}
+},true);
+/* close on press: a pick closes it (the option's own handler then redraws), a press anywhere else just takes the menu away */
+window.addEventListener("pointerdown",e=>{if(!bLgDD)return;const t=e.target;if(t.closest&&t.closest("[data-lgdd]"))return;bLgDD=null;
+  if(!(t.closest&&t.closest(".blg-dd-m"))){document.querySelectorAll("#bLedger .blg-dd-m").forEach(m=>m.remove());document.querySelectorAll("#bLedger .blg-dd.open").forEach(d=>{d.classList.remove("open");const b=d.querySelector("[data-lgdd]");if(b)b.setAttribute("aria-expanded","false")})}},true);
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgDD){bLgDD=null;bLgRe()}});
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9842,7 +9857,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1891",APPT="2026-12-21T20:55:52Z";   /* APPT: when this update was made */
+const APPV="1892",APPT="2026-12-22T02:17:20Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

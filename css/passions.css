@@ -2050,3 +2050,24 @@ html.phone .blg .blg-r.blg-edit:has(>.blg-tis-row)>.blg-t{grid-row:2}
 #bLgImpWin .bltr-how{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
 #bLgImpWin .bltr-pg{overflow:visible}#bLgImpWin .bltr-view{overflow:auto}
 /* v1890: numbers never sit past the picture's left edge (review picture and trace window) */
+/* v1892: Sort / Names dropdowns */
+.blg-sort.blg-ddrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:relative;z-index:5}
+.blg-ddrow .blg-hidb{margin-left:auto}
+.blg-dd{position:relative}
+.blg-dd-b{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.16));background:none;color:var(--text,#e8ecf6);font:500 14px/1 inherit;cursor:pointer;white-space:nowrap}
+.blg-dd-b span{color:var(--muted)}.blg-dd-b b{font-weight:700}
+.blg-dd-b i{font-style:normal;font-size:11px;opacity:.7;transition:transform .15s}
+.blg-dd.open .blg-dd-b i{transform:rotate(180deg)}
+.blg-dd-b.on{border-color:rgb(var(--tL));background:rgba(var(--tL),.14)}
+.blg-dd-m{position:absolute;top:calc(100% + 6px);left:0;min-width:200px;padding:6px;border-radius:14px;background:var(--panel2,#1b2236);border:1px solid var(--line,rgba(255,255,255,.14));box-shadow:0 14px 34px rgba(0,0,0,.45);z-index:50;animation:blgddIn .14s ease-out}
+@keyframes blgddIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.blg-dd-m button{display:flex;align-items:center;gap:8px;width:100%;padding:10px 10px;border:0;border-radius:9px;background:none;color:var(--text,#e8ecf6);font:500 14px/1.2 inherit;text-align:left;cursor:pointer}
+.blg-dd-m button:hover,.blg-dd-m button:active{background:rgba(255,255,255,.07)}
+.blg-dd-m button[aria-checked="true"]{color:rgb(var(--tL));font-weight:700}
+.blg-dd-m small{color:var(--muted);font-weight:400}
+.blg-dd-ck{width:16px;flex:none;text-align:center;font-weight:700}
+/* v1892: menu options are plain rows (the old chip style was leaking in) */
+html body #bLedger .blg-sort.blg-ddrow .blg-dd-m button{border:0!important;border-radius:9px!important;background:none!important;height:auto!important;min-height:40px;padding:10px!important;box-shadow:none!important;color:var(--text,#e8ecf6)!important;justify-content:flex-start}
+html body #bLedger .blg-sort.blg-ddrow .blg-dd-m button:active,html body #bLedger .blg-sort.blg-ddrow .blg-dd-m button:hover{background:rgba(255,255,255,.07)!important}
+html body #bLedger .blg-sort.blg-ddrow .blg-dd-m button[aria-checked="true"]{color:rgb(var(--tL))!important;font-weight:700;background:rgba(var(--tL),.12)!important}
+html body #bLedger .blg-sort.blg-ddrow .blg-dd-b.on{border-color:rgb(var(--tL))!important;background:rgba(var(--tL),.14)!important}

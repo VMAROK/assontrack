@@ -2201,3 +2201,18 @@ function bLgPicHold(){const sc=bLgListEl();if(!sc)return;sc.querySelectorAll(".b
   if(A&&!window.__lgAnchor){const fix=()=>{if(bLgUserT>t0||gen!==window.__lgPinGen&&Date.now()-t0>2000)return;const sc=bLgListEl();if(!sc)return;const R=bLgRows();let ix=R.indexOf(A.row);if(ix<0&&A.sig)ix=R.findIndex(r=>[r.date,r.name,r.amt].join("|")===A.sig);if(ix<0)return;const el=sc.querySelector(`.blim-r [data-lgimpck="${ix}"]`);if(!el)return;const box=el.classList&&el.classList.contains("blim-sec")?el:el.closest(".blim-r");const d=box.getBoundingClientRect().top-A.off;if(Math.abs(d)>0.5)sc.scrollTop+=d};
     fix();requestAnimationFrame(fix);[60,150,300,600,1000,1600].forEach(ms=>setTimeout(fix,ms));const sc=bLgListEl();if(sc)sc.querySelectorAll("img").forEach(im=>{if(!(im.complete&&im.naturalWidth))im.addEventListener("load",()=>{fix();requestAnimationFrame(fix)},{once:true})})}
   return r}}
+/* v1892: Sort and Names are dropdowns (like house-search filters): one row - [Sort: Date ▾] [Names: Real ▾] [Hide…].
+   The menu items are the same buttons as before (data-lgsort / data-lgnick), so everything they do stays the same. */
+let bLgDD=null;
+bLgSortBar=function(){const sN=(BLGSORTS.find(([k])=>k===bLgSortBy)||BLGSORTS[0])[1],nk=bLgNickOn();
+  const chk=on=>`<span class="blg-dd-ck" aria-hidden="true">${on?"✓":""}</span>`;
+  const sort=`<div class="blg-dd${bLgDD==="sort"?" open":""}"><button type="button" class="blg-dd-b${bLgSortBy?" on":""}" data-lgdd="sort" aria-haspopup="true" aria-expanded="${bLgDD==="sort"}"><span>Sort:</span> <b>${sN}</b> <i aria-hidden="true">▾</i></button>${bLgDD==="sort"?`<div class="blg-dd-m" role="menu">${BLGSORTS.map(([k,n])=>`<button type="button" role="menuitemradio" aria-checked="${bLgSortBy===k}" data-lgsort="${k}">${chk(bLgSortBy===k)}${n}${k===""?' <small>(natural order)</small>':""}</button>`).join("")}</div>`:""}</div>`;
+  const names=`<div class="blg-dd${bLgDD==="nick"?" open":""}"><button type="button" class="blg-dd-b${nk?" on":""}" data-lgdd="nick" aria-haspopup="true" aria-expanded="${bLgDD==="nick"}"><span>Names:</span> <b>${nk?"Nickname":"Real"}</b> <i aria-hidden="true">▾</i></button>${bLgDD==="nick"?`<div class="blg-dd-m" role="menu"><button type="button" role="menuitemradio" aria-checked="${!nk}" data-lgnick="0">${chk(!nk)}Real name</button><button type="button" role="menuitemradio" aria-checked="${nk}" data-lgnick="1">${chk(nk)}Nickname</button></div>`:""}</div>`;
+  return `<div class="blg-sort blg-ddrow">${sort}${names}<button type="button" class="blg-hidb" data-lghidp aria-pressed="${bLgHidOpen}">Hide${bLgHid().length?` (${bLgHid().length})`:""}…</button></div>`};
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgdd]");
+  if(t){e.preventDefault();e.stopImmediatePropagation();bLgDD=bLgDD===t.dataset.lgdd?null:t.dataset.lgdd;bLgRe();return}
+},true);
+/* close on press: a pick closes it (the option's own handler then redraws), a press anywhere else just takes the menu away */
+window.addEventListener("pointerdown",e=>{if(!bLgDD)return;const t=e.target;if(t.closest&&t.closest("[data-lgdd]"))return;bLgDD=null;
+  if(!(t.closest&&t.closest(".blg-dd-m"))){document.querySelectorAll("#bLedger .blg-dd-m").forEach(m=>m.remove());document.querySelectorAll("#bLedger .blg-dd.open").forEach(d=>{d.classList.remove("open");const b=d.querySelector("[data-lgdd]");if(b)b.setAttribute("aria-expanded","false")})}},true);
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgDD){bLgDD=null;bLgRe()}});
