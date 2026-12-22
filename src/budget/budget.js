@@ -2373,3 +2373,63 @@ function bLgMoBleed(){const P=document.getElementById("bLedger"),T=P&&P.querySel
   T.style.removeProperty("margin-left");T.style.removeProperty("margin-right");T.style.removeProperty("width");const tr=T.getBoundingClientRect();const L=tr.left-(pr.left+bl),R=(pr.right-br)-tr.right;if(L<1&&R<1)return;
   T.style.setProperty("margin-left",-L+"px","important");T.style.setProperty("margin-right",-R+"px","important");T.style.setProperty("width",`calc(100% + ${L+R}px)`,"important");T.classList.add("bleed")}
 {let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{bLgMoBleed()}catch(_){}})}).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("resize",()=>{try{bLgMoBleed()}catch(_){}})}
+/* v1906: tapping a transaction opens it in a window (nothing changes inside the list). Real name, nickname, amount with
+   Expense / Income / Doesn't count, date & time, category, linked item, merchant, type and Transaction item - plus
+   bookmark (save as Transaction item) and delete. Save saves, Cancel / ✕ closes without saving, tapping outside with
+   changes asks first, Enter saves. */
+let bTxW=null;
+function bTxWOpen(id){const t=LG().find(x=>x.id===id);if(!t)return;bTxW={id,snap:JSON.parse(JSON.stringify(t)),v:{name:t.name||"",nick:t.nick||"",amt:t.amt!=null?(+t.amt).toFixed(2):"",kind:t.kind||"exp",date:t.date||today(),time:t.time||"",cat:t.cat||"",item:t.item||"",merchant:t.merchant||"",ty:t.ty||"",tix:t.tix!==undefined?t.tix:""},ask:false,del:false};bLgForm=null;bTxWDraw()}
+function bTxWRead(){const W=bTxW;if(!W)return;const g=id=>document.getElementById(id);const v=W.v;if(!g("txwN"))return;v.name=g("txwN").value;v.nick=g("txwNk").value;v.amt=g("txwA").value;const dt=g("txwDT").value;if(dt){v.date=dt.slice(0,10);v.time=dt.slice(11,16)}v.cat=g("txwC").value;v.item=g("txwI")?g("txwI").value:"";v.merchant=g("txwM").value;v.ty=g("txwTy").value;v.tix=g("txwTi").value}
+function bTxWDirty(){const W=bTxW;if(!W)return false;bTxWRead();const s=W.snap,v=W.v,n=x=>String(x==null?"":x).trim();
+  if(Math.round((parseFloat(v.amt)||0)*100)!==Math.round((parseFloat(s.amt)||0)*100))return true;
+  const ty=x=>{x=n(x);return x==="tx"?"":x};if(ty(v.ty)!==ty(s.ty))return true;return ["name","nick","kind","date","time","cat","item","merchant"].some(k=>n(v[k])!==n(s[k]))||n(v.tix)!==n(s.tix)}
+function bTxWDraw(){let el=document.getElementById("bTxWin");const W=bTxW;if(!W){if(el)el.remove();document.documentElement.classList.remove("txw-open");return}
+  const v=W.v,inc=v.kind==="inc"?true:v.kind==="nt"?"nt":false,C=bLgCats(inc),I=bLgItems(v.cat,inc),T=bTxItems(),col=v.cat?bLgCol(v.cat,inc===true):"";
+  const opt=(val,lab,cur)=>`<option value="${esc(val)}"${String(val)===String(cur)?" selected":""}>${esc(lab)}</option>`;
+  const kinds=[["exp","Expense","−"],["inc","Income","+"],["nt","Doesn't count",""]];
+  const saved=!!bTxItemOf({name:v.name});
+  const h=`<div class="txw-back" data-txwback></div><div class="txw" role="dialog" aria-modal="true" aria-label="Transaction">
+   <div class="txw-h"><b>Transaction</b><button type="button" class="txw-x" data-txwcancel aria-label="Close">✕</button></div>
+   <form class="txw-f" id="txwF" autocomplete="off">
+    <label class="txw-l">Real name<input id="txwN" value="${esc(v.name)}" placeholder="As the bank shows it" enterkeyhint="done"></label>
+    <label class="txw-l">Nickname<input id="txwNk" value="${esc(v.nick)}" placeholder="Optional" enterkeyhint="done"></label>
+    <div class="txw-l">Amount<div class="txw-amt"><div class="txw-seg">${kinds.map(([k,n])=>`<button type="button" data-txwk="${k}" class="${v.kind===k?"on "+k:""}">${n}</button>`).join("")}</div><span class="txw-cur ${v.kind}">${v.kind==="nt"?"":v.kind==="inc"?"+":"−"}$<input id="txwA" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(v.amt)}" placeholder="0.00" enterkeyhint="done"></span></div></div>
+    <label class="txw-l">Date &amp; time<input id="txwDT" type="datetime-local" value="${v.date}T${v.time||"00:00"}"></label>
+    <div class="txw-row"><label class="txw-l">Category<select id="txwC" style="--c:${col||"transparent"}"${col?' class="has"':""}>${opt("","No category",v.cat)}${C.map(c=>opt(c.n,c.n,v.cat)).join("")}</select></label>
+     ${I.length?`<label class="txw-l">Item<select id="txwI">${opt("","None",v.item)}${I.map(i=>opt(i.id,i.name,v.item)).join("")}</select></label>`:""}</div>
+    <div class="txw-row"><label class="txw-l">Merchant<input id="txwM" value="${esc(v.merchant)}" placeholder="Optional" enterkeyhint="done"></label>
+     <label class="txw-l">Type<select id="txwTy">${BLGTY.map(([k,n])=>opt(k,n,v.ty||"tx")).join("")}</select></label></div>
+    <label class="txw-l">Transaction item<select id="txwTi">${opt("",(()=>{const t=LG().find(x=>x.id===W.id);const a=t&&t.auto&&T.find(x=>x.id===t.auto);return a?"Matched: "+(a.nick||a.name):"Not linked"})(),v.tix)}${T.map(x=>opt(x.id,(x.nick||x.name)+(x.nick?" - "+x.name:"")+(x.cat?" ("+x.cat+")":""),v.tix)).join("")}${opt("none","None - leave out of Match",v.tix)}</select></label>
+    <button type="submit" hidden></button>
+   </form>
+   <div class="txw-foot"><div class="txw-left"><button type="button" class="txw-ic del" data-txwdel aria-label="Delete">${BLGTR}</button><button type="button" class="txw-ic${saved?" on":""}" data-txwbm aria-label="${saved?"Saved as Transaction item - tap to update":"Save as Transaction item"}">${BLGBM}</button></div>
+    <div class="txw-right"><button type="button" class="btn" data-txwcancel>Cancel</button><button type="button" class="btn primary" data-txwsave>Save</button></div></div>
+   ${W.ask?`<div class="txw-ask"><div><b>Save your changes?</b><p>You edited this transaction.</p><div class="txw-askb"><button type="button" class="btn primary" data-txwask="save">Save</button><button type="button" class="btn" data-txwask="discard">Discard</button><button type="button" class="btn" data-txwask="keep">Keep editing</button></div></div></div>`:""}
+   ${W.del?`<div class="txw-ask"><div><b>Delete this transaction?</b><p>${esc(v.nick||v.name)} · ${bMoney(+v.amt||0)}</p><div class="txw-askb"><button type="button" class="btn danger" data-txwdelok>Delete</button><button type="button" class="btn" data-txwdelno>Keep it</button></div></div></div>`:""}
+  </div>`;
+  if(!el){el=document.createElement("div");el.id="bTxWin";document.body.appendChild(el)}const fe=document.activeElement&&document.activeElement.id,ss=fe&&document.activeElement.selectionStart;el.innerHTML=h;document.documentElement.classList.add("txw-open");
+  if(fe&&/^txw/.test(fe)){const n=document.getElementById(fe);if(n){try{n.focus({preventScroll:true});if(ss!=null&&n.setSelectionRange)n.setSelectionRange(ss,ss)}catch(_){}}}}
+function bTxWSave(){const W=bTxW;if(!W)return;bTxWRead();const v=W.v,t=LG().find(x=>x.id===W.id);if(!t){bTxW=null;bTxWDraw();return}
+  const a=parseFloat(v.amt);if(!(a>0)){toast("Add an amount");return}
+  Object.assign(t,{name:v.name.trim(),nick:v.nick.trim(),amt:Math.round(a*100)/100,kind:v.kind,date:v.date,time:v.time,cat:v.cat,item:v.cat?v.item:"",merchant:v.merchant.trim(),ty:v.ty==="tx"&&!W.snap.ty?"":v.ty});
+  if(v.tix!==""){t.tix=v.tix;delete t.auto}else if(W.snap.tix!==undefined&&W.snap.tix!==""){delete t.tix}
+  try{save()}catch(_){}bTxW=null;bTxWDraw();try{bLgRe()}catch(_){}toast("Saved")}
+function bTxWClose(){bTxW=null;bTxWDraw()}
+/* open on tapping a row (before the list's own handler) */
+window.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("#bLedger [data-lged]");if(!r)return;if(e.target.closest("[data-lgsw],.blg-sw-act"))return;e.preventDefault();e.stopImmediatePropagation();bTxWOpen(r.dataset.lged)},true);
+window.addEventListener("click",e=>{if(!bTxW)return;const t=e.target.closest&&e.target.closest("[data-txwback],[data-txwcancel],[data-txwsave],[data-txwk],[data-txwask],[data-txwdel],[data-txwdelok],[data-txwdelno],[data-txwbm]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset,W=bTxW;
+  if(d.txwback!=null){if(W.ask||W.del)return;if(bTxWDirty()){W.ask=true;bTxWDraw()}else bTxWClose();return}
+  if(d.txwcancel!=null){bTxWClose();return}
+  if(d.txwsave!=null){bTxWSave();return}
+  if(d.txwk){bTxWRead();W.v.kind=d.txwk;const inc=d.txwk==="inc"?true:d.txwk==="nt"?"nt":false;if(W.v.cat&&!bLgCats(inc).some(c=>c.n===W.v.cat)){W.v.cat="";W.v.item=""}bTxWDraw();return}
+  if(d.txwask){if(d.txwask==="save")bTxWSave();else if(d.txwask==="discard")bTxWClose();else{W.ask=false;bTxWDraw()}return}
+  if(d.txwdel!=null){bTxWRead();W.del=true;bTxWDraw();return}
+  if(d.txwdelno!=null){W.del=false;bTxWDraw();return}
+  if(d.txwdelok!=null){const i=LG().findIndex(x=>x.id===W.id);if(i>=0){LG().splice(i,1);try{save()}catch(_){}}bTxWClose();try{bLgRe()}catch(_){}toast("Deleted");return}
+  if(d.txwbm!=null){bTxWRead();const v=W.v;const name=v.name.trim();if(!name){toast("Give it a real name first");return}const it={name,nick:v.nick.trim(),merchant:v.merchant.trim(),cat:v.cat,item:v.item,kind:v.kind,ty:v.ty==="tx"?"":v.ty,amt:parseFloat(v.amt)?Math.round(parseFloat(v.amt)*100)/100:""};const ex=bTxItemOf({name});if(ex){Object.assign(ex,it);toast(`Updated Transaction item: ${it.nick||name}`)}else{bTxItems().push(Object.assign({id:uid()},it));toast(`Saved Transaction item: ${it.nick||name}`)}try{save()}catch(_){}bTxWDraw();return}},true);
+document.addEventListener("change",e=>{if(!bTxW||!e.target.closest||!e.target.closest("#bTxWin"))return;const id=e.target.id;bTxWRead();const W=bTxW;
+  if(id==="txwC"){W.v.item="";bTxWDraw()}
+  else if(id==="txwTy"){const r=BLGTY.find(y=>y[0]===W.v.ty);if(r){W.v.kind=r[2];const inc=r[2]==="inc"?true:r[2]==="nt"?"nt":false;if(W.v.cat&&!bLgCats(inc).some(c=>c.n===W.v.cat)){W.v.cat="";W.v.item=""}}bTxWDraw()}
+  else if(id==="txwTi"&&W.v.tix&&W.v.tix!=="none"){const it=bTxItems().find(x=>x.id===W.v.tix);if(it){if(it.nick)W.v.nick=it.nick;if(it.cat){W.v.cat=it.cat;W.v.item=it.item||""}if(it.merchant)W.v.merchant=it.merchant;if(it.ty)W.v.ty=it.ty}bTxWDraw()}},true);
+window.addEventListener("submit",e=>{if(e.target&&e.target.id==="txwF"){e.preventDefault();e.stopImmediatePropagation();bTxWSave()}},true);
+window.addEventListener("keydown",e=>{if(!bTxW||e.key!=="Escape")return;e.preventDefault();e.stopImmediatePropagation();if(bTxW.ask||bTxW.del){bTxW.ask=false;bTxW.del=false;bTxWDraw()}else bTxWClose()},true);
