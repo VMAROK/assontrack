@@ -4095,7 +4095,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
   if(d.lgimpck!=null){const r=bLgRows()[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
   if(d.lgimpk!=null){const r=bLgRows()[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
-  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});{const c={};A.forEach(r=>{const y=+(r.date||"").slice(0,4);if(bLgYearOk(y))c[y]=(c[y]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0],Yb=b?+b[0]:+today().slice(0,4);A.forEach(r=>{if(/^\d{4}-/.test(r.date||"")&&!bLgYearOk(+r.date.slice(0,4)))r.date=Yb+r.date.slice(4)})}let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}
+  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});{const c={};A.forEach(r=>{const y=+(r.date||"").slice(0,4);if(bLgYearOk(y))c[y]=(c[y]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0],Yb=b?+b[0]:+today().slice(0,4);A.forEach(r=>{if(/^\d{4}-/.test(r.date||"")&&!bLgYearOk(+r.date.slice(0,4)))r.date=Yb+r.date.slice(4)})}let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}try{const n=bTxAutoAll(LG().slice(-A.length));if(n)setTimeout(()=>toast(`${n} filled in from your Transaction items`),1600)}catch(_){}
     try{save()}catch(_){}const last=A.map(r=>r.date).sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}try{localStorage.setItem("aot-blgorg","0")}catch(_){}bLgImp=null;bLgImpWin();toast(A.length+" transaction"+(A.length===1?"":"s")+" imported");bLgRe()}},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
 /* the Import button sits next to + Add transaction */
@@ -5027,6 +5027,10 @@ setTimeout(()=>{const a0=window.attHold;window.attHold=()=>{try{if(a0&&a0())retu
     else{const t=document.elementFromPoint(e.clientX,e.clientY);const hit=t&&t.closest&&t.closest(SEL);if(hit!==el&&!(el.contains&&el.contains(t)))return}
     eat=Date.now();el.click()},true);
   window.addEventListener("touchend",e=>{if(eat&&Date.now()-eat<400){e.preventDefault();eat=0}},{capture:true,passive:false});
+  /* v1893: if the button closed the window (Import, ✕), the finger-up never reaches the page, so the browser's own click
+     would land on whatever is underneath (e.g. the Extras button). Swallow that one leftover click. */
+  let eat2=0;window.addEventListener("pointerup",()=>{if(eat&&Date.now()-eat<50)eat2=Date.now()},true);
+  window.addEventListener("click",e=>{if(eat2&&e.isTrusted&&Date.now()-eat2<600){e.preventDefault();e.stopImmediatePropagation();eat2=0}},true);
 })();
 
 /* v1881: redraws while a file is being read show the rows already loaded (not the half-read file), so taps change what you see */
@@ -5107,14 +5111,14 @@ const BLGBM=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke=
   const L=bTxItems();if(!f.id&&L.length){const chips=L.map(x=>{const inc=bLgK(x.kind);const c=x.cat?bLgCol(x.cat,inc):"#8a93ad";return `<span class="blg-tic" style="--c:${c}"><button type="button" data-lgtiuse="${x.id}">${esc(x.nick||x.name)}${x.amt!==""&&x.amt!=null?` <small>${bMoney(+x.amt)}</small>`:""}</button><button type="button" class="x" data-lgtidel="${x.id}" aria-label="Remove ${esc(x.nick||x.name)} from transaction items">×</button></span>`}).join("");
     h=h.replace(/(<form class="blg-r blg-edit" id="bLgForm"[^>]*>)/,`$1<div class="blg-tis-row"><span class="blg-tis-h">Transaction items</span>${chips}</div>`)}
   return h}}
-window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgtisave],[data-lgtiuse],[data-lgtidel]");if(!t||!bLgForm)return;e.preventDefault();e.stopPropagation();
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgtisave],[data-lgtiuse],[data-lgtidel]");if(!t||!bLgForm)return;e.preventDefault();e.stopPropagation();window.__lgSub=Date.now();setTimeout(()=>{const n=document.getElementById(document.activeElement&&document.activeElement.id||"")||null;if(!document.getElementById("bLgForm")||document.getElementById("bLgForm").contains(document.activeElement))return;const i=document.getElementById("lgA")||document.getElementById("lgN");if(i)try{i.focus({preventScroll:true})}catch(_){}},30);
   if(t.hasAttribute("data-lgtisave")){bLgRead();const f=bLgForm;const name=(f.name||"").trim();if(!name){toast("Give it a name first");return}
     const v={name,nick:(f.nick||"").trim(),merchant:(f.merchant||"").trim(),cat:f.cat||"",item:f.item||"",kind:f.kind||"exp",ty:f.ty||"",amt:f.amt===""||f.amt==null?"":Math.round(+f.amt*100)/100};
     const ex=bTxItemOf(f);if(ex){Object.assign(ex,v);toast(`Updated transaction item: ${v.nick||name}`)}else{bTxItems().push(Object.assign({id:uid()},v));toast(`Saved transaction item: ${v.nick||name}`)}
-    save();bLgRe();return}
-  if(t.hasAttribute("data-lgtiuse")){const x=bTxItems().find(y=>y.id===t.dataset.lgtiuse);if(!x)return;bLgRead();Object.assign(bLgForm,{name:x.name,nick:x.nick||"",merchant:x.merchant||"",cat:x.cat||"",item:x.item||"",kind:x.kind||"exp",ty:x.ty||"",amt:x.amt===""||x.amt==null?bLgForm.amt:x.amt});bLgRe();
+    save();setTimeout(bLgRe,0);return}
+  if(t.hasAttribute("data-lgtiuse")){const x=bTxItems().find(y=>y.id===t.dataset.lgtiuse);if(!x)return;bLgRead();Object.assign(bLgForm,{name:x.name,nick:x.nick||"",merchant:x.merchant||"",cat:x.cat||"",item:x.item||"",kind:x.kind||"exp",ty:x.ty||"",amt:x.amt===""||x.amt==null?bLgForm.amt:x.amt});setTimeout(bLgRe,0);
     setTimeout(()=>{const a=document.getElementById("lgA");if(a){try{a.focus({preventScroll:true});a.select()}catch(_){}}},30);return}
-  if(t.hasAttribute("data-lgtidel")){const i=bTxItems().findIndex(y=>y.id===t.dataset.lgtidel);if(i<0)return;const [x]=bTxItems().splice(i,1);save();bLgRead();bLgRe();toast(`Removed ${x.nick||x.name} from transaction items`)}
+  if(t.hasAttribute("data-lgtidel")){const i=bTxItems().findIndex(y=>y.id===t.dataset.lgtidel);if(i<0)return;const [x]=bTxItems().splice(i,1);save();bLgRead();setTimeout(bLgRe,0);toast(`Removed ${x.nick||x.name} from transaction items`)}
 },true);
 
 /* v1888: (1) re-trace a transaction in the import review - the box icon on a row opens its picture; draw a box around that
@@ -5194,6 +5198,56 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 window.addEventListener("pointerdown",e=>{if(!bLgDD)return;const t=e.target;if(t.closest&&t.closest("[data-lgdd]"))return;bLgDD=null;
   if(!(t.closest&&t.closest(".blg-dd-m"))){document.querySelectorAll("#bLedger .blg-dd-m").forEach(m=>m.remove());document.querySelectorAll("#bLedger .blg-dd.open").forEach(d=>{d.classList.remove("open");const b=d.querySelector("[data-lgdd]");if(b)b.setAttribute("aria-expanded","false")})}},true);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&bLgDD){bLgDD=null;bLgRe()}});
+/* v1893: Transaction items fill new transactions in by themselves.
+   Each saved item has match words taken from its real name (store numbers dropped: "STARBUCKS STORE 0412" -> "starbucks
+   store"). A transaction whose real name has those words gets the item's nickname, category, linked item and type -
+   only where it's still empty; the bank's amount, date and in/out always stay. It happens on import and while typing a
+   new one. Filled-in transactions carry a small "auto" mark until you change them yourself. Saving an item offers once to
+   fill in past transactions like it. */
+const BTXGEN=new Set("the a an of and pos debit credit purchase payment pmt card visa mc mastercard ach online web www com inc llc co corp sq tst dd paypal venmo zelle cash app from to transfer xfer recurring autopay bill store shop deposit direct dep check checkout order id ref trans transaction mobile".split(" "));
+function bTxMatchOf(name){const W=bLgFNorm(name).split(" ").filter(w=>w&&!/\d/.test(w)&&w.length>1);return W.find(w=>!BTXGEN.has(w))||W[0]||""}
+function bTxItemMatch(x){if(x.match==null)x.match=bTxMatchOf(x.name);return x.match}
+function bTxFind(name){const h=" "+bLgFNorm(name)+" ",h2=h.replace(/ /g,"");let best=null;bTxItems().forEach(x=>{const m=bTxItemMatch(x).trim();if(!m)return;if(h.includes(" "+m+" ")||h2.includes(m.replace(/ /g,""))){if(!best||m.length>bTxItemMatch(best).length)best=x}});return best}
+function bTxFill(t,x){let did=false;if(!t.nick&&x.nick){t.nick=x.nick;did=true}if(!t.cat&&x.cat){t.cat=x.cat;t.item=x.item||"";did=true}if(!t.merchant&&x.merchant){t.merchant=x.merchant}if(x.ty&&!t.ty)t.ty=x.ty;if(did)t.auto=x.id;return did}
+function bTxAutoAll(list){let n=0;list.forEach(t=>{const x=bTxFind(t.name);if(x&&bTxFill(t,x))n++});return n}
+/* import: after the rules run */
+{const _push=Array.prototype.push;}
+
+/* typing a new transaction: fill in as soon as the real name matches */
+document.addEventListener("input",e=>{if(e.target.id!=="lgN"||!bLgForm||bLgForm.id)return;const x=bTxFind(e.target.value);const old=document.getElementById("lgAutoHint");
+  if(!x){if(old&&!bLgForm.__autoKeep)old.remove();return}if(bLgForm.auto===x.id)return;const nk=document.getElementById("lgNk"),cs=document.getElementById("lgC");let did=false;
+  if(nk&&!nk.value&&x.nick){nk.value=x.nick;did=true}if(cs&&!cs.value&&x.cat&&[...cs.options].some(o=>o.value===x.cat)){cs.value=x.cat;did=true;try{cs.dispatchEvent(new Event("change",{bubbles:true}))}catch(_){}if(x.item){bLgForm.item=x.item;const sl=document.querySelector("#bLgForm .blg-itslot");if(sl)sl.innerHTML=bLgItemTag(bLgForm)}}
+  if(!did)return;bLgForm.auto=x.id;window.__lgAutoLast={id:x.id};const hint=`<div class="blg-autohint" id="lgAutoHint">✓ Filled in from your saved <b>${esc(x.nick||x.name)}</b></div>`;const fm=document.getElementById("bLgForm");if(old)old.remove();
+  const row=fm&&fm.querySelector(".blg-tis-row");if(row){const hh=row.querySelector(".blg-tis-h");hh?hh.insertAdjacentHTML("beforebegin",hint):row.insertAdjacentHTML("afterbegin",hint)}else if(fm)fm.insertAdjacentHTML("afterbegin",hint);
+  const n=document.getElementById("lgN");if(n&&document.activeElement!==n){n.focus({preventScroll:true})}});
+{const _f=bLgFormHTML;bLgFormHTML=function(){let h=_f.apply(this,arguments);const f=bLgForm||{};
+  if(!f.id&&f.auto){const x=bTxItems().find(y=>y.id===f.auto);if(x){const hint=`<div class="blg-autohint" id="lgAutoHint">✓ Filled in from your saved <b>${esc(x.nick||x.name)}</b></div>`;if(h.includes('<div class="blg-tis-row">'))h=h.replace(/(<div class="blg-tis-row">[\s\S]*?)(<\/div>)/,(m,a,b)=>a.replace(/(<span class="blg-tis-h">)/,hint+"$1")+b);else h=h.replace(/(<form class="blg-r blg-edit" id="bLgForm"[^>]*>)/,"$1"+hint)}}
+  const ex=f.id||f.name?bTxItemOf(f):null;if(ex){const k=h.lastIndexOf("</form>");if(k>=0)h=h.slice(0,k)+`<label class="blg-tim">Fills in transactions named <input data-lgtimatch="${ex.id}" value="${esc(bTxItemMatch(ex))}" autocomplete="off" spellcheck="false"></label>`+h.slice(k)}
+  return h}}
+document.addEventListener("input",e=>{const i=e.target.closest&&e.target.closest("[data-lgtimatch]");if(!i)return;const x=bTxItems().find(y=>y.id===i.dataset.lgtimatch);if(x){x.match=bLgFNorm(i.value);save()}});
+/* manual add keeps the auto mark; editing an auto-filled one by hand drops it */
+{const P=Array.prototype.push;}
+window.addEventListener("submit",e=>{if(!e.target||e.target.id!=="bLgForm")return;const A=window.__lgAutoLast;if(!A)return;const before=LG().length;setTimeout(()=>{if(LG().length>before){const t=LG()[LG().length-1];const x=bTxItems().find(y=>y.id===A.id);if(x&&t.cat===x.cat&&bTxFind(t.name)===x){t.auto=x.id;save();bLgRe()}}window.__lgAutoLast=null},40)},true);
+/* "auto" mark on rows (drawn after any redraw of the list) */
+function bTxDecorate(){if(!(data.txAutoV>=1)&&document.getElementById("bLedger"))setTimeout(bTxBackfill,0);document.querySelectorAll("#bLedger [data-lged]").forEach(el=>{const t=LG().find(t=>t.id===el.dataset.lged);if(!t||!t.auto)return;{const x=bTxItems().find(y=>y.id===t.auto);if(!x||t.cat!==x.cat||(x.nick&&t.nick!==x.nick)){delete t.auto;return}}if(el.querySelector(".blg-auto"))return;const sub=el.querySelector(".blg-sub");const c=sub&&sub.firstElementChild;const tag=`<span class="blg-auto" title="Filled in from your Transaction items">auto</span>`;if(c)c.insertAdjacentHTML("afterend",tag);else el.insertAdjacentHTML("beforeend",tag)});bTxOfferDraw()}
+{let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{bTxDecorate()}catch(_){}})}).observe(document.documentElement,{childList:true,subtree:true})}
+/* offer to fill in past transactions after saving an item */
+let bTxOffer=null;
+function bTxPast(x){const m=bTxItemMatch(x);if(!m)return [];return LG().filter(t=>!t.cat&&bTxFind(t.name)===x)}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgtisave]");if(!t)return;const nm=(document.getElementById("lgN")||{}).value||"";setTimeout(()=>{const x=bTxItemOf({name:nm});if(!x)return;const L=bTxPast(x);bTxOffer=L.length?{id:x.id,n:L.length}:null;bTxOfferDraw()},80)},true);
+function bTxOfferDraw(){const host=document.querySelector("#bLedger .blg-ddrow");const old=document.getElementById("bTxOffer");if(!bTxOffer||!host){if(old)old.remove();return}if(old&&old.dataset.k===bTxOffer.id+"|"+bTxOffer.n&&old.previousElementSibling===host)return;if(old)old.remove();const x=bTxItems().find(y=>y.id===bTxOffer.id);if(!x){bTxOffer=null;return}
+  host.insertAdjacentHTML("afterend",`<div class="blg-offer" id="bTxOffer" data-k="${bTxOffer.id}|${bTxOffer.n}"><span>Fill in <b>${bTxOffer.n}</b> past transaction${bTxOffer.n>1?"s":""} like <b>${esc(x.nick||x.name)}</b>?</span><button type="button" class="btn primary" data-lgtipast="1">Fill in</button><button type="button" class="btn" data-lgtipast="0">Not now</button></div>`)}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgtipast]");if(!t||!bTxOffer)return;e.preventDefault();e.stopImmediatePropagation();const x=bTxItems().find(y=>y.id===bTxOffer.id);bTxOffer=null;
+  if(t.dataset.lgtipast==="1"&&x){let n=0;bTxPast(x).forEach(tr=>{if(bTxFill(tr,x))n++});save();bLgRe();toast(`Filled in ${n} transaction${n===1?"":"s"}`)}else bLgRe()},true);
+/* v1893: transactions added before this update - one pass: for each saved Transaction item, older transactions with the
+   same real name (store numbers ignored) that are still uncategorized get filled in. Runs once per profile (data.txAutoV),
+   only fills empty fields, and says how many it filled. */
+function bTxSameName(a,b){const k=s=>bLgFNorm(s).split(" ").filter(w=>w&&!/\d/.test(w)).join(" ");const x=k(a);return !!x&&x===k(b)}
+function bTxBackfill(){if(data.txAutoV>=1)return;const I=bTxItems();if(!Array.isArray(data.txns)){data.txAutoV=1;return}let n=0;
+  if(I.length)LG().forEach(t=>{if(t.cat)return;const x=I.find(x=>bTxSameName(x.name,t.name));if(x&&bTxFill(t,x))n++});
+  data.txAutoV=1;try{save()}catch(_){}if(n){try{bLgRe()}catch(_){}setTimeout(()=>toast(`Filled in ${n} earlier transaction${n===1?"":"s"} from your Transaction items`),800)}}
+{const _w=bLgRe;bLgRe=function(){const r=_w.apply(this,arguments);try{if(!(data.txAutoV>=1)&&document.getElementById("bLedger"))setTimeout(bTxBackfill,0)}catch(_){}return r}}
+window.addEventListener("load",()=>setTimeout(()=>{try{if(document.getElementById("bLedger"))bTxBackfill()}catch(_){}},2500));
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9857,7 +9911,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1892",APPT="2026-12-22T02:17:20Z";   /* APPT: when this update was made */
+const APPV="1893",APPT="2026-12-22T02:55:02Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
