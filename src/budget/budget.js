@@ -2270,3 +2270,9 @@ function bTxBackfill(){if(data.txAutoV>=1)return;const I=bTxItems();if(!Array.is
   data.txAutoV=1;try{save()}catch(_){}if(n){try{bLgRe()}catch(_){}setTimeout(()=>toast(`Filled in ${n} earlier transaction${n===1?"":"s"} from your Transaction items`),800)}}
 {const _w=bLgRe;bLgRe=function(){const r=_w.apply(this,arguments);try{if(!(data.txAutoV>=1)&&document.getElementById("bLedger"))setTimeout(bTxBackfill,0)}catch(_){}return r}}
 window.addEventListener("load",()=>setTimeout(()=>{try{if(document.getElementById("bLedger"))bTxBackfill()}catch(_){}},2500));
+/* v1894: Match button - fills in every uncategorized transaction whose real name matches a saved Transaction item. */
+{const _i=bLgInner;bLgInner=function(){let h=_i.apply(this,arguments);if(LG().length&&h.indexOf("data-lgmatch")<0)h=h.replace(/(<button type="button" class="blg-plus blg-findb" data-lgfind[^>]*>[\s\S]*?<\/button>)/,'$1<button type="button" class="blg-plus blg-matchb" data-lgmatch aria-label="Match transactions to your Transaction items">✓ Match</button>');return h}}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgmatch]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+  if(!bTxItems().length){toast("No Transaction items yet - open a transaction and tap the bookmark to save one");return}
+  let n=0;LG().forEach(tr=>{if(tr.cat)return;const x=bTxFind(tr.name);if(x&&bTxFill(tr,x))n++});
+  if(n){try{save()}catch(_){}bLgRe();toast(`Matched ${n} transaction${n===1?"":"s"}`)}else toast("Nothing new to match")},true);
