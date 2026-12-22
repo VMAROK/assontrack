@@ -3970,8 +3970,10 @@ function bLgByDate(a,b){return (a.date||"").localeCompare(b.date||"")||(a.imp&&a
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="bLgForm")window.__lgSub=Date.now()},true);
 {const _re=bLgRe;bLgRe=function(){if(window.__lgNoFlip&&Date.now()-window.__lgNoFlip<1500){_re();return}const el=document.getElementById("bLedger");const before={};if(el)el.querySelectorAll("[data-lged]").forEach(r=>{before[r.dataset.lged]=r.getBoundingClientRect().top});const had=new Set(Object.keys(before));
   _re();const now=document.getElementById("bLedger");if(!now)return;
+  /* v1896: slide only when the order actually changed - not when a row opens or closes and the rest just move down/up */
+  const ordB=Object.keys(before).sort((x,y)=>before[x]-before[y]),ordA=[...now.querySelectorAll("[data-lged]")].map(r=>r.dataset.lged);const keep=new Set(ordA);const fB=ordB.filter(x=>keep.has(x)),fA=ordA.filter(x=>had.has(x));const moved=fB.join("|")!==fA.join("|");
   now.querySelectorAll("[data-lged]").forEach(r=>{const id=r.dataset.lged,top=r.getBoundingClientRect().top;
-    if(had.has(id)){const dy=before[id]-top;if(Math.abs(dy)>1){r.animate([{transform:`translateY(${dy}px)`},{transform:"translateY(0)"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"})}}
+    if(had.has(id)){const dy=before[id]-top;if(moved&&Math.abs(dy)>1){r.animate([{transform:`translateY(${dy}px)`},{transform:"translateY(0)"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"})}}
     else if(Object.keys(before).length||window.__lgSub&&Date.now()-window.__lgSub<1500){r.animate([{opacity:0,transform:"translateY(-6px) scale(.98)",background:"rgba(var(--tL),.25)"},{opacity:1,transform:"none",background:"rgba(var(--tL),.12)",offset:.5},{opacity:1,transform:"none",background:"transparent"}],{duration:900,easing:"ease-out"})}})}}
 
 /* v1811: one picker for date and time together (tap the date or the time) */
@@ -5254,6 +5256,35 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(!bTxItems().length){toast("No Transaction items yet - open a transaction and tap the bookmark to save one");return}
   let n=0;LG().forEach(tr=>{if(tr.cat)return;const x=bTxFind(tr.name);if(x&&bTxFill(tr,x))n++});
   if(n){try{save()}catch(_){}bLgRe();toast(`Matched ${n} transaction${n===1?"":"s"}`)}else toast("Nothing new to match")},true);
+/* v1896: a selected transaction looks like a normal row - date/time left, full bold name with its coloured category chip
+   under it, amount on the right - and stays editable in place (tap the name, chip, amount or date). Nickname, merchant,
+   type and the bookmark / delete / close buttons sit in one slim line underneath. */
+{const _f=bLgFormHTML;bLgFormHTML=function(){const h=_f.apply(this,arguments);const f=bLgForm||{};if(!f.id)return h;
+  const T=document.createElement("template");T.innerHTML=h;const F=T.content.querySelector("#bLgForm");if(!F)return h;F.classList.add("blg-norm");
+  const q=s=>F.querySelector(s);const t=q(".blg-t"),sm=q(".blg-t>small"),cs=q("#lgC"),slot=q(".blg-itslot"),nk=q("#lgNk"),m=q("#lgM"),ty=q(".blg-ty"),ex=q(".blg-ex"),a=q(".blg-a"),A=q("#lgA"),tim=q(".blg-tim");
+  if(!t||!cs)return h;const sub=document.createElement("small");sub.className="blg-sub blg-nsub";const cw=document.createElement("span");cw.className="blg-cwrap";const o0=cs.options[cs.selectedIndex];const tag=document.createElement("span");tag.className="rf-src blg-ctag"+(cs.value?"":" none");tag.id="lgCtag";tag.textContent=cs.value?(o0?o0.textContent.trim():cs.value):"No category";if(cs.value)tag.style.setProperty("--cc",(cs.style.getPropertyValue("--c")||"").trim());cw.appendChild(tag);cw.appendChild(cs);sub.appendChild(cw);if(slot)sub.appendChild(slot);if(sm)sm.remove();t.appendChild(sub);
+  const x=document.createElement("div");x.className="blg-xtra";[nk,m,ty,ex].forEach(el=>{if(el)x.appendChild(el)});F.insertBefore(x,q('button[type="submit"]')||null);if(tim)F.appendChild(tim);
+  if(nk)nk.placeholder="Nickname";if(A)A.style.width=Math.max(2,(A.value||"").length)+"ch";return T.innerHTML}}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="lgA"&&e.target.closest(".blg-norm"))e.target.style.width=Math.max(2,(e.target.value||"").length)+"ch"});
+document.addEventListener("change",e=>{const c=e.target;if(!c||c.id!=="lgC"||!c.closest(".blg-norm"))return;const t=document.getElementById("lgCtag");if(!t)return;const o=c.options[c.selectedIndex];t.textContent=c.value?(o?o.textContent.trim():c.value):"No category";t.classList.toggle("none",!c.value);if(c.value)t.style.setProperty("--cc",bLgCol(c.value,bLgK((bLgForm||{}).kind)));else t.style.removeProperty("--cc")});
+/* v1896b: the amount box is exactly as wide as its number, so "−$38.20" reads as one piece like on a normal row */
+function bLgSizeAmt(){const A=document.querySelector("#bLgForm.blg-norm #lgA");if(!A)return;const cs=getComputedStyle(A);const c=bLgSizeAmt.c||(bLgSizeAmt.c=document.createElement("canvas").getContext("2d"));c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const w=Math.ceil(c.measureText(A.value||A.placeholder||"0").width)+2;A.style.setProperty("width",w+"px","important")}
+{let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{bLgSizeAmt()}catch(_){}})}).observe(document.documentElement,{childList:true,subtree:true})}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="lgA")bLgSizeAmt()});
+/* v1896c: tapping a transaction only selects it - it stays exactly as it looks, with a small set of buttons on the right:
+   Edit, bookmark, delete, close. Edit makes the row editable in place: name and amount typeable, the chip picks the
+   category, and nickname / merchant / type appear in the row's own second line beside the chip. */
+const BLGPEN=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`;
+{const _f=bLgFormHTML;bLgFormHTML=function(){const h=_f.apply(this,arguments);const f=bLgForm||{};if(!f.id)return h;
+  const T=document.createElement("template");T.innerHTML=h;const F=T.content.querySelector("#bLgForm.blg-norm");if(!F)return h;const q=s=>F.querySelector(s);
+  const sub=q(".blg-nsub"),x=q(".blg-xtra"),nk=q("#lgNk"),m=q("#lgM"),ty=q(".blg-ty"),ex=q(".blg-ex");
+  if(sub){[nk,m].forEach(el=>{if(el)sub.appendChild(el)})}
+  if(x&&ex){x.innerHTML="";if(!f.__ed)x.insertAdjacentHTML("beforeend",`<button type="button" class="blg-ic blg-editb" data-lgeditbtn aria-label="Edit">${BLGPEN}</button>`);else if(ty)x.appendChild(ty);x.appendChild(ex)}
+  if(!f.__ed){F.classList.add("blg-view");["#lgN","#lgA","#lgNk","#lgM"].forEach(s=>{const e=q(s);if(e){e.setAttribute("readonly","");e.setAttribute("tabindex","-1")}});const c=q("#lgC");if(c)c.setAttribute("disabled","")}
+  else F.classList.add("blg-editing");
+  return T.innerHTML}}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgeditbtn]");if(!t||!bLgForm)return;e.preventDefault();e.stopImmediatePropagation();bLgForm.__ed=1;window.__lgSub=Date.now();
+  setTimeout(()=>{bLgRe();setTimeout(()=>{const n=document.getElementById("lgN");if(n){try{n.focus({preventScroll:true});const L=n.value.length;n.setSelectionRange(L,L)}catch(_){}}},40)},0)},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9917,7 +9948,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1895",APPT="2026-12-22T03:16:19Z";   /* APPT: when this update was made */
+const APPV="1896",APPT="2026-12-22T04:38:57Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
