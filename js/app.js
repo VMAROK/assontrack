@@ -5285,6 +5285,14 @@ const BLGPEN=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke
   return T.innerHTML}}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgeditbtn]");if(!t||!bLgForm)return;e.preventDefault();e.stopImmediatePropagation();bLgForm.__ed=1;window.__lgSub=Date.now();
   setTimeout(()=>{bLgRe();setTimeout(()=>{const n=document.getElementById("lgN");if(n){try{n.focus({preventScroll:true});const L=n.value.length;n.setSelectionRange(L,L)}catch(_){}}},40)},0)},true);
+/* v1897: with Names: Nickname on, a selected transaction showed its real name in the name spot (looked like the nickname
+   was undone). Now the selected row shows the same name as the list, and in Edit the nickname takes the top spot with the
+   real name in the second line. */
+{const _f=bLgFormHTML;bLgFormHTML=function(){const h=_f.apply(this,arguments);const f=bLgForm||{};if(!f.id||!bLgNickOn())return h;
+  const T=document.createElement("template");T.innerHTML=h;const F=T.content.querySelector("#bLgForm.blg-norm");if(!F)return h;
+  const N=F.querySelector("#lgN"),K=F.querySelector("#lgNk"),t=F.querySelector(".blg-t"),sub=F.querySelector(".blg-nsub");if(!N||!K||!t||!sub)return h;
+  const nick=(K.getAttribute("value")||"").trim();if(!nick&&!f.__ed)return h;
+  F.classList.add("blg-nkmode");t.insertBefore(K,t.firstChild);sub.appendChild(N);K.setAttribute("placeholder","Nickname");N.setAttribute("placeholder","Real name");return T.innerHTML}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -9948,7 +9956,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1896",APPT="2026-12-22T04:38:57Z";   /* APPT: when this update was made */
+const APPV="1897",APPT="2026-12-22T05:05:59Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

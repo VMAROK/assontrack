@@ -2307,3 +2307,11 @@ const BLGPEN=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke
   return T.innerHTML}}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgeditbtn]");if(!t||!bLgForm)return;e.preventDefault();e.stopImmediatePropagation();bLgForm.__ed=1;window.__lgSub=Date.now();
   setTimeout(()=>{bLgRe();setTimeout(()=>{const n=document.getElementById("lgN");if(n){try{n.focus({preventScroll:true});const L=n.value.length;n.setSelectionRange(L,L)}catch(_){}}},40)},0)},true);
+/* v1897: with Names: Nickname on, a selected transaction showed its real name in the name spot (looked like the nickname
+   was undone). Now the selected row shows the same name as the list, and in Edit the nickname takes the top spot with the
+   real name in the second line. */
+{const _f=bLgFormHTML;bLgFormHTML=function(){const h=_f.apply(this,arguments);const f=bLgForm||{};if(!f.id||!bLgNickOn())return h;
+  const T=document.createElement("template");T.innerHTML=h;const F=T.content.querySelector("#bLgForm.blg-norm");if(!F)return h;
+  const N=F.querySelector("#lgN"),K=F.querySelector("#lgNk"),t=F.querySelector(".blg-t"),sub=F.querySelector(".blg-nsub");if(!N||!K||!t||!sub)return h;
+  const nick=(K.getAttribute("value")||"").trim();if(!nick&&!f.__ed)return h;
+  F.classList.add("blg-nkmode");t.insertBefore(K,t.firstChild);sub.appendChild(N);K.setAttribute("placeholder","Nickname");N.setAttribute("placeholder","Real name");return T.innerHTML}}
