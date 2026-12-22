@@ -2368,3 +2368,8 @@ window.addEventListener("submit",e=>{const F=e.target;if(!F||F.id!=="bLgForm"||!
   if(document.getElementById("lgConfirm"))return;if(F.contains(document.activeElement)){bLgCommit();return}
   if(bLgDirty())bLgConfirm();else{bTxRestore();bLgForm=null;window.__lgSnap=null;setTimeout(bLgRe,0)}},true);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("lgConfirm")){e.preventDefault();e.stopImmediatePropagation();bLgConfirmClose()}},true);
+/* v1903: the month bar runs edge to edge across the Transactions panel (no side inset) */
+function bLgMoBleed(){const P=document.getElementById("bLedger"),T=P&&P.querySelector(".blg-mo>.blg-tabs");if(!T)return;const pr=P.getBoundingClientRect(),cs=getComputedStyle(P);const bl=parseFloat(cs.borderLeftWidth)||0,br=parseFloat(cs.borderRightWidth)||0;
+  T.style.removeProperty("margin-left");T.style.removeProperty("margin-right");T.style.removeProperty("width");const tr=T.getBoundingClientRect();const L=tr.left-(pr.left+bl),R=(pr.right-br)-tr.right;if(L<1&&R<1)return;
+  T.style.setProperty("margin-left",-L+"px","important");T.style.setProperty("margin-right",-R+"px","important");T.style.setProperty("width",`calc(100% + ${L+R}px)`,"important");T.classList.add("bleed")}
+{let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{bLgMoBleed()}catch(_){}})}).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("resize",()=>{try{bLgMoBleed()}catch(_){}})}

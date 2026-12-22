@@ -5346,6 +5346,11 @@ window.addEventListener("submit",e=>{const F=e.target;if(!F||F.id!=="bLgForm"||!
   if(document.getElementById("lgConfirm"))return;if(F.contains(document.activeElement)){bLgCommit();return}
   if(bLgDirty())bLgConfirm();else{bTxRestore();bLgForm=null;window.__lgSnap=null;setTimeout(bLgRe,0)}},true);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("lgConfirm")){e.preventDefault();e.stopImmediatePropagation();bLgConfirmClose()}},true);
+/* v1903: the month bar runs edge to edge across the Transactions panel (no side inset) */
+function bLgMoBleed(){const P=document.getElementById("bLedger"),T=P&&P.querySelector(".blg-mo>.blg-tabs");if(!T)return;const pr=P.getBoundingClientRect(),cs=getComputedStyle(P);const bl=parseFloat(cs.borderLeftWidth)||0,br=parseFloat(cs.borderRightWidth)||0;
+  T.style.removeProperty("margin-left");T.style.removeProperty("margin-right");T.style.removeProperty("width");const tr=T.getBoundingClientRect();const L=tr.left-(pr.left+bl),R=(pr.right-br)-tr.right;if(L<1&&R<1)return;
+  T.style.setProperty("margin-left",-L+"px","important");T.style.setProperty("margin-right",-R+"px","important");T.style.setProperty("width",`calc(100% + ${L+R}px)`,"important");T.classList.add("bleed")}
+{let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{bLgMoBleed()}catch(_){}})}).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("resize",()=>{try{bLgMoBleed()}catch(_){}})}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10009,7 +10014,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1902",APPT="2026-12-22T12:23:02Z";   /* APPT: when this update was made */
+const APPV="1903",APPT="2026-12-22T12:49:16Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
