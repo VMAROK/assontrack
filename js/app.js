@@ -5261,8 +5261,7 @@ window.addEventListener("load",()=>setTimeout(()=>{try{if(document.getElementByI
 {const _i=bLgInner;bLgInner=function(){let h=_i.apply(this,arguments);if(LG().length&&h.indexOf("data-lgmatch")<0)h=h.replace(/(<button type="button" class="blg-plus blg-findb" data-lgfind[^>]*>[\s\S]*?<\/button>)/,'$1<button type="button" class="blg-plus blg-matchb" data-lgmatch aria-label="Match transactions to your Transaction items">✓ Match</button>');return h}}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgmatch]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();
   if(!bTxItems().length){toast("No Transaction items yet - open a transaction and tap the bookmark to save one");return}
-  let n=0;LG().forEach(tr=>{if(tr.cat)return;const x=bTxFind(tr.name);if(x&&bTxFill(tr,x))n++});
-  if(n){try{save()}catch(_){}bLgRe();toast(`Matched ${n} transaction${n===1?"":"s"}`)}else toast("Nothing new to match")},true);
+  bTxMOpen()},true);
 /* v1896: a selected transaction looks like a normal row - date/time left, full bold name with its coloured category chip
    under it, amount on the right - and stays editable in place (tap the name, chip, amount or date). Nickname, merchant,
    type and the bookmark / delete / close buttons sit in one slim line underneath. */
@@ -5443,6 +5442,26 @@ window.addEventListener("click",e=>{if(!bTxW)return;const t=e.target.closest&&e.
   else if(d.txwtidno!=null){W.tdel=null}
   else if(d.txwtidok){const id=d.txwtidok,L=bTxItems(),i=L.findIndex(x=>x.id===id);if(i>=0){const [x]=L.splice(i,1);LG().forEach(tr=>{if(tr.tix===id)delete tr.tix;if(tr.auto===id)delete tr.auto});if(W.v.tix===id)W.v.tix="";if(W.snap.tix===id)delete W.snap.tix;try{save()}catch(_){}toast(`Deleted ${x.nick||x.name} from Transaction items`)}W.tdel=null}
   bTxWDraw();const s2=document.querySelector("#bTxWin .txw-f");if(s2)s2.scrollTop=top},true);
+
+/* v1910: Match asks first - a window lists every transaction it would fill in (date, real name, and what it gets: the
+   item's nickname and category). All ticked to start; untick any; Match N confirms, Cancel changes nothing. */
+let bTxM=null;
+function bTxMCands(){const out=[];LG().forEach(t=>{if(t.tix)return;const x=bTxFind(t.name);if(!x)return;const nick=!t.nick&&x.nick,cat=!t.cat&&x.cat;if(!nick&&!cat)return;out.push({t,x,nick:!!nick,cat:!!cat})});return out.sort((a,b)=>(b.t.date||"").localeCompare(a.t.date||""))}
+function bTxMOpen(){const C=bTxMCands();if(!C.length){toast("Nothing new to match");return}bTxM={C,off:new Set()};bTxMDraw()}
+function bTxMDraw(){let el=document.getElementById("bTxMWin");if(!bTxM){if(el)el.remove();document.documentElement.classList.remove("txw-open");return}const M=bTxM,on=M.C.filter(c=>!M.off.has(c.t.id)).length;
+  const rows=M.C.map(c=>{const t=c.t,x=c.x,sel=!M.off.has(t.id),cc=x.cat?bLgCol(x.cat,bLgK(x.kind)):"";return `<div class="txm-r${sel?" on":""}" role="checkbox" aria-checked="${sel}" tabindex="0" data-txmt="${t.id}"><span class="txm-ck">${sel?"✓":""}</span><span class="txm-d">${esc(bLgDate(t.date||"").replace(/,? \d{4}$/,""))}</span><span class="txm-n"><b>${esc(t.name)}</b>${t.nick?`<small>${esc(t.nick)}</small>`:""}</span><span class="txm-to"><i>→</i>${c.nick?`<b>${esc(x.nick)}</b>`:""}${c.cat?`<em class="rf-src blg-ctag" style="--cc:${cc}">${esc(x.cat)}</em>`:""}</span></div>`}).join("");
+  const h=`<div class="txw-back" data-txmx></div><div class="txw txm" role="dialog" aria-modal="true" aria-label="Match transactions"><div class="txw-h"><b>Match ${M.C.length} transaction${M.C.length===1?"":"s"}</b><button type="button" class="txw-x" data-txmx aria-label="Close">✕</button></div>
+   <p class="txm-sub">These will be filled in from your Transaction items. Only empty nicknames and categories are filled - nothing you set is changed.</p>
+   <div class="txm-bar"><span>${on} selected</span><button type="button" class="txm-all" data-txmall="1">All</button><button type="button" class="txm-all" data-txmall="0">None</button></div>
+   <div class="txm-list">${rows}</div>
+   <div class="txw-foot"><span></span><div class="txw-right"><button type="button" class="btn" data-txmx>Cancel</button><button type="button" class="btn primary" data-txmgo${on?"":" disabled"}>Match ${on}</button></div></div></div>`;
+  if(!el){el=document.createElement("div");el.id="bTxMWin";document.body.appendChild(el)}const L=el.querySelector(".txm-list"),top=L?L.scrollTop:0;el.innerHTML=h;const L2=el.querySelector(".txm-list");if(L2)L2.scrollTop=top;document.documentElement.classList.add("txw-open")}
+window.addEventListener("click",e=>{if(!bTxM)return;const t=e.target.closest&&e.target.closest("[data-txmx],[data-txmt],[data-txmall],[data-txmgo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset,M=bTxM;
+  if(d.txmx!=null){bTxM=null;bTxMDraw();return}
+  if(d.txmt){M.off.has(d.txmt)?M.off.delete(d.txmt):M.off.add(d.txmt);bTxMDraw();return}
+  if(d.txmall){if(d.txmall==="1")M.off.clear();else M.C.forEach(c=>M.off.add(c.t.id));bTxMDraw();return}
+  if(d.txmgo!=null){let n=0;M.C.forEach(c=>{if(!M.off.has(c.t.id)&&bTxFill(c.t,c.x))n++});bTxM=null;bTxMDraw();try{save()}catch(_){}try{bLgRe()}catch(_){}toast(n?`Matched ${n} transaction${n===1?"":"s"}`:"Nothing changed")}},true);
+window.addEventListener("keydown",e=>{if(bTxM&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();bTxM=null;bTxMDraw()}},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10106,7 +10125,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1909",APPT="2026-12-23T01:25:19Z";   /* APPT: when this update was made */
+const APPV="1910",APPT="2026-12-23T01:57:34Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
