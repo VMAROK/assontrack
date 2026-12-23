@@ -2316,3 +2316,4 @@ html.phone #bTxMWin .txw{width:100%;border-radius:20px 20px 0 0;max-height:92%;p
 html.phone #bTxMWin .txm-r{grid-template-columns:20px 44px minmax(0,1fr);grid-template-areas:"c d n" "c d t"}
 html.phone #bTxMWin .txm-r .txm-ck{grid-area:c}html.phone #bTxMWin .txm-r .txm-d{grid-area:d}html.phone #bTxMWin .txm-r .txm-n{grid-area:n}
 html.phone #bTxMWin .txm-r .txm-to{grid-area:t;justify-content:flex-start;max-width:none}
+#bLgWin .blw-r[data-lgwte]{cursor:pointer;border-radius:10px;transition:background .12s}#bLgWin .blw-r[data-lgwte]:hover,#bLgWin .blw-r[data-lgwte]:active{background:rgba(255,255,255,.06)}
