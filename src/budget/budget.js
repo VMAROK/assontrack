@@ -2400,9 +2400,9 @@ function bTxWDraw(){let el=document.getElementById("bTxWin");const W=bTxW;if(!W)
     <div class="txw-row"><label class="txw-l">Merchant<input id="txwM" value="${esc(v.merchant)}" placeholder="Optional" enterkeyhint="done"></label>
      <label class="txw-l">Type<select id="txwTy">${BLGTY.map(([k,n])=>opt(k,n,v.ty||"tx")).join("")}</select></label></div>
     <div class="txw-l">Transaction item<input type="hidden" id="txwTi" value="${esc(v.tix)}"><div class="txw-tbl" role="listbox" aria-label="Transaction item">
-     <div class="txw-tr txw-th"><span></span><span>Nickname</span><span>Real name</span><span>Category</span></div>
-     ${(()=>{const t=LG().find(x=>x.id===W.id);const a=t&&t.auto&&T.find(x=>x.id===t.auto);const row=(val,nk,rn,cat,cc,extra,off)=>`<button type="button" role="option" aria-selected="${String(v.tix)===String(val)}" aria-disabled="${!!off}" class="txw-tr${String(v.tix)===String(val)?" on":""}${off?" off":""}${extra||""}" data-txwti="${esc(val)}"><span class="ck">${String(v.tix)===String(val)?"✓":""}</span><span class="nk">${nk}</span><span class="rn">${rn}</span><span>${cat?`<i class="rf-src blg-ctag" style="--cc:${cc}">${esc(cat)}</i>`:""}</span></button>`;
-      return row("",a?esc(a.nick||a.name):"Not linked",a?"Matched by name":"Match decides","","", " muted")+T.map(x=>row(x.id,esc(x.nick||"-"),esc(x.name),x.cat||"",x.cat?bLgCol(x.cat,bLgK(x.kind)):"","",!bTxWCan(x,v))).join("")+row("none","None","Leave out of Match","","", " muted")})()}
+     <div class="txw-tr txw-th"><span></span><span>Real name</span><span>Nickname</span><span>Category</span><span></span></div>
+     ${(()=>{const t=LG().find(x=>x.id===W.id);const a=t&&t.auto&&T.find(x=>x.id===t.auto);const row=(val,nk,rn,cat,cc,extra,off)=>{const isIt=val&&val!=="none";if(isIt&&W.tdel===val)return `<div class="txw-tr txw-tdel"><span></span><span class="txw-tdq">Delete <b>${nk!=="-"?nk:rn}</b> from Transaction items?</span><span class="txw-tdb"><button type="button" class="btn danger" data-txwtidok="${esc(val)}">Delete</button><button type="button" class="btn" data-txwtidno>Keep</button></span></div>`;return `<div role="option" tabindex="0" aria-selected="${String(v.tix)===String(val)}" aria-disabled="${!!off}" class="txw-tr${String(v.tix)===String(val)?" on":""}${off?" off":""}${extra||""}" data-txwti="${esc(val)}"><span class="ck">${String(v.tix)===String(val)?"✓":""}</span><span class="rn">${rn}</span><span class="nk">${nk}</span><span>${cat?`<i class="rf-src blg-ctag" style="--cc:${cc}">${esc(cat)}</i>`:""}</span><span>${isIt?`<button type="button" class="txw-tdx" data-txwtidel="${esc(val)}" aria-label="Delete this Transaction item">${BLGTR}</button>`:""}</span></div>`};
+      return row("",a?esc(a.nick||"-"):"",a?esc(a.name)+" <small>(matched)</small>":"Not linked - Match decides","","", " muted")+T.map(x=>row(x.id,esc(x.nick||"-"),esc(x.name),x.cat||"",x.cat?bLgCol(x.cat,bLgK(x.kind)):"","",!bTxWCan(x,v))).join("")+row("none","","None - leave out of Match","","", " muted")})()}
     </div>${T.length?`<small class="txw-note">You can link an item only when this transaction\u2019s real name or nickname is the same as the item\u2019s. The others are greyed out.</small>`:`<small class="txw-empty">No Transaction items yet - tap the bookmark below to save this one.</small>`}</div>
     <button type="submit" hidden></button>
    </form>
@@ -2439,7 +2439,7 @@ window.addEventListener("submit",e=>{if(e.target&&e.target.id==="txwF"){e.preven
 window.addEventListener("keydown",e=>{if(!bTxW||e.key!=="Escape")return;e.preventDefault();e.stopImmediatePropagation();if(bTxW.ask||bTxW.del){bTxW.ask=false;bTxW.del=false;bTxWDraw()}else bTxWClose()},true);
 
 /* v1907: Transaction item is a table in the window - tap a row to link it */
-window.addEventListener("click",e=>{if(!bTxW)return;const t=e.target.closest&&e.target.closest("[data-txwti]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();if(t.classList.contains("off")){toast("Only items with the same real name or nickname can be linked");return}bTxWRead();const W=bTxW;W.v.tix=t.dataset.txwti;
+window.addEventListener("click",e=>{if(!bTxW)return;if(e.target.closest&&e.target.closest("[data-txwtidel],[data-txwtidok],[data-txwtidno],.txw-tdel"))return;const t=e.target.closest&&e.target.closest("[data-txwti]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();if(t.classList.contains("off")){toast("Only items with the same real name or nickname can be linked");return}bTxWRead();const W=bTxW;W.v.tix=t.dataset.txwti;
   if(W.v.tix&&W.v.tix!=="none"){const it=bTxItems().find(x=>x.id===W.v.tix);if(it){if(it.nick)W.v.nick=it.nick;if(it.cat){W.v.cat=it.cat;W.v.item=it.item||""}if(it.merchant)W.v.merchant=it.merchant;if(it.ty)W.v.ty=it.ty}}
   const sc=document.querySelector("#bTxWin .txw-f"),top=sc?sc.scrollTop:0;bTxWDraw();const s2=document.querySelector("#bTxWin .txw-f");if(s2)s2.scrollTop=top},true);
 
@@ -2449,3 +2449,12 @@ function bTxWCan(x,v){const rn=bTxNorm(v.name),nk=bTxNorm(v.nick),xr=bTxNorm(x.n
 document.addEventListener("input",e=>{if(!bTxW||!e.target||!/^txwNk?$/.test(e.target.id))return;bTxWRead();const v=bTxW.v;
   document.querySelectorAll("#bTxWin .txw-tr[data-txwti]").forEach(r=>{const id=r.dataset.txwti;if(!id||id==="none")return;const x=bTxItems().find(y=>y.id===id);const off=!x||!bTxWCan(x,v);r.classList.toggle("off",off);r.setAttribute("aria-disabled",off)})},true);
 {const _s=bTxWSave;bTxWSave=function(){if(bTxW){bTxWRead();const v=bTxW.v;if(v.tix&&v.tix!=="none"){const x=bTxItems().find(y=>y.id===v.tix);if(!x||!bTxWCan(x,v)){toast("That item's name doesn't match this transaction - pick another or None");return}}}return _s.apply(this,arguments)}}
+
+/* v1908: delete a Transaction item from the window's table (asks in the row first). Transactions linked to it are just
+   unlinked - they keep their name, nickname and category. */
+window.addEventListener("click",e=>{if(!bTxW)return;const t=e.target.closest&&e.target.closest("[data-txwtidel],[data-txwtidok],[data-txwtidno]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();bTxWRead();const W=bTxW,d=t.dataset;
+  const sc=document.querySelector("#bTxWin .txw-f"),top=sc?sc.scrollTop:0;
+  if(d.txwtidel){W.tdel=d.txwtidel}
+  else if(d.txwtidno!=null){W.tdel=null}
+  else if(d.txwtidok){const id=d.txwtidok,L=bTxItems(),i=L.findIndex(x=>x.id===id);if(i>=0){const [x]=L.splice(i,1);LG().forEach(tr=>{if(tr.tix===id)delete tr.tix;if(tr.auto===id)delete tr.auto});if(W.v.tix===id)W.v.tix="";if(W.snap.tix===id)delete W.snap.tix;try{save()}catch(_){}toast(`Deleted ${x.nick||x.name} from Transaction items`)}W.tdel=null}
+  bTxWDraw();const s2=document.querySelector("#bTxWin .txw-f");if(s2)s2.scrollTop=top},true);
