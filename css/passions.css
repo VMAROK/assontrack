@@ -2346,3 +2346,5 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bLedger .blg-expb{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:6px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:var(--muted,#b3bdd3);font-size:12px;line-height:1;flex:none;cursor:pointer;transition:transform .15s,background .15s;vertical-align:middle}
 #bLedger .blg-expb.open{transform:rotate(180deg);background:rgba(var(--tL),.18);border-color:rgba(var(--tL),.5);color:#fff}
 #bLedger .blg-tr[data-lgcard] .blg-tc{display:flex;align-items:center;min-width:0}
+/* v1916: Find & change - the found list always shows (it was squashed to nothing by the change form) */
+#bLgFindWin .blf-list{flex:none!important;min-height:min(120px,auto);max-height:240px!important;overflow-y:auto!important}
