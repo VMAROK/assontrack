@@ -2338,3 +2338,11 @@ html.phone #bTxMWin .txm-r .txm-to{grid-area:t;justify-content:flex-start;max-wi
 #bTxWin .txw-tw{position:relative;display:block}
 #bTxWin .txw-tw input{padding-right:38px}
 #bTxWin .txw-tclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:8px;border:0;background:rgba(255,255,255,.08);color:var(--muted,#8d9ab3);cursor:pointer}
+/* v1915: Income & expenses never cuts off - the sections grow with their items (no fixed 720px cap) and the page scrolls */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bco-sec.bsec{max-height:none!important}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .panel.bpan{overflow:visible!important}
+/* v1915: the items dropdown is its own ▾ button beside the category name */
+#bLedger .blg-tr[data-lgcard] .blg-tc b::after{content:none!important}
+#bLedger .blg-expb{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:6px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:var(--muted,#b3bdd3);font-size:12px;line-height:1;flex:none;cursor:pointer;transition:transform .15s,background .15s;vertical-align:middle}
+#bLedger .blg-expb.open{transform:rotate(180deg);background:rgba(var(--tL),.18);border-color:rgba(var(--tL),.5);color:#fff}
+#bLedger .blg-tr[data-lgcard] .blg-tc{display:flex;align-items:center;min-width:0}
