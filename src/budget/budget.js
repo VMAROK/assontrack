@@ -1802,7 +1802,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.i
 /* v1842: Find & change fields show the transaction's own values (name, nickname, category, item, type) - change only
    what you want; only the fields you change are applied. */
 function bLgFindBase(F){const M=bLgFindMatches(F.q);const t=M[0];F.base=t?{name:t.name||"",nick:t.nick||"",cat:t.cat||"",item:t.cat?(t.item||""):"",kind:t.kind||"exp"}:{name:"",nick:"",cat:"",item:"",kind:"exp"};Object.assign(F,F.base)}
-function bLgFindDiff(F){const B=F.base||{};const d=[];if(F.name.trim()&&F.name.trim()!==B.name)d.push("name");if((F.nick||"").trim()!==(B.nick||""))d.push("nick");if((F.cat||"")!==(B.cat||""))d.push("cat");if((F.cat?F.item||"":"")!==(B.item||""))d.push("item");if((F.kind||"exp")!==(B.kind||"exp"))d.push("kind");return d}
+function bLgFindDiff(F){const B=F.base||{};const d=[];const M=bLgFindMatches(F.q).filter(x=>!F.off.has(x.id));const nk=(F.nick||"").trim(),ct=F.cat||"",it=F.cat?F.item||"":"";
+  /* v1909: nickname / category / item also count when any selected transaction differs from what's in the box (not just
+     from the first match that pre-filled it). Empty boxes never clear anything; real name and in/out only when edited. */
+  if(F.name.trim()&&F.name.trim()!==B.name)d.push("name");
+  if(nk!==(B.nick||"")||(nk&&M.some(x=>(x.nick||"").trim()!==nk)))d.push("nick");
+  if(ct!==(B.cat||"")||(ct&&M.some(x=>(x.cat||"")!==ct)))d.push("cat");
+  if(it!==(B.item||"")||(it&&M.some(x=>String(x.item||"")!==String(it))))d.push("item");
+  if((F.kind||"exp")!==(B.kind||"exp"))d.push("kind");return d}
 /* v1843: the Transactions list in pages of 20 - "Page 2 of 3 ‹ ›" on top, "‹ 1 2 3 ›" under the list. */
 const BLGPG=20;let bLgPg=0,bLgPgKey="";
 function bLgPager(pc,n,top){const p=bLgPg,a=p*BLGPG+1,b=Math.min(n,(p+1)*BLGPG);

@@ -4780,7 +4780,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.i
 /* v1842: Find & change fields show the transaction's own values (name, nickname, category, item, type) - change only
    what you want; only the fields you change are applied. */
 function bLgFindBase(F){const M=bLgFindMatches(F.q);const t=M[0];F.base=t?{name:t.name||"",nick:t.nick||"",cat:t.cat||"",item:t.cat?(t.item||""):"",kind:t.kind||"exp"}:{name:"",nick:"",cat:"",item:"",kind:"exp"};Object.assign(F,F.base)}
-function bLgFindDiff(F){const B=F.base||{};const d=[];if(F.name.trim()&&F.name.trim()!==B.name)d.push("name");if((F.nick||"").trim()!==(B.nick||""))d.push("nick");if((F.cat||"")!==(B.cat||""))d.push("cat");if((F.cat?F.item||"":"")!==(B.item||""))d.push("item");if((F.kind||"exp")!==(B.kind||"exp"))d.push("kind");return d}
+function bLgFindDiff(F){const B=F.base||{};const d=[];const M=bLgFindMatches(F.q).filter(x=>!F.off.has(x.id));const nk=(F.nick||"").trim(),ct=F.cat||"",it=F.cat?F.item||"":"";
+  /* v1909: nickname / category / item also count when any selected transaction differs from what's in the box (not just
+     from the first match that pre-filled it). Empty boxes never clear anything; real name and in/out only when edited. */
+  if(F.name.trim()&&F.name.trim()!==B.name)d.push("name");
+  if(nk!==(B.nick||"")||(nk&&M.some(x=>(x.nick||"").trim()!==nk)))d.push("nick");
+  if(ct!==(B.cat||"")||(ct&&M.some(x=>(x.cat||"")!==ct)))d.push("cat");
+  if(it!==(B.item||"")||(it&&M.some(x=>String(x.item||"")!==String(it))))d.push("item");
+  if((F.kind||"exp")!==(B.kind||"exp"))d.push("kind");return d}
 /* v1843: the Transactions list in pages of 20 - "Page 2 of 3 ‹ ›" on top, "‹ 1 2 3 ›" under the list. */
 const BLGPG=20;let bLgPg=0,bLgPgKey="";
 function bLgPager(pc,n,top){const p=bLgPg,a=p*BLGPG+1,b=Math.min(n,(p+1)*BLGPG);
@@ -10099,7 +10106,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1908",APPT="2026-12-23T01:21:06Z";   /* APPT: when this update was made */
+const APPV="1909",APPT="2026-12-23T01:25:19Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
