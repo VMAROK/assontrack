@@ -2349,3 +2349,5 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1916: Find & change - the found list always shows (it was squashed to nothing by the change form) */
 #bLgFindWin .blf-list{flex:none!important;min-height:min(120px,auto);max-height:240px!important;overflow-y:auto!important}
 #bTxMWin .txm-lk{font-size:13px}
+#bTxWin .txw-linked{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:rgba(var(--tL,124,140,255),.14);border:1px solid rgba(var(--tL,124,140,255),.35);font-size:13px;line-height:1.35;color:var(--text,#e8ecf5)}
+#bTxWin .txw-linked b{font-weight:700}

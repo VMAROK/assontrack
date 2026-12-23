@@ -2397,6 +2397,7 @@ function bTxWDraw(){let el=document.getElementById("bTxWin");const W=bTxW;if(!W)
   const saved=!!bTxItemOf({name:v.name});
   const h=`<div class="txw-back" data-txwback></div><div class="txw" role="dialog" aria-modal="true" aria-label="Transaction">
    <div class="txw-h"><b>Transaction</b><button type="button" class="txw-x" data-txwcancel aria-label="Close">✕</button></div>
+   ${(()=>{const it=v.tix&&v.tix!=="none"?T.find(x=>x.id===v.tix):null;if(!it)return"";const n=LG().filter(x=>x.tix===it.id).length;return `<div class="txw-linked">🔗 <span>Linked to <b>${esc(it.nick||it.name)}</b>${n>1?` · changing the nickname, category, item or type here also changes the other ${n-1} linked transaction${n===2?"":"s"}`:" · future transactions with this real name link here automatically"}</span></div>`})()}
    <form class="txw-f" id="txwF" autocomplete="off">
     <label class="txw-l">Real name<input id="txwN" value="${esc(v.name)}" placeholder="As the bank shows it" enterkeyhint="done"></label>
     <label class="txw-l">Nickname<input id="txwNk" value="${esc(v.nick)}" placeholder="Optional" enterkeyhint="done"></label>
@@ -2424,7 +2425,12 @@ function bTxWSave(){const W=bTxW;if(!W)return;bTxWRead();const v=W.v,t=LG().find
   const a=parseFloat(v.amt);if(!(a>0)){toast("Add an amount");return}
   Object.assign(t,{name:v.name.trim(),nick:v.nick.trim(),amt:Math.round(a*100)/100,kind:v.kind,date:v.date,time:v.time,cat:v.cat,item:v.cat?v.item:"",merchant:v.merchant.trim(),ty:v.ty==="tx"&&!W.snap.ty?"":v.ty});
   if(v.tix!==""){t.tix=v.tix;delete t.auto}else if(W.snap.tix!==undefined&&W.snap.tix!==""){delete t.tix}
-  try{save()}catch(_){}bTxW=null;bTxWDraw();try{bLgRe()}catch(_){}toast("Saved")}
+  /* v1919: linked transactions move together - nickname / category / item / type changes go to the Transaction item and every transaction linked to it */
+  let n=0;const it=t.tix&&t.tix!=="none"?bTxItems().find(x=>x.id===t.tix):null;
+  if(it){const S=W.snap||{},ch={};if(t.nick!==(S.nick||"")||t.tix!==S.tix)ch.nick=t.nick;if(t.cat!==(S.cat||"")||t.tix!==S.tix){ch.cat=t.cat;ch.item=t.item}else if(t.item!==(S.item||""))ch.item=t.item;if((t.kind||"exp")!==(S.kind||"exp")||t.tix!==S.tix)ch.kind=t.kind;
+    if(Object.keys(ch).length){if("nick" in ch&&ch.nick)it.nick=ch.nick;if("cat" in ch)it.cat=ch.cat;if("item" in ch)it.item=ch.item;if("kind" in ch)it.kind=ch.kind;
+      LG().forEach(x=>{if(x===t||x.tix!==it.id)return;let c=0;for(const k in ch){if(k==="nick"&&!ch.nick)continue;if((x[k]||"")!==(ch[k]||"")){x[k]=ch[k];c=1}}if(c){delete x.auto;n++}})}}
+  try{save()}catch(_){}bTxW=null;bTxWDraw();try{bLgRe()}catch(_){}toast(n?`Saved · ${n} linked transaction${n===1?"":"s"} updated too`:"Saved")}
 function bTxWClose(){bTxW=null;bTxWDraw()}
 /* open on tapping a row (before the list's own handler) */
 window.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("#bLedger [data-lged]");if(!r)return;if(e.target.closest("[data-lgsw],.blg-sw-act"))return;e.preventDefault();e.stopImmediatePropagation();bTxWOpen(r.dataset.lged)},true);
@@ -2524,3 +2530,11 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 /* v1914: time is optional in the transaction window - its own box, blank by default when the transaction has none */
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#bTxWin [data-txwtclr]");if(!t||!bTxW)return;e.preventDefault();e.stopImmediatePropagation();bTxWRead();bTxW.v.time="";bTxWDraw()},true);
 document.addEventListener("change",e=>{if(bTxW&&e.target&&e.target.id==="txwT"){bTxWRead();bTxWDraw()}},true);
+
+/* v1919: transactions link themselves to a Transaction item with the SAME real name (ignoring case and punctuation).
+   Ones you set to a different item, or to None, are left alone. Runs whenever the transactions list draws. */
+function bTxAutoLink(){const I=bTxItems();if(!I||!I.length)return 0;const by=new Map();I.forEach(x=>{const k=bTxNorm(x.name);if(k&&!by.has(k))by.set(k,x)});let n=0;
+  LG().forEach(t=>{if(t.tix)return;const x=by.get(bTxNorm(t.name));if(!x)return;t.tix=x.id;delete t.auto;if(!t.nick&&x.nick)t.nick=x.nick;if(!t.cat&&x.cat){t.cat=x.cat;t.item=x.item||""}n++});
+  if(n){try{save()}catch(_){}}return n}
+{const _in=bLgInner;bLgInner=function(){try{bTxAutoLink()}catch(_){}return _in.apply(this,arguments)}}
+{const _o=bTxWOpen;bTxWOpen=function(){try{bTxAutoLink()}catch(_){}return _o.apply(this,arguments)}}
