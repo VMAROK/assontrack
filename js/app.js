@@ -4097,7 +4097,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
   if(d.lgimpck!=null){const r=bLgRows()[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
   if(d.lgimpk!=null){const r=bLgRows()[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
-  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});{const c={};A.forEach(r=>{const y=+(r.date||"").slice(0,4);if(bLgYearOk(y))c[y]=(c[y]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0],Yb=b?+b[0]:+today().slice(0,4);A.forEach(r=>{if(/^\d{4}-/.test(r.date||"")&&!bLgYearOk(+r.date.slice(0,4)))r.date=Yb+r.date.slice(4)})}let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}try{const n=bTxAutoAll(LG().slice(-A.length));if(n)setTimeout(()=>toast(`${n} filled in from your Transaction items`),1600)}catch(_){}
+  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});{const c={};A.forEach(r=>{const y=+(r.date||"").slice(0,4);if(bLgYearOk(y))c[y]=(c[y]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0],Yb=b?+b[0]:+today().slice(0,4);A.forEach(r=>{if(/^\d{4}-/.test(r.date||"")&&!bLgYearOk(+r.date.slice(0,4)))r.date=Yb+r.date.slice(4)})}let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}try{const NW=LG().slice(-A.length);NW.forEach(t=>{t.lkAsk=1});const ids=new Set(NW.map(t=>t.id));setTimeout(()=>{try{bTxMOpen(ids,"imp")}catch(_){}},900)}catch(_){}
     try{save()}catch(_){}const last=A.map(r=>r.date).sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}try{localStorage.setItem("aot-blgorg","0")}catch(_){}bLgImp=null;bLgImpWin();toast(A.length+" transaction"+(A.length===1?"":"s")+" imported");bLgRe()}},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
 /* the Import button sits next to + Add transaction */
@@ -5454,27 +5454,27 @@ window.addEventListener("click",e=>{if(!bTxW)return;const t=e.target.closest&&e.
    item's nickname and category). All ticked to start; untick any; Match N confirms, Cancel changes nothing. */
 let bTxM=null;
 function bTxMCands(only){const out=[];LG().forEach(t=>{if(only&&!only.has(t.id))return;if(t.tix)return;const x=bTxFind(t.name);if(!x)return;const nick=!t.nick&&x.nick,cat=!t.cat&&x.cat;if(!nick&&!cat)return;out.push({t,x,nick:!!nick,cat:!!cat})});return out.sort((a,b)=>(b.t.date||"").localeCompare(a.t.date||""))}
-function bTxMOpen(only){const C=only?bTxMLinkCands(only):bTxMCands();if(!C.length){if(!only){toast("Nothing new to match");return}
+function bTxMOpen(only,from){const C=only?bTxMLinkCands(only):bTxMCands();if(!C.length){if(from==="imp"){LG().forEach(t=>{if(only.has(t.id))delete t.lkAsk});try{save()}catch(_){}return}if(!only){toast("Nothing new to match");return}
     const ids=[...only],T=LG().filter(t=>ids.includes(t.id)),any=T.some(t=>bTxMItemFor(t));toast(!any?"No Transaction item has a name like these - open one and tap the bookmark to save it first":"These are already linked to their Transaction item");return}
-  bTxM={C,off:new Set(),from:only?"find":""};bTxMDraw()}
+  bTxM={C,off:new Set(),from:only?"find":"",imp:from==="imp"?only:null};bTxMDraw()}
 /* v1917: Match from Find & change LINKS the ticked transactions to their Transaction item (same real name or nickname,
    or its match words) and gives them that item's nickname and category - like picking it with the link button. */
 function bTxMItemFor(t){const I=bTxItems(),v={name:t.name,nick:t.nick};return I.find(x=>bTxWCan(x,v))||bTxFind(t.name)||null}
 function bTxMLinkCands(only){const out=[];LG().forEach(t=>{if(!only.has(t.id))return;const x=bTxMItemFor(t);if(!x)return;const nick=!!(x.nick&&t.nick!==x.nick),cat=!!(x.cat&&t.cat!==x.cat);if(t.tix===x.id&&!nick&&!cat)return;out.push({t,x,nick,cat,link:t.tix!==x.id})});return out.sort((a,b)=>(b.t.date||"").localeCompare(a.t.date||""))}
 function bTxMDraw(){let el=document.getElementById("bTxMWin");if(!bTxM){if(el)el.remove();document.documentElement.classList.remove("txw-open");return}const M=bTxM,on=M.C.filter(c=>!M.off.has(c.t.id)).length;
   const rows=M.C.map(c=>{const t=c.t,x=c.x,sel=!M.off.has(t.id),cc=x.cat?bLgCol(x.cat,bLgK(x.kind)):"";return `<div class="txm-r${sel?" on":""}" role="checkbox" aria-checked="${sel}" tabindex="0" data-txmt="${t.id}"><span class="txm-ck">${sel?"✓":""}</span><span class="txm-d">${esc(bLgDate(t.date||"").replace(/,? \d{4}$/,""))}</span><span class="txm-n"><b>${esc(t.name)}</b>${t.nick?`<small>${esc(t.nick)}</small>`:""}</span><span class="txm-to"><i>→</i>${c.link!==undefined?`<span class="txm-lk">🔗</span>`:""}${c.nick||(c.link!==undefined&&x.nick)?`<b>${esc(x.nick||x.name)}</b>`:""}${c.cat?`<em class="rf-src blg-ctag" style="--cc:${cc}">${esc(x.cat)}</em>`:""}</span></div>`}).join("");
-  const h=`<div class="txw-back" data-txmx></div><div class="txw txm" role="dialog" aria-modal="true" aria-label="Match transactions"><div class="txw-h"><b>${M.from==="find"?"Link":"Match"} ${M.C.length} transaction${M.C.length===1?"":"s"}</b><button type="button" class="txw-x" data-txmx aria-label="Close">✕</button></div>
-   <p class="txm-sub">${M.from==="find"?"These will be linked to their Transaction item and take its nickname and category.":"These will be filled in from your Transaction items. Only empty nicknames and categories are filled - nothing you set is changed."}</p>
+  const h=`<div class="txw-back" data-txmx></div><div class="txw txm" role="dialog" aria-modal="true" aria-label="Match transactions"><div class="txw-h"><b>${M.imp?"Link new transactions?":`${M.from==="find"?"Link":"Match"} ${M.C.length} transaction${M.C.length===1?"":"s"}`}</b><button type="button" class="txw-x" data-txmx aria-label="Close">✕</button></div>
+   <p class="txm-sub">${M.imp?"These new transactions have the same real name as your Transaction items. Link them? Linked ones take the item's nickname and category.":M.from==="find"?"These will be linked to their Transaction item and take its nickname and category.":"These will be filled in from your Transaction items. Only empty nicknames and categories are filled - nothing you set is changed."}</p>
    <div class="txm-bar"><span>${on} selected</span><button type="button" class="txm-all" data-txmall="1">All</button><button type="button" class="txm-all" data-txmall="0">None</button></div>
    <div class="txm-list">${rows}</div>
    <div class="txw-foot"><span></span><div class="txw-right"><button type="button" class="btn" data-txmx>Cancel</button><button type="button" class="btn primary" data-txmgo${on?"":" disabled"}>${M.from==="find"?"Link":"Match"} ${on}</button></div></div></div>`;
   if(!el){el=document.createElement("div");el.id="bTxMWin";document.body.appendChild(el)}const L=el.querySelector(".txm-list"),top=L?L.scrollTop:0;el.innerHTML=h;const L2=el.querySelector(".txm-list");if(L2)L2.scrollTop=top;document.documentElement.classList.add("txw-open")}
 window.addEventListener("click",e=>{if(!bTxM)return;const t=e.target.closest&&e.target.closest("[data-txmx],[data-txmt],[data-txmall],[data-txmgo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset,M=bTxM;
-  if(d.txmx!=null){bTxM=null;bTxMDraw();return}
+  if(d.txmx!=null){bTxMImpDone(M,true);bTxM=null;bTxMDraw();try{bLgRe()}catch(_){}return}
   if(d.txmt){M.off.has(d.txmt)?M.off.delete(d.txmt):M.off.add(d.txmt);bTxMDraw();return}
   if(d.txmall){if(d.txmall==="1")M.off.clear();else M.C.forEach(c=>M.off.add(c.t.id));bTxMDraw();return}
-  if(d.txmgo!=null){let n=0;M.C.forEach(c=>{if(M.off.has(c.t.id))return;if(M.from==="find"){const t=c.t,x=c.x;t.tix=x.id;delete t.auto;if(x.nick)t.nick=x.nick;if(x.cat){t.cat=x.cat;t.item=x.item||""}n++}else if(bTxFill(c.t,c.x))n++});bTxM=null;bTxMDraw();try{save()}catch(_){}try{bLgRe()}catch(_){}toast(n?`${M.from==="find"?"Linked":"Matched"} ${n} transaction${n===1?"":"s"}`:"Nothing changed")}},true);
-window.addEventListener("keydown",e=>{if(bTxM&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();bTxM=null;bTxMDraw()}},true);
+  if(d.txmgo!=null){let n=0;bTxMImpDone(M,false);M.C.forEach(c=>{if(M.off.has(c.t.id))return;if(M.from==="find"){const t=c.t,x=c.x;t.tix=x.id;delete t.auto;if(x.nick)t.nick=x.nick;if(x.cat){t.cat=x.cat;t.item=x.item||""}n++}else if(bTxFill(c.t,c.x))n++});bTxM=null;bTxMDraw();try{save()}catch(_){}try{bLgRe()}catch(_){}toast(n?`${M.from==="find"?"Linked":"Matched"} ${n} transaction${n===1?"":"s"}`:"Nothing changed")}},true);
+window.addEventListener("keydown",e=>{if(bTxM&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();bTxMImpDone(bTxM,true);bTxM=null;bTxMDraw();try{bLgRe()}catch(_){}}},true);
 
 /* v1911: in Organized, the category list (and the Full list) - tap a transaction to edit it right there, in the same
    transaction window. When it closes the list underneath refreshes. */
@@ -5512,7 +5512,7 @@ document.addEventListener("change",e=>{if(bTxW&&e.target&&e.target.id==="txwT"){
 /* v1919: transactions link themselves to a Transaction item with the SAME real name (ignoring case and punctuation).
    Ones you set to a different item, or to None, are left alone. Runs whenever the transactions list draws. */
 function bTxAutoLink(){const I=bTxItems();if(!I||!I.length)return 0;const by=new Map();I.forEach(x=>{const k=bTxNorm(x.name);if(k&&!by.has(k))by.set(k,x)});let n=0;
-  LG().forEach(t=>{if(t.tix)return;const x=by.get(bTxNorm(t.name));if(!x)return;t.tix=x.id;delete t.auto;if(!t.nick&&x.nick)t.nick=x.nick;if(!t.cat&&x.cat){t.cat=x.cat;t.item=x.item||""}n++});
+  LG().forEach(t=>{if(t.tix||t.lkAsk||t.lkNo)return;const x=by.get(bTxNorm(t.name));if(!x)return;t.tix=x.id;delete t.auto;if(!t.nick&&x.nick)t.nick=x.nick;if(!t.cat&&x.cat){t.cat=x.cat;t.item=x.item||""}n++});
   if(n){try{save()}catch(_){}}return n}
 {const _in=bLgInner;bLgInner=function(){try{bTxAutoLink()}catch(_){}return _in.apply(this,arguments)}}
 {const _o=bTxWOpen;bTxWOpen=function(){try{bTxAutoLink()}catch(_){}return _o.apply(this,arguments)}}
@@ -5521,6 +5521,11 @@ function bTxAutoLink(){const I=bTxItems();if(!I||!I.length)return 0;const by=new
 function bLgMerch(t){if(!t)return "";if(t.merchant&&String(t.merchant).trim())return String(t.merchant).trim();
   try{if(t.item){const it=((data.budget||{}).items||[]).find(i=>String(i.id)===String(t.item));if(it&&it.co&&String(it.co).trim())return String(it.co).trim()}}catch(_){}
   try{if(t.tix&&t.tix!=="none"){const x=bTxItems().find(y=>y.id===t.tix);if(x&&x.merchant)return x.merchant}}catch(_){}return ""}
+
+/* v1921: after an import, the window asks before linking. Cancel = those stay unlinked (and aren't auto-linked later);
+   unticked ones on Link stay unlinked too. */
+function bTxMImpDone(M,cancel){if(!M||!M.imp)return;const on=new Set(M.C.filter(c=>!M.off.has(c.t.id)).map(c=>c.t.id));
+  LG().forEach(t=>{if(!M.imp.has(t.id))return;delete t.lkAsk;if(cancel||!on.has(t.id)){if(M.C.some(c=>c.t.id===t.id))t.lkNo=1}});try{save()}catch(_){}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10184,7 +10189,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1920",APPT="2026-12-23T23:42:21Z";   /* APPT: when this update was made */
+const APPV="1921",APPT="2026-12-23T23:49:08Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
