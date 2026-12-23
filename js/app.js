@@ -4787,7 +4787,8 @@ function bLgFindDiff(F){const B=F.base||{};const d=[];const M=bLgFindMatches(F.q
   if(nk!==(B.nick||"")||(nk&&M.some(x=>(x.nick||"").trim()!==nk)))d.push("nick");
   if(ct!==(B.cat||"")||(ct&&M.some(x=>(x.cat||"")!==ct)))d.push("cat");
   if(it!==(B.item||"")||(it&&M.some(x=>String(x.item||"")!==String(it))))d.push("item");
-  if((F.kind||"exp")!==(B.kind||"exp"))d.push("kind");return d}
+  /* v1918: Type (Out / In / Doesn't count) counts too when any ticked transaction is different from the box */
+  if((F.kind||"exp")!==(B.kind||"exp")||M.some(x=>(x.kind||"exp")!==(F.kind||"exp")))d.push("kind");return d}
 /* v1843: the Transactions list in pages of 20 - "Page 2 of 3 ‹ ›" on top, "‹ 1 2 3 ›" under the list. */
 const BLGPG=20;let bLgPg=0,bLgPgKey="";
 function bLgPager(pc,n,top){const p=bLgPg,a=p*BLGPG+1,b=Math.min(n,(p+1)*BLGPG);
@@ -10164,7 +10165,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1917",APPT="2026-12-23T23:25:48Z";   /* APPT: when this update was made */
+const APPV="1918",APPT="2026-12-23T23:32:09Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

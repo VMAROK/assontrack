@@ -1809,7 +1809,8 @@ function bLgFindDiff(F){const B=F.base||{};const d=[];const M=bLgFindMatches(F.q
   if(nk!==(B.nick||"")||(nk&&M.some(x=>(x.nick||"").trim()!==nk)))d.push("nick");
   if(ct!==(B.cat||"")||(ct&&M.some(x=>(x.cat||"")!==ct)))d.push("cat");
   if(it!==(B.item||"")||(it&&M.some(x=>String(x.item||"")!==String(it))))d.push("item");
-  if((F.kind||"exp")!==(B.kind||"exp"))d.push("kind");return d}
+  /* v1918: Type (Out / In / Doesn't count) counts too when any ticked transaction is different from the box */
+  if((F.kind||"exp")!==(B.kind||"exp")||M.some(x=>(x.kind||"exp")!==(F.kind||"exp")))d.push("kind");return d}
 /* v1843: the Transactions list in pages of 20 - "Page 2 of 3 ‹ ›" on top, "‹ 1 2 3 ›" under the list. */
 const BLGPG=20;let bLgPg=0,bLgPgKey="";
 function bLgPager(pc,n,top){const p=bLgPg,a=p*BLGPG+1,b=Math.min(n,(p+1)*BLGPG);
