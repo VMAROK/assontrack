@@ -2322,3 +2322,19 @@ html.phone #bTxMWin .txm-r .txm-to{grid-area:t;justify-content:flex-start;max-wi
 #bSheet .bopt{font-weight:500;font-size:11px;color:var(--muted,#8d9ab3);text-transform:none;letter-spacing:0}
 #bSheet .bamt-hint{margin:-4px 0 8px;font-size:12px;color:var(--muted,#8d9ab3);line-height:1.35}
 .bnol{font-style:normal;font-weight:600;color:var(--muted,#8d9ab3);font-size:.85em}
+/* v1914: categories open in place to show their Income & expenses items */
+#bLedger .blg-tr[data-lgcard] .blg-tc b::after{content:"▸";display:inline-block;margin-left:6px;font-size:.8em;opacity:.55;transition:transform .15s}
+#bLedger .blg-tr[data-lgcard]:has(+ .blg-sub) .blg-tc b::after,#bLedger .blg-tr[data-lgcard]:has(+ .blg-subnote) .blg-tc b::after{transform:rotate(90deg)}
+#bLedger .blg-tr.blg-sub{background:rgba(0,0,0,.22)!important;min-height:40px}
+#bLedger .blg-tr.blg-sub .blg-tc{padding-left:22px;position:relative}
+#bLedger .blg-tr.blg-sub .blg-tc::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--c);opacity:.8;transform:translateY(-50%)}
+#bLedger .blg-tr.blg-sub .blg-tc b{font-weight:600;font-size:.95em}
+#bLedger .blg-tr.blg-sub.muted .blg-tc b{color:var(--muted,#8d9ab3);font-style:italic}
+#bLedger .blg-tr.blg-sub.zero{opacity:.55}
+#bLedger .blg-subnote{padding:8px 12px 8px 30px;font-size:12.5px;color:var(--muted,#8d9ab3);background:rgba(0,0,0,.22)}
+#bLedger .blg-suball{display:block;width:100%;text-align:left;padding:9px 12px 11px 30px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(0,0,0,.22);color:var(--c);font:600 13px inherit;font-family:inherit;cursor:pointer}
+#bLgWin .blw-in{font-style:normal;font-weight:500;opacity:.7}
+#bTxWin .txw-opt{font-weight:500;font-size:10.5px;text-transform:none;letter-spacing:0;opacity:.8}
+#bTxWin .txw-tw{position:relative;display:block}
+#bTxWin .txw-tw input{padding-right:38px}
+#bTxWin .txw-tclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:8px;border:0;background:rgba(255,255,255,.08);color:var(--muted,#8d9ab3);cursor:pointer}

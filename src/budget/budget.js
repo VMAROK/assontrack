@@ -855,8 +855,8 @@ function bLgInner(){const L=bLgMonth(),v=bLgView();return `<div class="ph blg-h"
 function bLedger(){return `<div class="panel blg" id="bLedger" style="margin-top:18px">${bLgInner()}</div>`}
 function bLgRe(){const el=document.getElementById("bLedger");if(el){bKeepScroll(()=>{el.innerHTML=bLgInner()})}}
 function bLgWin(){let w=document.getElementById("bLgWin");if(!bLgOpen){if(w)w.remove();return}const g=bLgGroups(bLgMonth()).find(x=>x.k===bLgOpen);if(!g){bLgOpen=null;if(w)w.remove();return}
-  const A=bLgMonth().filter(t=>bLgKey2(t)===bLgOpen).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||0)-(a.at||0)),P=Math.max(1,Math.ceil(A.length/BLGP));bLgPage=Math.min(Math.max(0,bLgPage),P-1);const pg=A.slice(bLgPage*BLGP,bLgPage*BLGP+BLGP);
-  const h=`<div class="blw-bg" data-lgwx></div><div class="blw" role="dialog" aria-label="${esc(g.cat||"No category")}" style="--c:${bLgCol(g.cat,g.inc)}"><div class="blw-h"><span><i></i><b>${esc(g.cat||"No category")}</b><small>${g.n} transaction${g.n===1?"":"s"}</small></span><span class="blw-tot ${g.inc==="nt"?"nt":g.inc?"in":"out"}">${g.inc==="nt"?"":g.inc?"+":"\u2212"}${bMoney(g.sum)}</span><button type="button" class="blw-x" data-lgwx aria-label="Close">✕</button></div>
+  const A=bLgMonth().filter(t=>bLgKey2(t)===bLgOpen&&bLgItemOk(t)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||0)-(a.at||0)),P=Math.max(1,Math.ceil(A.length/BLGP));bLgPage=Math.min(Math.max(0,bLgPage),P-1);const pg=A.slice(bLgPage*BLGP,bLgPage*BLGP+BLGP);
+  const h=`<div class="blw-bg" data-lgwx></div><div class="blw" role="dialog" aria-label="${esc(g.cat||"No category")}" style="--c:${bLgCol(g.cat,g.inc)}"><div class="blw-h"><span><i></i><b>${bLgOpenItem?esc(bLgItemName(bLgOpenItem))+`<em class="blw-in"> · ${esc(g.cat||"No category")}</em>`:esc(g.cat||"No category")}</b><small>${A.length} transaction${A.length===1?"":"s"}</small></span><span class="blw-tot ${g.inc==="nt"?"nt":g.inc?"in":"out"}">${g.inc==="nt"?"":g.inc?"+":"\u2212"}${bMoney(A.reduce((s,t)=>s+(+t.amt||0),0))}</span><button type="button" class="blw-x" data-lgwx aria-label="Close">✕</button></div>
     <div class="blw-list">${pg.map(t=>`<div class="blw-r" data-lgwte="${t.id}" role="button" tabindex="0" aria-label="Edit ${esc(bLgNm(t))}"><div class="blw-t"><b${bLgLinked(t)?` style="color:${bLgCol(t.cat,bLgK(t.kind))}"`:""}>${esc(bLgNm(t))}</b><span class="${bLgAC(t)}">${bLgAmt(t)}</span></div><div class="blw-d">${esc(bLgDate(t.date))}${t.time?", "+bLgT12(t.time):""}<i>·</i>${t.merchant?esc(t.merchant):"No merchant"}<i>·</i>${t.kind==="inc"?"Income":"Expense"}</div></div>`).join("")}</div>
     <div class="blw-f"><button type="button" class="btn ghost" data-lgpg="-1"${bLgPage<=0?" disabled":""}>‹ Prev</button><span>Page ${bLgPage+1} of ${P}</span><button type="button" class="btn ghost" data-lgpg="1"${bLgPage>=P-1?" disabled":""}>Next ›</button></div></div>`;
   if(!w){w=document.createElement("div");w.id="bLgWin";document.body.appendChild(w)}w.innerHTML=h}
@@ -867,7 +867,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.lgview){try{localStorage.setItem("aot-blgview",d.lgview)}catch(_){}bLgRe();return}
   if(d.lged){const x=LG().find(t=>t.id===d.lged);if(!x)return;/* v1845: save the row you were editing before opening another */if(bLgForm&&bLgForm.id&&bLgForm.id!==x.id){try{bLgAutoSave();save()}catch(_){}}bLgForm=Object.assign({},x);bLgRe();const f=document.getElementById("bLgForm");f&&f.scrollIntoView({block:"nearest"});return}
   if(d.lgdel){const i=LG().findIndex(t=>t.id===d.lgdel);if(i>=0){LG().splice(i,1);try{save()}catch(_){}toast("Deleted")}bLgForm=null;bLgRe();return}
-  if(d.lgcard){bLgOpen=d.lgcard;bLgPage=0;bLgWin();return}
+  if(d.lgcard){/* v1914: tapping a category opens it in place to show its Income & expenses items */bLgExp.has(d.lgcard)?bLgExp.delete(d.lgcard):bLgExp.add(d.lgcard);bLgRe();return}
   if(d.lgwx!=null){bLgOpen=null;bLgWin();return}
   if(d.lgpg){bLgPage+=+d.lgpg;bLgWin();return}},true);
 function bLgRead(){const f=bLgForm;if(!f)return;const v=id=>{const x=document.getElementById(id);return x?x.value:""};f.time=v("lgT")||f.time||"";f.name=v("lgN");f.nick=v("lgNk");f.amt=v("lgA");f.date=v("lgD");f.merchant=v("lgM");f.cat=v("lgC")}
@@ -2025,7 +2025,7 @@ bLgCardsHTML=function(L){if(!L.length)return `<p class="blg-empty">No transactio
   const row=g=>`<button type="button" class="blg-tr ${g.inc==="nt"?"nt":g.inc?"in":"out"}${off(g)?" wif-off":""}" data-lgcard="${esc(g.k)}" style="--c:${bLgCol(g.cat,g.inc)}"><span class="blg-tc"><i></i><b>${esc(g.cat||"No category")}</b></span><span class="blg-tn">${g.n}</span><span class="blg-tl">${g.last?esc(bLgDate(g.last).replace(/,? \d{4}$/,"")):"—"}</span><span class="blg-ta">${g.inc==="nt"?"":g.inc?"+":"\u2212"}${bMoney(g.sum)}</span><span class="blg-wif" role="button" tabindex="0" data-lgwif="${esc(g.k)}" aria-pressed="${off(g)}" title="${off(g)?"Show it again":"What if I hadn\u2019t? Hide it"}" aria-label="${off(g)?"Show":"Hide"} ${esc(g.cat||"No category")}">${BLG_EYE(!off(g))}</span></button>`;
   const head=`<div class="blg-th"><span>Category</span><span>Transactions</span><span>Latest</span><span>Amount</span><span></span></div>`;
   const side=(k,lab,sign)=>{const A=G.filter(g=>k==="in"?g.inc===true:g.inc===false).sort((a,b)=>b.sum-a.sum),tot=A.filter(g=>!off(g)).reduce((s,g)=>s+(+g.sum||0),0),full=A.reduce((s,g)=>s+(+g.sum||0),0);
-    return `<section class="blg-side ${k}"><div class="blg-sh"><b>${lab}</b><span class="blg-st">${sign}${bMoney(tot)}${tot!==full?`<s class="blg-was">${sign}${bMoney(full)}</s>`:""}</span></div>${A.length?`<div class="blg-tbl">${head}${A.map(row).join("")}</div>`:`<p class="blg-sempty">No ${lab.toLowerCase()} this month</p>`}</section>`};
+    return `<section class="blg-side ${k}"><div class="blg-sh"><b>${lab}</b><span class="blg-st">${sign}${bMoney(tot)}${tot!==full?`<s class="blg-was">${sign}${bMoney(full)}</s>`:""}</span></div>${A.length?`<div class="blg-tbl">${head}${A.map(g=>row(g)+bLgExpRows(g,L)).join("")}</div>`:`<p class="blg-sempty">No ${lab.toLowerCase()} this month</p>`}</section>`};
   const N=G.filter(g=>g.inc==="nt"),H=G.filter(off);
   let banner="";if(H.length){const hx=H.filter(g=>g.inc===false).reduce((s,g)=>s+g.sum,0),hi=H.filter(g=>g.inc===true).reduce((s,g)=>s+g.sum,0),net=hx-hi;
     banner=`<div class="blg-wifbar"><span><b>What if</b> you hadn\u2019t ${H.every(g=>g.inc===false)?"spent on":H.every(g=>g.inc===true)?"received":"had"} ${H.map(g=>`<em style="--c:${bLgCol(g.cat,g.inc)}">${esc(g.cat||"No category")}</em>`).join(", ")}: you\u2019d have <b class="${net>=0?"pos":"neg"}">${bMoney(Math.abs(net))} ${net>=0?"more":"less"}</b> left this month.</span><button type="button" class="btn ghost" data-lgwifall>Show all</button></div>`}
@@ -2385,7 +2385,7 @@ function bLgMoBleed(){const P=document.getElementById("bLedger"),T=P&&P.querySel
    changes asks first, Enter saves. */
 let bTxW=null;
 function bTxWOpen(id){const t=LG().find(x=>x.id===id);if(!t)return;bTxW={id,snap:JSON.parse(JSON.stringify(t)),v:{name:t.name||"",nick:t.nick||"",amt:t.amt!=null?(+t.amt).toFixed(2):"",kind:t.kind||"exp",date:t.date||today(),time:t.time||"",cat:t.cat||"",item:t.item||"",merchant:t.merchant||"",ty:t.ty||"",tix:t.tix!==undefined?t.tix:""},ask:false,del:false};bLgForm=null;bTxWDraw()}
-function bTxWRead(){const W=bTxW;if(!W)return;const g=id=>document.getElementById(id);const v=W.v;if(!g("txwN"))return;v.name=g("txwN").value;v.nick=g("txwNk").value;v.amt=g("txwA").value;const dt=g("txwDT").value;if(dt){v.date=dt.slice(0,10);v.time=dt.slice(11,16)}v.cat=g("txwC").value;v.item=g("txwI")?g("txwI").value:"";v.merchant=g("txwM").value;v.ty=g("txwTy").value;v.tix=g("txwTi").value}
+function bTxWRead(){const W=bTxW;if(!W)return;const g=id=>document.getElementById(id);const v=W.v;if(!g("txwN"))return;v.name=g("txwN").value;v.nick=g("txwNk").value;v.amt=g("txwA").value;if(g("txwD")&&g("txwD").value)v.date=g("txwD").value;if(g("txwT"))v.time=g("txwT").value||"";v.cat=g("txwC").value;v.item=g("txwI")?g("txwI").value:"";v.merchant=g("txwM").value;v.ty=g("txwTy").value;v.tix=g("txwTi").value}
 function bTxWDirty(){const W=bTxW;if(!W)return false;bTxWRead();const s=W.snap,v=W.v,n=x=>String(x==null?"":x).trim();
   if(Math.round((parseFloat(v.amt)||0)*100)!==Math.round((parseFloat(s.amt)||0)*100))return true;
   const ty=x=>{x=n(x);return x==="tx"?"":x};if(ty(v.ty)!==ty(s.ty))return true;return ["name","nick","kind","date","time","cat","item","merchant"].some(k=>n(v[k])!==n(s[k]))||n(v.tix)!==n(s.tix)}
@@ -2400,7 +2400,7 @@ function bTxWDraw(){let el=document.getElementById("bTxWin");const W=bTxW;if(!W)
     <label class="txw-l">Real name<input id="txwN" value="${esc(v.name)}" placeholder="As the bank shows it" enterkeyhint="done"></label>
     <label class="txw-l">Nickname<input id="txwNk" value="${esc(v.nick)}" placeholder="Optional" enterkeyhint="done"></label>
     <div class="txw-l">Amount<div class="txw-amt"><div class="txw-seg">${kinds.map(([k,n])=>`<button type="button" data-txwk="${k}" class="${v.kind===k?"on "+k:""}">${n}</button>`).join("")}</div><span class="txw-cur ${v.kind}">${v.kind==="nt"?"":v.kind==="inc"?"+":"−"}$<input id="txwA" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(v.amt)}" placeholder="0.00" enterkeyhint="done"></span></div></div>
-    <label class="txw-l">Date &amp; time<input id="txwDT" type="datetime-local" value="${v.date}T${v.time||"00:00"}"></label>
+    <div class="txw-row"><label class="txw-l">Date<input id="txwD" type="date" value="${esc(v.date||"")}"></label><label class="txw-l">Time <small class="txw-opt">optional</small><span class="txw-tw"><input id="txwT" type="time" value="${esc(v.time||"")}">${v.time?`<button type="button" class="txw-tclr" data-txwtclr aria-label="Clear time">✕</button>`:""}</span></label></div>
     <div class="txw-row"><label class="txw-l">Category<select id="txwC" style="--c:${col||"transparent"}"${col?' class="has"':""}>${opt("","No category",v.cat)}${C.map(c=>opt(c.n,c.n,v.cat)).join("")}</select></label>
      ${I.length?`<label class="txw-l">Item<select id="txwI">${opt("","None",v.item)}${I.map(i=>opt(i.id,i.name,v.item)).join("")}</select></label>`:""}</div>
     <div class="txw-row"><label class="txw-l">Merchant<input id="txwM" value="${esc(v.merchant)}" placeholder="Optional" enterkeyhint="done"></label>
@@ -2496,3 +2496,24 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(!bTxItems().length){toast("No Transaction items yet - open a transaction and tap the bookmark to save one");return}
   const F=bLgFind;const ids=new Set(bLgFindMatches(F.q).filter(x=>!F.off.has(x.id)).map(x=>x.id));bTxMOpen(ids)},true);
 {const _d=bTxMDraw;bTxMDraw=function(){const was=!!document.getElementById("bTxMWin");const r=_d.apply(this,arguments);if(!bTxM&&was&&bLgFind){try{bLgFindRender()}catch(_){}}return r}}
+
+/* v1914: Organized - tap a category to open it in place: its Income & expenses items (the group's items, not
+   Transaction items) with how many transactions and how much went to each this month, a "Not linked to an item" row,
+   and "View all". Tap an item to see just its transactions (and edit them there). */
+var bLgExp=new Set(),bLgOpenItem=null;
+function bLgGrpItems(g){const b=B();return (b.items||[]).filter(i=>(i.cat||"")===(g.cat||"")&&(g.inc===true?i.kind==="inc":i.kind!=="inc"))}
+function bLgItemName(id){if(id==="__none")return "Not linked to an item";const it=(B().items||[]).find(i=>String(i.id)===String(id));return it?(it.name||it.co||"Item"):"Item"}
+function bLgItemOk(t){if(!bLgOpenItem)return true;if(bLgOpenItem==="__none"){const g={cat:t.cat||"",inc:bLgK(t.kind)};return !bLgGrpItems(g).some(i=>String(i.id)===String(t.item||""))}return String(t.item||"")===String(bLgOpenItem)}
+function bLgExpRows(g,L){if(!bLgExp.has(g.k))return "";const tx=L.filter(t=>bLgKey2(t)===g.k),I=bLgGrpItems(g),sg=g.inc==="nt"?"":g.inc?"+":"\u2212";
+  const r=(id,name,arr,muted)=>{const sum=arr.reduce((s,t)=>s+(+t.amt||0),0),last=arr.reduce((m,t)=>(t.date||"")>m?t.date:m,"");return `<button type="button" class="blg-tr blg-sub${muted?" muted":""}${arr.length?"":" zero"}" data-lgsubit="${esc(g.k)}|${esc(id)}" style="--c:${bLgCol(g.cat,g.inc)}"><span class="blg-tc"><b>${esc(name)}</b></span><span class="blg-tn">${arr.length}</span><span class="blg-tl">${last?esc(bLgDate(last).replace(/,? \d{4}$/,"")):"—"}</span><span class="blg-ta">${arr.length?sg+bMoney(sum):"—"}</span><span></span></button>`};
+  let h=I.map(it=>r(it.id,it.name||it.co||"Item",tx.filter(t=>String(t.item||"")===String(it.id)))).join("");
+  const rest=tx.filter(t=>!I.some(i=>String(i.id)===String(t.item||"")));if(rest.length||!I.length)h+=rest.length?r("__none","Not linked to an item",rest,1):"";
+  if(!I.length)h=`<div class="blg-subnote">No Income &amp; expenses items in ${esc(g.cat||"this category")} yet.</div>`+h;
+  return h+`<button type="button" class="blg-suball" data-lgcardall="${esc(g.k)}" style="--c:${bLgCol(g.cat,g.inc)}">View all ${tx.length} transaction${tx.length===1?"":"s"} ›</button>`}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#bLedger [data-lgsubit],#bLedger [data-lgcardall]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+  if(t.dataset.lgcardall){bLgOpen=t.dataset.lgcardall;bLgOpenItem=null}else{const v=t.dataset.lgsubit,k=v.slice(0,v.lastIndexOf("|"));bLgOpen=k;bLgOpenItem=v.slice(v.lastIndexOf("|")+1)}bLgPage=0;bLgWin()},true);
+{const _w=bLgWin;bLgWin=function(){if(!bLgOpen)bLgOpenItem=null;return _w.apply(this,arguments)}}
+
+/* v1914: time is optional in the transaction window - its own box, blank by default when the transaction has none */
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#bTxWin [data-txwtclr]");if(!t||!bTxW)return;e.preventDefault();e.stopImmediatePropagation();bTxWRead();bTxW.v.time="";bTxWDraw()},true);
+document.addEventListener("change",e=>{if(bTxW&&e.target&&e.target.id==="txwT"){bTxWRead();bTxWDraw()}},true);
