@@ -1742,7 +1742,7 @@ function bLgFindHTML(){const F=bLgFind,M=bLgFindMatches(F.q),on=M.filter(t=>!F.o
     <label class="blf-auto"><input type="checkbox" id="lgFA"${F.auto?" checked":""}> <span>Do this automatically for future imports with “${esc(F.q)}”</span></label></div>`:""}
   ${F.done?`<div class="blf-done">${esc(F.done.msg)} <button type="button" class="btn" data-lgfundo>Undo</button></div>`:""}
   ${RS.length?`<details class="blf-rules"><summary>Your automatic rules (${RS.length})</summary>${RS.map((R,i)=>`<div class="blf-rule"><span>“${esc(R.terms.join(", "))}” → ${esc([R.name&&"name "+R.name,R.nick&&"nickname "+R.nick,R.cat&&"category "+R.cat,R.itemName&&"item "+R.itemName,R.kind&&({exp:"Out",inc:"In",nt:"Doesn't count"})[R.kind]].filter(Boolean).join(", ")||"nothing")}</span><button type="button" class="btn" data-lgfrdel="${i}">Delete</button></div>`).join("")}</details>`:""}</div>
-  <div class="blw-f"><span></span><button type="button" class="btn primary" data-lgfgo${on.length&&bLgFindDiff(F).length?"":" disabled"}>Change ${on.length||""}</button></div></div>`}
+  <div class="blw-f"><span></span><span class="blw-fb"><button type="button" class="btn" data-lgfmatch${on.length?"":" disabled"} title="Fill these from your saved Transaction items">✓ Match</button><button type="button" class="btn primary" data-lgfgo${on.length&&bLgFindDiff(F).length?"":" disabled"}>Change ${on.length||""}</button></span></div></div>`}
 function bLgFindRender(keepFocus){let w=document.getElementById("bLgFindWin");if(!bLgFind){if(w)w.remove();return}if(!w){w=document.createElement("div");w.id="bLgFindWin";document.body.appendChild(w)}
   const a=document.activeElement,id=a&&a.id,ss=a&&a.selectionStart;const L=w.querySelector(".blf-list"),st=L?L.scrollTop:0;w.innerHTML=bLgFindHTML();const L2=w.querySelector(".blf-list");if(L2)L2.scrollTop=st;
   if(keepFocus&&id){const f=document.getElementById(id);if(f){f.focus();try{if(ss!=null)f.setSelectionRange(ss,ss)}catch(_){}}}}
@@ -2468,8 +2468,8 @@ window.addEventListener("click",e=>{if(!bTxW)return;const t=e.target.closest&&e.
 /* v1910: Match asks first - a window lists every transaction it would fill in (date, real name, and what it gets: the
    item's nickname and category). All ticked to start; untick any; Match N confirms, Cancel changes nothing. */
 let bTxM=null;
-function bTxMCands(){const out=[];LG().forEach(t=>{if(t.tix)return;const x=bTxFind(t.name);if(!x)return;const nick=!t.nick&&x.nick,cat=!t.cat&&x.cat;if(!nick&&!cat)return;out.push({t,x,nick:!!nick,cat:!!cat})});return out.sort((a,b)=>(b.t.date||"").localeCompare(a.t.date||""))}
-function bTxMOpen(){const C=bTxMCands();if(!C.length){toast("Nothing new to match");return}bTxM={C,off:new Set()};bTxMDraw()}
+function bTxMCands(only){const out=[];LG().forEach(t=>{if(only&&!only.has(t.id))return;if(t.tix)return;const x=bTxFind(t.name);if(!x)return;const nick=!t.nick&&x.nick,cat=!t.cat&&x.cat;if(!nick&&!cat)return;out.push({t,x,nick:!!nick,cat:!!cat})});return out.sort((a,b)=>(b.t.date||"").localeCompare(a.t.date||""))}
+function bTxMOpen(only){const C=bTxMCands(only);if(!C.length){toast(only?"None of these can be matched to your Transaction items":"Nothing new to match");return}bTxM={C,off:new Set(),from:only?"find":""};bTxMDraw()}
 function bTxMDraw(){let el=document.getElementById("bTxMWin");if(!bTxM){if(el)el.remove();document.documentElement.classList.remove("txw-open");return}const M=bTxM,on=M.C.filter(c=>!M.off.has(c.t.id)).length;
   const rows=M.C.map(c=>{const t=c.t,x=c.x,sel=!M.off.has(t.id),cc=x.cat?bLgCol(x.cat,bLgK(x.kind)):"";return `<div class="txm-r${sel?" on":""}" role="checkbox" aria-checked="${sel}" tabindex="0" data-txmt="${t.id}"><span class="txm-ck">${sel?"✓":""}</span><span class="txm-d">${esc(bLgDate(t.date||"").replace(/,? \d{4}$/,""))}</span><span class="txm-n"><b>${esc(t.name)}</b>${t.nick?`<small>${esc(t.nick)}</small>`:""}</span><span class="txm-to"><i>→</i>${c.nick?`<b>${esc(x.nick)}</b>`:""}${c.cat?`<em class="rf-src blg-ctag" style="--cc:${cc}">${esc(x.cat)}</em>`:""}</span></div>`}).join("");
   const h=`<div class="txw-back" data-txmx></div><div class="txw txm" role="dialog" aria-modal="true" aria-label="Match transactions"><div class="txw-h"><b>Match ${M.C.length} transaction${M.C.length===1?"":"s"}</b><button type="button" class="txw-x" data-txmx aria-label="Close">✕</button></div>
@@ -2490,3 +2490,9 @@ window.addEventListener("keydown",e=>{if(bTxM&&e.key==="Escape"){e.preventDefaul
 window.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("#bLgWin [data-lgwte]");if(!r)return;e.preventDefault();e.stopImmediatePropagation();bTxWOpen(r.dataset.lgwte)},true);
 window.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const r=e.target.closest&&e.target.closest("#bLgWin [data-lgwte]");if(!r)return;e.preventDefault();bTxWOpen(r.dataset.lgwte)});
 {const _d=bTxWDraw;bTxWDraw=function(){const was=!!document.getElementById("bTxWin");const r=_d.apply(this,arguments);if(!bTxW&&was){try{if(typeof bLgOpen!=="undefined"&&bLgOpen)bLgWin()}catch(_){}try{if(typeof bLgFwOpen!=="undefined"&&bLgFwOpen)bLgFullWin()}catch(_){}}return r}}
+
+/* v1912: Find & change has a Match button - the same Match process, only for the transactions found and ticked there */
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#bLgFindWin [data-lgfmatch]");if(!t||!bLgFind)return;e.preventDefault();e.stopImmediatePropagation();
+  if(!bTxItems().length){toast("No Transaction items yet - open a transaction and tap the bookmark to save one");return}
+  const F=bLgFind;const ids=new Set(bLgFindMatches(F.q).filter(x=>!F.off.has(x.id)).map(x=>x.id));bTxMOpen(ids)},true);
+{const _d=bTxMDraw;bTxMDraw=function(){const was=!!document.getElementById("bTxMWin");const r=_d.apply(this,arguments);if(!bTxM&&was&&bLgFind){try{bLgFindRender()}catch(_){}}return r}}
