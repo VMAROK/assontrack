@@ -4956,9 +4956,9 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__gact){const g0=bPaidMark0;bPaid
 
 /* v1871: per item - ACTUAL and PLAN side by side (actual = linked transactions in the picked period; red when over plan, green when under) */
 if(typeof bPaidMark0==="function"&&!bPaidMark0.__pa){const pa0=bPaidMark0;bPaidMark0=function(h){h=pa0.call(this,h);if(bMockLive())return h;const b=B();
-  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=bActOf(it);if(!A)return all;
+  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=bActOf(it);const nol=!(+it.amt>0);if(!A){return nol?all.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+'<i class="bnol">No limit</i>'+y):all}
     const plan=bActPlan(it),inc=it.kind==="inc",sg=inc?"+":"\u2212",cls=!plan?"":inc?(A.sum>=plan-0.005?"good":"under"):(A.sum>plan+0.005?"over":"good");
-    const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa act ${cls}"><small>Actual</small><b>${sg}${bMoney(A.sum)}</b></span><span class="bpa plan"><small>Plan</small><b>${val}</b></span>`+y);
+    const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa act ${cls}"><small>Actual</small><b>${sg}${bMoney(A.sum)}</b></span><span class="bpa plan"><small>Plan</small><b>${nol?'<i class="bnol">No limit</i>':val}</b></span>`+y);
     return open.replace(/class="/,'class="has-pa ')+m2+close})};bPaidMark0.__pa=1}
 /* v1875: item buttons (calculator, hide, reset, remove-from-mockup) go into a ⋮ menu to the right of the check */
 const BKM_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
@@ -5604,7 +5604,7 @@ function bSheet(){let o=document.getElementById("bSheet");if(!bEdit){if(o){o.cla
     o.dataset.t="item";acts=`${!isNew?`<button type="button" class="btn ghost${v.muted?" on":""}" data-bmutes>${v.muted?"Include":"Exclude"}</button>`:""}${v.kind==="sub"&&!isNew?`<button type="button" class="btn ghost" data-bpause>${v.paused?"Resume":"Pause"}</button>`:""}${isNew?"":bHoldBtn}`;
     var body=`${isNew?bFetchItHTML(v):""}<div class="bsh-2"><label class="tp-lab">Name<input id="beName" value="${esc(v.name||"")}"></label><label class="tp-lab">Company<input id="beCo" value="${esc(v.co||"")}"></label></div>
       <div class="tp-lab bsh-ct"${v.co?"":" hidden"}>Show as the title<div class="bsh-seg"><button type="button" data-becot="0" aria-pressed="${!v.coTitle}">Name</button><button type="button" data-becot="1" aria-pressed="${!!v.coTitle}">Company</button></div></div>
-      <div class="bsh-2"><label class="tp-lab">Amount${moneyIn("beAmt",v.amt,v.cur||bHome(),true)}</label><label class="tp-lab">${v.kind==="inc"?"Next payday":"Next charge"}<input id="beStart" type="date" value="${v.start||""}"></label></div>
+      <div class="bsh-2"><label class="tp-lab">Amount <small class="bopt">optional</small>${moneyIn("beAmt",v.amt||"",v.cur||bHome(),true)}</label><label class="tp-lab">${v.kind==="inc"?"Next payday":"Next charge"}<input id="beStart" type="date" value="${v.start||""}"></label></div><p class="bamt-hint">Leave the amount blank for no set amount. Transactions you link or import still add up here.</p>
       <div class="bsh-2"><label class="tp-lab">Start date · optional<input id="beFrom" type="date" value="${v.from||""}"></label>
         <div class="tp-lab">Ends<div class="bsh-seg">${[["none","Never"],["date","On a date"],["total","After a total"]].map(([k,n])=>`<button type="button" data-beend="${k}" aria-pressed="${(v.endMode||"none")===k}">${n}</button>`).join("")}</div></div></div>
       ${v.endMode==="date"?`<label class="tp-lab">End date<input id="beUntil" type="date" value="${v.until||""}"></label>`:""}
@@ -5738,7 +5738,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.bmockrm!=null){const id=bEdit.v.id,nm=bTitle(bEdit.v);bShareSkip.add(id);B().items=B().items.filter(x=>x.id!==id);bEdit=null;bSheet();save();try{render()}catch(_){}toast(nm+" removed from the mockup · still in your real budget");return}
   if(d.bmutes!=null){bRead();bEdit.v.muted=!bEdit.v.muted;if(!bEdit.v.muted)delete bEdit.v.muted;bSheet();return}
   if(d.bsave!=null){bRead();const e=bEdit,v=e.v;
-    if(e.t==="item"){if(!v.name&&v.co)v.name=v.co;if(!v.name)return toast("Give it a name");if(!v.co)delete v.coTitle;if(!v.amt&&v.src!=="txn"){bAmtMiss();return toast("Enter an amount")};
+    if(e.t==="item"){if(!v.name&&v.co)v.name=v.co;if(!v.name)return toast("Give it a name");if(!v.co)delete v.coTitle;if(!(+v.amt>0))v.amt=0;
       if(v.endMode==="date"&&!v.until)return toast("Pick the end date");if(v.endMode==="total"&&!(+v.total>0))return toast("Enter the total to be paid");
       if(v.from&&v.endMode==="date"&&v.until&&v.until<v.from)return toast("The end date has to be after the start date");
       if(v.graceEnd&&v.kind!=="inc"){if(!v.start)return toast("Set the next charge date first, then the grace period");if(!["mo","qtr","yr"].includes(v.cyc)&&v.graceEnd<=v.start)return toast("The grace period has to end after the next charge date")}
@@ -10137,7 +10137,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1912",APPT="2026-12-23T15:15:14Z";   /* APPT: when this update was made */
+const APPV="1913",APPT="2026-12-23T15:24:18Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

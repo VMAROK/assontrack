@@ -2318,3 +2318,7 @@ html.phone #bTxMWin .txm-r .txm-ck{grid-area:c}html.phone #bTxMWin .txm-r .txm-d
 html.phone #bTxMWin .txm-r .txm-to{grid-area:t;justify-content:flex-start;max-width:none}
 #bLgWin .blw-r[data-lgwte]{cursor:pointer;border-radius:10px;transition:background .12s}#bLgWin .blw-r[data-lgwte]:hover,#bLgWin .blw-r[data-lgwte]:active{background:rgba(255,255,255,.06)}
 #bLgFindWin .blw-fb{display:flex;gap:8px}#bTxMWin{z-index:100700}
+/* v1913: amount optional on Income & expenses items */
+#bSheet .bopt{font-weight:500;font-size:11px;color:var(--muted,#8d9ab3);text-transform:none;letter-spacing:0}
+#bSheet .bamt-hint{margin:-4px 0 8px;font-size:12px;color:var(--muted,#8d9ab3);line-height:1.35}
+.bnol{font-style:normal;font-weight:600;color:var(--muted,#8d9ab3);font-size:.85em}

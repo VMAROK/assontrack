@@ -126,7 +126,7 @@ function bSheet(){let o=document.getElementById("bSheet");if(!bEdit){if(o){o.cla
     o.dataset.t="item";acts=`${!isNew?`<button type="button" class="btn ghost${v.muted?" on":""}" data-bmutes>${v.muted?"Include":"Exclude"}</button>`:""}${v.kind==="sub"&&!isNew?`<button type="button" class="btn ghost" data-bpause>${v.paused?"Resume":"Pause"}</button>`:""}${isNew?"":bHoldBtn}`;
     var body=`${isNew?bFetchItHTML(v):""}<div class="bsh-2"><label class="tp-lab">Name<input id="beName" value="${esc(v.name||"")}"></label><label class="tp-lab">Company<input id="beCo" value="${esc(v.co||"")}"></label></div>
       <div class="tp-lab bsh-ct"${v.co?"":" hidden"}>Show as the title<div class="bsh-seg"><button type="button" data-becot="0" aria-pressed="${!v.coTitle}">Name</button><button type="button" data-becot="1" aria-pressed="${!!v.coTitle}">Company</button></div></div>
-      <div class="bsh-2"><label class="tp-lab">Amount${moneyIn("beAmt",v.amt,v.cur||bHome(),true)}</label><label class="tp-lab">${v.kind==="inc"?"Next payday":"Next charge"}<input id="beStart" type="date" value="${v.start||""}"></label></div>
+      <div class="bsh-2"><label class="tp-lab">Amount <small class="bopt">optional</small>${moneyIn("beAmt",v.amt||"",v.cur||bHome(),true)}</label><label class="tp-lab">${v.kind==="inc"?"Next payday":"Next charge"}<input id="beStart" type="date" value="${v.start||""}"></label></div><p class="bamt-hint">Leave the amount blank for no set amount. Transactions you link or import still add up here.</p>
       <div class="bsh-2"><label class="tp-lab">Start date · optional<input id="beFrom" type="date" value="${v.from||""}"></label>
         <div class="tp-lab">Ends<div class="bsh-seg">${[["none","Never"],["date","On a date"],["total","After a total"]].map(([k,n])=>`<button type="button" data-beend="${k}" aria-pressed="${(v.endMode||"none")===k}">${n}</button>`).join("")}</div></div></div>
       ${v.endMode==="date"?`<label class="tp-lab">End date<input id="beUntil" type="date" value="${v.until||""}"></label>`:""}
@@ -260,7 +260,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.bmockrm!=null){const id=bEdit.v.id,nm=bTitle(bEdit.v);bShareSkip.add(id);B().items=B().items.filter(x=>x.id!==id);bEdit=null;bSheet();save();try{render()}catch(_){}toast(nm+" removed from the mockup · still in your real budget");return}
   if(d.bmutes!=null){bRead();bEdit.v.muted=!bEdit.v.muted;if(!bEdit.v.muted)delete bEdit.v.muted;bSheet();return}
   if(d.bsave!=null){bRead();const e=bEdit,v=e.v;
-    if(e.t==="item"){if(!v.name&&v.co)v.name=v.co;if(!v.name)return toast("Give it a name");if(!v.co)delete v.coTitle;if(!v.amt&&v.src!=="txn"){bAmtMiss();return toast("Enter an amount")};
+    if(e.t==="item"){if(!v.name&&v.co)v.name=v.co;if(!v.name)return toast("Give it a name");if(!v.co)delete v.coTitle;if(!(+v.amt>0))v.amt=0;
       if(v.endMode==="date"&&!v.until)return toast("Pick the end date");if(v.endMode==="total"&&!(+v.total>0))return toast("Enter the total to be paid");
       if(v.from&&v.endMode==="date"&&v.until&&v.until<v.from)return toast("The end date has to be after the start date");
       if(v.graceEnd&&v.kind!=="inc"){if(!v.start)return toast("Set the next charge date first, then the grace period");if(!["mo","qtr","yr"].includes(v.cyc)&&v.graceEnd<=v.start)return toast("The grace period has to end after the next charge date")}

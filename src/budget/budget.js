@@ -1978,9 +1978,9 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__gact){const g0=bPaidMark0;bPaid
 
 /* v1871: per item - ACTUAL and PLAN side by side (actual = linked transactions in the picked period; red when over plan, green when under) */
 if(typeof bPaidMark0==="function"&&!bPaidMark0.__pa){const pa0=bPaidMark0;bPaidMark0=function(h){h=pa0.call(this,h);if(bMockLive())return h;const b=B();
-  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=bActOf(it);if(!A)return all;
+  return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=bActOf(it);const nol=!(+it.amt>0);if(!A){return nol?all.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+'<i class="bnol">No limit</i>'+y):all}
     const plan=bActPlan(it),inc=it.kind==="inc",sg=inc?"+":"\u2212",cls=!plan?"":inc?(A.sum>=plan-0.005?"good":"under"):(A.sum>plan+0.005?"over":"good");
-    const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa act ${cls}"><small>Actual</small><b>${sg}${bMoney(A.sum)}</b></span><span class="bpa plan"><small>Plan</small><b>${val}</b></span>`+y);
+    const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa act ${cls}"><small>Actual</small><b>${sg}${bMoney(A.sum)}</b></span><span class="bpa plan"><small>Plan</small><b>${nol?'<i class="bnol">No limit</i>':val}</b></span>`+y);
     return open.replace(/class="/,'class="has-pa ')+m2+close})};bPaidMark0.__pa=1}
 /* v1875: item buttons (calculator, hide, reset, remove-from-mockup) go into a ⋮ menu to the right of the check */
 const BKM_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
