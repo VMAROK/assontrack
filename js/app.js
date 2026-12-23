@@ -5377,7 +5377,11 @@ function bTxWDraw(){let el=document.getElementById("bTxWin");const W=bTxW;if(!W)
      ${I.length?`<label class="txw-l">Item<select id="txwI">${opt("","None",v.item)}${I.map(i=>opt(i.id,i.name,v.item)).join("")}</select></label>`:""}</div>
     <div class="txw-row"><label class="txw-l">Merchant<input id="txwM" value="${esc(v.merchant)}" placeholder="Optional" enterkeyhint="done"></label>
      <label class="txw-l">Type<select id="txwTy">${BLGTY.map(([k,n])=>opt(k,n,v.ty||"tx")).join("")}</select></label></div>
-    <label class="txw-l">Transaction item<select id="txwTi">${opt("",(()=>{const t=LG().find(x=>x.id===W.id);const a=t&&t.auto&&T.find(x=>x.id===t.auto);return a?"Matched: "+(a.nick||a.name):"Not linked"})(),v.tix)}${T.map(x=>opt(x.id,(x.nick||x.name)+(x.nick?" - "+x.name:"")+(x.cat?" ("+x.cat+")":""),v.tix)).join("")}${opt("none","None - leave out of Match",v.tix)}</select></label>
+    <div class="txw-l">Transaction item<input type="hidden" id="txwTi" value="${esc(v.tix)}"><div class="txw-tbl" role="listbox" aria-label="Transaction item">
+     <div class="txw-tr txw-th"><span></span><span>Nickname</span><span>Real name</span><span>Category</span></div>
+     ${(()=>{const t=LG().find(x=>x.id===W.id);const a=t&&t.auto&&T.find(x=>x.id===t.auto);const row=(val,nk,rn,cat,cc,extra,off)=>`<button type="button" role="option" aria-selected="${String(v.tix)===String(val)}" aria-disabled="${!!off}" class="txw-tr${String(v.tix)===String(val)?" on":""}${off?" off":""}${extra||""}" data-txwti="${esc(val)}"><span class="ck">${String(v.tix)===String(val)?"✓":""}</span><span class="nk">${nk}</span><span class="rn">${rn}</span><span>${cat?`<i class="rf-src blg-ctag" style="--cc:${cc}">${esc(cat)}</i>`:""}</span></button>`;
+      return row("",a?esc(a.nick||a.name):"Not linked",a?"Matched by name":"Match decides","","", " muted")+T.map(x=>row(x.id,esc(x.nick||"-"),esc(x.name),x.cat||"",x.cat?bLgCol(x.cat,bLgK(x.kind)):"","",!bTxWCan(x,v))).join("")+row("none","None","Leave out of Match","","", " muted")})()}
+    </div>${T.length?`<small class="txw-note">You can link an item only when this transaction\u2019s real name or nickname is the same as the item\u2019s. The others are greyed out.</small>`:`<small class="txw-empty">No Transaction items yet - tap the bookmark below to save this one.</small>`}</div>
     <button type="submit" hidden></button>
    </form>
    <div class="txw-foot"><div class="txw-left"><button type="button" class="txw-ic del" data-txwdel aria-label="Delete">${BLGTR}</button><button type="button" class="txw-ic${saved?" on":""}" data-txwbm aria-label="${saved?"Saved as Transaction item - tap to update":"Save as Transaction item"}">${BLGBM}</button></div>
@@ -5411,6 +5415,18 @@ document.addEventListener("change",e=>{if(!bTxW||!e.target.closest||!e.target.cl
   else if(id==="txwTi"&&W.v.tix&&W.v.tix!=="none"){const it=bTxItems().find(x=>x.id===W.v.tix);if(it){if(it.nick)W.v.nick=it.nick;if(it.cat){W.v.cat=it.cat;W.v.item=it.item||""}if(it.merchant)W.v.merchant=it.merchant;if(it.ty)W.v.ty=it.ty}bTxWDraw()}},true);
 window.addEventListener("submit",e=>{if(e.target&&e.target.id==="txwF"){e.preventDefault();e.stopImmediatePropagation();bTxWSave()}},true);
 window.addEventListener("keydown",e=>{if(!bTxW||e.key!=="Escape")return;e.preventDefault();e.stopImmediatePropagation();if(bTxW.ask||bTxW.del){bTxW.ask=false;bTxW.del=false;bTxWDraw()}else bTxWClose()},true);
+
+/* v1907: Transaction item is a table in the window - tap a row to link it */
+window.addEventListener("click",e=>{if(!bTxW)return;const t=e.target.closest&&e.target.closest("[data-txwti]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();if(t.classList.contains("off")){toast("Only items with the same real name or nickname can be linked");return}bTxWRead();const W=bTxW;W.v.tix=t.dataset.txwti;
+  if(W.v.tix&&W.v.tix!=="none"){const it=bTxItems().find(x=>x.id===W.v.tix);if(it){if(it.nick)W.v.nick=it.nick;if(it.cat){W.v.cat=it.cat;W.v.item=it.item||""}if(it.merchant)W.v.merchant=it.merchant;if(it.ty)W.v.ty=it.ty}}
+  const sc=document.querySelector("#bTxWin .txw-f"),top=sc?sc.scrollTop:0;bTxWDraw();const s2=document.querySelector("#bTxWin .txw-f");if(s2)s2.scrollTop=top},true);
+
+/* v1907: an item can be linked only when the transaction's real name or nickname is the same as the item's */
+function bTxNorm(x){return String(x||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+function bTxWCan(x,v){const rn=bTxNorm(v.name),nk=bTxNorm(v.nick),xr=bTxNorm(x.name),xn=bTxNorm(x.nick);return (!!rn&&(rn===xr||(!!xn&&rn===xn)))||(!!nk&&(nk===xn||nk===xr))}
+document.addEventListener("input",e=>{if(!bTxW||!e.target||!/^txwNk?$/.test(e.target.id))return;bTxWRead();const v=bTxW.v;
+  document.querySelectorAll("#bTxWin .txw-tr[data-txwti]").forEach(r=>{const id=r.dataset.txwti;if(!id||id==="none")return;const x=bTxItems().find(y=>y.id===id);const off=!x||!bTxWCan(x,v);r.classList.toggle("off",off);r.setAttribute("aria-disabled",off)})},true);
+{const _s=bTxWSave;bTxWSave=function(){if(bTxW){bTxWRead();const v=bTxW.v;if(v.tix&&v.tix!=="none"){const x=bTxItems().find(y=>y.id===v.tix);if(!x||!bTxWCan(x,v)){toast("That item's name doesn't match this transaction - pick another or None");return}}}return _s.apply(this,arguments)}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10074,7 +10090,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1906",APPT="2026-12-22T19:22:33Z";   /* APPT: when this update was made */
+const APPV="1907",APPT="2026-12-23T01:09:47Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
