@@ -2348,3 +2348,4 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bLedger .blg-tr[data-lgcard] .blg-tc{display:flex;align-items:center;min-width:0}
 /* v1916: Find & change - the found list always shows (it was squashed to nothing by the change form) */
 #bLgFindWin .blf-list{flex:none!important;min-height:min(120px,auto);max-height:240px!important;overflow-y:auto!important}
+#bTxMWin .txm-lk{font-size:13px}
