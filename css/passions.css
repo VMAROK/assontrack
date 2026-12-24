@@ -2364,3 +2364,7 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bLgFindWin .blf-open{flex:none;width:34px;height:34px;margin-left:6px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text,#e8ecf5);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
 #bLgFindWin .blf-n{cursor:pointer}
 #bLgFindWin .blf-r{grid-template-columns:22px 52px minmax(0,1fr) auto 34px!important}#bLgFindWin .blf-open{margin-left:0!important}
+#bTxMWin .txm-by{display:flex;gap:4px;padding:3px;margin:0 0 10px;border-radius:12px;background:rgba(255,255,255,.06);width:max-content}
+#bTxMWin .txm-by button{height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted,#8d9ab3);font-weight:700;font-size:14px}
+#bTxMWin .txm-by button.on{background:rgb(var(--tL,124,140,255));color:#fff}
+#bTxMWin .txm-by button[disabled]{opacity:.35}
