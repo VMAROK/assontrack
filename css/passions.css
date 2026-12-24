@@ -2351,3 +2351,11 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bTxMWin .txm-lk{font-size:13px}
 #bTxWin .txw-linked{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:rgba(var(--tL,124,140,255),.14);border:1px solid rgba(var(--tL,124,140,255),.35);font-size:13px;line-height:1.35;color:var(--text,#e8ecf5)}
 #bTxWin .txw-linked b{font-weight:700}
+/* v1922: Match button in the transaction window + date/time stay inside the window */
+#bTxWin .txw-mt{height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(var(--tL,124,140,255),.45);background:rgba(var(--tL,124,140,255),.14);color:var(--text,#e8ecf5);font-weight:700;font-size:14px;white-space:nowrap}
+#bTxWin .txw-left{display:flex;gap:8px;align-items:center}
+#bTxWin .txw-row>label{flex:1 1 0!important;min-width:0!important}
+#bTxWin .txw-tw{display:flex;min-width:0;position:relative}
+#bTxWin .txw-tw input,#bTxWin #txwD{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+#bTxWin .txw-opt{display:inline;margin-left:4px}
+#bTxWin .txw-lt{display:block;white-space:nowrap}#bTxWin .txw-lt .txw-opt{display:inline;margin:0 0 0 6px;text-transform:none;letter-spacing:0;font-weight:500}
