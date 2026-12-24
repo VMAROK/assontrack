@@ -2397,7 +2397,7 @@ function bTxWDraw(){let el=document.getElementById("bTxWin");const W=bTxW;if(!W)
   const saved=!!bTxItemOf({name:v.name});
   const h=`<div class="txw-back" data-txwback></div><div class="txw" role="dialog" aria-modal="true" aria-label="Transaction">
    <div class="txw-h"><b>Transaction</b><button type="button" class="txw-x" data-txwcancel aria-label="Close">✕</button></div>
-   ${(()=>{const it=v.tix&&v.tix!=="none"?T.find(x=>x.id===v.tix):null;if(!it)return"";const n=LG().filter(x=>x.tix===it.id).length;return `<div class="txw-linked">🔗 <span>Linked to <b>${esc(it.nick||it.name)}</b>${n>1?` · changing the nickname, category, item or type here also changes the other ${n-1} linked transaction${n===2?"":"s"}`:" · future transactions with this real name link here automatically"}</span></div>`})()}
+   ${(()=>{const it=v.tix&&v.tix!=="none"?T.find(x=>x.id===v.tix):null;if(!it){const k=bTxNorm(v.name),m=k?LG().filter(x=>x.id!==W.id&&bTxNorm(x.name)===k&&(!x.tix||x.tix==="none")).length:0;return m?`<div class="txw-linked">🔗 <span>Linked by real name · changing the nickname, category, item or type here also changes the other ${m} transaction${m===1?"":"s"} with this real name</span></div>`:""}const n=LG().filter(x=>x.tix===it.id).length;return `<div class="txw-linked">🔗 <span>Linked to <b>${esc(it.nick||it.name)}</b>${n>1?` · changing the nickname, category, item or type here also changes the other ${n-1} linked transaction${n===2?"":"s"}`:" · future transactions with this real name link here automatically"}</span></div>`})()}
    <form class="txw-f" id="txwF" autocomplete="off">
     <label class="txw-l">Real name<input id="txwN" value="${esc(v.name)}" placeholder="As the bank shows it" enterkeyhint="done"></label>
     <label class="txw-l">Nickname<input id="txwNk" value="${esc(v.nick)}" placeholder="Optional" enterkeyhint="done"></label>
@@ -2426,10 +2426,13 @@ function bTxWSave(){const W=bTxW;if(!W)return;bTxWRead();const v=W.v,t=LG().find
   Object.assign(t,{name:v.name.trim(),nick:v.nick.trim(),amt:Math.round(a*100)/100,kind:v.kind,date:v.date,time:v.time,cat:v.cat,item:v.cat?v.item:"",merchant:v.merchant.trim(),ty:v.ty==="tx"&&!W.snap.ty?"":v.ty});
   if(v.tix!==""){t.tix=v.tix;delete t.auto}else if(W.snap.tix!==undefined&&W.snap.tix!==""){delete t.tix}
   /* v1919: linked transactions move together - nickname / category / item / type changes go to the Transaction item and every transaction linked to it */
-  let n=0;const it=t.tix&&t.tix!=="none"?bTxItems().find(x=>x.id===t.tix):null;
+  let n=0;const it0=t.tix&&t.tix!=="none"?bTxItems().find(x=>x.id===t.tix):null;
+  /* v1924: no Transaction item? Linked = the other transactions with the same real name (not linked to some other item) */
+  const kN=bTxNorm(t.name),grp=it0?null:LG().filter(x=>x!==t&&kN&&bTxNorm(x.name)===kN&&(!x.tix||x.tix==="none"||x.tix===t.tix));
+  const it=it0||(grp&&grp.length?{id:"__same",__grp:grp}:null);
   if(it){const S=W.snap||{},ch={};if(t.nick!==(S.nick||"")||t.tix!==S.tix)ch.nick=t.nick;if(t.cat!==(S.cat||"")||t.tix!==S.tix){ch.cat=t.cat;ch.item=t.item}else if(t.item!==(S.item||""))ch.item=t.item;if((t.kind||"exp")!==(S.kind||"exp")||t.tix!==S.tix)ch.kind=t.kind;
-    if(Object.keys(ch).length){if("nick" in ch&&ch.nick)it.nick=ch.nick;if("cat" in ch)it.cat=ch.cat;if("item" in ch)it.item=ch.item;if("kind" in ch)it.kind=ch.kind;
-      LG().forEach(x=>{if(x===t||x.tix!==it.id)return;let c=0;for(const k in ch){if(k==="nick"&&!ch.nick)continue;if((x[k]||"")!==(ch[k]||"")){x[k]=ch[k];c=1}}if(c){delete x.auto;n++}})}}
+    if(Object.keys(ch).length){if(!it.__grp){if("nick" in ch&&ch.nick)it.nick=ch.nick;if("cat" in ch)it.cat=ch.cat;if("item" in ch)it.item=ch.item;if("kind" in ch)it.kind=ch.kind}
+      LG().forEach(x=>{if(x===t||(it.__grp?!it.__grp.includes(x):x.tix!==it.id))return;let c=0;for(const k in ch){if(k==="nick"&&!ch.nick)continue;if((x[k]||"")!==(ch[k]||"")){x[k]=ch[k];c=1}}if(c){delete x.auto;n++}})}}
   try{save()}catch(_){}bTxW=null;bTxWDraw();try{bLgRe()}catch(_){}toast(n?`Saved · ${n} linked transaction${n===1?"":"s"} updated too`:"Saved")}
 function bTxWClose(){bTxW=null;bTxWDraw()}
 /* open on tapping a row (before the list's own handler) */

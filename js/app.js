@@ -5375,7 +5375,7 @@ function bTxWDraw(){let el=document.getElementById("bTxWin");const W=bTxW;if(!W)
   const saved=!!bTxItemOf({name:v.name});
   const h=`<div class="txw-back" data-txwback></div><div class="txw" role="dialog" aria-modal="true" aria-label="Transaction">
    <div class="txw-h"><b>Transaction</b><button type="button" class="txw-x" data-txwcancel aria-label="Close">✕</button></div>
-   ${(()=>{const it=v.tix&&v.tix!=="none"?T.find(x=>x.id===v.tix):null;if(!it)return"";const n=LG().filter(x=>x.tix===it.id).length;return `<div class="txw-linked">🔗 <span>Linked to <b>${esc(it.nick||it.name)}</b>${n>1?` · changing the nickname, category, item or type here also changes the other ${n-1} linked transaction${n===2?"":"s"}`:" · future transactions with this real name link here automatically"}</span></div>`})()}
+   ${(()=>{const it=v.tix&&v.tix!=="none"?T.find(x=>x.id===v.tix):null;if(!it){const k=bTxNorm(v.name),m=k?LG().filter(x=>x.id!==W.id&&bTxNorm(x.name)===k&&(!x.tix||x.tix==="none")).length:0;return m?`<div class="txw-linked">🔗 <span>Linked by real name · changing the nickname, category, item or type here also changes the other ${m} transaction${m===1?"":"s"} with this real name</span></div>`:""}const n=LG().filter(x=>x.tix===it.id).length;return `<div class="txw-linked">🔗 <span>Linked to <b>${esc(it.nick||it.name)}</b>${n>1?` · changing the nickname, category, item or type here also changes the other ${n-1} linked transaction${n===2?"":"s"}`:" · future transactions with this real name link here automatically"}</span></div>`})()}
    <form class="txw-f" id="txwF" autocomplete="off">
     <label class="txw-l">Real name<input id="txwN" value="${esc(v.name)}" placeholder="As the bank shows it" enterkeyhint="done"></label>
     <label class="txw-l">Nickname<input id="txwNk" value="${esc(v.nick)}" placeholder="Optional" enterkeyhint="done"></label>
@@ -5404,10 +5404,13 @@ function bTxWSave(){const W=bTxW;if(!W)return;bTxWRead();const v=W.v,t=LG().find
   Object.assign(t,{name:v.name.trim(),nick:v.nick.trim(),amt:Math.round(a*100)/100,kind:v.kind,date:v.date,time:v.time,cat:v.cat,item:v.cat?v.item:"",merchant:v.merchant.trim(),ty:v.ty==="tx"&&!W.snap.ty?"":v.ty});
   if(v.tix!==""){t.tix=v.tix;delete t.auto}else if(W.snap.tix!==undefined&&W.snap.tix!==""){delete t.tix}
   /* v1919: linked transactions move together - nickname / category / item / type changes go to the Transaction item and every transaction linked to it */
-  let n=0;const it=t.tix&&t.tix!=="none"?bTxItems().find(x=>x.id===t.tix):null;
+  let n=0;const it0=t.tix&&t.tix!=="none"?bTxItems().find(x=>x.id===t.tix):null;
+  /* v1924: no Transaction item? Linked = the other transactions with the same real name (not linked to some other item) */
+  const kN=bTxNorm(t.name),grp=it0?null:LG().filter(x=>x!==t&&kN&&bTxNorm(x.name)===kN&&(!x.tix||x.tix==="none"||x.tix===t.tix));
+  const it=it0||(grp&&grp.length?{id:"__same",__grp:grp}:null);
   if(it){const S=W.snap||{},ch={};if(t.nick!==(S.nick||"")||t.tix!==S.tix)ch.nick=t.nick;if(t.cat!==(S.cat||"")||t.tix!==S.tix){ch.cat=t.cat;ch.item=t.item}else if(t.item!==(S.item||""))ch.item=t.item;if((t.kind||"exp")!==(S.kind||"exp")||t.tix!==S.tix)ch.kind=t.kind;
-    if(Object.keys(ch).length){if("nick" in ch&&ch.nick)it.nick=ch.nick;if("cat" in ch)it.cat=ch.cat;if("item" in ch)it.item=ch.item;if("kind" in ch)it.kind=ch.kind;
-      LG().forEach(x=>{if(x===t||x.tix!==it.id)return;let c=0;for(const k in ch){if(k==="nick"&&!ch.nick)continue;if((x[k]||"")!==(ch[k]||"")){x[k]=ch[k];c=1}}if(c){delete x.auto;n++}})}}
+    if(Object.keys(ch).length){if(!it.__grp){if("nick" in ch&&ch.nick)it.nick=ch.nick;if("cat" in ch)it.cat=ch.cat;if("item" in ch)it.item=ch.item;if("kind" in ch)it.kind=ch.kind}
+      LG().forEach(x=>{if(x===t||(it.__grp?!it.__grp.includes(x):x.tix!==it.id))return;let c=0;for(const k in ch){if(k==="nick"&&!ch.nick)continue;if((x[k]||"")!==(ch[k]||"")){x[k]=ch[k];c=1}}if(c){delete x.auto;n++}})}}
   try{save()}catch(_){}bTxW=null;bTxWDraw();try{bLgRe()}catch(_){}toast(n?`Saved · ${n} linked transaction${n===1?"":"s"} updated too`:"Saved")}
 function bTxWClose(){bTxW=null;bTxWDraw()}
 /* open on tapping a row (before the list's own handler) */
@@ -10207,7 +10210,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1923",APPT="2026-12-24T00:30:26Z";   /* APPT: when this update was made */
+const APPV="1924",APPT="2026-12-24T00:37:13Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
