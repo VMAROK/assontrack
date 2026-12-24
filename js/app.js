@@ -4705,7 +4705,7 @@ function bLgRuleApply(t,R){if(Array.isArray(R.set)){R.set.forEach(k=>{if(k==="ki
 function bLgRulesRun(list){const RS=bLgRules();if(!RS.length)return 0;let n=0;list.forEach(t=>{const h=" "+bLgFNorm((t.name||"")+" "+(t.merchant||""))+" ";const h2=h.replace(/ /g,"");const hn=" "+bLgFNorm(t.nick||"")+" ",hn2=hn.replace(/ /g,"");const R=RS.find(R=>R.by==="nick"?(!!t.nick&&(R.terms||[]).some(x=>hn.includes(x)||hn2.includes(x.replace(/ /g,"")))):(R.terms||[]).some(x=>h.includes(x)||h2.includes(x.replace(/ /g,""))));if(R){bLgRuleApply(t,R);n++}});if(n)try{save()}catch(_){}return n}
 function bLgFindHTML(){const F=bLgFind,M=bLgFindMatches(F.q),on=M.filter(t=>!F.off.has(t.id));const tot=on.reduce((a,t)=>a+(t.kind==="inc"?1:t.kind==="nt"?0:-1)*(+t.amt||0),0);
   const catsE=bLgCats(false),catsI=bLgCats(true);const catInc=F.cat?(catsI.some(c=>c.n===F.cat)&&!catsE.some(c=>c.n===F.cat)):false;const items=F.cat?bLgItems(F.cat,catInc):[];
-  const row=t=>`<label class="blf-r${F.off.has(t.id)?" off":""}"><input type="checkbox" data-lgfck="${t.id}"${F.off.has(t.id)?"":" checked"}><span class="blf-d">${esc(bLgDate(t.date).replace(/,? \d{4}$/,""))}</span><span class="blf-n">${F.by==="nick"&&t.nick?`${esc(t.nick)} <em class="blf-real">${esc(t.name||"")}</em>`:esc(t.name||"")}${t.cat?`<small style="--c:${bLgCol(t.cat,bLgK(t.kind))}">${esc(t.cat)}${bLgLinked(t)?" · linked":""}</small>`:"<small>No category</small>"}</span><span class="blf-a ${t.kind==="inc"?"in":t.kind==="nt"?"nt":"out"}">${t.kind==="inc"?"+":t.kind==="nt"?"":"\u2212"}${bMoney(+t.amt||0)}</span></label>`;
+  const row=t=>`<label class="blf-r${F.off.has(t.id)?" off":""}"><input type="checkbox" data-lgfck="${t.id}"${F.off.has(t.id)?"":" checked"}><span class="blf-d">${esc(bLgDate(t.date).replace(/,? \d{4}$/,""))}</span><span class="blf-n">${F.by==="nick"&&t.nick?`${esc(t.nick)} <em class="blf-real">${esc(t.name||"")}</em>`:esc(t.name||"")}${t.cat?`<small style="--c:${bLgCol(t.cat,bLgK(t.kind))}">${esc(t.cat)}${bLgLinked(t)?" · linked":""}</small>`:"<small>No category</small>"}</span><span class="blf-a ${t.kind==="inc"?"in":t.kind==="nt"?"nt":"out"}">${t.kind==="inc"?"+":t.kind==="nt"?"":"\u2212"}${bMoney(+t.amt||0)}</span><button type="button" class="blf-open" data-lgfopen="${t.id}" aria-label="Open details">›</button></label>`;
   const RS=bLgRules();
   return `<div class="blw-bg" data-lgfx></div><div class="blw blf" role="dialog" aria-label="Find and change"><div class="blw-h"><span><b>Find &amp; change</b><small>Every month · ${F.by==="nick"?"nickname":"real name or merchant"}</small></span><button type="button" class="blw-x" data-lgfx aria-label="Close">✕</button></div>
   <div class="blf-body"><p class="blf-by">Search by <span class="blg-hidby"><button type="button" data-lgfby="name" aria-pressed="${F.by!=="nick"}">real name</button><button type="button" data-lgfby="nick" aria-pressed="${F.by==="nick"}">nickname</button></span></p><input type="search" class="blf-q" id="lgFQ" value="${esc(F.q)}" placeholder="e.g. taco bell   (several: taco bell, mcdonald, wendy)" aria-label="Find" autocomplete="off" enterkeyhint="search">
@@ -5538,6 +5538,12 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
   if(!C.length){toast(all?`All ${all} with this real name already match this one`:"No other transactions have this real name");return}
   if(!src.cat&&!src.nick)toast("Tip: set a nickname or category first - they'll copy to the others");
   bTxM={C,off:new Set(),from:"same",src};bTxMDraw()},true);
+
+/* v1923: Find & change - open any found transaction on its own: tap its name or the › button (the tick box still ticks).
+   The transaction window opens on top; when it closes, the found list refreshes. */
+window.addEventListener("click",e=>{if(!bLgFind)return;const r=e.target.closest&&e.target.closest("#bLgFindWin .blf-r");if(!r)return;const o=e.target.closest("[data-lgfopen],.blf-n,.blf-d,.blf-a");if(!o)return;
+  const ck=r.querySelector("[data-lgfck]");if(!ck)return;e.preventDefault();e.stopImmediatePropagation();bTxWOpen(ck.dataset.lgfck)},true);
+{const _d=bTxWDraw;bTxWDraw=function(){const r=_d.apply(this,arguments);try{if(!bTxW&&bLgFind)bLgFindRender()}catch(_){}return r}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10201,7 +10207,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1922",APPT="2026-12-24T00:23:59Z";   /* APPT: when this update was made */
+const APPV="1923",APPT="2026-12-24T00:30:26Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

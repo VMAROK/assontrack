@@ -2359,3 +2359,8 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bTxWin .txw-tw input,#bTxWin #txwD{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 #bTxWin .txw-opt{display:inline;margin-left:4px}
 #bTxWin .txw-lt{display:block;white-space:nowrap}#bTxWin .txw-lt .txw-opt{display:inline;margin:0 0 0 6px;text-transform:none;letter-spacing:0;font-weight:500}
+/* v1923: open button on Find & change rows */
+#bLgFindWin .blf-r{align-items:center}
+#bLgFindWin .blf-open{flex:none;width:34px;height:34px;margin-left:6px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text,#e8ecf5);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+#bLgFindWin .blf-n{cursor:pointer}
+#bLgFindWin .blf-r{grid-template-columns:22px 52px minmax(0,1fr) auto 34px!important}#bLgFindWin .blf-open{margin-left:0!important}
