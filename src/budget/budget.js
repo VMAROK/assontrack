@@ -1956,10 +1956,10 @@ if(typeof render==="function"&&!render.__split){const r0=render;render=function(
 addEventListener("resize",()=>setTimeout(bSplit,60));
 /* v1864: wide screens - right column = Transactions on top, Extras below it; Extras' bottom lines up with the bottom of Income & expenses */
 function bExtrasPanel(v){return [...v.querySelectorAll(".panel.bpan:not(.bco)")].find(p=>{const s=p.querySelector(".bstrip>b,.bstrip b");return s&&/^\s*Extras\s*$/.test(s.textContent)})||null}
-bSplit=function(){try{if(tab!=="budget")return;const v=document.getElementById("view");if(!v)return;const wide=bSplitOn&&!document.documentElement.classList.contains("phone")&&v.getBoundingClientRect().width>=1000;
+bSplit=function(){try{if(tab!=="budget")return;const v=document.getElementById("view");if(!v)return;const vw=v.getBoundingClientRect().width,wide=bSplitOn&&!document.documentElement.classList.contains("phone")&&vw>=(document.documentElement.classList.contains("tablet")?700:1000);/* v1926: iPads too (was: 1000px and up only, which an 11-inch iPad never reaches) */
   const ie=v.querySelector(".panel.bco"),lg=document.getElementById("bLedger"),ex=bExtrasPanel(v);if(!ie||!lg)return;let w=v.querySelector(".bsplit");
   if(!wide){if(w){w.replaceWith(ie);if(ex)ie.after(ex);(ex||ie).after(lg)}return}
-  if(!w){w=document.createElement("div");w.className="bsplit"}let r=w.querySelector(":scope>.bsplit-r");if(!r){r=document.createElement("div");r.className="bsplit-r"}
+  if(!w){w=document.createElement("div");w.className="bsplit"}w.classList.toggle("bsplit-n",vw<1000);let r=w.querySelector(":scope>.bsplit-r");if(!r){r=document.createElement("div");r.className="bsplit-r"}
   if(w.parentNode!==v)ie.before(w);if(ie.parentNode!==w)w.prepend(ie);if(r.parentNode!==w)w.append(r);if(lg.parentNode!==r)r.prepend(lg);if(ex&&ex.parentNode!==r)r.append(ex)}catch(e){console.error(e)}};
 /* v1865: picking a point (which only redraws Income & expenses) also updates the graph's title */
 function bChTitle(){try{const b=document.querySelector("#view .panel.bchart .bstrip>b");if(!b)return;const W=bSelWhen(),mk=b.querySelector(".bch-mock");b.innerHTML=esc(W.txt)+(W.now?`<span class="bch-now">${esc(W.tag)}</span>`:"");if(mk)b.append(mk)}catch(e){console.error(e)}}

@@ -4934,10 +4934,10 @@ if(typeof render==="function"&&!render.__split){const r0=render;render=function(
 addEventListener("resize",()=>setTimeout(bSplit,60));
 /* v1864: wide screens - right column = Transactions on top, Extras below it; Extras' bottom lines up with the bottom of Income & expenses */
 function bExtrasPanel(v){return [...v.querySelectorAll(".panel.bpan:not(.bco)")].find(p=>{const s=p.querySelector(".bstrip>b,.bstrip b");return s&&/^\s*Extras\s*$/.test(s.textContent)})||null}
-bSplit=function(){try{if(tab!=="budget")return;const v=document.getElementById("view");if(!v)return;const wide=bSplitOn&&!document.documentElement.classList.contains("phone")&&v.getBoundingClientRect().width>=1000;
+bSplit=function(){try{if(tab!=="budget")return;const v=document.getElementById("view");if(!v)return;const vw=v.getBoundingClientRect().width,wide=bSplitOn&&!document.documentElement.classList.contains("phone")&&vw>=(document.documentElement.classList.contains("tablet")?700:1000);/* v1926: iPads too (was: 1000px and up only, which an 11-inch iPad never reaches) */
   const ie=v.querySelector(".panel.bco"),lg=document.getElementById("bLedger"),ex=bExtrasPanel(v);if(!ie||!lg)return;let w=v.querySelector(".bsplit");
   if(!wide){if(w){w.replaceWith(ie);if(ex)ie.after(ex);(ex||ie).after(lg)}return}
-  if(!w){w=document.createElement("div");w.className="bsplit"}let r=w.querySelector(":scope>.bsplit-r");if(!r){r=document.createElement("div");r.className="bsplit-r"}
+  if(!w){w=document.createElement("div");w.className="bsplit"}w.classList.toggle("bsplit-n",vw<1000);let r=w.querySelector(":scope>.bsplit-r");if(!r){r=document.createElement("div");r.className="bsplit-r"}
   if(w.parentNode!==v)ie.before(w);if(ie.parentNode!==w)w.prepend(ie);if(r.parentNode!==w)w.append(r);if(lg.parentNode!==r)r.prepend(lg);if(ex&&ex.parentNode!==r)r.append(ex)}catch(e){console.error(e)}};
 /* v1865: picking a point (which only redraws Income & expenses) also updates the graph's title */
 function bChTitle(){try{const b=document.querySelector("#view .panel.bchart .bstrip>b");if(!b)return;const W=bSelWhen(),mk=b.querySelector(".bch-mock");b.innerHTML=esc(W.txt)+(W.now?`<span class="bch-now">${esc(W.tag)}</span>`:"");if(mk)b.append(mk)}catch(e){console.error(e)}}
@@ -10216,7 +10216,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1925",APPT="2026-12-24T05:55:08Z";   /* APPT: when this update was made */
+const APPV="1926",APPT="2026-12-25T03:32:20Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

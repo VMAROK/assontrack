@@ -2368,3 +2368,34 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bTxMWin .txm-by button{height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted,#8d9ab3);font-weight:700;font-size:14px}
 #bTxMWin .txm-by button.on{background:rgb(var(--tL,124,140,255));color:#fff}
 #bTxMWin .txm-by button[disabled]{opacity:.35}
+/* v1926: iPad - two near-even columns (482px + the rest is too wide there) */
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bsplit.bsplit-n{grid-template-columns:minmax(0,1.17fr) minmax(0,1fr)!important}
+/* v1926: iPad side by side - the buttons under the transactions wrap instead of running past the panel's edge */
+.bsplit-n #bLedger .blg-adds{flex-wrap:wrap}.bsplit-n #bLedger .blg-adds>button{flex:1 1 28%;width:auto!important;min-width:0}
+/* v1926: iPad - Organized fills the Transactions panel edge to edge (was: inset boxes, which cut category names short) */
+html.tablet body .bsplit #bLedger .blg-sides{margin:12px -18px 0;gap:0}
+html.tablet body .bsplit #bLedger .blg-side{border-radius:0;border:0;padding:0;min-width:0}
+html.tablet body .bsplit #bLedger .blg-side.nt{margin:0 -18px}
+html.tablet body .bsplit #bLedger .blg-side .blg-sh{padding:10px 18px;align-items:center}
+/* v1926: Income = dark green strip, Expenses = dark red strip */
+html.tablet body .bsplit #bLedger .blg-side.in .blg-sh{background:#0b3a22}html.tablet body .bsplit #bLedger .blg-side.out .blg-sh{background:#471217}
+html.tablet body .bsplit #bLedger .blg-side.out .blg-sh :is(b,.blg-st){color:#ff8a8a}
+html.tablet body .bsplit #bLedger .blg-side .blg-tbl{border-radius:0}
+html.tablet body .bsplit #bLedger .blg-side .blg-sempty{padding-left:18px;padding-right:18px}
+html.tablet body .bsplit #bLedger :is(.blg-th,.blg-tr){grid-template-columns:minmax(0,1fr) 98px 60px 96px 28px!important;gap:8px;padding-left:18px;padding-right:14px}
+html.tablet body .bsplit #bLedger .blg-tl{white-space:nowrap}
+html.tablet body .bsplit #bLedger .blg-th span:nth-child(4){text-align:right}
+@media (orientation:landscape){
+html.tablet body .bsplit-n #bLedger :is(.blg-th,.blg-tr){grid-template-columns:minmax(0,1fr) 20px 50px 88px 26px!important;gap:6px;padding-left:14px;padding-right:8px}
+html.tablet body .bsplit-n #bLedger .blg-th span:nth-child(2){font-size:0}
+html.tablet body .bsplit-n #bLedger .blg-th span:nth-child(2)::after{content:"#";font-size:11px}
+html.tablet body .bsplit-n #bLedger .blg-th{letter-spacing:.04em}
+html.tablet body .bsplit-n #bLedger .blg-tr :is(.blg-tc b,.blg-ta){font-size:14px}
+html.tablet body .bsplit-n #bLedger .blg-tr :is(.blg-tn,.blg-tl){font-size:13px}
+html.tablet body .bsplit-n #bLedger .blg-tc{gap:7px}
+html.tablet body .bsplit-n #bLedger .blg-expb{margin-left:0;width:24px;height:24px}}
+/* v1926: iPad sideways - the type tag sits under the amount, so transaction names have room */
+@media (orientation:landscape){html.tablet body .bsplit-n #bLedger .blg-r:not(.blg-edit) .blg-a{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:3px}
+html.tablet body .bsplit-n #bLedger .blg-r:not(.blg-edit) .blg-a .blg-tyl{margin:0}}
+/* v1926: items inside an open category line up with the columns above (a later .blg-sub rule had turned the row into flex) */
+#bLedger .blg-tr.blg-sub{display:grid!important;gap:8px}html.phone #bLedger .blg-tr.blg-sub{gap:6px}
