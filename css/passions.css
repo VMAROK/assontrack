@@ -2373,12 +2373,12 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v1926: iPad side by side - the buttons under the transactions wrap instead of running past the panel's edge */
 .bsplit-n #bLedger .blg-adds{flex-wrap:wrap}.bsplit-n #bLedger .blg-adds>button{flex:1 1 28%;width:auto!important;min-width:0}
 /* v1926: iPad - Organized fills the Transactions panel edge to edge (was: inset boxes, which cut category names short) */
-html.tablet body .bsplit #bLedger .blg-sides{margin:12px -18px 0;gap:0}
-html.tablet body .bsplit #bLedger .blg-side{border-radius:0;border:0;padding:0;min-width:0}
+html.tablet body .bsplit #bLedger .blg-sides{margin:12px -18px 0;gap:14px}
+html.tablet body .bsplit #bLedger .blg-side{border-radius:0;padding:0;min-width:0}
 html.tablet body .bsplit #bLedger .blg-side.nt{margin:0 -18px}
 html.tablet body .bsplit #bLedger .blg-side .blg-sh{padding:10px 18px;align-items:center}
 /* v1926: Income = dark green strip, Expenses = dark red strip */
-html.tablet body .bsplit #bLedger .blg-side.in .blg-sh{background:#04190e}html.tablet body .bsplit #bLedger .blg-side.out .blg-sh{background:#21070a}
+html.tablet body .bsplit #bLedger .blg-side.in .blg-sh{background:#010a05}html.tablet body .bsplit #bLedger .blg-side.out .blg-sh{background:#0f0204}
 html.tablet body .bsplit #bLedger .blg-side.out .blg-sh :is(b,.blg-st){color:#ff8a8a}
 html.tablet body .bsplit #bLedger .blg-side .blg-tbl{border-radius:0}
 html.tablet body .bsplit #bLedger .blg-side .blg-sempty{padding-left:18px;padding-right:18px}
@@ -2403,3 +2403,8 @@ html.tablet body .bsplit-n #bLedger .blg-r:not(.blg-edit) .blg-a .blg-tyl{margin
 html.tablet body .bsplit #bLedger .blg-side{background:#0a0e18}
 html.tablet body .bsplit #bLedger .blg-side .blg-tbl{background:#0a0e18}
 html.tablet body .bsplit #bLedger .blg-tr[data-lgcard]{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 11%,#0a0e18),color-mix(in srgb,var(--c) 3%,#0a0e18))}
+/* v1928: iPad - green / red outline back around the Income and Expenses areas */
+html.tablet body .bsplit #bLedger .blg-side{border:1px solid var(--sc)}
+/* v1928: iPad - the Category row takes its strip's green / red (was navy); the strip above it is a step darker */
+html.tablet body .bsplit #bLedger .blg-side.in .blg-th{background:#04190e!important;color:#7fb898!important}
+html.tablet body .bsplit #bLedger .blg-side.out .blg-th{background:#21070a!important;color:#c48d90!important}
