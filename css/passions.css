@@ -2378,7 +2378,7 @@ html.tablet body .bsplit #bLedger .blg-side{border-radius:0;border:0;padding:0;m
 html.tablet body .bsplit #bLedger .blg-side.nt{margin:0 -18px}
 html.tablet body .bsplit #bLedger .blg-side .blg-sh{padding:10px 18px;align-items:center}
 /* v1926: Income = dark green strip, Expenses = dark red strip */
-html.tablet body .bsplit #bLedger .blg-side.in .blg-sh{background:#0b3a22}html.tablet body .bsplit #bLedger .blg-side.out .blg-sh{background:#471217}
+html.tablet body .bsplit #bLedger .blg-side.in .blg-sh{background:#04190e}html.tablet body .bsplit #bLedger .blg-side.out .blg-sh{background:#21070a}
 html.tablet body .bsplit #bLedger .blg-side.out .blg-sh :is(b,.blg-st){color:#ff8a8a}
 html.tablet body .bsplit #bLedger .blg-side .blg-tbl{border-radius:0}
 html.tablet body .bsplit #bLedger .blg-side .blg-sempty{padding-left:18px;padding-right:18px}
@@ -2399,3 +2399,7 @@ html.tablet body .bsplit-n #bLedger .blg-expb{margin-left:0;width:24px;height:24
 html.tablet body .bsplit-n #bLedger .blg-r:not(.blg-edit) .blg-a .blg-tyl{margin:0}}
 /* v1926: items inside an open category line up with the columns above (a later .blg-sub rule had turned the row into flex) */
 #bLedger .blg-tr.blg-sub{display:grid!important;gap:8px}html.phone #bLedger .blg-tr.blg-sub{gap:6px}
+/* v1927: iPad - Organized darker: near-black green / red strips, darker category rows */
+html.tablet body .bsplit #bLedger .blg-side{background:#0a0e18}
+html.tablet body .bsplit #bLedger .blg-side .blg-tbl{background:#0a0e18}
+html.tablet body .bsplit #bLedger .blg-tr[data-lgcard]{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 11%,#0a0e18),color-mix(in srgb,var(--c) 3%,#0a0e18))}
