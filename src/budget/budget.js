@@ -1819,7 +1819,7 @@ function bLgPager(pc,n,top){const p=bLgPg,a=p*BLGPG+1,b=Math.min(n,(p+1)*BLGPG);
   if(top)return `<div class="blg-pgr top"><span>${a}–${b} of ${n}</span><button type="button" data-lgpgn="${p-1}"${p<=0?" disabled":""} aria-label="Previous page">‹</button><b>Page ${p+1} of ${pc}</b><button type="button" data-lgpgn="${p+1}"${p>=pc-1?" disabled":""} aria-label="Next page">›</button></div>`;
   const nums=[];for(let i=0;i<pc;i++){if(pc<=7||i===0||i===pc-1||Math.abs(i-p)<=1)nums.push(i);else if(nums[nums.length-1]!=="…")nums.push("…")}
   return `<div class="blg-pgr"><button type="button" data-lgpgn="${p-1}" data-lgpgb${p<=0?" disabled":""} aria-label="Previous page">‹ Prev</button>${nums.map(i=>i==="…"?`<span class="dots">…</span>`:`<button type="button" data-lgpgn="${i}" data-lgpgb aria-pressed="${i===p}">${i+1}</button>`).join("")}<button type="button" data-lgpgn="${p+1}" data-lgpgb${p>=pc-1?" disabled":""} aria-label="Next page">Next ›</button></div>`}
-window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgpgn]");if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();const fromBottom=t.dataset.lgpgb!=null;bLgPg=+t.dataset.lgpgn;bLgForm=null;bLgRe();
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgpgn]");if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();const fromBottom=t.dataset.lgpgb!=null;bLgPg=+t.dataset.lgpgn;bLgForm=null;bLgRe();bLgListTop();
   /* from the bottom pager: start the new page at its first row (only if that's above the screen) */
   if(fromBottom){const top=document.querySelector("#bLedger .blg-pgr.top")||document.querySelector("#bLedger .blg-plain");if(top){const r=top.getBoundingClientRect();if(r.top<70){const v=document.getElementById("view");const d=r.top-90;if(v&&v.scrollHeight>v.clientHeight)v.scrollTo({top:v.scrollTop+d,behavior:"smooth"});else window.scrollBy({top:d,behavior:"smooth"})}}}},true);
 
@@ -2577,3 +2577,6 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 window.addEventListener("click",e=>{if(!bLgFind)return;const r=e.target.closest&&e.target.closest("#bLgFindWin .blf-r");if(!r)return;const o=e.target.closest("[data-lgfopen],.blf-n,.blf-d,.blf-a");if(!o)return;
   const ck=r.querySelector("[data-lgfck]");if(!ck)return;e.preventDefault();e.stopImmediatePropagation();bTxWOpen(ck.dataset.lgfck)},true);
 {const _d=bTxWDraw;bTxWDraw=function(){const r=_d.apply(this,arguments);try{if(!bTxW&&bLgFind)bLgFindRender()}catch(_){}return r}}
+/* v1939: the Transactions list scrolls inside its panel on iPad - a new page, month, year or view starts at its top */
+function bLgListTop(){const top=()=>{const l=document.querySelector("#bLedger>.blg-plain");if(l&&l.scrollTop)l.scrollTop=0};setTimeout(()=>{top();requestAnimationFrame(()=>requestAnimationFrame(top))},0)}
+window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#bLedger :is([data-lgmo],[data-lgyr],[data-lgorg])"))bLgListTop()},true);
