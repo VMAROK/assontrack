@@ -2596,4 +2596,4 @@ function bActRow(inc){if(bMockLive())return "";try{return `<div class="bco-act" 
 {const r0=bLgRe;bLgRe=function(){const r=r0.apply(this,arguments);try{document.querySelectorAll(".bco-act").forEach(n=>{const h=bActRow(n.dataset.bact==="inc");if(h&&n.outerHTML!==h)n.outerHTML=h})}catch(_){}return r}}
 /* v1958: the frequency (Monthly, Weekly...) goes small in the row's top right corner on iPad / computer; the phone keeps it in the line */
 function bFqOf(cy){return String(cy||"").split(" · ")[0]}
-function bFqCy(cy){const p=String(cy||"").split(" · ");return `<span class="bco-fqi">${p[0]}${p.length>1?" · ":""}</span>${p.slice(1).join(" · ")}`}
+function bFqCy(cy){const p=String(cy||"").split(" · ");return `<span class="bco-fqi">${p[0]}${p.length>1?" · ":""}</span><span class="bco-nx">${p.slice(1).join(" · ")}</span>`}
