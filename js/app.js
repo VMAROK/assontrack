@@ -5577,6 +5577,20 @@ function bFqOf(cy){return String(cy||"").split(" · ")[0]}
 function bFqCy(cy){const p=String(cy||"").split(" · ");return `<span class="bco-fqi">${p[0]}${p.length>1?" · ":""}</span><span class="bco-nx">${p.slice(1).join(" · ")}</span>`}
 /* v1961: how many characters the longer of Actual / Goal has - the block keeps one fixed width and long numbers shrink to fit it */
 function bNLen(...v){return Math.max(10,...v.map(x=>String(x).replace(/<[^>]*>/g,"").replace(/&[a-z#0-9]+;/gi,"x").trim().length))}
+/* v1969: groups have no pencil - swipe a group right to show Edit. Tapping the group name no longer opens the editor by itself. */
+let bGSw=null,bGSwOk=false;
+function bGSwClose(){if(!bGSw)return;try{bGSw.h.classList.remove("bg-sw")}catch(_){}try{bGSw.b.remove()}catch(_){}bGSw=null}
+function bGSwOpen(h){bGSwClose();const t=h.matches("[data-bcat]")?h:h.querySelector("[data-bcat]");if(!t)return;h.style.transform="";const r=h.getBoundingClientRect();h.classList.add("bg-sw");
+  const b=document.createElement("button");b.type="button";b.className="bg-edit";b.textContent="Edit";b.style.cssText=`position:fixed;left:${Math.round(r.left+8)}px;top:${Math.round(r.top+(r.height-34)/2)}px;height:34px;width:66px`;
+  b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bGSwOk=true;const tt=t;bGSwClose();try{tt.click()}finally{bGSwOk=false}});document.body.appendChild(b);bGSw={h,b}}
+(()=>{let st=null;const HS=".bpan .bco-c,.bpan .bl-ch,.bpan .bk-h";
+  document.addEventListener("pointerdown",e=>{if(bGSw&&!e.target.closest(".bg-edit")&&!bGSw.h.contains(e.target))bGSwClose();const h=e.target.closest&&e.target.closest(HS);if(!h||e.target.closest(".bco-plus"))return;st={h,x:e.clientX,y:e.clientY,done:false}},true);
+  document.addEventListener("pointermove",e=>{if(!st||st.done)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>10){st=null;return}
+    if(dx>0&&!st.h.classList.contains("bg-sw"))st.h.style.transform=`translateX(${Math.min(dx,24)}px)`;if(dx>44){st.done=true;bGSwOpen(st.h)}else if(dx<-30&&bGSw&&bGSw.h===st.h){st.done=true;bGSwClose()}},true);
+  const end=()=>{if(st&&!st.done&&!st.h.classList.contains("bg-sw"))st.h.style.transform="";if(st&&st.done)st.swiped=Date.now();window.__bGSwT=st&&st.done?Date.now():window.__bGSwT;st=null};
+  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".bpan [data-bcat]");if(!t||bGSwOk)return;if(t.closest(".bl-ch,.bk-h")&&!window.__bGSwT){}e.preventDefault();e.stopImmediatePropagation();if(Date.now()-(window.__bGSwT||0)<400)return},true);
+  addEventListener("scroll",()=>bGSwClose(),true)})();
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10240,7 +10254,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1968",APPT="2026-12-26T21:52:45Z";   /* APPT: when this update was made */
+const APPV="1969",APPT="2026-12-26T21:58:15Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
