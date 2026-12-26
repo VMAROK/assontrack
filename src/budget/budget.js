@@ -2590,7 +2590,8 @@ window.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#bLed
 function bGoalAmt(it){try{if(bCalcHas(String(it.id)))return bLeftAmt(it)}catch(_){}return bMockLive()?bMo(it):bPlanAmt(it)}
 function bPlanAmt(it){try{const u=bSelUnit();if(u==="D"||!it.start||it.cyc==="cus")return bMo(it);const [a,z]=bSelRange();return bOcc(it,a,z).length*(bMo(it)/(bCycF(it)||1))/(u==="Y"?12:1)}catch(_){return bMo(it)}}
 /* v1951: Expenses gets the same yellow row: every expense transaction dated in the period */
-function bActSum(inc){const [a,z]=bSelRange();return (data.txns||[]).filter(t=>bLgK(t.kind)===inc&&(t.date||"")>=a&&(t.date||"")<=z).reduce((s,t)=>s+(+t.amt||0),0)}
+/* v1977: the section Actual = the items' Actuals added up (each item's Actual = its linked transactions) */
+function bActSum(inc){return (B().items||[]).filter(i=>(i.kind==="inc")===!!inc).reduce((s,i)=>{const A=bActOf(i);return s+(A?Math.abs(A.sum):0)},0)}
 function bActRow(inc){if(bMockLive())return "";try{return `<div class="bco-act" data-bact="${inc?"inc":"exp"}"><span>Actual</span><b>${inc?"+":"\u2212"}${bMoney(bActSum(inc))}</b></div>`}catch(e){console.error(e);return ""}}
 /* the row follows along when a transaction is added, edited or deleted */
 {const r0=bLgRe;bLgRe=function(){const r=r0.apply(this,arguments);try{document.querySelectorAll(".bco-act").forEach(n=>{const h=bActRow(n.dataset.bact==="inc");if(h&&n.outerHTML!==h)n.outerHTML=h})}catch(_){}return r}}
