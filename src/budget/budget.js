@@ -27,7 +27,7 @@ const bFall=k=>{const nm=k==="inc"?"Other income":"Other",inc=k==="inc",C=(typeo
 const bItCat=it=>{const c=bCat(it.cat);return c&&!!c.inc===(it.kind==="inc")?it.cat:bFall(it.kind)};
 const bTitle=it=>(it.coTitle&&it.co?it.co:it.name)||it.co||"Untitled",bSubT=it=>it.co&&it.name&&it.co!==it.name?(it.coTitle?it.name:it.co):"";
 const BLV=[["Priority","#ff5d6c"],["Moderate","#ffb648"],["Bonus","#2ee6c5"]],bLvR=l=>({Priority:0,Moderate:1,Bonus:2})[l]??3;
-const bGroups=cn=>{const c=bCat(cn);if(!c)return [];c.groups=c.groups||[];B().items.forEach(i=>{if(bItCat(i)===cn&&i.grp&&!c.groups.includes(i.grp))c.groups.push(i.grp)});return c.groups};
+const bGroups=cn=>{/* v1964: no sub-groups - just groups and items */return [];const c=bCat(cn);if(!c)return [];c.groups=c.groups||[];B().items.forEach(i=>{if(bItCat(i)===cn&&i.grp&&!c.groups.includes(i.grp))c.groups.push(i.grp)});return c.groups};
 const BMUTE=`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>`;
 const bAmtF=v=>+v?(+v).toFixed(2):"";
 const bMo=it=>fxc((+it.amt||0)*(it.cyc==="cus"?bCusF(it):((BCYC.find(x=>x[0]===it.cyc)||BCYC[1])[2])),it.cur||bHome(),bHome());
