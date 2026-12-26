@@ -2596,12 +2596,12 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bk-h .bk-t{font-size:17.5px!important;font-weight:800!important;letter-spacing:.01em!important;filter:brightness(1.15) saturate(1.15)}
 /* v1969: no pencil on groups; swipe right reveals Edit */
 html body .bpan .bco-pen{display:none!important}
-html body .bpan .bco-c,html body .bpan .bl-ch,html body .bpan .bk-h{transition:transform .18s ease;touch-action:pan-y}
+html body .bpan .bco-c,html body .bpan .bl-ch,html body .bpan .bk-h{touch-action:pan-y}
 html body .bpan .bco-cn{cursor:default}
 .bg-edit{z-index:9000;border:0;border-radius:10px;background:rgb(var(--tL,124,140,255));color:#fff;font:700 14px/1 Inter,-apple-system,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:bgEdIn .16s ease}
 @keyframes bgEdIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 html body .bpan .bco-c.bg-sw,html body .bpan .bl-ch.bg-sw,html body .bpan .bk-h.bg-sw{padding-left:86px!important;transform:none!important}
-html body .bpan .bco-c,html body .bpan .bl-ch,html body .bpan .bk-h{transition:transform .18s ease,padding-left .18s ease!important}
+
 /* v1970: swipe-to-edit looks like a normal swipe action - a full-height panel flush with the row's left edge, revealed as the row slides */
 .bg-edit{border-radius:0;box-shadow:none!important;background:var(--gc,rgb(var(--tL,124,140,255)))!important;color:#0b1020!important;font:800 14px/1 Inter,-apple-system,system-ui,sans-serif!important;letter-spacing:.02em;animation:none!important;display:grid;place-items:center}
 html body .bpan .bco-c.bg-sw,html body .bpan .bl-ch.bg-sw,html body .bpan .bk-h.bg-sw{padding-left:100px!important}.bg-edit{z-index:3!important}
@@ -2610,3 +2610,8 @@ html body .bpan .bco-c.bg-sw,html body .bpan .bl-ch.bg-sw,html body .bpan .bk-h.
 html body .bpan .bco-c.bg-sw,html body .bpan .bl-ch.bg-sw,html body .bpan .bk-h.bg-sw{padding-left:var(--bgsw,100px)!important}
 .bg-edit svg{width:55%!important;height:55%!important;max-width:22px;max-height:22px}
 /* v1973: smaller pencil */ .bg-edit svg{width:40%!important;height:40%!important;max-width:16px!important;max-height:16px!important}
+/* v1974: smooth swipe - no padding jump; the row itself slides and the pencil grows behind it */
+html body .bpan .bco-c.bg-sw,html body .bpan .bl-ch.bg-sw,html body .bpan .bk-h.bg-sw{padding-left:inherit!important}
+html body .bpan .bco-c,html body .bpan .bl-ch,html body .bpan .bk-h{transition:none;will-change:transform}
+.bg-edit{overflow:hidden;padding:0!important;min-width:0!important}
+.bg-edit svg{flex:none}

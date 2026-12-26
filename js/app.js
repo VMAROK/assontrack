@@ -5577,21 +5577,26 @@ function bFqOf(cy){return String(cy||"").split(" · ")[0]}
 function bFqCy(cy){const p=String(cy||"").split(" · ");return `<span class="bco-fqi">${p[0]}${p.length>1?" · ":""}</span><span class="bco-nx">${p.slice(1).join(" · ")}</span>`}
 /* v1961: how many characters the longer of Actual / Goal has - the block keeps one fixed width and long numbers shrink to fit it */
 function bNLen(...v){return Math.max(10,...v.map(x=>String(x).replace(/<[^>]*>/g,"").replace(/&[a-z#0-9]+;/gi,"x").trim().length))}
-/* v1969: groups have no pencil - swipe a group right to show Edit. Tapping the group name no longer opens the editor by itself. */
-let bGSw=null,bGSwOk=false;
-function bGSwClose(){if(!bGSw)return;try{bGSw.h.classList.remove("bg-sw")}catch(_){}try{bGSw.b.remove()}catch(_){}bGSw=null}
-function bGSwOpen(h){bGSwClose();const t=h.matches("[data-bcat]")?h:h.querySelector("[data-bcat]");if(!t)return;h.style.transition="none";h.style.transform="";void h.offsetWidth;h.style.transition="";
-  /* v1971: the Edit panel sits right behind the row - same top, left edge and height as the row itself, scrolls with it */
-  const par=h.parentElement;if(getComputedStyle(par).position==="static")par.style.position="relative";const cs=getComputedStyle(h),cc=(h.closest("[style*=--cc]")||h).style.getPropertyValue("--cc")||"";
-  const b=document.createElement("button");b.type="button";b.className="bg-edit";b.setAttribute("aria-label","Edit group");b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';b.style.cssText=`position:absolute;left:${h.offsetLeft}px;top:${h.offsetTop}px;height:${h.offsetHeight}px;width:${h.offsetHeight}px;border-top-left-radius:${cs.borderTopLeftRadius};border-bottom-left-radius:${cs.borderBottomLeftRadius}`+(cc?`;--gc:${cc}`:"");
-  b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bGSwOk=true;const tt=t;bGSwClose();try{tt.click()}finally{bGSwOk=false}});h.classList.add("bg-sw");h.style.setProperty("--bgsw",(h.offsetHeight+14)+"px");par.insertBefore(b,h);bGSw={h,b}}
+/* v1969/v1974: groups have no pencil - swipe a group right to reveal a square pencil.
+   Standard swipe: the row follows your finger 1:1, the action grows into the gap; let go past half-way and it eases open, otherwise it springs back. */
+let bGSw=null,bGSwOk=false;const BGEASE="cubic-bezier(.2,.9,.25,1)";
+const BGPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+function bGSwMake(h){const t=h.matches("[data-bcat]")?h:h.querySelector("[data-bcat]");if(!t)return null;const par=h.parentElement;if(getComputedStyle(par).position==="static")par.style.position="relative";par.style.overflowX="clip";
+  const cs=getComputedStyle(h),W=h.offsetHeight,b=document.createElement("button");b.type="button";b.className="bg-edit";b.setAttribute("aria-label","Edit group");b.innerHTML=BGPEN;
+  b.style.cssText=`position:absolute;left:${h.offsetLeft}px;top:${h.offsetTop}px;height:${W}px;width:0;border-top-left-radius:${cs.borderTopLeftRadius};border-bottom-left-radius:${cs.borderBottomLeftRadius}`;
+  b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bGSwOk=true;bGSwClose(true);try{t.click()}finally{bGSwOk=false}});par.insertBefore(b,h);return {h,b,W,t,x:0}}
+function bGSwSet(S,x,anim){const d=anim?`${anim}ms ${BGEASE}`:"0s";S.x=x;S.h.style.transition=`transform ${d}`;S.b.style.transition=`width ${d}`;S.h.style.transform=x?`translateX(${x}px)`:"";S.b.style.width=Math.max(0,x)+"px"}
+function bGSwClose(now){const S=bGSw;if(!S)return;bGSw=null;if(now){S.h.style.transition="";S.h.style.transform="";S.b.remove();return}bGSwSet(S,0,260);setTimeout(()=>{try{S.b.remove();S.h.style.transition=""}catch(_){}},280)}
 (()=>{let st=null;const HS=".bpan .bco-c,.bpan .bl-ch,.bpan .bk-h";
-  document.addEventListener("pointerdown",e=>{if(bGSw&&!e.target.closest(".bg-edit")&&!bGSw.h.contains(e.target))bGSwClose();const h=e.target.closest&&e.target.closest(HS);if(!h||e.target.closest(".bco-plus"))return;st={h,x:e.clientX,y:e.clientY,done:false}},true);
-  document.addEventListener("pointermove",e=>{if(!st||st.done)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>10){st=null;return}
-    if(dx>0&&!st.h.classList.contains("bg-sw"))st.h.style.transform=`translateX(${Math.min(dx,24)}px)`;if(dx>44){st.done=true;bGSwOpen(st.h)}else if(dx<-30&&bGSw&&bGSw.h===st.h){st.done=true;bGSwClose()}},true);
-  const end=()=>{if(st&&!st.done&&!st.h.classList.contains("bg-sw"))st.h.style.transform="";if(st&&st.done)st.swiped=Date.now();window.__bGSwT=st&&st.done?Date.now():window.__bGSwT;st=null};
+  document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(HS);if(bGSw&&!e.target.closest(".bg-edit")&&bGSw.h!==h)bGSwClose();if(!h||e.target.closest(".bco-plus"))return;
+    st={h,x0:e.clientX,y0:e.clientY,base:bGSw&&bGSw.h===h?bGSw.x:0,on:false,dead:false}},true);
+  document.addEventListener("pointermove",e=>{if(!st||st.dead)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
+    if(!st.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){st.dead=true;return}if(Math.abs(dx)<6)return;st.on=true;if(!bGSw||bGSw.h!==st.h){bGSwClose(true);bGSw=bGSwMake(st.h);if(!bGSw){st.dead=true;return}}}
+    const S=bGSw,W=S.W;let x=st.base+dx;if(x<0)x=0;if(x>W)x=W+(x-W)*.25;bGSwSet(S,x,0)},true);
+  const end=()=>{const s=st;st=null;if(!s||!s.on||!bGSw)return;window.__bGSwT=Date.now();const S=bGSw;if(S.x>S.W*.45)bGSwSet(S,S.W,260);else bGSwClose()};
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
-  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".bpan [data-bcat]");if(!t||bGSwOk)return;if(t.closest(".bl-ch,.bk-h")&&!window.__bGSwT){}e.preventDefault();e.stopImmediatePropagation();if(Date.now()-(window.__bGSwT||0)<400)return},true);
+  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".bpan [data-bcat]");if(!t||bGSwOk)return;e.preventDefault();e.stopImmediatePropagation();
+    if(Date.now()-(window.__bGSwT||0)<400)return;if(bGSw&&bGSw.h.contains(t))bGSwClose()},true);
   })();
 
 /* ===== src/nutrition/kitchen.js ===== */
@@ -10256,7 +10261,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1973",APPT="2026-12-26T22:14:19Z";   /* APPT: when this update was made */
+const APPV="1974",APPT="2026-12-26T22:24:32Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
