@@ -2586,3 +2586,7 @@ html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#vi
 html body .bpan>.bstrip.bmock-strip{position:relative}
 html body .bpan>.bstrip .bstrip-vsw{position:absolute;left:12px;top:50%;transform:translateY(-50%);margin:0!important}
 html body .bpan>.ph.bp-h:not(:has(*:not(.bstrip-vsw))){display:none!important}
+/* v1967: title-bar view switch smaller */
+html body .bpan>.bstrip .bstrip-vsw{gap:3px!important}
+html body .bpan>.bstrip .bstrip-vsw button{width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:8px!important}
+html body .bpan>.bstrip .bstrip-vsw button svg{width:15px!important;height:15px!important}
