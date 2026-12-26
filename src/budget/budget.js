@@ -1989,7 +1989,7 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__gact){const g0=bPaidMark0;bPaid
 if(typeof bPaidMark0==="function"&&!bPaidMark0.__pa){const pa0=bPaidMark0;bPaidMark0=function(h){h=pa0.call(this,h);if(bMockLive())return h;const b=B();
   return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=bActOf(it);const nol=!(+it.amt>0);if(!A){return nol?all.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+'<i class="bnol">No limit</i>'+y):all}
     const plan=bActPlan(it),inc=it.kind==="inc",sg=inc?"+":"\u2212",cls=!plan?"":inc?(A.sum>=plan-0.005?"good":"under"):(A.sum>plan+0.005?"over":"good");
-    const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa act ${cls}"><small>Actual</small><b>${sg}${bMoney(A.sum)}</b></span><span class="bpa plan"><small>Goal</small><b>${nol?'<i class="bnol">No limit</i>':val}</b></span>`+y);
+    const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa act ${cls}"><small>Actual</small><b style="--nl:${bNLen(sg+bMoney(A.sum),nol?"No limit":val)}">${sg}${bMoney(A.sum)}</b></span><span class="bpa plan"><small>Goal</small><b style="--nl:${bNLen(sg+bMoney(A.sum),nol?"No limit":val)}">${nol?'<i class="bnol">No limit</i>':val}</b></span>`+y);
     return open.replace(/class="/,'class="has-pa ')+m2+close})};bPaidMark0.__pa=1}
 /* v1875: item buttons (calculator, hide, reset, remove-from-mockup) go into a ⋮ menu to the right of the check */
 const BKM_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
@@ -2597,3 +2597,5 @@ function bActRow(inc){if(bMockLive())return "";try{return `<div class="bco-act" 
 /* v1958: the frequency (Monthly, Weekly...) goes small in the row's top right corner on iPad / computer; the phone keeps it in the line */
 function bFqOf(cy){return String(cy||"").split(" · ")[0]}
 function bFqCy(cy){const p=String(cy||"").split(" · ");return `<span class="bco-fqi">${p[0]}${p.length>1?" · ":""}</span><span class="bco-nx">${p.slice(1).join(" · ")}</span>`}
+/* v1961: how many characters the longer of Actual / Goal has - the block keeps one fixed width and long numbers shrink to fit it */
+function bNLen(...v){return Math.max(10,...v.map(x=>String(x).replace(/<[^>]*>/g,"").replace(/&[a-z#0-9]+;/gi,"x").trim().length))}

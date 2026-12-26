@@ -4967,7 +4967,7 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__gact){const g0=bPaidMark0;bPaid
 if(typeof bPaidMark0==="function"&&!bPaidMark0.__pa){const pa0=bPaidMark0;bPaidMark0=function(h){h=pa0.call(this,h);if(bMockLive())return h;const b=B();
   return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=bActOf(it);const nol=!(+it.amt>0);if(!A){return nol?all.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+'<i class="bnol">No limit</i>'+y):all}
     const plan=bActPlan(it),inc=it.kind==="inc",sg=inc?"+":"\u2212",cls=!plan?"":inc?(A.sum>=plan-0.005?"good":"under"):(A.sum>plan+0.005?"over":"good");
-    const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa act ${cls}"><small>Actual</small><b>${sg}${bMoney(A.sum)}</b></span><span class="bpa plan"><small>Goal</small><b>${nol?'<i class="bnol">No limit</i>':val}</b></span>`+y);
+    const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa act ${cls}"><small>Actual</small><b style="--nl:${bNLen(sg+bMoney(A.sum),nol?"No limit":val)}">${sg}${bMoney(A.sum)}</b></span><span class="bpa plan"><small>Goal</small><b style="--nl:${bNLen(sg+bMoney(A.sum),nol?"No limit":val)}">${nol?'<i class="bnol">No limit</i>':val}</b></span>`+y);
     return open.replace(/class="/,'class="has-pa ')+m2+close})};bPaidMark0.__pa=1}
 /* v1875: item buttons (calculator, hide, reset, remove-from-mockup) go into a ⋮ menu to the right of the check */
 const BKM_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
@@ -5575,6 +5575,8 @@ function bActRow(inc){if(bMockLive())return "";try{return `<div class="bco-act" 
 /* v1958: the frequency (Monthly, Weekly...) goes small in the row's top right corner on iPad / computer; the phone keeps it in the line */
 function bFqOf(cy){return String(cy||"").split(" · ")[0]}
 function bFqCy(cy){const p=String(cy||"").split(" · ");return `<span class="bco-fqi">${p[0]}${p.length>1?" · ":""}</span><span class="bco-nx">${p.slice(1).join(" · ")}</span>`}
+/* v1961: how many characters the longer of Actual / Goal has - the block keeps one fixed width and long numbers shrink to fit it */
+function bNLen(...v){return Math.max(10,...v.map(x=>String(x).replace(/<[^>]*>/g,"").replace(/&[a-z#0-9]+;/gi,"x").trim().length))}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10238,7 +10240,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1960",APPT="2026-12-26T20:37:43Z";   /* APPT: when this update was made */
+const APPV="1961",APPT="2026-12-26T20:54:31Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
