@@ -2602,9 +2602,11 @@ function bNLen(...v){return Math.max(10,...v.map(x=>String(x).replace(/<[^>]*>/g
 /* v1969: groups have no pencil - swipe a group right to show Edit. Tapping the group name no longer opens the editor by itself. */
 let bGSw=null,bGSwOk=false;
 function bGSwClose(){if(!bGSw)return;try{bGSw.h.classList.remove("bg-sw")}catch(_){}try{bGSw.b.remove()}catch(_){}bGSw=null}
-function bGSwOpen(h){bGSwClose();const t=h.matches("[data-bcat]")?h:h.querySelector("[data-bcat]");if(!t)return;h.style.transform="";const r=h.getBoundingClientRect();h.classList.add("bg-sw");
-  const b=document.createElement("button");b.type="button";b.className="bg-edit";b.textContent="Edit";b.style.cssText=`position:fixed;left:${Math.round(r.left+8)}px;top:${Math.round(r.top+(r.height-34)/2)}px;height:34px;width:66px`;
-  b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bGSwOk=true;const tt=t;bGSwClose();try{tt.click()}finally{bGSwOk=false}});document.body.appendChild(b);bGSw={h,b}}
+function bGSwOpen(h){bGSwClose();const t=h.matches("[data-bcat]")?h:h.querySelector("[data-bcat]");if(!t)return;h.style.transition="none";h.style.transform="";void h.offsetWidth;h.style.transition="";
+  /* v1971: the Edit panel sits right behind the row - same top, left edge and height as the row itself, scrolls with it */
+  const par=h.parentElement;if(getComputedStyle(par).position==="static")par.style.position="relative";const cs=getComputedStyle(h),cc=(h.closest("[style*=--cc]")||h).style.getPropertyValue("--cc")||"";
+  const b=document.createElement("button");b.type="button";b.className="bg-edit";b.textContent="Edit";b.style.cssText=`position:absolute;left:${h.offsetLeft}px;top:${h.offsetTop}px;height:${h.offsetHeight}px;width:84px;border-top-left-radius:${cs.borderTopLeftRadius};border-bottom-left-radius:${cs.borderBottomLeftRadius}`+(cc?`;--gc:${cc}`:"");
+  b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bGSwOk=true;const tt=t;bGSwClose();try{tt.click()}finally{bGSwOk=false}});h.classList.add("bg-sw");par.insertBefore(b,h);bGSw={h,b}}
 (()=>{let st=null;const HS=".bpan .bco-c,.bpan .bl-ch,.bpan .bk-h";
   document.addEventListener("pointerdown",e=>{if(bGSw&&!e.target.closest(".bg-edit")&&!bGSw.h.contains(e.target))bGSwClose();const h=e.target.closest&&e.target.closest(HS);if(!h||e.target.closest(".bco-plus"))return;st={h,x:e.clientX,y:e.clientY,done:false}},true);
   document.addEventListener("pointermove",e=>{if(!st||st.done)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>10){st=null;return}
@@ -2612,4 +2614,4 @@ function bGSwOpen(h){bGSwClose();const t=h.matches("[data-bcat]")?h:h.querySelec
   const end=()=>{if(st&&!st.done&&!st.h.classList.contains("bg-sw"))st.h.style.transform="";if(st&&st.done)st.swiped=Date.now();window.__bGSwT=st&&st.done?Date.now():window.__bGSwT;st=null};
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".bpan [data-bcat]");if(!t||bGSwOk)return;if(t.closest(".bl-ch,.bk-h")&&!window.__bGSwT){}e.preventDefault();e.stopImmediatePropagation();if(Date.now()-(window.__bGSwT||0)<400)return},true);
-  addEventListener("scroll",()=>bGSwClose(),true)})();
+  })();
