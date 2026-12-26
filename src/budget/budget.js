@@ -2626,3 +2626,5 @@ function bGSwClose(now){const S=bGSw;if(!S)return;bGSw=null;if(now){S.h.style.tr
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".bpan [data-bcat]");if(!t||bGSwOk)return;e.preventDefault();e.stopImmediatePropagation();
     if(Date.now()-(window.__bGSwT||0)<400)return;if(bGSw&&bGSw.h.contains(t))bGSwClose()},true);
   })();
+/* v1980: a calculation's ×N sits right after the "Goal" label (not after the number) */
+{const _bc=bCombined;bCombined=function(S){const h=_bc.apply(this,arguments);try{return h.replace(/<span class="bpa plan"><small>Goal<\/small>(<b[^>]*>)([\s\S]*?)<i class="bcalc-tag">([^<]*)<\/i>/g,(m,b,v,t)=>`<span class="bpa plan"><small>Goal <i class="bcalc-tag">${t}</i></small>${b}${v}`)}catch(_){return h}}}
