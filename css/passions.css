@@ -2606,3 +2606,4 @@ html body .bpan .bco-c,html body .bpan .bl-ch,html body .bpan .bk-h{transition:t
 .bg-edit{border-radius:0;box-shadow:none!important;background:var(--gc,rgb(var(--tL,124,140,255)))!important;color:#0b1020!important;font:800 14px/1 Inter,-apple-system,system-ui,sans-serif!important;letter-spacing:.02em;animation:none!important;display:grid;place-items:center}
 html body .bpan .bco-c.bg-sw,html body .bpan .bl-ch.bg-sw,html body .bpan .bk-h.bg-sw{padding-left:100px!important}.bg-edit{z-index:3!important}
 .bk-cat>.bg-edit{border-radius:10px!important}
+/* v1971: swipe action = pencil icon on light purple */ .bg-edit{background:#c4b5fd!important;color:#2e1065!important}
