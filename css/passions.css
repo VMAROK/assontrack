@@ -2615,3 +2615,8 @@ html body .bpan .bco-c.bg-sw,html body .bpan .bl-ch.bg-sw,html body .bpan .bk-h.
 html body .bpan .bco-c,html body .bpan .bl-ch,html body .bpan .bk-h{transition:none;will-change:transform}
 .bg-edit{overflow:hidden;padding:0!important;min-width:0!important}
 .bg-edit svg{flex:none}
+/* v1975: group row ＋ moves into the swipe actions */
+html body .bpan .bco-c>.bco-plus{display:none!important}
+.bg-acts{z-index:3}
+.bg-acts .bg-edit{position:static!important;flex:none;height:100%!important;border-radius:0!important;display:grid;place-items:center}
+.bg-acts .bg-add{background:#a5b4fc!important;color:#1e1b4b!important}

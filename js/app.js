@@ -5582,13 +5582,18 @@ function bNLen(...v){return Math.max(10,...v.map(x=>String(x).replace(/<[^>]*>/g
 let bGSw=null,bGSwOk=false;const BGEASE="cubic-bezier(.2,.9,.25,1)";
 const BGPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 function bGSwMake(h){const t=h.matches("[data-bcat]")?h:h.querySelector("[data-bcat]");if(!t)return null;const par=h.parentElement;if(getComputedStyle(par).position==="static")par.style.position="relative";par.style.overflowX="clip";
-  const cs=getComputedStyle(h),W=h.offsetHeight,b=document.createElement("button");b.type="button";b.className="bg-edit";b.setAttribute("aria-label","Edit group");b.innerHTML=BGPEN;
-  b.style.cssText=`position:absolute;left:${h.offsetLeft}px;top:${h.offsetTop}px;height:${W}px;width:0;border-top-left-radius:${cs.borderTopLeftRadius};border-bottom-left-radius:${cs.borderBottomLeftRadius}`;
-  b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bGSwOk=true;bGSwClose(true);try{t.click()}finally{bGSwOk=false}});par.insertBefore(b,h);return {h,b,W,t,x:0}}
+  /* v1975: two square actions - pencil (edit group) and ＋ (add an item to this group) */
+  const cs=getComputedStyle(h),W=h.offsetHeight,cn=t.dataset.bcat,b=document.createElement("div");b.className="bg-acts";
+  b.innerHTML=`<button type="button" class="bg-edit" aria-label="Edit group" style="width:${W}px">${BGPEN}</button><button type="button" class="bg-edit bg-add" aria-label="Add to ${esc(cn)}" style="width:${W}px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`;
+  b.style.cssText=`position:absolute;left:${h.offsetLeft}px;top:${h.offsetTop}px;height:${W}px;width:0;display:flex;overflow:hidden;border-top-left-radius:${cs.borderTopLeftRadius};border-bottom-left-radius:${cs.borderBottomLeftRadius}`;
+  const [eb,ab]=b.querySelectorAll("button");
+  eb.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bGSwOk=true;bGSwClose(true);try{t.click()}finally{bGSwOk=false}});
+  ab.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bGSwClose(true);const c=bCat(cn),x=document.createElement("button");x.type="button";x.hidden=true;x.dataset.bnew=c&&c.inc?"inc":"exp";x.dataset.bncCat=cn;par.appendChild(x);try{x.click()}finally{x.remove()}});
+  par.insertBefore(b,h);return {h,b,W:W*2,t,x:0}}
 function bGSwSet(S,x,anim){const d=anim?`${anim}ms ${BGEASE}`:"0s";S.x=x;S.h.style.transition=`transform ${d}`;S.b.style.transition=`width ${d}`;S.h.style.transform=x?`translateX(${x}px)`:"";S.b.style.width=Math.max(0,x)+"px"}
 function bGSwClose(now){const S=bGSw;if(!S)return;bGSw=null;if(now){S.h.style.transition="";S.h.style.transform="";S.b.remove();return}bGSwSet(S,0,260);setTimeout(()=>{try{S.b.remove();S.h.style.transition=""}catch(_){}},280)}
 (()=>{let st=null;const HS=".bpan .bco-c,.bpan .bl-ch,.bpan .bk-h";
-  document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(HS);if(bGSw&&!e.target.closest(".bg-edit")&&bGSw.h!==h)bGSwClose();if(!h||e.target.closest(".bco-plus"))return;
+  document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(HS);if(bGSw&&!e.target.closest(".bg-acts")&&bGSw.h!==h)bGSwClose();if(!h)return;
     st={h,x0:e.clientX,y0:e.clientY,base:bGSw&&bGSw.h===h?bGSw.x:0,on:false,dead:false}},true);
   document.addEventListener("pointermove",e=>{if(!st||st.dead)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
     if(!st.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){st.dead=true;return}if(Math.abs(dx)<6)return;st.on=true;if(!bGSw||bGSw.h!==st.h){bGSwClose(true);bGSw=bGSwMake(st.h);if(!bGSw){st.dead=true;return}}}
@@ -10261,7 +10266,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1974",APPT="2026-12-26T22:24:32Z";   /* APPT: when this update was made */
+const APPV="1975",APPT="2026-12-26T22:41:27Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
