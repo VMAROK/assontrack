@@ -2732,3 +2732,4 @@ html.phone #bActWin .blw{height:min(620px,calc(100vh - 190px));top:calc(50% - 30
 #bActWin .blw-in{font-style:normal;font-weight:500;opacity:.7}
 #bActWin{z-index:100600!important}
 html body #bActWin .blw,html body #bActWin .blw-h,html body #bActWin .blw-f,html body #bActWin .blw-f .btn,html body #bActWin .blw-nums button{border-radius:0!important}
+html body #bActWin .blw{border-top:3px solid var(--c)!important}
