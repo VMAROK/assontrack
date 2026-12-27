@@ -2698,7 +2698,37 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 html body .bpan .bpa.act{cursor:pointer}
 @media (max-width:600px){#bActWin{place-items:end center;padding:0}#bActWin .txw{width:100%;border-radius:18px 18px 0 0}}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpan .bi-amt,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpan .bpa.act,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpan .bpa.act *{pointer-events:auto!important}
-/* v2002: Full list and category lists share one look - square corners, lines kept */
-html body #bLgWin .blw{border-radius:0!important}
-html body #bLgWin .blw-h,html body #bLgWin .blw-f{border-radius:0!important}
-html body #bLgWin .blw-nums button,html body #bLgWin .blw-f .btn{border-radius:0!important}
+
+/* v2003: the Actual window uses the same look as the Transactions lists */
+#bActWin{position:fixed;inset:0;z-index:9500}
+#bActWin .blw-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#bActWin .blw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 32px));height:min(620px,calc(100vh - 80px));display:flex;flex-direction:column;background:#11162a;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);color:var(--fg)}
+#bActWin .blw-h{display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+#bActWin .blw-h>span:first-child{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+#bActWin .blw-h i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+#bActWin .blw-h b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bActWin .blw-h small{color:var(--muted);font-size:12px;white-space:nowrap}
+#bActWin .blw-tot{font-weight:800;font-size:18px}
+#bActWin .blw-x{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:var(--fg);cursor:pointer;flex:none}
+#bActWin .blw-list{flex:1;overflow:hidden;padding:4px 16px}
+#bActWin .blw-r{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+#bActWin .blw-t{display:flex;justify-content:space-between;gap:10px}
+#bActWin .blw-t b{font-size:15px}
+#bActWin .blw-t span{font-weight:700;white-space:nowrap}
+#bActWin .blw-f{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:var(--muted)}
+#bActWin .blw-f .btn[disabled]{opacity:.35;pointer-events:none}
+#bActWin .blw-d{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bActWin .blw-d i{font-style:normal;margin:0 6px;opacity:.6}
+#bActWin{z-index:100000}
+html.phone #bActWin .blw{height:min(620px,calc(100vh - 190px));top:calc(50% - 30px)}
+#bActWin .blw-tot{display:flex;gap:10px;font-size:15px}
+#bActWin .blw-tot em{font-style:normal}
+#bActWin .blw-pg{gap:8px}
+#bActWin .blw-nums{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:1}
+#bActWin .blw-nums button{min-width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:none;color:var(--fg);font:600 13px/1 inherit;cursor:pointer}
+#bActWin .blw-nums button[aria-current="true"]{background:rgb(var(--tL));border-color:rgb(var(--tL));color:#0b1020}
+#bActWin .blw-r[data-lgwte]{cursor:pointer;border-radius:10px;transition:background .12s}
+#bActWin .blw-r[data-lgwte]:hover,#bActWin .blw-r[data-lgwte]:active{background:rgba(255,255,255,.06)}
+#bActWin .blw-in{font-style:normal;font-weight:500;opacity:.7}
+#bActWin{z-index:100600!important}
+html body #bActWin .blw,html body #bActWin .blw-h,html body #bActWin .blw-f,html body #bActWin .blw-f .btn,html body #bActWin .blw-nums button{border-radius:0!important}
