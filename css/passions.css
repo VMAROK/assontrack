@@ -2801,7 +2801,7 @@ html:not(.phone) body #view#view#view#view#view#view#view#view#view#view#view#vi
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view #bBank.bnk{margin:18px 0 0!important;padding:0!important;overflow:hidden;display:block}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bsplit-r>#bBank.bnk{margin:0 0 -17px!important;flex:none}/* touches Transactions, no gap */
 #bBank .bnk-h{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;min-height:56px;box-sizing:border-box}
-#bBank .bnk-h>b{font-size:16px;font-weight:700;margin-right:auto}
+#bBank .bnk-h>b{font-size:16px;font-weight:700}#bBank .bnk-add{margin-left:auto}#bBank .bnk-tot{margin-left:auto}#bBank .bnk-tot~.bnk-add{margin-left:0}
 #bBank .bnk-tot{display:flex;align-items:baseline;gap:7px}#bBank .bnk-tot small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #bBank .bnk-tot strong{font-size:19px;font-weight:800;color:#eaf0ff;font-variant-numeric:tabular-nums}
 #bBank .neg{color:#ff8a95!important}
@@ -2836,3 +2836,8 @@ html.bnk-open #bxFab{display:none!important}
 #bBank .bnk-g i{position:absolute;right:-3px;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--bc);box-shadow:0 0 0 2px #0a0e18}
 .bsplit-n #bBank .bnk-g{flex-basis:64px;width:64px}.bsplit-n #bBank .bnk-r{gap:10px}
 html.tablet .bsplit:not(.bsplit-n) #bBank .bnk-g{flex-basis:76px;width:76px;margin-right:2px}
+/* v2019: view icons + sections by type */
+#bBank .bnk-vw{display:flex;gap:4px}#bBank .bnk-vw button{position:relative;width:24px;height:24px;padding:0;margin:0;border-radius:7px;border:1px solid rgba(255,255,255,.13);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+#bBank .bnk-vw button::after{content:"";position:absolute;inset:-8px -2px}#bBank .bnk-vw svg{width:13px;height:13px}#bBank .bnk-vw button[aria-pressed=true]{background:#5b8cff;border-color:#5b8cff;color:#0b1020}
+#bBank .bnk-s{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;box-sizing:border-box;padding:5px 14px 5px 16px;border-top:1px solid rgba(255,255,255,.08);background:color-mix(in srgb,var(--bc) 15%,#070b14);color:var(--bc)}
+#bBank .bnk-s b{font-size:15px;font-weight:800}#bBank .bnk-s strong{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
