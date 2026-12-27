@@ -1992,7 +1992,8 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__pa){const pa0=bPaidMark0;bPaidM
       return open.replace(/class="/,'class="has-pa ')+m0+close}
     const plan=bActPlan(it),inc=it.kind==="inc",sg=inc?"+":"\u2212",cls=(inc?"inc":"exp")+(plan&&A.sum>plan+0.005?" over":"");/* v1986: over the goal = green (income) / red (expense); at or under = the group colour *//* v1985: Actual is just how much - red for expenses, green for income */
     const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa plan"><small>Goal</small><b style="--nl:${bNLen(sg+bMoney(A.sum),nol?"No limit":val)}">${nol?'<i class="bnol">No limit</i>':String(val).replace(/^((?:\s*<[^>]+>)*)\s*[\u2212+\-]\s*/,"$1")}</b></span><span class="bpa act ${cls}"><small>Actual</small><b style="--nl:${bNLen(sg+bMoney(A.sum),nol?"No limit":val)}">${/ over/.test(cls)?sg:""}${bMoney(A.sum)}</b></span>`+y);
-    return open.replace(/class="/,'class="has-pa ')+m2+close})};bPaidMark0.__pa=1}
+    /* v1989: goal reached - the item glows in its group colour */const hit=plan>0&&A.sum>=plan-0.005;
+    return open.replace(/class="/,'class="has-pa '+(hit?'bgoal ':''))+m2+close})};bPaidMark0.__pa=1}
 /* v1875: item buttons (calculator, hide, reset, remove-from-mockup) go into a ⋮ menu to the right of the check */
 const BKM_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
 function bKebab(){try{document.querySelectorAll("#view .bco-r").forEach(r=>{const bs=[...r.querySelectorAll(":scope>.bcalc-b,:scope>.bcalc-rs,:scope>.bi-x,:scope>.bmock-x")];let m=r.querySelector(":scope>.bkm-menu");if(!bs.length&&!m)return;
