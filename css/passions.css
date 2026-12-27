@@ -2675,3 +2675,6 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bCalc .bc-lock[aria-pressed="true"]{background:#c4b5fd;color:#2e1065;border-color:#c4b5fd}
 #bCalc{width:384px!important}
 .bpl-done{background:rgba(61,220,132,.16)!important;color:#3ddc84!important}
+/* v2000: calculator start date */
+#bCalc .bc-st{display:flex;align-items:center;gap:10px;margin:2px 0 10px;color:#8d9ab3;font:600 13px/1 Inter,-apple-system,system-ui,sans-serif}
+#bCalc .bc-st input{flex:1;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e8ecf5;padding:0 10px;font:600 14px/1 Inter,-apple-system,system-ui,sans-serif;color-scheme:dark}
