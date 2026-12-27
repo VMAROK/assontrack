@@ -5698,6 +5698,8 @@ function bIncUpPos(){try{const us=[...document.querySelectorAll("#view .bco-t>b>
   us.forEach(u=>{const b=u.parentElement,pan=u.closest(".panel")||document.body,pr=edge.get(pan);if(!isFinite(pr))return;const bl=b.getBoundingClientRect().left;u.style.setProperty("left",(pr-8-u.offsetWidth-bl)+"px","important")})}catch(_){}}
 (()=>{let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;bIncUpPos()})};try{new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",go)}catch(_){}})();
 /* v2009: the over-goal amount is a fixed column that ends 8px before the date pill, text right-aligned - lines up row to row like a ledger */
+/* v2011: ×2 and up - the date pill shows the whole window, e.g. "Dec → May" (start month → last month before the window ends) */
+{const _pi2=bPPInfo;bPPInfo=function(it){const r=_pi2.apply(this,arguments);try{const W=bCalcWin(it);if(r&&W&&W.n>1&&!(r.x||[]).some(x=>x.c==="done")){const last=bDate(W.e);last.setDate(last.getDate()-1);const m=d=>bFmtD(d,{month:"short"});const a=bDate(W.s),y=a.getFullYear()!==last.getFullYear();return Object.assign({},r,{t:m(a)+" \u2192 "+m(last)+(y?" \u2019"+String(last.getFullYear()).slice(2):"")})}}catch(e){console.error(e)}return r}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10361,7 +10363,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2010",APPT="2026-12-27T07:16:08Z";   /* APPT: when this update was made */
+const APPV="2011",APPT="2026-12-27T08:35:38Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
