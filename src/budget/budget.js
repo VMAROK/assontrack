@@ -2663,9 +2663,9 @@ function bCalcWin(it){if(!it||!bCalcHas(it.id))return null;const k=bCK(it.id),T=
   const n=Math.max(1,+bCalcN[k]||1);let e=bPerAfter(it,w.s,n),g=0;
   while(T>=e&&g++<80){if(w.lock){w.s=e;e=bPerAfter(it,w.s,n);bCalcWSave()}else{delete bCalcN[k];bCalcSave();delete bCalcW[k];bCalcWSave();return null}}
   return {s:w.s,e,n,lock:!!w.lock}}
-{const _ao=bActOf;bActOf=function(it){let W=null;try{W=bCalcWin(it)}catch(_){}if(!W)return _ao.apply(this,arguments);
+{const _ao=bActOf;bActOf=function(it){let W=null;try{W=bCalcWin(it)}catch(_){}if(!W||W.n<2)return _ao.apply(this,arguments);/* v1999: ×1 works exactly as before - only ×2 and up use a window */
   const L=(data.txns||[]).filter(t=>String(t.item||"")===String(it.id)&&(t.date||"")>=W.s&&(t.date||"")<W.e).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   let sum=0,done=null;const goal=+bActPlan(it)||0;for(const t of L){sum+=Math.abs(+t.amt||0);if(!done&&goal>0&&sum>=goal-0.005)done=t.date}return {n:L.length,sum,done,win:W}}}
-{const _pi=bPPInfo;bPPInfo=function(it){try{const W=bCalcWin(it);if(W){const A=bActOf(it);if(A&&A.done)return {t:bFmtD(bDate(W.e),{month:"long",day:"numeric"}),c:"next",d:W.e,x:[{t:"Done "+bFmtD(bDate(A.done),{month:"short",day:"numeric"}),c:"done",d:A.done}]}}}catch(e){console.error(e)}return _pi.apply(this,arguments)}}
+{const _pi=bPPInfo;bPPInfo=function(it){try{const W=bCalcWin(it);if(W&&W.n>1){const A=bActOf(it);if(A&&A.done)return {t:bFmtD(bDate(W.e),{month:"long",day:"numeric"}),c:"next",d:W.e,x:[{t:"Done "+bFmtD(bDate(A.done),{month:"short",day:"numeric"}),c:"done",d:A.done}]}}}catch(e){console.error(e)}return _pi.apply(this,arguments)}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bCalc [data-bclock]");if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.bclock,k=bCK(id);
   const it=B().items.find(i=>String(i.id)===String(id));const w=bCalcW[k]||(bCalcW[k]={s:it?bPerStart(it,today()):today()});w.lock=!w.lock;bCalcWSave();b.setAttribute("aria-pressed",String(w.lock));toast(w.lock?"Locked - the number stays for the next window":"Unlocked - goes back to ×1 when this window ends")},true);

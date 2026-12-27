@@ -5641,10 +5641,10 @@ function bCalcWin(it){if(!it||!bCalcHas(it.id))return null;const k=bCK(it.id),T=
   const n=Math.max(1,+bCalcN[k]||1);let e=bPerAfter(it,w.s,n),g=0;
   while(T>=e&&g++<80){if(w.lock){w.s=e;e=bPerAfter(it,w.s,n);bCalcWSave()}else{delete bCalcN[k];bCalcSave();delete bCalcW[k];bCalcWSave();return null}}
   return {s:w.s,e,n,lock:!!w.lock}}
-{const _ao=bActOf;bActOf=function(it){let W=null;try{W=bCalcWin(it)}catch(_){}if(!W)return _ao.apply(this,arguments);
+{const _ao=bActOf;bActOf=function(it){let W=null;try{W=bCalcWin(it)}catch(_){}if(!W||W.n<2)return _ao.apply(this,arguments);/* v1999: ×1 works exactly as before - only ×2 and up use a window */
   const L=(data.txns||[]).filter(t=>String(t.item||"")===String(it.id)&&(t.date||"")>=W.s&&(t.date||"")<W.e).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   let sum=0,done=null;const goal=+bActPlan(it)||0;for(const t of L){sum+=Math.abs(+t.amt||0);if(!done&&goal>0&&sum>=goal-0.005)done=t.date}return {n:L.length,sum,done,win:W}}}
-{const _pi=bPPInfo;bPPInfo=function(it){try{const W=bCalcWin(it);if(W){const A=bActOf(it);if(A&&A.done)return {t:bFmtD(bDate(W.e),{month:"long",day:"numeric"}),c:"next",d:W.e,x:[{t:"Done "+bFmtD(bDate(A.done),{month:"short",day:"numeric"}),c:"done",d:A.done}]}}}catch(e){console.error(e)}return _pi.apply(this,arguments)}}
+{const _pi=bPPInfo;bPPInfo=function(it){try{const W=bCalcWin(it);if(W&&W.n>1){const A=bActOf(it);if(A&&A.done)return {t:bFmtD(bDate(W.e),{month:"long",day:"numeric"}),c:"next",d:W.e,x:[{t:"Done "+bFmtD(bDate(A.done),{month:"short",day:"numeric"}),c:"done",d:A.done}]}}}catch(e){console.error(e)}return _pi.apply(this,arguments)}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bCalc [data-bclock]");if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.bclock,k=bCK(id);
   const it=B().items.find(i=>String(i.id)===String(id));const w=bCalcW[k]||(bCalcW[k]={s:it?bPerStart(it,today()):today()});w.lock=!w.lock;bCalcWSave();b.setAttribute("aria-pressed",String(w.lock));toast(w.lock?"Locked - the number stays for the next window":"Unlocked - goes back to ×1 when this window ends")},true);
 
@@ -10310,7 +10310,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1998",APPT="2026-12-27T01:05:57Z";   /* APPT: when this update was made */
+const APPV="1999",APPT="2026-12-27T01:33:31Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
