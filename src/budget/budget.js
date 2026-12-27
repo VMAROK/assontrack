@@ -2752,3 +2752,45 @@ function bISwClose(now){const S=bISw;if(!S)return;bISw=null;if(now){S.r.style.tr
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   /* a swipe, or a tap on an open row, never opens the item */
   window.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("#view .bco-r");if(!r||!e.isTrusted||e.target.closest(".bkm-menu"))return;const open=bISw&&bISw.r===r;if(!open&&Date.now()-T>400)return;e.preventDefault();e.stopImmediatePropagation();if(open&&Date.now()-T>400)bISwClose()},true)})();
+
+/* v2016: Bank - on top of Transactions. The accounts you type in yourself: bank, type, balance. Stored in data.banks, so they sync like everything else. */
+const BNKT={chk:["Checking","#5b8cff"],sav:["Savings","#3ddc84"],cash:["Cash","#facc15"],cc:["Credit card","#ff6b7a"]};
+const BNKI={chk:'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',sav:'<path d="M12 3v18M16.5 7.5C15.5 6.3 14 6 12 6c-2.5 0-4.5 1-4.5 3s2 2.7 4.5 3 4.5 1 4.5 3-2 3-4.5 3c-2 0-3.7-.5-4.700-1.800"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',cc:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>'};
+const BNKS=["Ally","American Express","Bank of America","Capital One","Cash App","Charles Schwab","Chase","Chime","Citi","Citizens","Discover","Marcus","Navy Federal","PNC","SoFi","TD Bank","Truist","U.S. Bank","USAA","Venmo","Wells Fargo"];
+const bBanks=()=>Array.isArray(data.banks)?data.banks:[];
+const bnkVal=a=>a.type==="cc"?-(+a.bal||0):(+a.bal||0);
+const bnkFmt=v=>(v<-0.004?"\u2212":"")+bMoney(Math.abs(v),2);
+let bnkW=null;
+function bBankHtml(){const L=bBanks(),T=L.reduce((s,a)=>s+bnkVal(a),0);
+  const rows=L.map(a=>{const [tn,c]=BNKT[a.type]||BNKT.chk,v=bnkVal(a),d=a.ut?bFmtD(bDate(a.ut),{month:"short",day:"numeric"}):"";
+    return `<button type="button" class="bnk-r" data-bnk="${esc(a.id)}" style="--bc:${c}"><span class="bnk-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BNKI[a.type]||BNKI.chk}</svg></span><span class="bnk-t"><b>${esc(a.bank)}</b><small><i>${tn}</i>${a.last4?` \u00b7\u00b7${esc(a.last4)}`:""}${a.name?` \u00b7 ${esc(a.name)}`:""}</small></span><span class="bnk-v"><b class="${v<-0.004?"neg":""}">${bnkFmt(v)}</b>${d?`<small>Updated ${esc(d)}</small>`:""}</span></button>`}).join("");
+  return `<div class="bnk-h"><b>Bank</b>${L.length?`<span class="bnk-tot"><small>Total</small><strong class="${T<-0.004?"neg":""}">${bnkFmt(T)}</strong></span>`:""}<button type="button" class="bnk-add" data-bnk="" aria-label="Add an account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>${rows||`<button type="button" class="bnk-empty" data-bnk="">Add your first account</button>`}`}
+function bBankPut(){try{if(tab!=="budget")return;const lg=document.getElementById("bLedger");let p=document.getElementById("bBank");if(!lg){if(p)p.remove();return}
+  if(!p){p=document.createElement("div");p.id="bBank";p.className="panel bnk"}const h=bBankHtml();if(p.__h!==h||!p.firstChild){p.innerHTML=h;p.__h=h}if(p.nextElementSibling!==lg)lg.before(p)}catch(e){console.error(e)}}
+if(typeof render==="function"&&!render.__bank){const r0=render;render=function(){const r=r0.apply(this,arguments);bBankPut();return r};render.__bank=1}
+if(!bSplit.__bank){const s0=bSplit;bSplit=function(){const r=s0.apply(this,arguments);bBankPut();return r};bSplit.__bank=1}
+/* the window: add or change one account */
+function bnkOpen(id){const a=id?bBanks().find(x=>String(x.id)===String(id)):null;if(id&&!a)return;bnkW={id:a?a.id:"",v:a?{bank:a.bank||"",type:a.type||"chk",name:a.name||"",last4:a.last4||"",bal:(+a.bal||0).toFixed(2)}:{bank:"",type:"chk",name:"",last4:"",bal:""},del:false,err:""};bnkW.snap=JSON.stringify(bnkW.v);bnkDraw();if(!a)setTimeout(()=>{const i=document.getElementById("bnkB");i&&i.focus()},60)}
+function bnkRead(){if(!bnkW||!document.getElementById("bnkB"))return;const g=i=>document.getElementById(i).value;Object.assign(bnkW.v,{bank:g("bnkB"),name:g("bnkN"),last4:g("bnkL"),bal:g("bnkA")})}
+function bnkClose(){bnkW=null;bnkDraw()}
+function bnkDraw(){let el=document.getElementById("bBankWin");const W=bnkW;if(!W){if(el)el.remove();document.documentElement.classList.remove("bnk-open");return}const v=W.v,cc=v.type==="cc";
+  const h=`<div class="bnk-back" data-bnkback></div><div class="bnk-w" role="dialog" aria-modal="true" aria-label="${W.id?"Edit account":"Add account"}"><div class="bnk-wh"><b>${W.id?"Edit account":"Add account"}</b><button type="button" data-bnkx aria-label="Close">\u2715</button></div>
+   <form id="bnkF" autocomplete="off" novalidate><label>Bank<input id="bnkB" list="bnkList" value="${esc(v.bank)}" placeholder="Chase, Ally\u2026" maxlength="40" autocapitalize="words" enterkeyhint="done"></label><datalist id="bnkList">${BNKS.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+   <div class="bnk-l">Type<div class="bnk-seg">${Object.entries(BNKT).map(([k,[n,c]])=>`<button type="button" data-bnkt="${k}" aria-pressed="${v.type===k}" style="--bc:${c}">${n}</button>`).join("")}</div></div>
+   <label>${cc?"How much you owe":"How much is in it"}<span class="bnk-amt" style="--bc:${(BNKT[v.type]||BNKT.chk)[1]}">$<input id="bnkA" inputmode="decimal" value="${esc(v.bal)}" placeholder="0.00" enterkeyhint="done"></span></label>
+   <div class="bnk-2"><label><span>Nickname <em>optional</em></span><input id="bnkN" value="${esc(v.name)}" placeholder="Bills, Emergency\u2026" maxlength="40" enterkeyhint="done"></label><label><span>Last 4 digits <em>optional</em></span><input id="bnkL" inputmode="numeric" maxlength="4" value="${esc(v.last4)}" placeholder="1234" enterkeyhint="done"></label></div>
+   ${W.err?`<p class="bnk-err" role="alert">${esc(W.err)}</p>`:""}<div class="bnk-f">${W.id?`<button type="button" class="btn bnk-del" data-bnkdel>Delete</button>`:""}<span></span><button type="button" class="btn" data-bnkx>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>
+   ${W.del?`<div class="bnk-ask"><div><b>Delete this account?</b><p>${esc(v.bank)} \u00b7 ${BNKT[v.type][0]}</p><div><button type="button" class="btn danger" data-bnkdelok>Delete</button><button type="button" class="btn" data-bnkdelno>Keep it</button></div></div></div>`:""}</div>`;
+  if(!el){el=document.createElement("div");el.id="bBankWin";document.body.appendChild(el)}el.innerHTML=h;document.documentElement.classList.add("bnk-open")}
+function bnkSave(){const W=bnkW;if(!W)return;bnkRead();const v=W.v,bank=v.bank.trim(),raw=v.bal.replace(/[$,\s]/g,"").replace(/^\u2212/,"-"),n=Number(raw);
+  const miss=!bank?["Type the name of the bank","bnkB"]:raw===""?["Type how much is in it","bnkA"]:!isFinite(n)?["That amount isn't a number","bnkA"]:v.last4.trim()&&!/^\d{1,4}$/.test(v.last4.trim())?["Last 4 digits: numbers only","bnkL"]:null;
+  if(miss){W.err=miss[0];bnkDraw();const i=document.getElementById(miss[1]);i&&i.focus();return}
+  const bal=Math.round(n*100)/100,f={bank,type:v.type,name:v.name.trim(),last4:v.last4.trim(),bal:v.type==="cc"?Math.abs(bal):bal},a=W.id?bBanks().find(x=>x.id===W.id):null;if(!Array.isArray(data.banks))data.banks=[];
+  if(a){if(+a.bal!==f.bal)a.ut=today();Object.assign(a,f)}else data.banks.push(Object.assign({id:uid(),ut:today()},f));bnkClose();save();bBankPut();toast(a?"Saved":f.bank+" added")}
+document.addEventListener("click",e=>{const q=s=>e.target.closest&&e.target.closest(s);let t=q("#bBank [data-bnk]");if(t){e.preventDefault();e.stopImmediatePropagation();bnkOpen(t.dataset.bnk);return}if(!bnkW||!q("#bBankWin"))return;
+  if(q("[data-bnkx]"))return bnkClose();if(q("[data-bnkback]")){bnkRead();if(JSON.stringify(bnkW.v)===bnkW.snap)bnkClose();return}
+  if((t=q("[data-bnkt]"))){bnkRead();bnkW.v.type=t.dataset.bnkt;bnkDraw();return}
+  if(q("[data-bnkdelok]")){const id=bnkW.id;data.banks=bBanks().filter(x=>x.id!==id);bnkClose();save();bBankPut();toast("Account deleted");return}
+  if(q("[data-bnkdelno]")){bnkW.del=false;bnkDraw();return}if(q("[data-bnkdel]")){bnkRead();bnkW.del=true;bnkDraw()}},true);
+document.addEventListener("submit",e=>{if(e.target.id==="bnkF"){e.preventDefault();e.stopImmediatePropagation();bnkSave()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bnkW){e.preventDefault();e.stopImmediatePropagation();bnkClose()}},true);
