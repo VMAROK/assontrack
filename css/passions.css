@@ -2829,3 +2829,10 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bBankWin .bnk-f{display:flex;align-items:center;gap:8px}#bBankWin .bnk-f>span{flex:1}#bBankWin .btn{height:42px;padding:0 18px}#bBankWin .bnk-del{color:#ff8a95}
 #bBankWin .bnk-ask{position:absolute;inset:0;display:grid;place-items:center;padding:18px;background:rgba(10,14,26,.92)}#bBankWin .bnk-ask b{font-size:17px}#bBankWin .bnk-ask p{margin:4px 0 14px;color:var(--muted,#8d9ab3);font-size:14px}#bBankWin .bnk-ask>div>div{display:flex;gap:8px}
 html.bnk-open #bxFab{display:none!important}
+/* v2018: month graph on each account */
+#bBank .bnk-g{position:relative;flex:0 0 96px;width:96px;height:32px;margin-right:6px}#bBank .bnk-g svg{display:block;width:100%;height:100%;overflow:visible}
+#bBank .bnk-g path{vector-effect:non-scaling-stroke;fill:none;stroke:var(--bc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#bBank .bnk-g .ar{fill:var(--bc);opacity:.13;stroke:none}#bBank .bnk-g .no{stroke-width:1.5;stroke-dasharray:1 5;opacity:.45}
+#bBank .bnk-g i{position:absolute;right:-3px;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--bc);box-shadow:0 0 0 2px #0a0e18}
+.bsplit-n #bBank .bnk-g{flex-basis:64px;width:64px}.bsplit-n #bBank .bnk-r{gap:10px}
+html.tablet .bsplit:not(.bsplit-n) #bBank .bnk-g{flex-basis:76px;width:76px;margin-right:2px}
