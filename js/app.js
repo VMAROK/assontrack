@@ -5742,10 +5742,10 @@ let bnkW=null;
 /* v2017: the amount fills in from the right, always $0.00 - 1 = 0.01, 12 = 0.12, 100 = 1.00 */
 function bnkCents(s){s=String(s==null?"":s);const neg=/[-\u2212]/.test(s),d=s.replace(/\D/g,"").replace(/^0+/,"").slice(0,11).padStart(3,"0");return (neg?"\u2212":"")+d.slice(0,-2).replace(/\B(?=(\d{3})+$)/g,",")+"."+d.slice(-2)}
 const bnkEnd=i=>{try{i.setSelectionRange(i.value.length,i.value.length)}catch(_){}};
-document.addEventListener("input",e=>{const i=e.target;if(i.id!=="bnkA")return;i.value=bnkCents(i.value);bnkEnd(i)},true);
+document.addEventListener("input",e=>{const i=e.target;if(!i.classList||!i.classList.contains("cents"))return;i.value=bnkCents(i.value);bnkEnd(i)},true);
 /* first tap selects the old amount, so typing replaces it; a pasted 2,480.5 or 2500 is taken as dollars */
-document.addEventListener("focusin",e=>{const i=e.target;if(i.id==="bnkA")setTimeout(()=>{if(document.activeElement===i)try{i.setSelectionRange(0,i.value.length)}catch(_){}},30)});
-document.addEventListener("paste",e=>{const i=e.target;if(i.id!=="bnkA")return;e.preventDefault();const n=Number(((e.clipboardData&&e.clipboardData.getData("text"))||"").replace(/[$,\s]/g,"").replace(/^\u2212/,"-"));if(isFinite(n))i.value=bnkCents(n.toFixed(2));bnkEnd(i)},true);
+document.addEventListener("focusin",e=>{const i=e.target;if(i.classList&&i.classList.contains("cents"))setTimeout(()=>{if(document.activeElement===i)try{i.setSelectionRange(0,i.value.length)}catch(_){}},30)});
+document.addEventListener("paste",e=>{const i=e.target;if(!i.classList||!i.classList.contains("cents"))return;e.preventDefault();const n=Number(((e.clipboardData&&e.clipboardData.getData("text"))||"").replace(/[$,\s]/g,"").replace(/^\u2212/,"-"));if(isFinite(n))i.value=bnkCents(n.toFixed(2));bnkEnd(i)},true);
 /* v2018: a small month graph per account. a.hist = one balance per day it was changed ({id:"2026-12-27",b:2480.55}); the id keeps two devices' days merging cleanly.
    Straight line between saved balances, level up to today; days before the first saved balance are a dotted line - never made up. */
 const BNKDAYS=30;
@@ -5763,8 +5763,8 @@ function bBankHtml(){const L=bBanks(),T=L.reduce((s,a)=>s+bnkVal(a),0);
   /* v2019: two views - all together, or in sections by type (made by themselves, only the types you have) */
   const rows=!sec?L.map(row).join(""):["chk","sav","cash","cc"].map(k=>{const A=L.filter(a=>(BNKT[a.type]?a.type:"chk")===k);if(!A.length)return "";const t=A.reduce((s,a)=>s+bnkVal(a),0);return `<div class="bnk-s" style="--bc:${BNKT[k][1]}"><b>${k==="cc"?"Credit":BNKT[k][0]}</b><strong>${bnkFmt(t)}</strong></div>${A.map(row).join("")}`}).join("");
   return `<div class="bnk-h"><b>Bank</b>${L.length?`<span class="bnk-vw" role="group" aria-label="View"><button type="button" data-bnkvw="all" aria-pressed="${!sec}" aria-label="All together" title="All together"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button type="button" data-bnkvw="sec" aria-pressed="${sec}" aria-label="In sections" title="In sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.5"/></svg></button></span>`:""}${L.length?`<span class="bnk-tot"><small>Total</small><strong class="${T<-0.004?"neg":""}">${bnkFmt(T)}</strong></span>`:""}<button type="button" class="bnk-add" data-bnk="" aria-label="Add an account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>${rows||`<button type="button" class="bnk-empty" data-bnk="">Add your first account</button>`}`}
-function bBankPut(){try{if(tab!=="budget")return;const lg=document.getElementById("bLedger");let p=document.getElementById("bBank");if(!lg){if(p)p.remove();return}
-  if(!p){p=document.createElement("div");p.id="bBank";p.className="panel bnk"}const h=bBankHtml();if(p.__h!==h||!p.firstChild){p.innerHTML=h;p.__h=h}if(p.nextElementSibling!==lg)lg.before(p)}catch(e){console.error(e)}}
+function bBankPut(){try{if(tab!=="budget")return;const lg=document.getElementById("bLedger");let p=document.getElementById("bBank");if(!lg){if(p)p.remove();const g=document.getElementById("bGoal");if(g)g.remove();return}bGoalPut(lg);
+  if(!p){p=document.createElement("div");p.id="bBank";p.className="panel bnk"}const h=bBankHtml();if(p.__h!==h||!p.firstChild){p.innerHTML=h;p.__h=h}const nx=document.getElementById("bGoal")||lg;if(p.nextElementSibling!==nx)nx.before(p)}catch(e){console.error(e)}}
 if(typeof render==="function"&&!render.__bank){const r0=render;render=function(){const r=r0.apply(this,arguments);bBankPut();return r};render.__bank=1}
 if(!bSplit.__bank){const s0=bSplit;bSplit=function(){const r=s0.apply(this,arguments);bBankPut();return r};bSplit.__bank=1}
 /* the window: add or change one account */
@@ -5775,7 +5775,7 @@ function bnkDraw(){let el=document.getElementById("bBankWin");const W=bnkW;if(!W
   const h=`<div class="bnk-back" data-bnkback></div><div class="bnk-w" role="dialog" aria-modal="true" aria-label="${W.id?"Edit account":"Add account"}"><div class="bnk-wh"><b>${W.id?"Edit account":"Add account"}</b><button type="button" data-bnkx aria-label="Close">\u2715</button></div>
    <form id="bnkF" autocomplete="off" novalidate><label>Bank<input id="bnkB" list="bnkList" value="${esc(v.bank)}" placeholder="Chase, Ally\u2026" maxlength="40" autocapitalize="words" enterkeyhint="done"></label><datalist id="bnkList">${BNKS.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
    <div class="bnk-l">Type<div class="bnk-seg">${Object.entries(BNKT).map(([k,[n,c]])=>`<button type="button" data-bnkt="${k}" aria-pressed="${v.type===k}" style="--bc:${c}">${n}</button>`).join("")}</div></div>
-   <label>${cc?"How much you owe":"How much is in it"}<span class="bnk-amt" style="--bc:${(BNKT[v.type]||BNKT.chk)[1]}">$<input id="bnkA" inputmode="numeric" value="${esc(v.bal)}" placeholder="0.00" enterkeyhint="done"></span></label>
+   <label>${cc?"How much you owe":"How much is in it"}<span class="bnk-amt" style="--bc:${(BNKT[v.type]||BNKT.chk)[1]}">$<input id="bnkA" class="cents" inputmode="numeric" value="${esc(v.bal)}" placeholder="0.00" enterkeyhint="done"></span></label>
    <div class="bnk-2"><label><span>Nickname <em>optional</em></span><input id="bnkN" value="${esc(v.name)}" placeholder="Bills, Emergency\u2026" maxlength="40" enterkeyhint="done"></label><label><span>Last 4 digits <em>optional</em></span><input id="bnkL" inputmode="numeric" maxlength="4" value="${esc(v.last4)}" placeholder="1234" enterkeyhint="done"></label></div>
    ${W.err?`<p class="bnk-err" role="alert">${esc(W.err)}</p>`:""}<div class="bnk-f">${W.id?`<button type="button" class="btn bnk-del" data-bnkdel>Delete</button>`:""}<span></span><button type="button" class="btn" data-bnkx>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>
    ${W.del?`<div class="bnk-ask"><div><b>Delete this account?</b><p>${esc(v.bank)} \u00b7 ${BNKT[v.type][0]}</p><div><button type="button" class="btn danger" data-bnkdelok>Delete</button><button type="button" class="btn" data-bnkdelno>Keep it</button></div></div></div>`:""}</div>`;
@@ -5792,6 +5792,76 @@ document.addEventListener("click",e=>{const q=s=>e.target.closest&&e.target.clos
   if(q("[data-bnkdelno]")){bnkW.del=false;bnkDraw();return}if(q("[data-bnkdel]")){bnkRead();bnkW.del=true;bnkDraw()}},true);
 document.addEventListener("submit",e=>{if(e.target.id==="bnkF"){e.preventDefault();e.stopImmediatePropagation();bnkSave()}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bnkW){e.preventDefault();e.stopImmediatePropagation();bnkClose()}},true);
+
+/* v2021: Saving for - what you're saving up for, worked out from everything: income, bills, day-to-day spending, bank balances. Stored in data.saveGoals (top = first in line).
+   "Goal" already means the planned amount of a budget item, so these are never called goals on screen. */
+const GLE=["✈️","🚗","🏠","🛟","🎁","💻","📱","🎓","💍","🛋️","🐶","⭐"],GLC=["#c084fc","#22d3ee","#fb923c","#f472b6","#a3e635","#7c9cff"];
+const glAll=()=>Array.isArray(data.saveGoals)?data.saveGoals:[];
+const glMon=(M,k)=>{const d=new Date(+M.slice(0,4),+M.slice(5,7)-1+k,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const glDiff=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7));
+const glLab=M=>new Date(+M.slice(0,4),+M.slice(5,7)-1,1).toLocaleDateString(undefined,{month:"short",year:"numeric"});
+/* a normal month. Bills = the plan. Everything else = Extras + transactions beyond the plan of their category, so nothing is counted twice:
+   a category costs whichever is more, its plan or what really went out. Uses up to 3 finished months; before there is one, this month so far. */
+function glMonth(){const S=bStats(),M0=today().slice(0,7),b=B(),bills=S.subs+S.bills,sp=b.spends.filter(s=>s.kind!=="inc"&&s.d),tx=LG().filter(t=>t.kind==="exp"&&t.date);
+  const one=M=>{const X=sp.filter(s=>s.d.slice(0,7)===M),T=tx.filter(t=>t.date.slice(0,7)===M),used=new Set(),C={},O={};
+    T.forEach(t=>{const c=t.cat||"No category";C[c]=(C[c]||0)+Math.abs(+t.amt||0)});
+    X.forEach(s=>{const a=bSpAmt(s),m=T.find(t=>!used.has(t)&&Math.abs(Math.abs(+t.amt||0)-a)<.005&&Math.abs(bDate(t.date)-bDate(s.d))<=3*864e5);if(m){used.add(m);return}const c=s.sg||s.cat||"Extras";O[c]=(O[c]||0)+a});
+    Object.keys(C).forEach(c=>{const over=C[c]-(S.fixCat[c]||0);if(over>.005)O[c]=(O[c]||0)+over});return O};
+  let Ms=[1,2,3].map(k=>glMon(M0,-k)).filter(M=>sp.some(s=>s.d.slice(0,7)===M)||tx.some(t=>t.date.slice(0,7)===M));const past=Ms.length>0;if(!past)Ms=[M0];
+  const by={};Ms.forEach(M=>{const O=one(M);Object.keys(O).forEach(c=>by[c]=(by[c]||0)+O[c]/Ms.length)});const other=Object.values(by).reduce((a,v)=>a+v,0);
+  return {inc:S.inc,bills,other,by,n:past?Ms.length:0,free:S.inc-bills-other}}
+/* what's saved: typed in, or read from a bank account. Several on one account fill up in order, so the same dollar never counts twice */
+function glSaved(){const left={},o={};bBanks().forEach(a=>left[a.id]=Math.max(0,+a.bal||0));glAll().forEach(g=>{if(g.acct&&left[g.acct]!=null){const v=Math.min(left[g.acct],+g.target||0);left[g.acct]-=v;o[g.id]=v}else o[g.id]=g.acct?0:+g.saved||0});return o}
+/* month by month: the ones with a date take what they need first (soonest first), the rest goes down the list */
+function glPlan(free,saved){const M0=today().slice(0,7),G=glAll().map(g=>({g,rem:Math.max(0,(+g.target||0)-(saved[g.id]||0)),need:0,put:0,done:null,m:g.by?Math.max(1,glDiff(M0,g.by)):0})),D=G.filter(x=>x.m).sort((a,b)=>a.m-b.m),U=G.filter(x=>!x.m);
+  G.forEach(x=>{if(x.rem<.005){x.rem=0;x.done=0}if(x.m)x.need=x.rem/x.m});
+  for(let k=1;k<=600&&free>.005&&G.some(x=>x.rem>0);k++){let F=free;const give=(x,v)=>{v=Math.min(v,F,x.rem);if(v<=0)return;x.rem-=v;F-=v;if(k===1)x.put+=v;if(x.rem<.005){x.rem=0;x.done=k}};D.forEach(x=>give(x,x.rem/Math.max(1,x.m-k+1)));U.forEach(x=>give(x,x.rem))}
+  return {G,sum:G.reduce((a,x)=>a+x.put,0)}}
+const glR=v=>bMoney(Math.round(v),0),glUp=v=>bMoney(Math.ceil(v-.01),0);
+/* one useful nudge: spending a bit less, and exactly what it buys you */
+function glTip(M,saved,P){const M0=today().slice(0,7),top=Object.entries(M.by).sort((a,b)=>b[1]-a[1])[0],from=top&&top[1]>=1?` Most of your other spending is ${esc(top[0])}, about ${glR(top[1])} a month.`:"";
+  if(M.inc<=0)return "Add your income on the left, so this can work out what you can put away.";
+  if(M.free<=0)return `Right now about ${glR(-M.free)} more goes out than comes in each month, so there is nothing to put away yet.${from}`;
+  const sh=P.G.find(x=>x.m&&x.done!==0&&x.need-x.put>.5);if(sh){const n=sh.need-sh.put;return n<=M.other?`Spend ${glUp(n)} less a month and ${esc(sh.g.name)} is ready by ${glLab(sh.g.by)}.${from}`:`${esc(sh.g.name)} needs ${glUp(n)} more a month to be ready by ${glLab(sh.g.by)}. A later date would fix it.`}
+  if(M.other<50)return "";const Q=glPlan(M.free+50,saved);let best=null;P.G.forEach((x,i)=>{const y=Q.G[i];if(!x.m&&x.done&&y.done&&x.done-y.done>0&&(!best||x.done-y.done>best.d))best={x,d:x.done-y.done}});
+  return best?`Spend $50 less a month and ${esc(best.x.g.name)} is ready ${best.d} month${best.d===1?"":"s"} sooner.${from}`.replace("$50",glR(50)):""}
+function bGoalHtml(){const L=glAll(),M=glMonth(),saved=glSaved(),P=glPlan(M.free,saved),M0=today().slice(0,7),left=M.free-P.sum;
+  const tot=Math.max(M.inc,M.bills+M.other,.01),seg=[["Bills",M.bills,"#ff6b7a"],["Other spending",M.other,"#fbbf24"],["Saving",P.sum,"#3ddc84"],["Left",Math.max(0,left),"#5b6785"]].filter(x=>x[1]>.5);
+  const flow=M.inc>0||M.bills+M.other>0?`<div class="gl-flow"><div class="gl-bar" aria-hidden="true">${seg.map(([n,v,c])=>`<i style="width:${(v/tot*100).toFixed(2)}%;background:${c}"></i>`).join("")}</div><div class="gl-leg">${seg.map(([n,v,c])=>`<span><i style="background:${c}"></i>${n} <b>${glR(v)}</b></span>`).join("")}</div></div>`:"";
+  const rows=P.G.map((x,i)=>{const g=x.g,sv=saved[g.id]||0,t=+g.target||0,pc=t?Math.min(100,sv/t*100):0,ac=g.acct&&bBanks().find(a=>a.id===g.acct),c=g.c||GLC[i%GLC.length];
+    const late=x.m&&(x.done===null||x.done>x.m),st=x.done===0?["Ready","You did it","ok"]:x.put<.5&&x.done===null?["Not yet",x.m?`Needs ${glUp(x.need)} a month`:"Nothing to put in","bad"]:[x.put>=.5?glR(x.put)+" a month":"Up next",late?(x.done?`Ready ${glLab(glMon(M0,x.done))}, not ${glLab(g.by)}`:`Won't make ${glLab(g.by)}`):x.done?`Ready ${glLab(glMon(M0,x.done))}`:"",late?"bad":""];
+    return `<button type="button" class="gl-r" data-gl="${esc(g.id)}" style="--bc:${c}"><span class="gl-e" aria-hidden="true">${esc(g.e||"⭐")}</span><span class="gl-t"><b>${esc(g.name)}</b><small><i>${bMoney(sv,0)}</i> of ${bMoney(t,0)}${ac?` · in ${esc(ac.bank)}`:""}</small></span><span class="gl-s ${st[2]}"><b>${st[0]}</b><small>${st[1]}</small></span><span class="gl-p" role="img" aria-label="${Math.floor(pc)}% saved"><i style="width:${pc.toFixed(1)}%"></i></span></button>`}).join("");
+  const tip=glTip(M,saved,P);
+  return `<div class="bnk-h"><b>Saving for</b><span class="bnk-tot"><small>Free a month</small><strong class="${M.free<0?"neg":""}">${(M.free<0?"−":"")+glR(Math.abs(M.free))}</strong></span><button type="button" class="bnk-add" data-gl="" aria-label="Add something to save for"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>${flow}${rows||`<button type="button" class="bnk-empty" data-gl="">What are you saving up for?</button>`}${tip&&(L.length||M.free<=0)?`<p class="gl-tip">${tip}</p>`:""}`}
+function bGoalPut(lg){try{lg=lg||document.getElementById("bLedger");if(!lg)return;let p=document.getElementById("bGoal");if(!p){p=document.createElement("div");p.id="bGoal";p.className="panel bnk"}const h=bGoalHtml();if(p.__h!==h||!p.firstChild){p.innerHTML=h;p.__h=h}if(p.nextElementSibling!==lg)lg.before(p)}catch(e){console.error(e)}}
+if(typeof bLgRe==="function"&&!bLgRe.__goal){const r0=bLgRe;bLgRe=function(){const r=r0.apply(this,arguments);if(tab==="budget")bBankPut();return r};bLgRe.__goal=1}
+/* the window */
+let glW=null;
+function glOpen(id){const g=id?glAll().find(x=>x.id===id):null;if(id&&!g)return;glW={id:g?g.id:"",del:false,err:"",v:g?{name:g.name,e:g.e||"⭐",target:bnkCents((+g.target||0).toFixed(2)),saved:bnkCents((+g.saved||0).toFixed(2)),acct:g.acct||"",by:g.by||""}:{name:"",e:"✈️",target:"0.00",saved:"0.00",acct:"",by:""}};glW.snap=JSON.stringify(glW.v);glDraw();if(!g)setTimeout(()=>{const i=document.getElementById("glN");i&&i.focus()},60)}
+function glRead(){if(!glW||!document.getElementById("glN"))return;const g=i=>{const e=document.getElementById(i);return e?e.value:null},v=glW.v;v.name=g("glN");v.target=g("glT");v.acct=g("glA")||"";v.by=g("glB");const s=g("glS");if(s!=null)v.saved=s}
+function glClose(){glW=null;glDraw()}
+function glDraw(){let el=document.getElementById("bGoalWin");const W=glW;if(!W){if(el)el.remove();document.documentElement.classList.remove("bnk-open");return}const v=W.v,M0=today().slice(0,7),A=bBanks().filter(a=>a.type!=="cc"),ac=A.find(a=>a.id===v.acct),ms=Array.from({length:72},(_,i)=>glMon(M0,i+1));if(v.by&&!ms.includes(v.by))ms.unshift(v.by);
+  const h=`<div class="bnk-back" data-glback></div><div class="bnk-w" role="dialog" aria-modal="true" aria-label="Saving for"><div class="bnk-wh"><b>${W.id?"Edit":"What are you saving for?"}</b><button type="button" data-glx aria-label="Close">✕</button></div>
+   <form id="glF" autocomplete="off" novalidate><label>Name<input id="glN" value="${esc(v.name)}" placeholder="Trip, car, rainy day…" maxlength="40" enterkeyhint="done"></label>
+   <div class="gl-es" role="group" aria-label="Picture">${GLE.map(e=>`<button type="button" data-gle="${e}" aria-pressed="${v.e===e}">${e}</button>`).join("")}</div>
+   <label>How much you need<span class="bnk-amt" style="--bc:#c084fc">$<input id="glT" class="cents" inputmode="numeric" value="${esc(v.target)}" enterkeyhint="done"></span></label>
+   <div class="bnk-2"><label>Where the money is<select id="glA"><option value="">I'll type it in</option>${A.map(a=>`<option value="${esc(a.id)}"${a.id===v.acct?" selected":""}>${esc(a.bank)}${a.name?" · "+esc(a.name):""}</option>`).join("")}</select></label>${ac?`<div class="bnk-l">Saved so far<span class="gl-now">${bMoney(Math.max(0,+ac.bal||0),2)}</span></div>`:`<label>Saved so far<input id="glS" class="cents" inputmode="numeric" value="${esc(v.saved)}" enterkeyhint="done"></label>`}</div>
+   <label>Ready by<select id="glB"><option value="">No rush</option>${ms.map(m=>`<option value="${m}"${m===v.by?" selected":""}>${glLab(m)}</option>`).join("")}</select></label>
+   ${W.err?`<p class="bnk-err" role="alert">${esc(W.err)}</p>`:""}<div class="bnk-f">${W.id?`<button type="button" class="btn bnk-del" data-gldel>Delete</button>${glAll()[0]&&glAll()[0].id!==W.id?`<button type="button" class="btn" data-gltop>Put first</button>`:""}`:""}<span></span><button type="button" class="btn" data-glx>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>
+   ${W.del?`<div class="bnk-ask"><div><b>Delete ${esc(v.name)}?</b><p>Your money and accounts stay the same.</p><div><button type="button" class="btn danger" data-gldelok>Delete</button><button type="button" class="btn" data-gldelno>Keep it</button></div></div></div>`:""}</div>`;
+  if(!el){el=document.createElement("div");el.id="bGoalWin";document.body.appendChild(el)}el.innerHTML=h;document.documentElement.classList.add("bnk-open")}
+const glNum=s=>+String(s||"").replace(/[^\d.]/g,"")||0;
+function glSave(){const W=glW;if(!W)return;glRead();const v=W.v,name=v.name.trim(),target=glNum(v.target),miss=!name?["Give it a name","glN"]:target<=0?["Type how much you need","glT"]:null;if(miss){W.err=miss[0];glDraw();const i=document.getElementById(miss[1]);i&&i.focus();return}
+  const f={name,e:v.e,target,saved:glNum(v.saved),acct:v.acct,by:v.by},g=W.id?glAll().find(x=>x.id===W.id):null;if(!Array.isArray(data.saveGoals))data.saveGoals=[];if(g)Object.assign(g,f);else data.saveGoals.push(Object.assign({id:uid(),c:GLC.find(c=>!glAll().some(x=>x.c===c))||GLC[glAll().length%GLC.length]},f));glClose();save();bBankPut();toast(g?"Saved":name+" added")}
+document.addEventListener("click",e=>{const q=s=>e.target.closest&&e.target.closest(s);let t=q("#bGoal [data-gl]");if(t){e.preventDefault();e.stopImmediatePropagation();glOpen(t.dataset.gl);return}if(!glW||!q("#bGoalWin"))return;
+  if(q("[data-glx]"))return glClose();if(q("[data-glback]")){glRead();if(JSON.stringify(glW.v)===glW.snap)glClose();return}
+  if((t=q("[data-gle]"))){glW.v.e=t.dataset.gle;document.querySelectorAll("#bGoalWin [data-gle]").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));return}
+  if(q("[data-gltop]")){const id=glW.id;data.saveGoals=[...glAll().filter(x=>x.id===id),...glAll().filter(x=>x.id!==id)];glClose();save();bBankPut();toast("Moved to the top");return}
+  if(q("[data-gldelok]")){const id=glW.id;data.saveGoals=glAll().filter(x=>x.id!==id);glClose();save();bBankPut();toast("Deleted");return}
+  if(q("[data-gldelno]")){glW.del=false;glDraw();return}if(q("[data-gldel]")){glRead();glW.del=true;glDraw()}},true);
+document.addEventListener("change",e=>{if(e.target.id==="glA"&&glW){glRead();glDraw()}},true);
+document.addEventListener("submit",e=>{if(e.target.id==="glF"){e.preventDefault();e.stopImmediatePropagation();glSave()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&glW){e.preventDefault();e.stopImmediatePropagation();glClose()}},true);
 /* v2020: imported transactions keep the bank's name (t.bank) - the one you picked, or the one detected on Auto - for the Bank panel */
 function bLgBankName(code){const f=BLGBANKS.find(b=>b[0]===code);return f&&code!=="auto"&&code!=="other"?f[1]:""}
 
@@ -10457,7 +10527,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2020",APPT="2026-12-27T23:25:31Z";   /* APPT: when this update was made */
+const APPV="2021",APPT="2026-12-27T23:27:37Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -10821,7 +10891,7 @@ const PMSECT=[
   ["habits","Habits",["habits","habitPrefs"]],
   ["nutrition","Nutrition",["meals","mealsGone","foods","usuals","water","kgroups"]],
   ["body","Body & workouts",["weights","meas","workouts","gym","machines","wsched","wsubs","wcats","health"]],
-  ["budget","Budget & transactions",["budget","budgetMock","budgetMockV","budgetMockOld","txns","expenses","banks"]],
+  ["budget","Budget & transactions",["budget","budgetMock","budgetMockV","budgetMockOld","txns","expenses","banks","saveGoals"]],
   ["reminders","Reminders",["reminders","remCats","remLog"]],
   ["look","Settings & look",["prefs","profile","goals","themeSets","customWalls"]]];
 const PMSKIP=new Set(["_rev","_ver","aotH","type","size","lines"]);
