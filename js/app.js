@@ -5692,10 +5692,12 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
   const id=bTxW.id;const o=bTxWRead;bTxWRead=function(){o.apply(this,arguments);if(bTxW)bTxW.v.extra=x};try{bTxWSave()}finally{bTxWRead=o}
   if(!x){const t=LG().find(y=>y.id===id);if(t&&!bTxW){t.xok=1;try{save()}catch(_){}}}},true);
 /* v2008: the over-goal amount sits centred between the check and the December pill - equal gap on both sides */
+/* v2014: a row that is swiped open is measured as if it were closed - so swiping one item never moves another item's over-goal amount */
+function bRowDx(el){const r=el.closest&&el.closest(".bco-r");if(!r||!r.offsetWidth)return 0;const t=getComputedStyle(r).transform;return t&&t!=="none"?new DOMMatrixReadOnly(t).m41*(r.getBoundingClientRect().width/r.offsetWidth):0}
 function bIncUpPos(){try{const us=[...document.querySelectorAll("#view .bco-t>b>.binc-up,#view .bl-t>b>.binc-up")];if(!us.length)return;
   /* v2010: one shared right edge per panel - the left-most date pill among ALL rows (pills differ in width: "December" vs "Jan 15") */
-  const edge=new Map();us.forEach(u=>{const pan=u.closest(".panel")||document.body;if(edge.has(pan))return;let m=Infinity;pan.querySelectorAll("[data-bedit] .bpl").forEach(pl=>{const r=pl.getBoundingClientRect();if(r.width)m=Math.min(m,r.left)});edge.set(pan,m)});
-  us.forEach(u=>{const b=u.parentElement,pan=u.closest(".panel")||document.body,pr=edge.get(pan);if(!isFinite(pr))return;const bl=b.getBoundingClientRect().left;u.style.setProperty("left",(pr-8-u.offsetWidth-bl)+"px","important")})}catch(_){}}
+  const edge=new Map();us.forEach(u=>{const pan=u.closest(".panel")||document.body;if(edge.has(pan))return;let m=Infinity;pan.querySelectorAll("[data-bedit] .bpl").forEach(pl=>{const r=pl.getBoundingClientRect();if(r.width)m=Math.min(m,r.left-bRowDx(pl))});edge.set(pan,m)});
+  us.forEach(u=>{const b=u.parentElement,pan=u.closest(".panel")||document.body,pr=edge.get(pan);if(!isFinite(pr))return;const bl=b.getBoundingClientRect().left-bRowDx(b);u.style.setProperty("left",(pr-8-u.offsetWidth-bl)+"px","important")})}catch(_){}}
 (()=>{let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;bIncUpPos()})};try{new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",go)}catch(_){}})();
 /* v2009: the over-goal amount is a fixed column that ends 8px before the date pill, text right-aligned - lines up row to row like a ledger */
 /* v2011: ×2 and up - the date pill shows the whole window, e.g. "Dec → May" (start month → last month before the window ends) */
@@ -5711,9 +5713,11 @@ function bISwMake(r){const m=r.querySelector(":scope>.bkm-menu"),src=m?[...m.chi
     const n=document.createElement("button");n.type="button";n.className="bi-act "+k[0];n.style.width=w+"px";const g=o.querySelector("svg");n.innerHTML=(g?g.outerHTML:"")+`<span>${k[1]}</span>`;
     n.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bISwClose(true);o.click()});b.append(n)});
   b.style.cssText=`position:absolute;right:${par.clientWidth-r.offsetLeft-r.offsetWidth}px;top:${r.offsetTop}px;height:${H}px;width:0;display:flex;overflow:hidden`;
-  par.insertBefore(b,r);return {r,b,W:w*src.length,x:0}}
-function bISwSet(S,x,ms){const d=ms?`${ms}ms ${BGEASE}`:"0s";S.x=x;S.r.style.transition=`transform ${d},clip-path ${d}`;S.b.style.transition=`width ${d}`;S.r.style.transform=x?`translateX(${-x}px)`:"";/* never slides out past the panel edge */S.r.style.clipPath=`inset(-14px 0 -14px ${Math.max(0,x)}px)`;S.b.style.width=Math.max(0,x)+"px"}
-function bISwClose(now){const S=bISw;if(!S)return;bISw=null;if(now){S.r.style.transition="";S.r.style.transform="";S.r.style.clipPath="";S.b.remove();return}bISwSet(S,0,260);setTimeout(()=>{try{S.b.remove();S.r.style.transition="";if(bISw&&bISw.r===S.r)return;S.r.style.clipPath=""}catch(_){}},280)}
+  /* v2014: the group's coloured line stays put, only the item slides behind it */
+  const cs=getComputedStyle(r),l=document.createElement("i");l.className="bi-line";l.style.cssText=`position:absolute;left:${r.offsetLeft+r.clientLeft}px;top:${r.offsetTop}px;height:${H}px;width:4px;background:${cs.getPropertyValue("--cc")};opacity:${cs.opacity};z-index:4;pointer-events:none`;
+  par.insertBefore(b,r);par.insertBefore(l,r);return {r,b,l,W:w*src.length,x:0}}
+function bISwSet(S,x,ms){const d=ms?`${ms}ms ${BGEASE}`:"0s";S.x=x;S.r.style.transition=`transform ${d},clip-path ${d}`;S.b.style.transition=`width ${d}`;S.r.style.transform=x?`translateX(${-x}px)`:"";/* never slides out past the panel edge */S.r.style.clipPath=`inset(-14px 0 -14px ${x>0?x+4:0}px)`;S.b.style.width=Math.max(0,x)+"px"}
+function bISwClose(now){const S=bISw;if(!S)return;bISw=null;if(now){S.r.style.transition="";S.r.style.transform="";S.r.style.clipPath="";S.b.remove();S.l.remove();return}bISwSet(S,0,260);setTimeout(()=>{try{S.b.remove();S.l.remove();S.r.style.transition="";if(bISw&&bISw.r===S.r)return;S.r.style.clipPath=""}catch(_){}},280)}
 (()=>{let st=null,T=0;
   document.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button>0)return;if(bISw&&!bISw.r.isConnected)bISw=null;const q=e.target.closest?e.target:null,r=q&&q.closest("#view .bco-r");if(bISw&&!(q&&q.closest(".bi-acts"))&&bISw.r!==r){T=Date.now();bISwClose()}if(!r)return;
     /* the row can be drawn scaled on iPad: finger distance -> row distance */
@@ -10389,7 +10393,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2013",APPT="2026-12-27T20:42:16Z";   /* APPT: when this update was made */
+const APPV="2014",APPT="2026-12-27T20:55:02Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
