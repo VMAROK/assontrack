@@ -828,7 +828,7 @@ function bCalcOpen(id,anchor){bCalcClose();const it=B().items.find(i=>String(i.i
   requestAnimationFrame(()=>{const h=el.offsetHeight;if(top+h>innerHeight-12)el.style.top=Math.max(12,r.top-h-8)+"px";el.classList.add("on")/* v1786: no auto focus - opening the keyboard scrolled the page */})}
 function bCalcClose(){const el=document.getElementById("bCalc");if(el){el.remove();bCalcRedraw()}}
 document.addEventListener("click",e=>{const rs=e.target.closest&&e.target.closest("[data-bcalcrs]");if(rs){e.preventDefault();e.stopImmediatePropagation();bCalcClose();bCalcReset(rs.dataset.bcalcrs);return}const t=e.target.closest&&e.target.closest("[data-bcalc]");if(t){e.preventDefault();e.stopImmediatePropagation();bCalcOpen(t.dataset.bcalc,t);return}if(document.getElementById("bCalc")&&!(e.target.closest&&e.target.closest("#bCalc")))bCalcClose()},true);
-["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-bcalc],[data-bcalcrs],#bCalc"))e.stopPropagation()},true));
+["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-bcalc],[data-bcalcrs],#bCalc,.bpan .bpa.act"))e.stopPropagation()},true));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("bCalc")){e.stopImmediatePropagation();bCalcClose();return}if((e.key===" "||e.key==="Enter")&&e.target.dataset&&e.target.dataset.bcalc){e.preventDefault();e.stopImmediatePropagation();bCalcOpen(e.target.dataset.bcalc,e.target)}},true);
 addEventListener("scroll",e=>{const el=document.getElementById("bCalc");if(el&&!el.contains(e.target)&&!el.__noScrollClose)bCalcClose()},{passive:true,capture:true});
 /* v1788: every in-place panel redraw (checks, calculator, picks) keeps the columns' scroll */
@@ -2673,3 +2673,19 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 /* v2000: pick the window's start date in the calculator */
 document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("#bCalc [data-bcst]");if(!i||!i.value)return;const id=i.dataset.bcst,k=bCK(id);const w=bCalcW[k]||(bCalcW[k]={});w.s=i.value;w.custom=true;bCalcWSave();if(!bCalcHas(id)){const n=+((document.getElementById("bCalcIn")||{}).value)||1;bCalcN[k]=n;bCalcSave()}},true);
+/* v2001: tap an item's Actual to see the transactions that make it up (same ones the Actual adds up) */
+function bActList(it){let W=null;try{W=bCalcWin(it)}catch(_){}let a,z,lab;if(W&&W.n>1){a=W.s;const e=bDate(W.e);e.setDate(e.getDate()-1);z=ymd(e);lab=`${bFmtD(bDate(a),{month:"short",day:"numeric"})} – ${bFmtD(bDate(z),{month:"short",day:"numeric",year:"numeric"})} · ×${W.n} window`}
+  else{[a,z]=bSelRange();lab=(()=>{try{return bSelWhen().txt}catch(_){return a+" – "+z}})()}
+  const L=(data.txns||[]).filter(t=>String(t.item||"")===String(it.id)&&(t.date||"")>=a&&(t.date||"")<=z).sort((x,y)=>(y.date||"").localeCompare(x.date||""));return {L,lab}}
+let bActW=null;
+function bActDraw(){let el=document.getElementById("bActWin");if(!bActW){if(el)el.remove();if(!bTxW&&!bTxM)document.documentElement.classList.remove("txw-open");return}
+  const it=B().items.find(i=>String(i.id)===String(bActW));if(!it){bActW=null;return bActDraw()}const {L,lab}=bActList(it),inc=it.kind==="inc",sum=L.reduce((s,t)=>s+Math.abs(+t.amt||0),0),cc=(bCat(bItCat(it))||{}).c||"#8d9ab3";
+  const rows=L.length?L.map(t=>`<button type="button" class="baw-r" data-bawt="${t.id}"><span class="baw-d">${esc(bLgDate(t.date||"").replace(/,? \d{4}$/,""))}</span><span class="baw-n"><b>${esc(t.nick||t.name||"")}</b>${t.nick&&t.name?`<small>${esc(t.name)}</small>`:""}</span><span class="baw-a ${inc?"in":"out"}">${inc?"+":"\u2212"}${bMoney(Math.abs(+t.amt||0))}</span><i class="baw-go">›</i></button>`).join(""):`<p class="baw-none">No linked transactions in this period.</p>`;
+  const h=`<div class="txw-back" data-bawx></div><div class="txw baw" role="dialog" aria-modal="true" aria-label="Transactions for ${esc(bTitle(it))}" style="--cc:${cc}"><div class="txw-h"><b>${esc(bTitle(it))} <span class="baw-t">Actual ${bMoney(sum)}</span></b><button type="button" class="txw-x" data-bawx aria-label="Close">✕</button></div>
+   <p class="baw-sub">${esc(lab)} · ${L.length} transaction${L.length===1?"":"s"}</p><div class="baw-list">${rows}</div></div>`;
+  if(!el){el=document.createElement("div");el.id="bActWin";document.body.appendChild(el)}el.innerHTML=h;document.documentElement.classList.add("txw-open")}
+window.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".bpan .bpa.act");if(a){const r=a.closest("[data-bedit]");if(r){e.preventDefault();e.stopImmediatePropagation();bActW=r.dataset.bedit;bActDraw();return}}
+  if(!bActW)return;const t=e.target.closest&&e.target.closest("#bActWin [data-bawx],#bActWin [data-bawt]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+  if(t.dataset.bawx!=null){bActW=null;bActDraw();return}bTxWOpen(t.dataset.bawt)},true);
+window.addEventListener("keydown",e=>{if(bActW&&e.key==="Escape"&&!bTxW){e.preventDefault();bActW=null;bActDraw()}},true);
+{const _d=bTxWDraw;bTxWDraw=function(){const r=_d.apply(this,arguments);try{if(!bTxW&&bActW)bActDraw()}catch(_){}return r}}

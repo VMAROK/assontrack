@@ -3806,7 +3806,7 @@ function bCalcOpen(id,anchor){bCalcClose();const it=B().items.find(i=>String(i.i
   requestAnimationFrame(()=>{const h=el.offsetHeight;if(top+h>innerHeight-12)el.style.top=Math.max(12,r.top-h-8)+"px";el.classList.add("on")/* v1786: no auto focus - opening the keyboard scrolled the page */})}
 function bCalcClose(){const el=document.getElementById("bCalc");if(el){el.remove();bCalcRedraw()}}
 document.addEventListener("click",e=>{const rs=e.target.closest&&e.target.closest("[data-bcalcrs]");if(rs){e.preventDefault();e.stopImmediatePropagation();bCalcClose();bCalcReset(rs.dataset.bcalcrs);return}const t=e.target.closest&&e.target.closest("[data-bcalc]");if(t){e.preventDefault();e.stopImmediatePropagation();bCalcOpen(t.dataset.bcalc,t);return}if(document.getElementById("bCalc")&&!(e.target.closest&&e.target.closest("#bCalc")))bCalcClose()},true);
-["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-bcalc],[data-bcalcrs],#bCalc"))e.stopPropagation()},true));
+["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("[data-bcalc],[data-bcalcrs],#bCalc,.bpan .bpa.act"))e.stopPropagation()},true));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("bCalc")){e.stopImmediatePropagation();bCalcClose();return}if((e.key===" "||e.key==="Enter")&&e.target.dataset&&e.target.dataset.bcalc){e.preventDefault();e.stopImmediatePropagation();bCalcOpen(e.target.dataset.bcalc,e.target)}},true);
 addEventListener("scroll",e=>{const el=document.getElementById("bCalc");if(el&&!el.contains(e.target)&&!el.__noScrollClose)bCalcClose()},{passive:true,capture:true});
 /* v1788: every in-place panel redraw (checks, calculator, picks) keeps the columns' scroll */
@@ -5651,6 +5651,22 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 /* v2000: pick the window's start date in the calculator */
 document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("#bCalc [data-bcst]");if(!i||!i.value)return;const id=i.dataset.bcst,k=bCK(id);const w=bCalcW[k]||(bCalcW[k]={});w.s=i.value;w.custom=true;bCalcWSave();if(!bCalcHas(id)){const n=+((document.getElementById("bCalcIn")||{}).value)||1;bCalcN[k]=n;bCalcSave()}},true);
+/* v2001: tap an item's Actual to see the transactions that make it up (same ones the Actual adds up) */
+function bActList(it){let W=null;try{W=bCalcWin(it)}catch(_){}let a,z,lab;if(W&&W.n>1){a=W.s;const e=bDate(W.e);e.setDate(e.getDate()-1);z=ymd(e);lab=`${bFmtD(bDate(a),{month:"short",day:"numeric"})} – ${bFmtD(bDate(z),{month:"short",day:"numeric",year:"numeric"})} · ×${W.n} window`}
+  else{[a,z]=bSelRange();lab=(()=>{try{return bSelWhen().txt}catch(_){return a+" – "+z}})()}
+  const L=(data.txns||[]).filter(t=>String(t.item||"")===String(it.id)&&(t.date||"")>=a&&(t.date||"")<=z).sort((x,y)=>(y.date||"").localeCompare(x.date||""));return {L,lab}}
+let bActW=null;
+function bActDraw(){let el=document.getElementById("bActWin");if(!bActW){if(el)el.remove();if(!bTxW&&!bTxM)document.documentElement.classList.remove("txw-open");return}
+  const it=B().items.find(i=>String(i.id)===String(bActW));if(!it){bActW=null;return bActDraw()}const {L,lab}=bActList(it),inc=it.kind==="inc",sum=L.reduce((s,t)=>s+Math.abs(+t.amt||0),0),cc=(bCat(bItCat(it))||{}).c||"#8d9ab3";
+  const rows=L.length?L.map(t=>`<button type="button" class="baw-r" data-bawt="${t.id}"><span class="baw-d">${esc(bLgDate(t.date||"").replace(/,? \d{4}$/,""))}</span><span class="baw-n"><b>${esc(t.nick||t.name||"")}</b>${t.nick&&t.name?`<small>${esc(t.name)}</small>`:""}</span><span class="baw-a ${inc?"in":"out"}">${inc?"+":"\u2212"}${bMoney(Math.abs(+t.amt||0))}</span><i class="baw-go">›</i></button>`).join(""):`<p class="baw-none">No linked transactions in this period.</p>`;
+  const h=`<div class="txw-back" data-bawx></div><div class="txw baw" role="dialog" aria-modal="true" aria-label="Transactions for ${esc(bTitle(it))}" style="--cc:${cc}"><div class="txw-h"><b>${esc(bTitle(it))} <span class="baw-t">Actual ${bMoney(sum)}</span></b><button type="button" class="txw-x" data-bawx aria-label="Close">✕</button></div>
+   <p class="baw-sub">${esc(lab)} · ${L.length} transaction${L.length===1?"":"s"}</p><div class="baw-list">${rows}</div></div>`;
+  if(!el){el=document.createElement("div");el.id="bActWin";document.body.appendChild(el)}el.innerHTML=h;document.documentElement.classList.add("txw-open")}
+window.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".bpan .bpa.act");if(a){const r=a.closest("[data-bedit]");if(r){e.preventDefault();e.stopImmediatePropagation();bActW=r.dataset.bedit;bActDraw();return}}
+  if(!bActW)return;const t=e.target.closest&&e.target.closest("#bActWin [data-bawx],#bActWin [data-bawt]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+  if(t.dataset.bawx!=null){bActW=null;bActDraw();return}bTxWOpen(t.dataset.bawt)},true);
+window.addEventListener("keydown",e=>{if(bActW&&e.key==="Escape"&&!bTxW){e.preventDefault();bActW=null;bActDraw()}},true);
+{const _d=bTxWDraw;bTxWDraw=function(){const r=_d.apply(this,arguments);try{if(!bTxW&&bActW)bActDraw()}catch(_){}return r}}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -5869,7 +5885,7 @@ document.addEventListener("pointermove",e=>{if(bPD){e.preventDefault();bPDMove(e
 document.addEventListener("pointerup",e=>{bHeldCard=null;if(bPD){bPDEnd(true);return}if(bDrag){cmHeld=true;cmAt=Date.now();bDragEnd(true)}},true);
 document.addEventListener("pointercancel",()=>{bHeldCard=null;if(bPD)bPDEnd(false);if(bDrag)bDragEnd(false)},true);
 document.addEventListener("touchmove",e=>{if(bDrag||bHeldCard||bPD)e.preventDefault()},{passive:false});
-document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".bi-card[data-bid],.bl-row[data-bid],.bco-r[data-bid]");if(!c||e.target.closest(".cm-menu,[data-bxt],[data-bpp],[data-bmockx],[data-bpgo],[data-bcalc],[data-bcalcrs],#bCalc"))return;cmPt={x:e.clientX,y:e.clientY};c.classList.add("cm-press");clearTimeout(bCmT);bCmT=setTimeout(()=>{bCmT=null;c.classList.remove("cm-press");cmHeld=true;cmAt=Date.now()+500;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}bHeldCard=c;bCm(c)},500)});
+document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".bi-card[data-bid],.bl-row[data-bid],.bco-r[data-bid]");if(!c||e.target.closest(".cm-menu,[data-bxt],[data-bpp],[data-bmockx],[data-bpgo],[data-bcalc],[data-bcalcrs],#bCalc,.bpa.act"))return;cmPt={x:e.clientX,y:e.clientY};c.classList.add("cm-press");clearTimeout(bCmT);bCmT=setTimeout(()=>{bCmT=null;c.classList.remove("cm-press");cmHeld=true;cmAt=Date.now()+500;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}bHeldCard=c;bCm(c)},500)});
 ["pointerup","pointercancel","pointermove"].forEach(k=>document.addEventListener(k,e=>{if(!bCmT)return;if(k==="pointermove"&&Math.hypot(e.clientX-(cmPt.x||0),e.clientY-(cmPt.y||0))<12)return;clearTimeout(bCmT);bCmT=null;document.querySelectorAll(".bi-card.cm-press,.bl-row.cm-press,.bco-r.cm-press").forEach(c=>c.classList.remove("cm-press"))},true));
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".bi-card,.bl-row,.bco-r"))e.preventDefault()});
 /* hold-to-delete buttons (sheet and menu) */
@@ -10314,7 +10330,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2000",APPT="2026-12-27T01:43:04Z";   /* APPT: when this update was made */
+const APPV="2001",APPT="2026-12-27T02:08:46Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

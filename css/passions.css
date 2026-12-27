@@ -2678,3 +2678,23 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 /* v2000: calculator start date */
 #bCalc .bc-st{display:flex;align-items:center;gap:10px;margin:2px 0 10px;color:#8d9ab3;font:600 13px/1 Inter,-apple-system,system-ui,sans-serif}
 #bCalc .bc-st input{flex:1;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e8ecf5;padding:0 10px;font:600 14px/1 Inter,-apple-system,system-ui,sans-serif;color-scheme:dark}
+/* v2001: Actual → transactions window */
+#bActWin{position:fixed;inset:0;z-index:100600;display:grid;place-items:center;padding:16px}
+#bActWin .txw-back{position:absolute;inset:0;background:rgba(5,8,16,.6)}
+#bActWin .txw{position:relative;width:min(520px,100%);max-height:calc(100% - 8px);display:flex;flex-direction:column;background:var(--panel2,#1b2236);border:1px solid rgba(255,255,255,.14);border-top:3px solid var(--cc);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden}
+#bActWin .txw-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 6px}
+#bActWin .txw-h b{font-size:18px;color:#e8ecf5}
+#bActWin .baw-t{margin-left:8px;color:var(--cc);font-size:15px}
+#bActWin .txw-x{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e8ecf5;font-size:16px}
+#bActWin .baw-sub{margin:0;padding:0 18px 10px;color:#8d9ab3;font-size:13px}
+#bActWin .baw-list{overflow:auto;padding:0 10px 12px}
+#bActWin .baw-r{width:100%;display:grid;grid-template-columns:58px minmax(0,1fr) auto 14px;gap:10px;align-items:center;padding:11px 10px;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:#e8ecf5;text-align:left;cursor:pointer;border-radius:10px}
+#bActWin .baw-r:hover{background:rgba(255,255,255,.04)}
+#bActWin .baw-d{color:#8d9ab3;font-size:13px}
+#bActWin .baw-n{min-width:0}#bActWin .baw-n b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bActWin .baw-n small{display:block;color:#8d9ab3;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bActWin .baw-a{font-weight:800;font-size:15px}#bActWin .baw-a.out{color:#ff8a8a}#bActWin .baw-a.in{color:#3ddc84}
+#bActWin .baw-go{color:#8d9ab3;font-style:normal;font-size:18px}
+#bActWin .baw-none{color:#8d9ab3;padding:12px 10px;margin:0}
+html body .bpan .bpa.act{cursor:pointer}
+@media (max-width:600px){#bActWin{place-items:end center;padding:0}#bActWin .txw{width:100%;border-radius:18px 18px 0 0}}
+html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpan .bi-amt,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpan .bpa.act,html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bpan .bpa.act *{pointer-events:auto!important}
