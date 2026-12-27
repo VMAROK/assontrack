@@ -4926,7 +4926,7 @@ addEventListener("resize",()=>{if(tab==="budget")setTimeout(bCalFill,50)});
    transactions add up to in the picked period - shown under the amount as "Actual $400" (red if an expense went over plan,
    green if under; income green when it reached the plan). Shown once an item has any linked transaction. */
 function bActOf(it){const id=String(it.id),all=(data.txns||[]).filter(t=>String(t.item||"")===id);if(!all.length)return null;const [a,z]=bSelRange(),L=all.filter(t=>(t.date||"")>=a&&(t.date||"")<=z);return {n:L.length,sum:L.reduce((s,t)=>s+(+t.amt||0),0)}}
-function bActPlan(it){try{return bPXi(it,bMo(it))}catch(_){return +it.amt||0}}
+function bActPlan(it){/* v1995: the Goal compared against is the Goal shown - including a calculator ×N */try{if(typeof bCalcHas==="function"&&bCalcHas(it.id)){const n=+bCalcN[bCK(it.id)]||1;return bMo(it)/(bCycF(it)||1)*n}}catch(_){}try{return bPXi(it,bMo(it))}catch(_){return +it.amt||0}}
 if(typeof bPaidMark0==="function"&&!bPaidMark0.__act){const q0=bPaidMark0;bPaidMark0=function(h){h=q0.call(this,h);if(bMockLive())return h;const b=B();
   return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=null;/* v1870: the actual moved to the group header */if(!A)return all;
     const plan=bActPlan(it),inc=it.kind==="inc",cls=!plan?"":inc?(A.sum>=plan-0.005?"good":"under"):(A.sum>plan+0.005?"over":"good");
@@ -4970,7 +4970,7 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__pa){const pa0=bPaidMark0;bPaidM
       return open.replace(/class="/,'class="has-pa ')+m0+close}
     const plan=bActPlan(it),inc=it.kind==="inc",sg=inc?"+":"\u2212",cls=(inc?"inc":"exp")+(plan&&A.sum>plan+0.005?" over":plan&&A.sum<plan-0.005?" under":"");/* v1990: under the goal = a darker shade of the group colour *//* v1986: over the goal = green (income) / red (expense); at or under = the group colour *//* v1985: Actual is just how much - red for expenses, green for income */
     const m2=mid.replace(/(<span class="(?:bco-v|bpx-a|bi-amt|bl-v)(?:\s[^"]*)?">)([\s\S]*?)(<\/span>)/,(m,x,val,y)=>x+`<span class="bpa plan"><small>Goal</small><b style="--nl:${bNLen(sg+bMoney(A.sum),nol?"No limit":val)}">${nol?'<i class="bnol">No limit</i>':String(val).replace(/^((?:\s*<[^>]+>)*)\s*[\u2212+\-]\s*/,"$1")}</b></span><span class="bpa act ${cls}"><small>Actual</small><b style="--nl:${bNLen(sg+bMoney(A.sum),nol?"No limit":val)}">${/ over/.test(cls)?sg:""}${bMoney(A.sum)}</b></span>`+y);
-    /* v1991: goal met - a soft glow in the group colour */const hit=plan>0&&A.sum>=plan-0.005;
+    /* v1991: goal met - a soft glow in the group colour */const hit=plan>0&&(inc?A.sum>=plan-0.005:Math.abs(A.sum-plan)<0.005);/* v1995: expenses get the check only when they land exactly on the goal (over = red, no check) */
     return open.replace(/class="/,'class="has-pa '+(hit?'bgoal ':''))+m2+close})};bPaidMark0.__pa=1}
 /* v1875: item buttons (calculator, hide, reset, remove-from-mockup) go into a ⋮ menu to the right of the check */
 const BKM_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
@@ -10283,7 +10283,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1994",APPT="2026-12-27T00:36:55Z";   /* APPT: when this update was made */
+const APPV="1995",APPT="2026-12-27T00:40:48Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
