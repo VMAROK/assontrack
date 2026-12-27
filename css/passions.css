@@ -2863,3 +2863,9 @@ html.tablet .bsplit:not(.bsplit-n) #bBank .bnk-g{flex-basis:76px;width:76px;marg
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bsplit-r>#bBank.bnk{margin:12px 12px -4px!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .bsplit-r>#bGoal.bnk{margin:0 12px -4px!important}
 #bGoal .gl-s em{font-style:normal;font-size:13px;font-weight:800;color:#ff6b7a;white-space:nowrap}
+/* v2025: Find & change - every transaction, newest first */
+#bLgFindWin .blf-list.all{max-height:min(50vh,520px)!important}#bLgFindWin .blf-list.all .blf-r.off{opacity:1}
+#bLgFindWin .blf-m{position:sticky;top:0;z-index:1;padding:7px 10px;background:#141a2e;font-size:12px;font-weight:700;color:var(--muted,#8d9ab3)}
+#bLgFindWin .blf-more{padding:14px;text-align:center;font-size:12.5px;color:var(--muted,#8d9ab3)}
+#bLgFindWin .blf-body>*{flex-shrink:0}#bLgFindWin .blf-q{min-height:44px}
+#bLgFindWin .blf-body:has(>.blf-ch) .blf-list.all{max-height:min(32vh,300px)!important}
