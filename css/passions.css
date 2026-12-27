@@ -2733,3 +2733,14 @@ html.phone #bActWin .blw{height:min(620px,calc(100vh - 190px));top:calc(50% - 30
 #bActWin{z-index:100600!important}
 html body #bActWin .blw,html body #bActWin .blw-h,html body #bActWin .blw-f,html body #bActWin .blw-f .btn,html body #bActWin .blw-nums button{border-radius:0!important}
 html body #bActWin .blw{border-top:3px solid var(--c)!important}
+/* v2005: Regular / Extra */
+#bTxWin .txw-ex{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+#bTxWin .txw-ex small{grid-column:1/-1;color:var(--muted,#8d9ab3);font-size:12px;text-transform:none;letter-spacing:0;font-weight:500}
+#bTxWin .txw-seg{display:inline-flex;padding:3px;gap:3px;background:rgba(255,255,255,.06);border-radius:10px;justify-self:start}
+#bTxWin .txw-seg button{height:32px;padding:0 14px;border:0;border-radius:8px;background:none;color:#8d9ab3;font-weight:700;font-size:14px}
+#bTxWin .txw-seg button[aria-pressed="true"]{background:rgb(var(--tL,124,140,255));color:#fff}
+html body .bpa-x{grid-column:1/-1;justify-self:end;font-size:11px;font-weight:700;color:#c4b5fd;white-space:nowrap;margin-top:1px}
+#bActWin .baw-xh{display:flex;justify-content:space-between;padding:12px 4px 6px;margin-top:6px;border-top:1px solid rgba(255,255,255,.12);color:#c4b5fd;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+#bActWin .baw-xt{display:block;font-size:11px;color:#c4b5fd;font-weight:700;text-align:right}
+#bTxWin .txw-askx{display:flex;flex-direction:column;gap:10px;margin:0 18px 10px;padding:12px 14px;border:1px solid #c4b5fd;background:rgba(196,181,253,.1);border-radius:12px;color:#e8ecf5;font-size:14px;line-height:1.35}
+#bTxWin .txw-askx div{display:flex;gap:8px;justify-content:flex-end}

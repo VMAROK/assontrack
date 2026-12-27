@@ -1949,7 +1949,7 @@ addEventListener("resize",()=>{if(tab==="budget")setTimeout(bCalFill,50)});
 /* v1860: every item = plan + reality. The plan is the amount you set (and the check-off). The reality is what its linked
    transactions add up to in the picked period - shown under the amount as "Actual $400" (red if an expense went over plan,
    green if under; income green when it reached the plan). Shown once an item has any linked transaction. */
-function bActOf(it){const id=String(it.id),all=(data.txns||[]).filter(t=>String(t.item||"")===id);if(!all.length)return null;const [a,z]=bSelRange(),L=all.filter(t=>(t.date||"")>=a&&(t.date||"")<=z);return {n:L.length,sum:L.reduce((s,t)=>s+(+t.amt||0),0)}}
+function bActOf(it){const id=String(it.id),all=(data.txns||[]).filter(t=>String(t.item||"")===id&&!t.extra);if(!all.length)return null;const [a,z]=bSelRange(),L=all.filter(t=>(t.date||"")>=a&&(t.date||"")<=z);return {n:L.length,sum:L.reduce((s,t)=>s+(+t.amt||0),0)}}
 function bActPlan(it){/* v1995: the Goal compared against is the Goal shown - including a calculator ×N */try{if(typeof bCalcHas==="function"&&bCalcHas(it.id)){const n=+bCalcN[bCK(it.id)]||1;return bMo(it)/(bCycF(it)||1)*n}}catch(_){}try{return bPXi(it,bMo(it))}catch(_){return +it.amt||0}}
 if(typeof bPaidMark0==="function"&&!bPaidMark0.__act){const q0=bPaidMark0;bPaidMark0=function(h){h=q0.call(this,h);if(bMockLive())return h;const b=B();
   return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const A=null;/* v1870: the actual moved to the group header */if(!A)return all;
@@ -2399,7 +2399,7 @@ function bLgMoBleed(){const P=document.getElementById("bLedger"),T=P&&P.querySel
    bookmark (save as Transaction item) and delete. Save saves, Cancel / ✕ closes without saving, tapping outside with
    changes asks first, Enter saves. */
 let bTxW=null;
-function bTxWOpen(id){const t=LG().find(x=>x.id===id);if(!t)return;bTxW={id,snap:JSON.parse(JSON.stringify(t)),v:{name:t.name||"",nick:t.nick||"",amt:t.amt!=null?(+t.amt).toFixed(2):"",kind:t.kind||"exp",date:t.date||today(),time:t.time||"",cat:t.cat||"",item:t.item||"",merchant:t.merchant||"",ty:t.ty||"",tix:t.tix!==undefined?t.tix:""},ask:false,del:false};bLgForm=null;bTxWDraw()}
+function bTxWOpen(id){const t=LG().find(x=>x.id===id);if(!t)return;bTxW={id,snap:JSON.parse(JSON.stringify(t)),v:{name:t.name||"",nick:t.nick||"",amt:t.amt!=null?(+t.amt).toFixed(2):"",kind:t.kind||"exp",date:t.date||today(),time:t.time||"",cat:t.cat||"",item:t.item||"",merchant:t.merchant||"",ty:t.ty||"",tix:t.tix!==undefined?t.tix:"",extra:!!t.extra},ask:false,del:false};bLgForm=null;bTxWDraw()}
 function bTxWRead(){const W=bTxW;if(!W)return;const g=id=>document.getElementById(id);const v=W.v;if(!g("txwN"))return;v.name=g("txwN").value;v.nick=g("txwNk").value;v.amt=g("txwA").value;if(g("txwD")&&g("txwD").value)v.date=g("txwD").value;if(g("txwT"))v.time=g("txwT").value||"";v.cat=g("txwC").value;v.item=g("txwI")?g("txwI").value:"";v.merchant=g("txwM").value;v.ty=g("txwTy").value;v.tix=g("txwTi").value}
 function bTxWDirty(){const W=bTxW;if(!W)return false;bTxWRead();const s=W.snap,v=W.v,n=x=>String(x==null?"":x).trim();
   if(Math.round((parseFloat(v.amt)||0)*100)!==Math.round((parseFloat(s.amt)||0)*100))return true;
@@ -2418,7 +2418,7 @@ function bTxWDraw(){let el=document.getElementById("bTxWin");const W=bTxW;if(!W)
     <div class="txw-l">Amount<div class="txw-amt"><div class="txw-seg">${kinds.map(([k,n])=>`<button type="button" data-txwk="${k}" class="${v.kind===k?"on "+k:""}">${n}</button>`).join("")}</div><span class="txw-cur ${v.kind}">${v.kind==="nt"?"":v.kind==="inc"?"+":"−"}$<input id="txwA" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(v.amt)}" placeholder="0.00" enterkeyhint="done"></span></div></div>
     <div class="txw-row"><label class="txw-l">Date<input id="txwD" type="date" value="${esc(v.date||"")}"></label><label class="txw-l"><span class="txw-lt">Time <small class="txw-opt">optional</small></span><span class="txw-tw"><input id="txwT" type="time" value="${esc(v.time||"")}">${v.time?`<button type="button" class="txw-tclr" data-txwtclr aria-label="Clear time">✕</button>`:""}</span></label></div>
     <div class="txw-row"><label class="txw-l">Category<select id="txwC" style="--c:${col||"transparent"}"${col?' class="has"':""}>${opt("","No category",v.cat)}${C.map(c=>opt(c.n,c.n,v.cat)).join("")}</select></label>
-     ${I.length?`<label class="txw-l">Item<select id="txwI">${opt("","None",v.item)}${I.map(i=>opt(i.id,i.name,v.item)).join("")}</select></label>`:""}</div>
+     ${I.length?`<label class="txw-l">Item<select id="txwI">${opt("","None",v.item)}${I.map(i=>opt(i.id,i.name,v.item)).join("")}</select></label>`:""}</div>${I.length?`<div class="txw-l txw-ex"><span>Counts as</span><span class="txw-seg"><button type="button" data-txwex="0" aria-pressed="${!v.extra}">Regular</button><button type="button" data-txwex="1" aria-pressed="${!!v.extra}">Extra</button></span><small>Extra = linked to the item, but not toward its goal</small></div>`:""}
     <div class="txw-row"><label class="txw-l">Merchant<input id="txwM" value="${esc(v.merchant)}" placeholder="${esc(bLgMerch({cat:v.cat,item:v.item,tix:v.tix})||"Optional")}" enterkeyhint="done"></label>
      <label class="txw-l">Type<select id="txwTy">${BLGTY.map(([k,n])=>opt(k,n,v.ty||"tx")).join("")}</select></label></div>
     <div class="txw-l">Transaction item<input type="hidden" id="txwTi" value="${esc(v.tix)}"><div class="txw-tbl" role="listbox" aria-label="Transaction item">
@@ -2437,7 +2437,9 @@ function bTxWDraw(){let el=document.getElementById("bTxWin");const W=bTxW;if(!W)
   if(fe&&/^txw/.test(fe)){const n=document.getElementById(fe);if(n){try{n.focus({preventScroll:true});if(ss!=null&&n.setSelectionRange)n.setSelectionRange(ss,ss)}catch(_){}}}}
 function bTxWSave(){const W=bTxW;if(!W)return;bTxWRead();const v=W.v,t=LG().find(x=>x.id===W.id);if(!t){bTxW=null;bTxWDraw();return}
   const a=parseFloat(v.amt);if(!(a>0)){toast("Add an amount");return}
-  Object.assign(t,{name:v.name.trim(),nick:v.nick.trim(),amt:Math.round(a*100)/100,kind:v.kind,date:v.date,time:v.time,cat:v.cat,item:v.cat?v.item:"",merchant:v.merchant.trim(),ty:v.ty==="tx"&&!W.snap.ty?"":v.ty});
+  /* v2005: a payment far bigger than its item's goal - ask Regular or Extra once */
+  if(!W.askedX&&!v.extra&&!W.snap.xok&&v.cat&&v.item){const it=B().items.find(i=>String(i.id)===String(v.item));let g=0;try{g=it?(+bActPlan(it)||0):0}catch(_){}if(g>0&&a>g*2){const f=document.querySelector("#bTxWin .txw-foot");if(f&&!document.querySelector("#bTxWin .txw-askx")){const d=document.createElement("div");d.className="txw-askx";d.innerHTML=`<span><b>${bMoney(a)}</b> is much more than this item's goal of ${bMoney(g)}. Is it a regular payment or an extra?</span><div><button type="button" class="btn" data-txwaskx="0">Regular</button><button type="button" class="btn primary" data-txwaskx="1">Extra</button></div>`;f.parentNode.insertBefore(d,f)}return}}
+  Object.assign(t,{name:v.name.trim(),nick:v.nick.trim(),amt:Math.round(a*100)/100,kind:v.kind,date:v.date,time:v.time,cat:v.cat,item:v.cat?v.item:"",merchant:v.merchant.trim(),ty:v.ty==="tx"&&!W.snap.ty?"":v.ty});if(v.extra&&t.item)t.extra=true;else delete t.extra;
   if(v.tix!==""){t.tix=v.tix;delete t.auto}else if(W.snap.tix!==undefined&&W.snap.tix!==""){delete t.tix}
   /* v1919: linked transactions move together - nickname / category / item / type changes go to the Transaction item and every transaction linked to it */
   let n=0;const it0=t.tix&&t.tix!=="none"?bTxItems().find(x=>x.id===t.tix):null;
@@ -2447,7 +2449,7 @@ function bTxWSave(){const W=bTxW;if(!W)return;bTxWRead();const v=W.v,t=LG().find
   if(it){const S=W.snap||{},ch={};if(t.nick!==(S.nick||"")||t.tix!==S.tix)ch.nick=t.nick;if(t.cat!==(S.cat||"")||t.tix!==S.tix){ch.cat=t.cat;ch.item=t.item}else if(t.item!==(S.item||""))ch.item=t.item;if((t.kind||"exp")!==(S.kind||"exp")||t.tix!==S.tix)ch.kind=t.kind;
     if(Object.keys(ch).length){if(!it.__grp){if("nick" in ch&&ch.nick)it.nick=ch.nick;if("cat" in ch)it.cat=ch.cat;if("item" in ch)it.item=ch.item;if("kind" in ch)it.kind=ch.kind}
       LG().forEach(x=>{if(x===t||(it.__grp?!it.__grp.includes(x):x.tix!==it.id))return;let c=0;for(const k in ch){if(k==="nick"&&!ch.nick)continue;if((x[k]||"")!==(ch[k]||"")){x[k]=ch[k];c=1}}if(c){delete x.auto;n++}})}}
-  try{save()}catch(_){}bTxW=null;bTxWDraw();try{bLgRe()}catch(_){}toast(n?`Saved · ${n} linked transaction${n===1?"":"s"} updated too`:"Saved")}
+  try{save()}catch(_){}bTxW=null;bTxWDraw();try{bLgRe()}catch(_){}try{render()}catch(_){}/* v2005: the Income & expenses Actuals update right away */toast(n?`Saved · ${n} linked transaction${n===1?"":"s"} updated too`:"Saved")}
 function bTxWClose(){bTxW=null;bTxWDraw()}
 /* open on tapping a row (before the list's own handler) */
 window.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("#bLedger [data-lged]");if(!r)return;if(e.target.closest("[data-lgsw],.blg-sw-act"))return;e.preventDefault();e.stopImmediatePropagation();bTxWOpen(r.dataset.lged)},true);
@@ -2597,7 +2599,7 @@ function bGoalAmt(it){try{if(bCalcHas(String(it.id)))return bLeftAmt(it)}catch(_
 function bPlanAmt(it){try{const u=bSelUnit();if(u==="D"||!it.start||it.cyc==="cus")return bMo(it);const [a,z]=bSelRange();return bOcc(it,a,z).length*(bMo(it)/(bCycF(it)||1))/(u==="Y"?12:1)}catch(_){return bMo(it)}}
 /* v1951: Expenses gets the same yellow row: every expense transaction dated in the period */
 /* v1977: the section Actual = the items' Actuals added up (each item's Actual = its linked transactions) */
-function bActSum(inc){return (B().items||[]).filter(i=>(i.kind==="inc")===!!inc).reduce((s,i)=>{const A=bActOf(i);return s+(A?Math.abs(A.sum):0)},0)}
+function bActSum(inc){return (B().items||[]).filter(i=>(i.kind==="inc")===!!inc).reduce((s,i)=>{const A=bActOf(i);return s+(A?Math.abs(A.sum):0)+bActExtra(i)},0)}/* v2005: extras count in the section Actual */
 function bActRow(inc){if(bMockLive())return "";try{return `<div class="bco-act" data-bact="${inc?"inc":"exp"}"><span>Actual</span><b>${inc?"+":"\u2212"}${bMoney(bActSum(inc))}</b></div>`}catch(e){console.error(e);return ""}}
 /* the row follows along when a transaction is added, edited or deleted */
 {const r0=bLgRe;bLgRe=function(){const r=r0.apply(this,arguments);try{document.querySelectorAll(".bco-act").forEach(n=>{const h=bActRow(n.dataset.bact==="inc");if(h&&n.outerHTML!==h)n.outerHTML=h})}catch(_){}return r}}
@@ -2665,7 +2667,7 @@ function bCalcWin(it){if(!it||!bCalcHas(it.id))return null;const k=bCK(it.id),T=
   while(T>=e&&g++<80){if(w.lock){w.s=e;e=nx(w.s);bCalcWSave()}else{delete bCalcN[k];bCalcSave();delete bCalcW[k];bCalcWSave();return null}}
   return {s:w.s,e,n,lock:!!w.lock}}
 {const _ao=bActOf;bActOf=function(it){let W=null;try{W=bCalcWin(it)}catch(_){}if(!W||W.n<2)return _ao.apply(this,arguments);/* v1999: ×1 works exactly as before - only ×2 and up use a window */
-  const L=(data.txns||[]).filter(t=>String(t.item||"")===String(it.id)&&(t.date||"")>=W.s&&(t.date||"")<W.e).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const L=(data.txns||[]).filter(t=>String(t.item||"")===String(it.id)&&!t.extra&&(t.date||"")>=W.s&&(t.date||"")<W.e).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   let sum=0,done=null;const goal=+bActPlan(it)||0;for(const t of L){sum+=Math.abs(+t.amt||0);if(!done&&goal>0&&sum>=goal-0.005)done=t.date}return {n:L.length,sum,done,win:W}}}
 {const _pi=bPPInfo;bPPInfo=function(it){try{const W=bCalcWin(it);if(W&&W.n>1){const A=bActOf(it);if(A&&A.done){const x=bDate(W.e);x.setFullYear(x.getFullYear()+2);const nd=bDues(it,W.e,ymd(x))[0]||W.e;return {t:bFmtD(bDate(nd),{month:"long",day:"numeric"}),c:"next",d:nd,x:[{t:"Done "+bFmtD(bDate(A.done),{month:"short",day:"numeric"}),c:"done",d:A.done}]}}}}catch(e){console.error(e)}return _pi.apply(this,arguments)}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bCalc [data-bclock]");if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.bclock,k=bCK(id);
@@ -2681,10 +2683,10 @@ let bActW=null;
 let bActPg=0;
 function bActDraw(){let el=document.getElementById("bActWin");if(!bActW){if(el)el.remove();if(!bTxW&&!bTxM)document.documentElement.classList.remove("txw-open");return}
   /* v2003: same layout as the Transactions lists (title, count, total · rows · numbered pages), square corners */
-  const it=B().items.find(i=>String(i.id)===String(bActW));if(!it){bActW=null;return bActDraw()}const {L,lab}=bActList(it),inc=it.kind==="inc",sum=L.reduce((s,t)=>s+Math.abs(+t.amt||0),0);let cc="";try{cc=bLgCol(bItCat(it),inc)}catch(_){}if(!cc)cc=((B().cats||[]).find(c=>c.n===bItCat(it))||{}).c||"#8d9ab3";
+  const it=B().items.find(i=>String(i.id)===String(bActW));if(!it){bActW=null;return bActDraw()}const {L:L0,lab}=bActList(it),L=L0.filter(t=>!t.extra),XL=L0.filter(t=>t.extra).sort(bLgByDate),inc=it.kind==="inc",sum=L.reduce((s,t)=>s+Math.abs(+t.amt||0),0),xs=XL.reduce((s,t)=>s+Math.abs(+t.amt||0),0);let cc="";try{cc=bLgCol(bItCat(it),inc)}catch(_){}if(!cc)cc=((B().cats||[]).find(c=>c.n===bItCat(it))||{}).c||"#8d9ab3";
   const A=L.slice().sort(bLgByDate),P=Math.max(1,Math.ceil(A.length/BLGP));bActPg=Math.min(Math.max(0,bActPg),P-1);const pg=A.slice(bActPg*BLGP,bActPg*BLGP+BLGP);
-  const rows=pg.length?pg.map(t=>`<div class="blw-r" data-bawt="${t.id}" role="button" tabindex="0" aria-label="Edit ${esc(bLgNm(t))}"><div class="blw-t"><b style="color:${bLgCol(t.cat,bLgK(t.kind))}">${esc(bLgNm(t))}</b><span class="${bLgAC(t)}">${bLgAmt(t)}</span></div><div class="blw-d">${esc(bLgDate(t.date))}${t.time?", "+bLgT12(t.time):""}<i>·</i>${bLgMerch(t)?esc(bLgMerch(t)):"No merchant"}<i>·</i><em style="color:${bLgCol(t.cat,bLgK(t.kind))};font-style:normal">${esc(t.cat||"No category")}</em><i>·</i>${esc(bLgTyName(t))}</div></div>`).join(""):`<div class="blw-r"><div class="blw-d">No linked transactions in ${esc(lab)}.</div></div>`;
-  const h=`<div class="blw-bg" data-bawx></div><div class="blw" role="dialog" aria-label="Transactions for ${esc(bTitle(it))}" style="--c:${cc}"><div class="blw-h"><span><i></i><b>${esc(bTitle(it))}<em class="blw-in"> · Actual</em></b><small>${A.length} transaction${A.length===1?"":"s"} · ${esc(lab)}</small></span><span class="blw-tot ${inc?"in":"out"}">${bMoney(sum)}</span><button type="button" class="blw-x" data-bawx aria-label="Close">✕</button></div>
+  const rowF=t=>`<div class="blw-r" data-bawt="${t.id}" role="button" tabindex="0" aria-label="Edit ${esc(bLgNm(t))}"><div class="blw-t"><b style="color:${bLgCol(t.cat,bLgK(t.kind))}">${esc(bLgNm(t))}</b><span class="${bLgAC(t)}">${bLgAmt(t)}</span></div><div class="blw-d">${esc(bLgDate(t.date))}${t.time?", "+bLgT12(t.time):""}<i>·</i>${bLgMerch(t)?esc(bLgMerch(t)):"No merchant"}<i>·</i><em style="color:${bLgCol(t.cat,bLgK(t.kind))};font-style:normal">${esc(t.cat||"No category")}</em><i>·</i>${esc(bLgTyName(t))}</div></div>`;const rows=(pg.length?pg.map(rowF).join(""):`<div class="blw-r"><div class="blw-d">No regular transactions in ${esc(lab)}.</div></div>`)+(XL.length&&bActPg>=P-1?`<div class="baw-xh">Extras · not toward the goal<span>+${bMoney(xs)}</span></div>`+XL.map(rowF).join(""):"");
+  const h=`<div class="blw-bg" data-bawx></div><div class="blw" role="dialog" aria-label="Transactions for ${esc(bTitle(it))}" style="--c:${cc}"><div class="blw-h"><span><i></i><b>${esc(bTitle(it))}<em class="blw-in"> · Actual</em></b><small>${A.length} transaction${A.length===1?"":"s"} · ${esc(lab)}</small></span><span class="blw-tot ${inc?"in":"out"}">${bMoney(sum)}${xs?`<small class="baw-xt">+${bMoney(xs)} extra</small>`:""}</span><button type="button" class="blw-x" data-bawx aria-label="Close">✕</button></div>
     <div class="blw-list">${rows}</div>
     <div class="blw-f blw-pg"><button type="button" class="btn ghost" data-bawp="${bActPg-1}"${bActPg<=0?" disabled":""}>‹</button><span class="blw-nums">${Array.from({length:P},(_,i)=>`<button type="button" data-bawp="${i}" aria-current="${i===bActPg}">${i+1}</button>`).join("")}</span><button type="button" class="btn ghost" data-bawp="${bActPg+1}"${bActPg>=P-1?" disabled":""}>›</button></div></div>`;
   if(!el){el=document.createElement("div");el.id="bActWin";document.body.appendChild(el)}el.innerHTML=h;document.documentElement.classList.add("txw-open")}
@@ -2693,3 +2695,19 @@ window.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("
   if(t.dataset.bawx!=null){bActW=null;bActPg=0;bActDraw();return}if(t.dataset.bawp!=null){if(t.disabled)return;bActPg=+t.dataset.bawp||0;bActDraw();return}bTxWOpen(t.dataset.bawt)},true);
 window.addEventListener("keydown",e=>{if(bActW&&e.key==="Escape"&&!bTxW){e.preventDefault();bActW=null;bActDraw()}},true);
 {const _d=bTxWDraw;bTxWDraw=function(){const r=_d.apply(this,arguments);try{if(!bTxW&&bActW)bActDraw()}catch(_){}return r}}
+
+/* v2005: Regular / Extra on a linked transaction. Extras stay linked to the item but don't count toward its goal;
+   the item shows them as "+$X extra", the Actual window lists them in their own section, and they do count in the section's Actual total. */
+function bActExtra(it){try{const {L}=bActList(it);return L.filter(t=>t.extra).reduce((s,t)=>s+Math.abs(+t.amt||0),0)}catch(_){return 0}}
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bTxWin [data-txwex]");if(!b||!bTxW)return;e.preventDefault();e.stopImmediatePropagation();try{bTxWRead()}catch(_){}
+  bTxW.v.extra=b.dataset.txwex==="1";b.parentElement.querySelectorAll("[data-txwex]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))},true);
+{const _d=bTxWDirty;bTxWDirty=function(){return _d.apply(this,arguments)||(!!bTxW&&!!bTxW.v.extra!==!!bTxW.snap.extra)}}
+function bExtraMark(h){if(bMockLive())return h;const b=B();
+  return h.replace(/(<button type="button" class="[^"]*?(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>{const it=b.items.find(i=>String(i.id)===String(id));if(!it)return all;const X=bActExtra(it);if(!X)return all;
+    const m=mid.replace(/(<span class="bpa act[^"]*">[\s\S]*?<\/b><\/span>)/,g=>g+`<span class="bpa-x">+${bMoney(X)} extra</span>`);return open+m+close})}
+if(typeof bPaidMark0==="function"&&!bPaidMark0.__x){const x0=bPaidMark0;bPaidMark0=function(h){return bExtraMark(x0.call(this,h))};bPaidMark0.__x=1}
+
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bTxWin [data-txwaskx]");if(!b||!bTxW)return;e.preventDefault();e.stopImmediatePropagation();bTxW.askedX=true;
+  const x=b.dataset.txwaskx==="1";document.querySelectorAll("#bTxWin [data-txwex]").forEach(y=>y.setAttribute("aria-pressed",String((y.dataset.txwex==="1")===x)));const _r=bTxWRead;bTxWRead();bTxW.v.extra=x;
+  const id=bTxW.id;const o=bTxWRead;bTxWRead=function(){o.apply(this,arguments);if(bTxW)bTxW.v.extra=x};try{bTxWSave()}finally{bTxWRead=o}
+  if(!x){const t=LG().find(y=>y.id===id);if(t&&!bTxW){t.xok=1;try{save()}catch(_){}}}},true);
