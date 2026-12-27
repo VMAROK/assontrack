@@ -2714,6 +2714,9 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
   const id=bTxW.id;const o=bTxWRead;bTxWRead=function(){o.apply(this,arguments);if(bTxW)bTxW.v.extra=x};try{bTxWSave()}finally{bTxWRead=o}
   if(!x){const t=LG().find(y=>y.id===id);if(t&&!bTxW){t.xok=1;try{save()}catch(_){}}}},true);
 /* v2008: the over-goal amount sits centred between the check and the December pill - equal gap on both sides */
-function bIncUpPos(){try{document.querySelectorAll("#view .bco-t>b>.binc-up,#view .bl-t>b>.binc-up").forEach(u=>{const b=u.parentElement,row=b.closest("[data-bedit]");const pl=row&&row.querySelector(".bpl");if(!pl)return;const bl=b.getBoundingClientRect().left,pr=pl.getBoundingClientRect().left,w=u.offsetWidth;u.style.setProperty("left",(pr-8-w-bl)+"px","important")})}catch(_){}}
+function bIncUpPos(){try{const us=[...document.querySelectorAll("#view .bco-t>b>.binc-up,#view .bl-t>b>.binc-up")];if(!us.length)return;
+  /* v2010: one shared right edge per panel - the left-most date pill among ALL rows (pills differ in width: "December" vs "Jan 15") */
+  const edge=new Map();us.forEach(u=>{const pan=u.closest(".panel")||document.body;if(edge.has(pan))return;let m=Infinity;pan.querySelectorAll("[data-bedit] .bpl").forEach(pl=>{const r=pl.getBoundingClientRect();if(r.width)m=Math.min(m,r.left)});edge.set(pan,m)});
+  us.forEach(u=>{const b=u.parentElement,pan=u.closest(".panel")||document.body,pr=edge.get(pan);if(!isFinite(pr))return;const bl=b.getBoundingClientRect().left;u.style.setProperty("left",(pr-8-u.offsetWidth-bl)+"px","important")})}catch(_){}}
 (()=>{let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;bIncUpPos()})};try{new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",go)}catch(_){}})();
 /* v2009: the over-goal amount is a fixed column that ends 8px before the date pill, text right-aligned - lines up row to row like a ledger */
