@@ -5702,6 +5702,31 @@ function bIncUpPos(){try{const us=[...document.querySelectorAll("#view .bco-t>b>
 {const _pi2=bPPInfo;bPPInfo=function(it){const r=_pi2.apply(this,arguments);try{const W=bCalcWin(it);if(r&&W&&W.n>1&&!(r.x||[]).some(x=>x.c==="done")){const last=bDate(W.e);last.setDate(last.getDate()-1);const m=d=>bFmtD(d,{month:"short"});const a=bDate(W.s),y=a.getFullYear()!==last.getFullYear();return Object.assign({},r,{t:m(a)+" \u2192 "+m(last)+(y?" \u2019"+String(last.getFullYear()).slice(2):"")})}}catch(e){console.error(e)}return r}}
 /* v2012: no limit = a $0 goal - any actual is over it: expense red with −, income green with + */
 
+/* v2013: items have no three dots - swipe an item left (or drag it with a mouse) for its actions: Calculator, Hide / Show, and Reset / Remove when they apply.
+   Same feel as the group swipe: 1:1 with the finger, eases open past half-way, springs back otherwise. The buttons press the hidden menu's own ones (.bkm-menu). */
+let bISw=null;
+function bISwMake(r){const m=r.querySelector(":scope>.bkm-menu"),src=m?[...m.children]:[];if(!src.length)return null;const par=r.parentElement;if(getComputedStyle(par).position==="static")par.style.position="relative";par.style.overflowX="clip";
+  const w=66,H=r.offsetHeight,b=document.createElement("div");b.className="bi-acts";
+  src.forEach(o=>{const c=o.classList,hid=c.contains("bi-x")&&o.getAttribute("aria-pressed")==="true",k=c.contains("bcalc-b")?["calc","Calculator"]:c.contains("bcalc-rs")?["rs","Reset"]:c.contains("bi-x")?["hide",hid?"Show":"Hide"]:["rm","Remove"];
+    const n=document.createElement("button");n.type="button";n.className="bi-act "+k[0];n.style.width=w+"px";const g=o.querySelector("svg");n.innerHTML=(g?g.outerHTML:"")+`<span>${k[1]}</span>`;
+    n.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bISwClose(true);o.click()});b.append(n)});
+  b.style.cssText=`position:absolute;right:${par.clientWidth-r.offsetLeft-r.offsetWidth}px;top:${r.offsetTop}px;height:${H}px;width:0;display:flex;overflow:hidden`;
+  par.insertBefore(b,r);return {r,b,W:w*src.length,x:0}}
+function bISwSet(S,x,ms){const d=ms?`${ms}ms ${BGEASE}`:"0s";S.x=x;S.r.style.transition=`transform ${d},clip-path ${d}`;S.b.style.transition=`width ${d}`;S.r.style.transform=x?`translateX(${-x}px)`:"";/* never slides out past the panel edge */S.r.style.clipPath=`inset(-14px 0 -14px ${Math.max(0,x)}px)`;S.b.style.width=Math.max(0,x)+"px"}
+function bISwClose(now){const S=bISw;if(!S)return;bISw=null;if(now){S.r.style.transition="";S.r.style.transform="";S.r.style.clipPath="";S.b.remove();return}bISwSet(S,0,260);setTimeout(()=>{try{S.b.remove();S.r.style.transition="";if(bISw&&bISw.r===S.r)return;S.r.style.clipPath=""}catch(_){}},280)}
+(()=>{let st=null,T=0;
+  document.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button>0)return;if(bISw&&!bISw.r.isConnected)bISw=null;const q=e.target.closest?e.target:null,r=q&&q.closest("#view .bco-r");if(bISw&&!(q&&q.closest(".bi-acts"))&&bISw.r!==r){T=Date.now();bISwClose()}if(!r)return;
+    /* the row can be drawn scaled on iPad: finger distance -> row distance */
+    const k=r.offsetWidth?r.getBoundingClientRect().width/r.offsetWidth:1;st={r,k:k||1,x0:e.clientX,y0:e.clientY,t:Date.now(),base:bISw&&bISw.r===r?bISw.x:0,on:false,dead:false}},true);
+  document.addEventListener("pointermove",e=>{if(!st||st.dead)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
+    if(!st.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){st.dead=true;return}if(Math.abs(dx)<6)return;if(document.querySelector(".cm-menu")||(!st.base&&dx>0)){st.dead=true;return}
+      if(!bISw||bISw.r!==st.r){bISwClose(true);bISw=bISwMake(st.r);if(!bISw){st.dead=true;return}}st.on=true}
+    const S=bISw;if(!S){st.dead=true;return}const W=S.W;let x=st.base-dx/st.k;if(x<0)x=0;if(x>W)x=W+(x-W)*.25;bISwSet(S,x,0)},true);
+  const end=()=>{const s=st;st=null;if(s&&s.dead)T=Date.now();if(!s||!s.on||!bISw)return;T=Date.now();const S=bISw,o=s.base?S.x>S.W*.7:S.x>S.W*.4;if(o)bISwSet(S,S.W,260);else bISwClose()};
+  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+  /* a swipe, or a tap on an open row, never opens the item */
+  window.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("#view .bco-r");if(!r||!e.isTrusted||e.target.closest(".bkm-menu"))return;const open=bISw&&bISw.r===r;if(!open&&Date.now()-T>400)return;e.preventDefault();e.stopImmediatePropagation();if(open&&Date.now()-T>400)bISwClose()},true)})();
+
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
    and its ingredient prices can go into Budget as a Food expense ---------- */
@@ -10364,7 +10389,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2012",APPT="2026-12-27T09:03:46Z";   /* APPT: when this update was made */
+const APPV="2013",APPT="2026-12-27T20:42:16Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
