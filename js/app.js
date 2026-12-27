@@ -4087,7 +4087,7 @@ function bLgStatement(lines,bank){const all=lines.map(l=>l.text).join("\n");
       r.kind=mv?"nt":bank==="cashapp"?(r.pos?"inc":"exp"):(r.neg?"exp":"inc");return}
     if(credit){r.kind=r.sect==="pay"||r.sect==="in"||r.neg||r.cr?(/payment|thank you|autopay/i.test(r.name)?"nt":"inc"):"exp";return}
     if(r.sect==="in")r.kind="inc";else if(r.sect==="out")r.kind="exp";else if(anyPos)r.kind=r.pos?"inc":r.neg?"exp":"exp";else if(anyNeg)r.kind=r.neg?"exp":"inc";else r.kind="exp"});
-  return {bank,credit,rows:rows.filter(r=>r.amt>0)}}
+  rows.forEach(r=>{if(!r.bank)r.bank=bank});return {bank,credit,rows:rows.filter(r=>r.amt>0)}}
 function bLgImpWin(){let w=document.getElementById("bLgImpWin");if(!bLgImp){if(w)w.remove();return}const I=bLgImp,R=I.rows||[],on=R.filter(r=>r.on).length;
   const kindLbl=k=>k==="inc"?"In":k==="nt"?"Doesn't count":"Out";
   const h=`<div class="blw-bg" data-lgimpx></div><div class="blw blim" role="dialog" aria-label="Import statement" style="--c:rgb(var(--tL))"><div class="blw-h"><span><b>Import statement</b><small>${I.file?esc(I.file):"PDF from your bank"}</small></span><button type="button" class="blw-x" data-lgimpx aria-label="Close">✕</button></div>
@@ -4107,7 +4107,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
   if(d.lgimpck!=null){const r=bLgRows()[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
   if(d.lgimpk!=null){const r=bLgRows()[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
-  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});{const c={};A.forEach(r=>{const y=+(r.date||"").slice(0,4);if(bLgYearOk(y))c[y]=(c[y]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0],Yb=b?+b[0]:+today().slice(0,4);A.forEach(r=>{if(/^\d{4}-/.test(r.date||"")&&!bLgYearOk(+r.date.slice(0,4)))r.date=Yb+r.date.slice(4)})}let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}try{const NW=LG().slice(-A.length);NW.forEach(t=>{t.lkAsk=1});const ids=new Set(NW.map(t=>t.id));setTimeout(()=>{try{bTxMOpen(ids,"imp")}catch(_){}},900)}catch(_){}
+  if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});{const c={};A.forEach(r=>{const y=+(r.date||"").slice(0,4);if(bLgYearOk(y))c[y]=(c[y]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0],Yb=b?+b[0]:+today().slice(0,4);A.forEach(r=>{if(/^\d{4}-/.test(r.date||"")&&!bLgYearOk(+r.date.slice(0,4)))r.date=Yb+r.date.slice(4)})}let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,bank:bLgBankName(ibank!=="auto"?ibank:r.bank),at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}try{const NW=LG().slice(-A.length);NW.forEach(t=>{t.lkAsk=1});const ids=new Set(NW.map(t=>t.id));setTimeout(()=>{try{bTxMOpen(ids,"imp")}catch(_){}},900)}catch(_){}
     try{save()}catch(_){}const last=A.map(r=>r.date).sort().pop();if(last){bLgYr=+last.slice(0,4);bLgMo=+last.slice(5,7)-1}try{localStorage.setItem("aot-blgorg","0")}catch(_){}bLgImp=null;bLgImpWin();toast(A.length+" transaction"+(A.length===1?"":"s")+" imported");bLgRe()}},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="lgImpFile"&&e.target.files&&e.target.files[0]&&bLgImp)bLgImpRead(e.target.files[0])});
 /* the Import button sits next to + Add transaction */
@@ -5792,6 +5792,8 @@ document.addEventListener("click",e=>{const q=s=>e.target.closest&&e.target.clos
   if(q("[data-bnkdelno]")){bnkW.del=false;bnkDraw();return}if(q("[data-bnkdel]")){bnkRead();bnkW.del=true;bnkDraw()}},true);
 document.addEventListener("submit",e=>{if(e.target.id==="bnkF"){e.preventDefault();e.stopImmediatePropagation();bnkSave()}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bnkW){e.preventDefault();e.stopImmediatePropagation();bnkClose()}},true);
+/* v2020: imported transactions keep the bank's name (t.bank) - the one you picked, or the one detected on Auto - for the Bank panel */
+function bLgBankName(code){const f=BLGBANKS.find(b=>b[0]===code);return f&&code!=="auto"&&code!=="other"?f[1]:""}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10455,7 +10457,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2019",APPT="2026-12-27T23:15:39Z";   /* APPT: when this update was made */
+const APPV="2020",APPT="2026-12-27T23:25:31Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
