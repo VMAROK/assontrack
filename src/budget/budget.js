@@ -800,6 +800,8 @@ const bCalcBtn=id=>`<span class="bcalc-b" role="button" tabindex="0" data-bcalc=
 /* v1777: a calculation sticks to the item - its amount shows payment x number until reset */
 const bCalcN=(()=>{try{return JSON.parse(localStorage.getItem("aot-bcalcm")||"{}")||{}}catch(_){return {}}})();
 const bCalcSave=()=>{try{localStorage.setItem("aot-bcalcm",JSON.stringify(bCalcN))}catch(_){}};
+const bCalcW=(()=>{try{return JSON.parse(localStorage.getItem("aot-bcalcw")||"{}")||{}}catch(_){return {}}})();/* v1998: each ×N covers a window of N due periods */
+const bCalcWSave=()=>{try{localStorage.setItem("aot-bcalcw",JSON.stringify(bCalcW))}catch(_){}};
 const BCRS=`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>`;
 const bCK=id=>(bMockLive()?"m:":"")+id;/* v1785: mockup calculations are kept apart from real ones */
 const bCalcHas=id=>Object.prototype.hasOwnProperty.call(bCalcN,bCK(id));
@@ -811,10 +813,10 @@ function bScrollSnap(){const out=[],cnt={};document.querySelectorAll("*").forEac
 function bScrollPut(S){const cnt={},want={};S.out.forEach(([k,i,t,l])=>{want[k+"#"+i]=[t,l]});document.querySelectorAll("*").forEach(n=>{const k=n.id?"#"+n.id:n.tagName+"."+String(n.className||"").trim().split(/\s+/).sort().join(".")+"|"+(n.getAttribute("data-bsec")||n.getAttribute("data-bsecid")||"");cnt[k]=(cnt[k]||0)+1;const w=want[k+"#"+(cnt[k]-1)];if(w){if(n.scrollTop!==w[0])n.scrollTop=w[0];if(n.scrollLeft!==w[1])n.scrollLeft=w[1]}});if(scrollX!==S.sx||scrollY!==S.sy)scrollTo(S.sx,S.sy)}
 function bKeepScroll(fn){const S=bScrollSnap();try{fn()}finally{bScrollPut(S);requestAnimationFrame(()=>bScrollPut(S))}}
 function bCalcRedraw(){bKeepScroll(()=>{try{if(typeof bSelRe==="function")bSelRe();else render()}catch(_){try{render()}catch(__){}}})}
-function bCalcReset(id){delete bCalcN[bCK(id)];bCalcSave();bCalcRedraw()}
+function bCalcReset(id){delete bCalcN[bCK(id)];bCalcSave();delete bCalcW[bCK(id)];bCalcWSave();bCalcRedraw()}
 function bCalcUnit(it,n){const c=it.cyc==="cus"?(it.cp||"mo"):it.cyc,w={wk:["week","weeks"],bw:["payment","payments"],mo:["month","months"],qtr:["quarter","quarters"],yr:["year","years"]}[c]||["payment","payments"];return w[n===1?0:1]}
 function bCalcOpen(id,anchor){bCalcClose();const it=B().items.find(i=>String(i.id)===String(id));if(!it)return;const per=bMo(it)/(bCycF(it)||1),n=bCalcHas(id)?bCalcN[bCK(id)]:3,el=document.createElement("div");el.id="bCalc";el.setAttribute("role","dialog");el.setAttribute("aria-label","Calculator for "+bTitle(it));
-  el.innerHTML=`<div class="bc-h"><b>${esc(bTitle(it))}</b><button type="button" class="bc-x" aria-label="Close">\u00d7</button></div><div class="bc-row"><span class="bc-a">${bMoney(per)}</span><span class="bc-op">\u00d7</span><span class="bc-step"><button type="button" class="bc-dn" data-bcstep="-1" aria-label="One less">−</button><input id="bCalcIn" type="number" inputmode="numeric" min="0" step="1" value="${n}" aria-label="How many"><button type="button" class="bc-up" data-bcstep="1" aria-label="One more">+</button></span><span class="bc-u"></span></div><div class="bc-q">${[2,3,6,12].map(q=>`<button type="button" data-bcq="${q}">${q}</button>`).join("")}</div><div class="bc-r">= <b></b></div>`;
+  el.innerHTML=`<div class="bc-h"><b>${esc(bTitle(it))}</b><button type="button" class="bc-x" aria-label="Close">\u00d7</button></div><div class="bc-row"><span class="bc-a">${bMoney(per)}</span><span class="bc-op">\u00d7</span><span class="bc-step"><button type="button" class="bc-dn" data-bcstep="-1" aria-label="One less">−</button><input id="bCalcIn" type="number" inputmode="numeric" min="0" step="1" value="${n}" aria-label="How many"><button type="button" class="bc-up" data-bcstep="1" aria-label="One more">+</button></span><button type="button" class="bc-lock" data-bclock="${id}" aria-pressed="${!!(bCalcW[bCK(id)]&&bCalcW[bCK(id)].lock)}" aria-label="Keep this number after the window ends" title="Keep this number for the next window"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button><span class="bc-u"></span></div><div class="bc-q">${[2,3,6,12].map(q=>`<button type="button" data-bcq="${q}">${q}</button>`).join("")}</div><div class="bc-r">= <b></b></div>`;
   document.body.appendChild(el);const inp=el.querySelector("#bCalcIn"),upd=()=>{const v=Math.max(0,parseFloat(inp.value)||0);bCalcN[bCK(id)]=v;bCalcSave();el.__dirty=1;el.querySelector(".bc-r b").textContent=bMoney(per*v);el.querySelector(".bc-u").textContent=bCalcUnit(it,v)};upd();
   inp.addEventListener("input",upd);/* v1787: typing near the bottom of the page - the keyboard made Safari scroll the page. Move the box to the top while typing and put every scroll back afterwards */
   let saved=null;const snap=()=>{const L=[[document.scrollingElement||document.documentElement]];document.querySelectorAll("*").forEach(n=>{if(n.scrollTop)L.push([n])});return L.map(([n])=>[n,n.scrollTop])},back=()=>{if(saved)saved.forEach(([n,t])=>{if(n.isConnected&&n.scrollTop!==t)n.scrollTop=t})};
@@ -2647,3 +2649,23 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__g2){const g1=bPaidMark0;bPaidMa
 /* v1996: − / + buttons beside the calculator's number */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bCalc [data-bcstep]");if(!b)return;e.preventDefault();e.stopPropagation();const i=document.getElementById("bCalcIn");if(!i)return;
   const v=Math.max(1,Math.round((+i.value||0)+(+b.dataset.bcstep)));i.value=v;i.dispatchEvent(new Event("input",{bubbles:true}))},true);
+
+/* v1998: a ×N calculation is a window of N due periods.
+   - It starts at the due period you're in (due the 15th: on the 15th or later = this 15th, before the 15th = last month's 15th).
+   - Actual adds up across the whole window, so progress carries from month to month.
+   - Goal met early: "Done <date>", the check stays until the window ends, and the date pill shows the next due date after the window.
+   - Window over: back to ×1 - unless the lock is on, then a new ×N window starts. */
+function bDues(it,a,b){try{return bOcc(it,a,b)||[]}catch(_){return []}}
+function bPerStart(it,D){const x=bDate(D);x.setDate(x.getDate()-800);const L=bDues(it,ymd(x),D);return L.length?L[L.length-1]:D.slice(0,8)+"01"}
+function bPerAfter(it,s,n){const x=bDate(s);x.setFullYear(x.getFullYear()+6);const L=bDues(it,s,ymd(x)).filter(d=>d>=s);if(L[0]!==s)L.unshift(s);if(L.length>n)return L[n];
+  if(it.cyc==="wk"||it.cyc==="bw"){const d=bDate(s);d.setDate(d.getDate()+(it.cyc==="bw"?14:7)*n);return ymd(d)}return bAddM(s,n*(it.cyc==="qtr"?3:it.cyc==="yr"?12:1))}
+function bCalcWin(it){if(!it||!bCalcHas(it.id))return null;const k=bCK(it.id),T=today();let w=bCalcW[k];if(!w||!w.s){w=bCalcW[k]={s:bPerStart(it,T),lock:!!(w&&w.lock)};bCalcWSave()}
+  const n=Math.max(1,+bCalcN[k]||1);let e=bPerAfter(it,w.s,n),g=0;
+  while(T>=e&&g++<80){if(w.lock){w.s=e;e=bPerAfter(it,w.s,n);bCalcWSave()}else{delete bCalcN[k];bCalcSave();delete bCalcW[k];bCalcWSave();return null}}
+  return {s:w.s,e,n,lock:!!w.lock}}
+{const _ao=bActOf;bActOf=function(it){let W=null;try{W=bCalcWin(it)}catch(_){}if(!W)return _ao.apply(this,arguments);
+  const L=(data.txns||[]).filter(t=>String(t.item||"")===String(it.id)&&(t.date||"")>=W.s&&(t.date||"")<W.e).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  let sum=0,done=null;const goal=+bActPlan(it)||0;for(const t of L){sum+=Math.abs(+t.amt||0);if(!done&&goal>0&&sum>=goal-0.005)done=t.date}return {n:L.length,sum,done,win:W}}}
+{const _pi=bPPInfo;bPPInfo=function(it){try{const W=bCalcWin(it);if(W){const A=bActOf(it);if(A&&A.done)return {t:bFmtD(bDate(W.e),{month:"long",day:"numeric"}),c:"next",d:W.e,x:[{t:"Done "+bFmtD(bDate(A.done),{month:"short",day:"numeric"}),c:"done",d:A.done}]}}}catch(e){console.error(e)}return _pi.apply(this,arguments)}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bCalc [data-bclock]");if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.bclock,k=bCK(id);
+  const it=B().items.find(i=>String(i.id)===String(id));const w=bCalcW[k]||(bCalcW[k]={s:it?bPerStart(it,today()):today()});w.lock=!w.lock;bCalcWSave();b.setAttribute("aria-pressed",String(w.lock));toast(w.lock?"Locked - the number stays for the next window":"Unlocked - goes back to ×1 when this window ends")},true);
