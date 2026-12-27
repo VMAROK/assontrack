@@ -2761,6 +2761,13 @@ const bBanks=()=>Array.isArray(data.banks)?data.banks:[];
 const bnkVal=a=>a.type==="cc"?-(+a.bal||0):(+a.bal||0);
 const bnkFmt=v=>(v<-0.004?"\u2212":"")+bMoney(Math.abs(v),2);
 let bnkW=null;
+/* v2017: the amount fills in from the right, always $0.00 - 1 = 0.01, 12 = 0.12, 100 = 1.00 */
+function bnkCents(s){s=String(s==null?"":s);const neg=/[-\u2212]/.test(s),d=s.replace(/\D/g,"").replace(/^0+/,"").slice(0,11).padStart(3,"0");return (neg?"\u2212":"")+d.slice(0,-2).replace(/\B(?=(\d{3})+$)/g,",")+"."+d.slice(-2)}
+const bnkEnd=i=>{try{i.setSelectionRange(i.value.length,i.value.length)}catch(_){}};
+document.addEventListener("input",e=>{const i=e.target;if(i.id!=="bnkA")return;i.value=bnkCents(i.value);bnkEnd(i)},true);
+/* first tap selects the old amount, so typing replaces it; a pasted 2,480.5 or 2500 is taken as dollars */
+document.addEventListener("focusin",e=>{const i=e.target;if(i.id==="bnkA")setTimeout(()=>{if(document.activeElement===i)try{i.setSelectionRange(0,i.value.length)}catch(_){}},30)});
+document.addEventListener("paste",e=>{const i=e.target;if(i.id!=="bnkA")return;e.preventDefault();const n=Number(((e.clipboardData&&e.clipboardData.getData("text"))||"").replace(/[$,\s]/g,"").replace(/^\u2212/,"-"));if(isFinite(n))i.value=bnkCents(n.toFixed(2));bnkEnd(i)},true);
 function bBankHtml(){const L=bBanks(),T=L.reduce((s,a)=>s+bnkVal(a),0);
   const rows=L.map(a=>{const [tn,c]=BNKT[a.type]||BNKT.chk,v=bnkVal(a),d=a.ut?bFmtD(bDate(a.ut),{month:"short",day:"numeric"}):"";
     return `<button type="button" class="bnk-r" data-bnk="${esc(a.id)}" style="--bc:${c}"><span class="bnk-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BNKI[a.type]||BNKI.chk}</svg></span><span class="bnk-t"><b>${esc(a.bank)}</b><small><i>${tn}</i>${a.last4?` \u00b7\u00b7${esc(a.last4)}`:""}${a.name?` \u00b7 ${esc(a.name)}`:""}</small></span><span class="bnk-v"><b class="${v<-0.004?"neg":""}">${bnkFmt(v)}</b>${d?`<small>Updated ${esc(d)}</small>`:""}</span></button>`}).join("");
@@ -2770,14 +2777,14 @@ function bBankPut(){try{if(tab!=="budget")return;const lg=document.getElementByI
 if(typeof render==="function"&&!render.__bank){const r0=render;render=function(){const r=r0.apply(this,arguments);bBankPut();return r};render.__bank=1}
 if(!bSplit.__bank){const s0=bSplit;bSplit=function(){const r=s0.apply(this,arguments);bBankPut();return r};bSplit.__bank=1}
 /* the window: add or change one account */
-function bnkOpen(id){const a=id?bBanks().find(x=>String(x.id)===String(id)):null;if(id&&!a)return;bnkW={id:a?a.id:"",v:a?{bank:a.bank||"",type:a.type||"chk",name:a.name||"",last4:a.last4||"",bal:(+a.bal||0).toFixed(2)}:{bank:"",type:"chk",name:"",last4:"",bal:""},del:false,err:""};bnkW.snap=JSON.stringify(bnkW.v);bnkDraw();if(!a)setTimeout(()=>{const i=document.getElementById("bnkB");i&&i.focus()},60)}
+function bnkOpen(id){const a=id?bBanks().find(x=>String(x.id)===String(id)):null;if(id&&!a)return;bnkW={id:a?a.id:"",v:a?{bank:a.bank||"",type:a.type||"chk",name:a.name||"",last4:a.last4||"",bal:bnkCents((+a.bal||0).toFixed(2))}:{bank:"",type:"chk",name:"",last4:"",bal:"0.00"},del:false,err:""};bnkW.snap=JSON.stringify(bnkW.v);bnkDraw();if(!a)setTimeout(()=>{const i=document.getElementById("bnkB");i&&i.focus()},60)}
 function bnkRead(){if(!bnkW||!document.getElementById("bnkB"))return;const g=i=>document.getElementById(i).value;Object.assign(bnkW.v,{bank:g("bnkB"),name:g("bnkN"),last4:g("bnkL"),bal:g("bnkA")})}
 function bnkClose(){bnkW=null;bnkDraw()}
 function bnkDraw(){let el=document.getElementById("bBankWin");const W=bnkW;if(!W){if(el)el.remove();document.documentElement.classList.remove("bnk-open");return}const v=W.v,cc=v.type==="cc";
   const h=`<div class="bnk-back" data-bnkback></div><div class="bnk-w" role="dialog" aria-modal="true" aria-label="${W.id?"Edit account":"Add account"}"><div class="bnk-wh"><b>${W.id?"Edit account":"Add account"}</b><button type="button" data-bnkx aria-label="Close">\u2715</button></div>
    <form id="bnkF" autocomplete="off" novalidate><label>Bank<input id="bnkB" list="bnkList" value="${esc(v.bank)}" placeholder="Chase, Ally\u2026" maxlength="40" autocapitalize="words" enterkeyhint="done"></label><datalist id="bnkList">${BNKS.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
    <div class="bnk-l">Type<div class="bnk-seg">${Object.entries(BNKT).map(([k,[n,c]])=>`<button type="button" data-bnkt="${k}" aria-pressed="${v.type===k}" style="--bc:${c}">${n}</button>`).join("")}</div></div>
-   <label>${cc?"How much you owe":"How much is in it"}<span class="bnk-amt" style="--bc:${(BNKT[v.type]||BNKT.chk)[1]}">$<input id="bnkA" inputmode="decimal" value="${esc(v.bal)}" placeholder="0.00" enterkeyhint="done"></span></label>
+   <label>${cc?"How much you owe":"How much is in it"}<span class="bnk-amt" style="--bc:${(BNKT[v.type]||BNKT.chk)[1]}">$<input id="bnkA" inputmode="numeric" value="${esc(v.bal)}" placeholder="0.00" enterkeyhint="done"></span></label>
    <div class="bnk-2"><label><span>Nickname <em>optional</em></span><input id="bnkN" value="${esc(v.name)}" placeholder="Bills, Emergency\u2026" maxlength="40" enterkeyhint="done"></label><label><span>Last 4 digits <em>optional</em></span><input id="bnkL" inputmode="numeric" maxlength="4" value="${esc(v.last4)}" placeholder="1234" enterkeyhint="done"></label></div>
    ${W.err?`<p class="bnk-err" role="alert">${esc(W.err)}</p>`:""}<div class="bnk-f">${W.id?`<button type="button" class="btn bnk-del" data-bnkdel>Delete</button>`:""}<span></span><button type="button" class="btn" data-bnkx>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>
    ${W.del?`<div class="bnk-ask"><div><b>Delete this account?</b><p>${esc(v.bank)} \u00b7 ${BNKT[v.type][0]}</p><div><button type="button" class="btn danger" data-bnkdelok>Delete</button><button type="button" class="btn" data-bnkdelno>Keep it</button></div></div></div>`:""}</div>`;
