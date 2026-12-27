@@ -3792,7 +3792,7 @@ function bCalcRedraw(){bKeepScroll(()=>{try{if(typeof bSelRe==="function")bSelRe
 function bCalcReset(id){delete bCalcN[bCK(id)];bCalcSave();bCalcRedraw()}
 function bCalcUnit(it,n){const c=it.cyc==="cus"?(it.cp||"mo"):it.cyc,w={wk:["week","weeks"],bw:["payment","payments"],mo:["month","months"],qtr:["quarter","quarters"],yr:["year","years"]}[c]||["payment","payments"];return w[n===1?0:1]}
 function bCalcOpen(id,anchor){bCalcClose();const it=B().items.find(i=>String(i.id)===String(id));if(!it)return;const per=bMo(it)/(bCycF(it)||1),n=bCalcHas(id)?bCalcN[bCK(id)]:3,el=document.createElement("div");el.id="bCalc";el.setAttribute("role","dialog");el.setAttribute("aria-label","Calculator for "+bTitle(it));
-  el.innerHTML=`<div class="bc-h"><b>${esc(bTitle(it))}</b><button type="button" class="bc-x" aria-label="Close">\u00d7</button></div><div class="bc-row"><span class="bc-a">${bMoney(per)}</span><span class="bc-op">\u00d7</span><input id="bCalcIn" type="number" inputmode="numeric" min="0" step="1" value="${n}" aria-label="How many"><span class="bc-u"></span></div><div class="bc-q">${[2,3,6,12].map(q=>`<button type="button" data-bcq="${q}">${q}</button>`).join("")}</div><div class="bc-r">= <b></b></div>`;
+  el.innerHTML=`<div class="bc-h"><b>${esc(bTitle(it))}</b><button type="button" class="bc-x" aria-label="Close">\u00d7</button></div><div class="bc-row"><span class="bc-a">${bMoney(per)}</span><span class="bc-op">\u00d7</span><span class="bc-step"><button type="button" class="bc-dn" data-bcstep="-1" aria-label="One less">−</button><input id="bCalcIn" type="number" inputmode="numeric" min="0" step="1" value="${n}" aria-label="How many"><button type="button" class="bc-up" data-bcstep="1" aria-label="One more">+</button></span><span class="bc-u"></span></div><div class="bc-q">${[2,3,6,12].map(q=>`<button type="button" data-bcq="${q}">${q}</button>`).join("")}</div><div class="bc-r">= <b></b></div>`;
   document.body.appendChild(el);const inp=el.querySelector("#bCalcIn"),upd=()=>{const v=Math.max(0,parseFloat(inp.value)||0);bCalcN[bCK(id)]=v;bCalcSave();el.__dirty=1;el.querySelector(".bc-r b").textContent=bMoney(per*v);el.querySelector(".bc-u").textContent=bCalcUnit(it,v)};upd();
   inp.addEventListener("input",upd);/* v1787: typing near the bottom of the page - the keyboard made Safari scroll the page. Move the box to the top while typing and put every scroll back afterwards */
   let saved=null;const snap=()=>{const L=[[document.scrollingElement||document.documentElement]];document.querySelectorAll("*").forEach(n=>{if(n.scrollTop)L.push([n])});return L.map(([n])=>[n,n.scrollTop])},back=()=>{if(saved)saved.forEach(([n,t])=>{if(n.isConnected&&n.scrollTop!==t)n.scrollTop=t})};
@@ -5620,6 +5620,10 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__g2){const g1=bPaidMark0;bPaidMa
     h=h.replace(/(<button type="button" class="bl-ch" data-bcat="([^"]+)">[\s\S]*?)(<b[^>]*>)[^<]*(<\/b>)/g,(all,pre,nm,o,c)=>{const r=put("",nm,o.includes("class=")?o:o.replace("<b","<b class=\"\""),c);return r?pre+r:all});
     h=h.replace(/(<button type="button" class="bk-h" data-bcat="([^"]+)">[\s\S]*?)(<span class="bk-v">)[^<]*(<\/span>)/g,(all,pre,nm,o,c)=>{const r=put("",nm,o,c);return r?pre+r:all});
   }catch(e){console.error(e)}return h};bPaidMark0.__g2=1}
+
+/* v1996: − / + buttons beside the calculator's number */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bCalc [data-bcstep]");if(!b)return;e.preventDefault();e.stopPropagation();const i=document.getElementById("bCalcIn");if(!i)return;
+  const v=Math.max(1,Math.round((+i.value||0)+(+b.dataset.bcstep)));i.value=v;i.dispatchEvent(new Event("input",{bubbles:true}))},true);
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10283,7 +10287,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1995",APPT="2026-12-27T00:40:48Z";   /* APPT: when this update was made */
+const APPV="1996",APPT="2026-12-27T00:45:12Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
