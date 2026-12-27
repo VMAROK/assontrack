@@ -2629,3 +2629,15 @@ function bGSwClose(now){const S=bGSw;if(!S)return;bGSw=null;if(now){S.h.style.tr
     if(Date.now()-(window.__bGSwT||0)<400)return;if(bGSw&&bGSw.h.contains(t))bGSwClose()},true);
   })();
 
+/* v1988: group totals follow the same rule as items - the group's Actual (its items' linked transactions) against its Goal (its items' goals).
+   Within the goal: group colour, no sign. Beyond it: + (income, green) / − (expense, red). No linked transactions yet: the goal total, no sign. */
+function bGrpState(n){const b=B(),its=(b.items||[]).filter(i=>{try{return bItCat(i)===n}catch(_){return i.cat===n}});if(!its.length)return null;let sum=0,cnt=0,plan=0;
+  its.forEach(i=>{plan+=(+bActPlan(i)||0);const A=bActOf(i);if(A&&A.n){sum+=Math.abs(A.sum);cnt+=A.n}});const c=b.cats.find(c=>c.n===n),inc=!!(c&&c.inc);
+  if(!cnt)return {txt:bMoney(plan),cls:""};const over=plan>0&&sum>plan+0.005;return {txt:(over?(inc?"+":"\u2212"):"")+bMoney(sum),cls:over?(inc?" inc over":" exp over"):""}}
+if(typeof bPaidMark0==="function"&&!bPaidMark0.__g2){const g1=bPaidMark0;bPaidMark0=function(h){h=g1.call(this,h);if(bMockLive())return h;const un=s=>s.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+  const put=(cls0,nm,open,close)=>{const S=bGrpState(un(nm));return S?`${open.replace(/class="([^"]*)"/,`class="$1 bgrp-v${S.cls}"`)}${S.txt}${close}`:null};
+  try{
+    h=h.replace(/(<div class="bco-c" data-bkcat="([^"]+)"[^>]*>[\s\S]*?<\/button>)(<b[^>]*>)[^<]*(<\/b>)/g,(all,pre,nm,o,c)=>{const r=put("",nm,o.includes("class=")?o:o.replace("<b","<b class=\"\""),c);return r?pre+r:all});
+    h=h.replace(/(<button type="button" class="bl-ch" data-bcat="([^"]+)">[\s\S]*?)(<b[^>]*>)[^<]*(<\/b>)/g,(all,pre,nm,o,c)=>{const r=put("",nm,o.includes("class=")?o:o.replace("<b","<b class=\"\""),c);return r?pre+r:all});
+    h=h.replace(/(<button type="button" class="bk-h" data-bcat="([^"]+)">[\s\S]*?)(<span class="bk-v">)[^<]*(<\/span>)/g,(all,pre,nm,o,c)=>{const r=put("",nm,o,c);return r?pre+r:all});
+  }catch(e){console.error(e)}return h};bPaidMark0.__g2=1}

@@ -5607,6 +5607,18 @@ function bGSwClose(now){const S=bGSw;if(!S)return;bGSw=null;if(now){S.h.style.tr
     if(Date.now()-(window.__bGSwT||0)<400)return;if(bGSw&&bGSw.h.contains(t))bGSwClose()},true);
   })();
 
+/* v1988: group totals follow the same rule as items - the group's Actual (its items' linked transactions) against its Goal (its items' goals).
+   Within the goal: group colour, no sign. Beyond it: + (income, green) / − (expense, red). No linked transactions yet: the goal total, no sign. */
+function bGrpState(n){const b=B(),its=(b.items||[]).filter(i=>{try{return bItCat(i)===n}catch(_){return i.cat===n}});if(!its.length)return null;let sum=0,cnt=0,plan=0;
+  its.forEach(i=>{plan+=(+bActPlan(i)||0);const A=bActOf(i);if(A&&A.n){sum+=Math.abs(A.sum);cnt+=A.n}});const c=b.cats.find(c=>c.n===n),inc=!!(c&&c.inc);
+  if(!cnt)return {txt:bMoney(plan),cls:""};const over=plan>0&&sum>plan+0.005;return {txt:(over?(inc?"+":"\u2212"):"")+bMoney(sum),cls:over?(inc?" inc over":" exp over"):""}}
+if(typeof bPaidMark0==="function"&&!bPaidMark0.__g2){const g1=bPaidMark0;bPaidMark0=function(h){h=g1.call(this,h);if(bMockLive())return h;const un=s=>s.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+  const put=(cls0,nm,open,close)=>{const S=bGrpState(un(nm));return S?`${open.replace(/class="([^"]*)"/,`class="$1 bgrp-v${S.cls}"`)}${S.txt}${close}`:null};
+  try{
+    h=h.replace(/(<div class="bco-c" data-bkcat="([^"]+)"[^>]*>[\s\S]*?<\/button>)(<b[^>]*>)[^<]*(<\/b>)/g,(all,pre,nm,o,c)=>{const r=put("",nm,o.includes("class=")?o:o.replace("<b","<b class=\"\""),c);return r?pre+r:all});
+    h=h.replace(/(<button type="button" class="bl-ch" data-bcat="([^"]+)">[\s\S]*?)(<b[^>]*>)[^<]*(<\/b>)/g,(all,pre,nm,o,c)=>{const r=put("",nm,o.includes("class=")?o:o.replace("<b","<b class=\"\""),c);return r?pre+r:all});
+    h=h.replace(/(<button type="button" class="bk-h" data-bcat="([^"]+)">[\s\S]*?)(<span class="bk-v">)[^<]*(<\/span>)/g,(all,pre,nm,o,c)=>{const r=put("",nm,o,c);return r?pre+r:all});
+  }catch(e){console.error(e)}return h};bPaidMark0.__g2=1}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10270,7 +10282,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="1987",APPT="2026-12-27T00:08:14Z";   /* APPT: when this update was made */
+const APPV="1988",APPT="2026-12-27T00:13:24Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
