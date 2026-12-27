@@ -2841,7 +2841,6 @@ html.tablet .bsplit:not(.bsplit-n) #bBank .bnk-g{flex-basis:76px;width:76px;marg
 #bBank .bnk-vw button::after{content:"";position:absolute;inset:-8px -2px}#bBank .bnk-vw svg{width:13px;height:13px}#bBank .bnk-vw button[aria-pressed=true]{background:#5b8cff;border-color:#5b8cff;color:#0b1020}
 #bBank .bnk-s{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;box-sizing:border-box;padding:5px 14px 5px 16px;border-top:1px solid rgba(255,255,255,.08);background:color-mix(in srgb,var(--bc) 15%,#070b14);color:var(--bc)}
 #bBank .bnk-s b{font-size:15px;font-weight:800}#bBank .bnk-s strong{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-<<<<<<< Updated upstream
 /* v2021: Saving for */
 #bGoal .gl-flow{padding:0 18px 14px}#bGoal .gl-bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06)}#bGoal .gl-bar i{display:block;min-width:3px}
 #bGoal .gl-leg{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:9px;font-size:12px;color:var(--muted)}#bGoal .gl-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}#bGoal .gl-leg i{width:8px;height:8px;border-radius:3px}#bGoal .gl-leg b{color:var(--text,#e6ecf7);font-weight:700}
@@ -2855,10 +2854,8 @@ html.tablet .bsplit:not(.bsplit-n) #bBank .bnk-g{flex-basis:76px;width:76px;marg
 #bGoalWin .gl-es{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}#bGoalWin .gl-es button{height:36px;padding:0;border-radius:9px;border:1px solid transparent;background:rgba(255,255,255,.05);font-size:18px;line-height:1;cursor:pointer}#bGoalWin .gl-es button[aria-pressed=true]{border-color:#c084fc;background:rgba(192,132,252,.2)}
 #bGoalWin select{width:100%;box-sizing:border-box;height:44px;margin:0;padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:#0b1020;color:var(--text,#e6ecf7);font:600 16px Inter,-apple-system,system-ui,sans-serif;color-scheme:dark}
 #bGoalWin .gl-now{height:44px;display:flex;align-items:center;font-size:16px;font-weight:700;color:#3ddc84}
-=======
-/* v2021 (demo): Bank line in the transaction window */
+/* v2022: Bank line in the transaction window */
 #bTxWin .txw-bank{display:flex;align-items:center;gap:10px;margin:2px 0 8px;font-size:14px}
 #bTxWin .txw-bank>.txw-l{margin:0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#8d9ab3)}
 #bTxWin .txw-bank>b{font-weight:700;color:var(--text,#e8ecf6)}
 #bLedger .blg-bank,.blw .blg-bank{font-style:normal;color:var(--muted,#8d9ab3)}
->>>>>>> Stashed changes
