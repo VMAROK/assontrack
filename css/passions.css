@@ -2744,3 +2744,13 @@ html body .bpa-x{grid-column:1/-1;justify-self:end;font-size:11px;font-weight:70
 #bActWin .baw-xt{display:block;font-size:11px;color:#c4b5fd;font-weight:700;text-align:right}
 #bTxWin .txw-askx{display:flex;flex-direction:column;gap:10px;margin:0 18px 10px;padding:12px 14px;border:1px solid #c4b5fd;background:rgba(196,181,253,.1);border-radius:12px;color:#e8ecf5;font-size:14px;line-height:1.35}
 #bTxWin .txw-askx div{display:flex;gap:8px;justify-content:flex-end}
+/* v2006: move a transaction between regular and extras from the Actual window */
+#bActWin .baw-amt{display:flex;align-items:center;gap:10px}
+#bActWin .baw-mv{height:28px;padding:0 10px;border:1px solid rgba(196,181,253,.5);background:rgba(196,181,253,.1);color:#c4b5fd;font:700 12px/1 Inter,-apple-system,system-ui,sans-serif;border-radius:0;white-space:nowrap;cursor:pointer}
+#bActWin .baw-mv:active{transform:scale(.96)}
+/* v2006: Actual window header - name gets room, count on its own line, extra under the total */
+#bActWin .blw-h>span:first-child{flex-wrap:wrap!important;min-width:0!important;flex:1 1 auto!important;row-gap:2px}
+#bActWin .blw-h>span:first-child b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bActWin .blw-h>span:first-child small{flex-basis:100%;padding-left:18px}
+#bActWin .blw-tot{display:flex!important;flex-direction:column;align-items:flex-end;line-height:1.15;flex:none}
+#bActWin .baw-xt{display:block;margin-top:2px}
