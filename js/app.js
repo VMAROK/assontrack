@@ -5712,7 +5712,7 @@ function bISwMake(r){const m=r.querySelector(":scope>.bkm-menu"),src=m?[...m.chi
   src.forEach(o=>{const c=o.classList,hid=c.contains("bi-x")&&o.getAttribute("aria-pressed")==="true",k=c.contains("bcalc-b")?["calc","Calculator"]:c.contains("bcalc-rs")?["rs","Reset"]:c.contains("bi-x")?["hide",hid?"Show":"Hide"]:["rm","Remove"];
     const n=document.createElement("button");n.type="button";n.className="bi-act "+k[0];n.style.width=w+"px";const g=o.querySelector("svg");n.innerHTML=(g?g.outerHTML:"")+`<span>${k[1]}</span>`;
     n.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bISwClose(true);o.click()});b.append(n)});
-  b.style.cssText=`position:absolute;right:${par.clientWidth-r.offsetLeft-r.offsetWidth}px;top:${r.offsetTop}px;height:${H}px;width:0;display:flex;overflow:hidden`;
+  b.style.cssText=`position:absolute;right:${par.clientWidth-r.offsetLeft-r.offsetWidth}px;top:${r.offsetTop}px;height:${H}px;width:0;display:flex;justify-content:flex-end;overflow:hidden`;/* v2015: the buttons never move - the item slides off them */
   /* v2014: the group's coloured line stays put, only the item slides behind it */
   const cs=getComputedStyle(r),l=document.createElement("i");l.className="bi-line";l.style.cssText=`position:absolute;left:${r.offsetLeft+r.clientLeft}px;top:${r.offsetTop}px;height:${H}px;width:4px;background:${cs.getPropertyValue("--cc")};opacity:${cs.opacity};z-index:4;pointer-events:none`;
   par.insertBefore(b,r);par.insertBefore(l,r);return {r,b,l,W:w*src.length,x:0}}
@@ -5725,7 +5725,7 @@ function bISwClose(now){const S=bISw;if(!S)return;bISw=null;if(now){S.r.style.tr
   document.addEventListener("pointermove",e=>{if(!st||st.dead)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
     if(!st.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){st.dead=true;return}if(Math.abs(dx)<6)return;if(document.querySelector(".cm-menu")||(!st.base&&dx>0)){st.dead=true;return}
       if(!bISw||bISw.r!==st.r){bISwClose(true);bISw=bISwMake(st.r);if(!bISw){st.dead=true;return}}st.on=true}
-    const S=bISw;if(!S){st.dead=true;return}const W=S.W;let x=st.base-dx/st.k;if(x<0)x=0;if(x>W)x=W+(x-W)*.25;bISwSet(S,x,0)},true);
+    const S=bISw;if(!S){st.dead=true;return}const W=S.W;let x=st.base-dx/st.k;if(x<0)x=0;if(x>W)x=W;/* v2015: stops dead at the end, no spring back */bISwSet(S,x,0)},true);
   const end=()=>{const s=st;st=null;if(s&&s.dead)T=Date.now();if(!s||!s.on||!bISw)return;T=Date.now();const S=bISw,o=s.base?S.x>S.W*.7:S.x>S.W*.4;if(o)bISwSet(S,S.W,260);else bISwClose()};
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   /* a swipe, or a tap on an open row, never opens the item */
@@ -10393,7 +10393,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2014",APPT="2026-12-27T20:55:02Z";   /* APPT: when this update was made */
+const APPV="2015",APPT="2026-12-27T21:19:09Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
