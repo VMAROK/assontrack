@@ -6030,6 +6030,18 @@ function bStayAt(row,fn){const id=row&&row.dataset.bid,top=row?row.getBoundingCl
 {const _v=bPPInfo;bPPInfo=function(it){const r=_v.apply(this,arguments);if(!r||bViewNow())return r;try{const [a,z]=bViewRange(),W=bCalcWin(it);
   if(W&&W.n>1){if(!(r.x||[]).some(x=>x.c==="done"))return r;const last=bDate(W.e);last.setDate(last.getDate()-1);const f=d=>bFmtD(d,{month:"short"}),A=bDate(W.s);return Object.assign({},r,{t:f(A)+" \u2192 "+f(last)+(A.getFullYear()!==last.getFullYear()?" \u2019"+String(last.getFullYear()).slice(2):""),d:W.s})}
   if(r.d&&r.d>=a&&r.d<=z)return r;const d=bDues(it,a,z)[0];return d?{t:bFmtD(bDate(d),{month:"long",day:"numeric"}),c:"next",d,x:[]}:null}catch(e){console.error(e);return r}}}
+/* v2049: sticky top cards, with a floating pin that switches them on / off (kept on this device) */
+let bPinOn=(()=>{try{return localStorage.getItem("aot-btoppin")!=="0"}catch(_){return true}})();
+function bPinChk(){const el=document.getElementById("bStick"),sn=document.getElementById("bStickS"),v=document.getElementById("view");if(!el||!sn||!v)return;
+  const on=bPinOn&&sn.getBoundingClientRect().top<Math.max(0,v.getBoundingClientRect().top)-1;if(on===el.classList.contains("stk"))return;
+  if(on){el.style.setProperty("height",el.offsetHeight+"px","important");el.classList.add("stk")}else{el.classList.remove("stk");el.style.removeProperty("height")}}
+function bPinFab(){let f=document.getElementById("bPinFab");if(!f){f=document.createElement("button");f.type="button";f.id="bPinFab";f.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 3.5 3.5h-11L10 10z"/><path d="M12 13.5V21"/><path class="off" d="M4 4l16 16"/></svg>';document.body.append(f);
+    f.addEventListener("click",()=>{bPinOn=!bPinOn;try{localStorage.setItem("aot-btoppin",bPinOn?"1":"0")}catch(_){}const el=document.getElementById("bStick");if(!bPinOn&&el){el.classList.remove("stk");el.style.removeProperty("height")}bPinFab();toast(bPinOn?"Top cards stay on screen":"Top cards scroll away")})}
+  f.hidden=tab!=="budget"||bxOpen;f.setAttribute("aria-pressed",String(bPinOn));f.title=bPinOn?"Let the top cards scroll away":"Keep the top cards on screen";f.setAttribute("aria-label",f.title);document.documentElement.classList.toggle("btop-pin",bPinOn);const v=document.getElementById("view");if(v&&!f.hidden)document.documentElement.style.setProperty("--vpt",getComputedStyle(v).paddingTop);/* sticky counts from inside the page's own top space */bPinChk()}
+{const x0=bxFill;bxFill=function(){const r=x0.apply(this,arguments);try{bPinFab()}catch(e){console.error(e)}return r}}
+bStickChk=bPinChk;
+document.addEventListener("scroll",()=>{if(tab==="budget")bPinChk()},{passive:true,capture:true});
+addEventListener("resize",()=>{const el=document.getElementById("bStick");if(tab==="budget"&&el){el.classList.remove("stk");el.style.removeProperty("height");bPinFab()}});
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10706,7 +10718,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2049",APPT="2026-12-28T05:20:52Z";   /* APPT: when this update was made */
+const APPV="2050",APPT="2026-12-28T05:33:58Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
