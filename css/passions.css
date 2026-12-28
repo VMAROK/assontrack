@@ -2889,3 +2889,6 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bLgFindWin .blf-ex .blg-a.in{color:#3ddc84}#bLgFindWin .blf-ex .blg-a.out{color:#ff8a95}
 @media (orientation:landscape){html.tablet #bLgFindWin .blf-ex .blg-a{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:3px}html.tablet #bLgFindWin .blf-ex .blg-tyl{margin:0}}
 #bLgFindWin .blf-body:has(>.blf-ch) .blf-list.all,#bLgFindWin .blf-body:has(>.blf-ch) .blf-list{max-height:min(24vh,220px)!important}
+/* v2031: a bank's transactions, view only */
+#bLgFindWin .bnv-b{flex:1 1 auto!important;min-height:0;display:flex;flex-direction:column;gap:10px}#bLgFindWin .bnv .blf-body{overflow:hidden}#bLgFindWin .blf-list.bnv-l{flex:0 1 auto!important;min-height:0!important;max-height:none!important}
+#bLgFindWin .blf-r.bnv-r{grid-template-columns:52px minmax(0,1fr) auto!important;cursor:default}#bLgFindWin .bnv-r .blf-n{cursor:default}#bLgFindWin .bnv-in{color:#3ddc84}#bLgFindWin .bnv-out{color:#ff8a95}
