@@ -3110,10 +3110,10 @@ function bGrBadge(){try{if(bMockLive()||!data.txns)return;const u=bSelUnit(),N={
 /* v2069: cut in half: green = money that came in, red = money spent (the Organized totals, like the top cards), each filling up to its goal (the totals of the lists below) */
 let bBarA=null;
 const bBarPc=(v,g)=>g>0?Math.min(100,Math.max(0,v/g*100)):v>0?100:0;
-/* over the goal: the bar stays full, the extra stands behind the number: +$150 made over, −$119 spent over */
-const bBarOv=(v,g,s)=>g>0&&v>g?s+bMoney(v-g,0):"";
+/* over the goal: the bar stays full and the number gets a sign behind it: $2,900+ made over, $2,300− spent over */
+const bBarOv=(v,g,s)=>g>0&&v>g?s:"";/* v2071: only the sign, right behind the number: $2,900+ / $2,300− */
 /* how wide the top row is, in letters: the text shrinks so it always fits */
-const bBarW=(I,E,gi,ge)=>(2*(5.8+Math.max(bMoney(I,0).length*1.08+bBarOv(I,gi,"+").length*.75,bMoney(E,0).length*1.08+bBarOv(E,ge,"−").length*.75))+2).toFixed(1);
+const bBarW=(I,E,gi,ge)=>(2*(5.8+Math.max(bMoney(I,0).length*1.08+bBarOv(I,gi,"+").length*1.08,bMoney(E,0).length*1.08+bBarOv(E,ge,"−").length*1.08))+2).toFixed(1);
 function bBarAct(){try{const W=bTopSel(),T=bOrgTot(W.rg||W.k);return [Math.round(T.inc),Math.round(T.exp)]}catch(e){console.error(e);return [0,0]}}
 function bBarHTML(gi,ge){const [I,E]=bBarAct(),l=I-E,A=bMoney(I,0),Z=bMoney(E,0),GI=bMoney(gi,0),GE=bMoney(ge,0),OI=bBarOv(I,gi,"+"),OE=bBarOv(E,ge,"−"),w=bBarW(I,E,gi,ge);
   return `<div class="bsec bsec-sum bsum-line${l<0?" over":""}" data-bsec="sum" data-i="${I}" data-e="${E}" data-gi="${gi}" data-ge="${ge}"><div style="--w:${w}"><p><span>You made <b>${A}</b><q>${OI}</q></span><span>You spent <b class="bsx">${Z}</b><q class="bsx">${OE}</q></span></p><div class="bsum-2"><i role="img" aria-label="${A} came in, of a ${GI} goal"><u style="width:${bBarPc(I,gi).toFixed(1)}%"></u></i><i class="bex" role="img" aria-label="${Z} spent, of a ${GE} goal"><u style="width:${bBarPc(E,ge).toFixed(1)}%"></u></i></div><p class="f"><span>of <s>${GI}</s> goal</span><em>${bMoney(Math.abs(l),0)} ${l<0?"over":"saved"}</em><span>of <s class="bsx">${GE}</s> goal</span></p></div></div>`}
