@@ -31,7 +31,7 @@ function rtRoom(free){const V=window.visualViewport,W=document.documentElement.c
   const cs=getComputedStyle(document.documentElement),st=parseFloat(cs.getPropertyValue("--rtsafe"))||0;return {l:10,t:(key?V.offsetTop:0)+10+st,r:W-10,b:b-10}}
 function rtPlace(){const el=document.getElementById("rtn");if(!el||el.hidden)return;const R=rtRoom();el.style.maxHeight=Math.max(160,R.b-R.t)+"px";const w=el.offsetWidth,h=el.offsetHeight;
   el.style.left=Math.round(R.l+Math.max(0,R.r-R.l-w)*rtP.x)+"px";el.style.top=Math.round(R.t+Math.max(0,R.b-R.t-h)*rtP.y)+"px"}
-const rtGrow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+1+"px"/* +1: its line */};
+const rtGrow=t=>{const b=t.closest(".rtn-b"),y=b?b.scrollTop:0;t.style.height="auto";t.style.height=t.scrollHeight+1+"px"/* +1: its line */;if(b&&b.scrollTop!==y)b.scrollTop=y};
 function rtPaint(force){let el=document.getElementById("rtn");if(!el){el=document.createElement("section");el.id="rtn";el.setAttribute("aria-label","Routine");document.body.append(el);rtWire(el)}
   const a=document.activeElement;if(!force&&rtEd&&a&&el.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))return;/* never redraw under someone typing */
   const hide=(!RT().length&&!rtP.open&&tab!=="dash")||document.body.classList.contains("authing");if(el.hidden!==hide)el.hidden=hide;if(hide)return;
@@ -40,7 +40,12 @@ function rtClean(){const L=RT();L.forEach(it=>{it.t=(it.t||"").trim();if(it.n!=n
 function rtCheck(id){const T=today(),A=data.routineDone=data.routineDone||{},K=rtDay;Object.keys(A).forEach(k=>{if(k<T&&k!==hbAgo(1))delete A[k]});const D=A[T]=A[T]||{},it=RT().find(x=>x.id===id);
   const set=(k,v)=>{if(v)D[k]=1;else delete D[k]};
   if(it&&rtPts(it).length){const v=rtFrac(it,D)<1;rtPts(it).forEach(x=>set(x.id,v))}else set(id,!D[id]);rtSave(1);rtPaint(1);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}
-function rtFocus(q){const i=document.querySelector("#rtn "+q);if(i){i.focus();try{i.scrollIntoView({block:"nearest"})}catch(_){}}}
+/* v2072: nothing scrolls by itself. The page behind is locked where it was while you type here (the keyboard pushes it otherwise);
+   only inside the card, and only when the box you type in is out of sight, the list moves just enough to show it */
+function rtSee(i){const b=i&&i.closest(".rtn-b");if(!b)return;const r=i.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.bottom>q.bottom)b.scrollTop+=Math.min(r.bottom-q.bottom+6,r.top-q.top);else if(r.top<q.top)b.scrollTop-=q.top-r.top+6}
+function rtFocus(q){const i=document.querySelector("#rtn "+q);if(i){i.focus({preventScroll:true});rtSee(i)}}
+let rtHold=null,rtHT=0,rtY0=0,rtV0=null;
+function rtLock(){if(!rtHold)return;const v=document.getElementById("view");if(Math.abs(scrollY-rtHold.y)>.5)window.scrollTo(0,rtHold.y);if(v&&Math.abs(v.scrollTop-rtHold.v)>.5)v.scrollTop=rtHold.v}
 function rtAct(a,t){const L=RT(),row=t.closest("[data-rtit]"),it=row&&L.find(x=>x.id===row.dataset.rtit);let f="";if(a!=="undo"&&a!=="del"&&a!=="delp")rtUndo=null;
   if(a==="open"){rtP.open=true;rtKeep()}
   else if(a==="shrink"){if(rtEd){rtClean();rtEd=false;rtSave(1)}rtP.open=false;rtKeep()}
@@ -56,9 +61,12 @@ function rtAct(a,t){const L=RT(),row=t.closest("[data-rtit]"),it=row&&L.find(x=>
 function rtWire(el){
   let drag=null,skip=0;
   el.addEventListener("click",e=>{if(Date.now()<skip){e.preventDefault();e.stopPropagation();return}const c=e.target.closest("[data-rtck]"),a=e.target.closest("[data-rt]");if(c)rtCheck(c.dataset.rtck);else if(a)rtAct(a.dataset.rt,a)});
-  el.addEventListener("input",e=>{const k=e.target.dataset.rtf;if(!k)return;/* v2071: every box grows with its words; an item or a point stays one paragraph */if(k!=="n"&&/[\r\n]/.test(e.target.value))e.target.value=e.target.value.replace(/\s*[\r\n]+\s*/g," ");const it=RT().find(x=>x.id===e.target.closest("[data-rtit]").dataset.rtit);if(!it)return;if(k==="p"){const p=rtPts(it).find(x=>x.id===e.target.closest("[data-rtpt]").dataset.rtpt);if(p)p.t=e.target.value}else it[k]=e.target.value;rtGrow(e.target);rtPlace();rtSave()});
+  el.addEventListener("input",e=>{const k=e.target.dataset.rtf;if(!k)return;/* v2071: every box grows with its words; an item or a point stays one paragraph */if(k!=="n"&&/[\r\n]/.test(e.target.value))e.target.value=e.target.value.replace(/\s*[\r\n]+\s*/g," ");const it=RT().find(x=>x.id===e.target.closest("[data-rtit]").dataset.rtit);if(!it)return;if(k==="p"){const p=rtPts(it).find(x=>x.id===e.target.closest("[data-rtpt]").dataset.rtpt);if(p)p.t=e.target.value}else it[k]=e.target.value;rtGrow(e.target);rtPlace();rtSee(e.target);rtSave()});
+  el.addEventListener("focusin",e=>{if(!e.target.matches("textarea"))return;if(!rtHold){const v=document.getElementById("view");rtHold={y:rtY0,v:v?rtV0??v.scrollTop:0}}clearTimeout(rtHT)});
+  el.addEventListener("focusout",()=>{clearTimeout(rtHT);rtHT=setTimeout(()=>{const a=document.activeElement;if(a&&el.contains(a)&&a.matches("textarea"))return;rtLock();rtHold=null},450)});
   el.addEventListener("keydown",e=>{if(e.isComposing)return;if(e.key==="Enter"&&e.target.matches("[data-rtf=t],[data-rtf=p]")){e.preventDefault();if(!e.target.value.trim())rtAct("done",e.target);else rtAct(e.target.dataset.rtf==="p"?"addp":"add",e.target)}else if(e.key==="Escape"){e.stopPropagation();rtAct(rtEd?"done":"shrink",e.target)}});
   /* drag by the head (or the whole tag); a short tap stays a tap. The number of an item drags the item up or down */
+  el.addEventListener("pointerdown",()=>{if(!rtHold){const v=document.getElementById("view");rtY0=scrollY;rtV0=v?v.scrollTop:0}},true);/* where the page was before the keyboard came */
   el.addEventListener("pointerdown",e=>{if(e.button)return;skip=0;/* only the click that ends a drag is swallowed, never a new tap */const g=e.target.closest("[data-rtgrip]"),h=e.target.closest(".rtn-tag,[data-rtdrag]");if(g){e.preventDefault();const row=g.closest("[data-rtit]");drag={row,id:e.pointerId,y:e.clientY};row.classList.add("rtmv")}else if(h){const r=el.getBoundingClientRect();drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,on:false,tag:e.target.closest(".rtn-tag")}}});
   addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;
     if(drag.row){const S=[...el.querySelectorAll("[data-rtit]")],i=S.indexOf(drag.row),up=S[i-1],dn=S[i+1],mid=x=>{const r=x.getBoundingClientRect();return r.top+r.height/2};if(up&&e.clientY<mid(up))up.before(drag.row);else if(dn&&e.clientY>mid(dn))dn.after(drag.row);[...el.querySelectorAll("[data-rtgrip]")].forEach((x,n)=>{x.textContent=n+1});return}
@@ -70,4 +78,8 @@ new MutationObserver(()=>{try{rtPaint()}catch(e){console.error(e)}}).observe(doc
 /* midnight, or the app opened again the next day: everything is unchecked */
 const rtTick=()=>{const t=today();if(t!==rtDay){rtDay=t;rtPaint(1)}};
 setInterval(rtTick,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)rtTick()});
-addEventListener("resize",()=>{document.querySelectorAll("#rtn textarea").forEach(rtGrow);rtPlace()});if(window.visualViewport){visualViewport.addEventListener("resize",()=>rtPlace());visualViewport.addEventListener("scroll",()=>rtPlace())}
+addEventListener("resize",()=>{document.querySelectorAll("#rtn textarea").forEach(rtGrow);rtPlace()});
+if(window.visualViewport)["resize","scroll"].forEach(k=>visualViewport.addEventListener(k,()=>{rtLock();rtPlace();if(rtHold)rtSee(document.activeElement)}));
+addEventListener("scroll",e=>{if(rtHold&&(e.target===document||e.target.id==="view"))rtLock()},true);
+/* your own finger or wheel on the page always wins */
+["touchstart","wheel"].forEach(k=>addEventListener(k,e=>{if(rtHold&&!(e.target.closest&&e.target.closest("#rtn")))rtHold=null},{passive:true,capture:true}));

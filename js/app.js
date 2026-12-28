@@ -6091,13 +6091,32 @@ const bBarPc=(v,g)=>g>0?Math.min(100,Math.max(0,v/g*100)):v>0?100:0;
 /* over the goal: the bar stays full and the number gets a sign behind it: $2,900+ made over, $2,300− spent over */
 const bBarOv=(v,g,s)=>g>0&&v>g?s:"";/* v2071: only the sign, right behind the number: $2,900+ / $2,300− */
 /* how wide the top row is, in letters: the text shrinks so it always fits */
-const bBarW=(I,E,gi,ge)=>(2*(5.8+Math.max(bMoney(I,0).length*1.08+bBarOv(I,gi,"+").length*1.08,bMoney(E,0).length*1.08+bBarOv(E,ge,"−").length*1.08))+2).toFixed(1);
+const bBarW=(I,E,gi,ge)=>(2*(5.8+Math.max(bMoney(I,0).length*1.08+bBarOv(I,gi,"+").length*1.08,bMoney(E,0).length*1.08+bBarOv(E,ge,"−").length*1.08))+5.5/* room for the little graph in the middle */).toFixed(1);
+/* v2072: the little graph over the bar = the savings rate (what's kept of what came in). Up: at least the % you picked; level: less than that; down: spent more than came in */
+const bKeepPc=()=>{const v=+((data.prefs||{}).keepPc);return v>=1&&v<=90?Math.round(v):20};
+const bBarSt=(I,E)=>I<=0&&E<=0?"":E>I?"down":(I-E)/I*100>=bKeepPc()-1e-9?"up":"mid";
+const BKL={up:["2,21 11,13 18,17 33,4",4],mid:["2,13 8,8 15,18 20,13 33,13",13],down:["2,4 11,12 18,8 33,21",21]};
+const bKeepG=(k,w=40)=>k?`<svg class="bkg ${k}" viewBox="0 0 37 26" width="${w}" height="${Math.round(w*.7)}" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><defs><linearGradient id="bkg-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity=".04"/></linearGradient></defs><polygon points="${BKL[k][0]} 33,26 2,26" fill="url(#bkg-${k})" stroke="none"/><polyline points="${BKL[k][0]}"/><circle cx="33" cy="${BKL[k][1]}" r="2.7" fill="currentColor" stroke="none"/></svg>`:"";
+const BKW={up:"Up",mid:"About even",down:"Down"};
+function bKeepSet(L){const k=bBarSt(+L.dataset.i,+L.dataset.e),a=L.querySelector(".bsum-ar");if(!a||a.dataset.k===k)return;a.dataset.k=k;a.innerHTML=bKeepG(k);a.hidden=!k;a.setAttribute("aria-label",(BKW[k]||"")+". Choose how much you want to keep");["up","mid","down"].forEach(x=>L.classList.toggle("k-"+x,x===k))}
+function bKeepPop(close){let p=document.getElementById("bKeep");const L=document.querySelector("#view .bsum-line"),a=L&&L.querySelector(".bsum-ar");if(close||!a){if(p)p.remove();return}
+  const n=bKeepPc(),I=+L.dataset.i,E=+L.dataset.e;if(!p){p=document.createElement("div");p.id="bKeep";p.setAttribute("role","dialog");p.setAttribute("aria-label","How much do you want to keep?");document.body.append(p)}
+  p.innerHTML=`<h5>How much do you want to keep?</h5><div class="s"><button type="button" data-bkp="${Math.max(1,n-1)}" aria-label="Less">−</button><b>${n}%</b><button type="button" data-bkp="${Math.min(90,n+1)}" aria-label="More">+</button></div><div class="q">${[10,20,30,40].map(x=>`<button type="button" data-bkp="${x}" aria-pressed="${x===n}">${x}%</button>`).join("")}</div>${[["up",`You kept ${n}% or more${I>0?` (${bMoney(Math.ceil(I*n/100),0)}+)`:""}`],["mid",`You kept less than ${n}%`],["down","You spent more than you made"]].map(([k,t])=>`<p>${bKeepG(k,26)}<span>${t}</span></p>`).join("")}<small>${esc(bPerLab())}: ${I<=0?"no income yet":E>I?`you spent ${bMoney(E-I,0)} more than you made`:`you kept ${Math.floor((I-E)/I*100)}%`}</small>`;
+  const r=a.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;let y=r.bottom+34;if(y+h>innerHeight-10)y=Math.max(10,r.top-h-10);p.style.left=Math.round(Math.max(10,Math.min(document.documentElement.clientWidth-w-10,r.left+r.width/2-w/2)))+"px";p.style.top=Math.round(y)+"px"}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const p=document.getElementById("bKeep"),b=t.closest("[data-bkp]"),a=t.closest(".bsum-ar");
+  if(b){e.preventDefault();e.stopImmediatePropagation();(data.prefs=data.prefs||{}).keepPc=+b.dataset.bkp;const L=document.querySelector("#view .bsum-line");if(L)bKeepSet(L);bKeepPop();save();return}
+  if(a){e.preventDefault();e.stopImmediatePropagation();bKeepPop(!!p);return}
+},true);
+/* a tap outside closes it, and does nothing else */
+{let eat=0;addEventListener("pointerdown",e=>{eat=0;const p=document.getElementById("bKeep"),t=e.target;if(!p||p.contains(t)||t.closest&&t.closest(".bsum-ar"))return;p.remove();eat=Date.now()+600},true);addEventListener("click",e=>{if(Date.now()<eat){eat=0;e.preventDefault();e.stopImmediatePropagation()}},true)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("bKeep")){e.stopImmediatePropagation();bKeepPop(true)}},true);
+document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="view"&&document.getElementById("bKeep"))bKeepPop(true)},true);addEventListener("resize",()=>bKeepPop(true));
 function bBarAct(){try{const W=bTopSel(),T=bOrgTot(W.rg||W.k);return [Math.round(T.inc),Math.round(T.exp)]}catch(e){console.error(e);return [0,0]}}
 function bBarHTML(gi,ge){const [I,E]=bBarAct(),l=I-E,A=bMoney(I,0),Z=bMoney(E,0),GI=bMoney(gi,0),GE=bMoney(ge,0),OI=bBarOv(I,gi,"+"),OE=bBarOv(E,ge,"−"),w=bBarW(I,E,gi,ge);
-  return `<div class="bsec bsec-sum bsum-line${l<0?" over":""}" data-bsec="sum" data-i="${I}" data-e="${E}" data-gi="${gi}" data-ge="${ge}"><div style="--w:${w}"><p><span>You made <b>${A}</b><q>${OI}</q></span><span>You spent <b class="bsx">${Z}</b><q class="bsx">${OE}</q></span></p><div class="bsum-2"><i role="img" aria-label="${A} came in, of a ${GI} goal"><u style="width:${bBarPc(I,gi).toFixed(1)}%"></u></i><i class="bex" role="img" aria-label="${Z} spent, of a ${GE} goal"><u style="width:${bBarPc(E,ge).toFixed(1)}%"></u></i></div><p class="f"><span>of <s>${GI}</s> goal</span><em>${bMoney(Math.abs(l),0)} ${l<0?"over":"saved"}</em><span>of <s class="bsx">${GE}</s> goal</span></p></div></div>`}
-function bBarSet(L,pi,pe,I,E){const D=L.dataset,ov=+D.i<+D.e,[u,x]=L.querySelectorAll("i>u"),[a,b]=L.querySelectorAll("p b"),i=Math.round(I),e=Math.round(E);u.style.width=pi.toFixed(2)+"%";x.style.width=pe.toFixed(2)+"%";a.textContent=bMoney(i,0);b.textContent=bMoney(e,0);{const [m,n]=L.querySelectorAll("p q");m.textContent=bBarOv(i,+D.gi,"+");n.textContent=bBarOv(e,+D.ge,"−")}L.querySelector("em").textContent=bMoney(Math.abs(i-e),0)+(ov?" over":" saved");if(L.classList.contains("over")!==ov)L.classList.toggle("over",ov)}
+  return `<div class="bsec bsec-sum bsum-line${l<0?" over":""}" data-bsec="sum" data-i="${I}" data-e="${E}" data-gi="${gi}" data-ge="${ge}"><div style="--w:${w}"><p><span>You made <b>${A}</b><q>${OI}</q></span><span>You spent <b class="bsx">${Z}</b><q class="bsx">${OE}</q></span></p><button type="button" class="bsum-ar" hidden></button><div class="bsum-2"><i role="img" aria-label="${A} came in, of a ${GI} goal"><u style="width:${bBarPc(I,gi).toFixed(1)}%"></u></i><i class="bex" role="img" aria-label="${Z} spent, of a ${GE} goal"><u style="width:${bBarPc(E,ge).toFixed(1)}%"></u></i></div><p class="f"><span>of <s>${GI}</s> goal</span><em>${bMoney(Math.abs(l),0)} ${l<0?"over":"saved"}</em><span>of <s class="bsx">${GE}</s> goal</span></p></div></div>`}
+function bBarSet(L,pi,pe,I,E){const D=L.dataset,ov=+D.i<+D.e,[u,x]=L.querySelectorAll("i>u"),[a,b]=L.querySelectorAll("p b"),i=Math.round(I),e=Math.round(E);u.style.width=pi.toFixed(2)+"%";x.style.width=pe.toFixed(2)+"%";a.textContent=bMoney(i,0);b.textContent=bMoney(e,0);{const [m,n]=L.querySelectorAll("p q");m.textContent=bBarOv(i,+D.gi,"+");n.textContent=bBarOv(e,+D.ge,"−")}L.querySelector("em").textContent=bMoney(Math.abs(i-e),0)+(ov?" over":" saved");if(L.classList.contains("over")!==ov)L.classList.toggle("over",ov);bKeepSet(L)}
 function bBarWatch(){const L=document.querySelector("#view .bsum-line");if(!L)return;const D=L.dataset,to=[bBarPc(+D.i,+D.gi),bBarPc(+D.e,+D.ge),+D.i,+D.e],key=to.join(),A=bBarA;
-  if(A&&A.key===key){if(A.L!==L){A.L=L;if(!A.done)bBarSet(L,...A.now)}return}/* same numbers: only a redraw */
+  if(A&&A.key===key){if(A.L!==L){A.L=L;bKeepSet(L);if(!A.done)bBarSet(L,...A.now)}return}/* same numbers: only a redraw */
   const me=bBarA={key,to,L,f:A?A.now.slice():[0,0,0,0],now:A?A.now.slice():[0,0,0,0],t:0,last:0,done:false};
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){me.now=to;me.done=true;bBarSet(L,...to);return}
   L.firstElementChild.style.setProperty("--w",bBarW(+D.i,+D.e,+D.gi,+D.ge));bBarSet(L,...me.now);
@@ -10819,7 +10838,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2071",APPT="2026-12-28T22:52:27Z";   /* APPT: when this update was made */
+const APPV="2072",APPT="2026-12-28T23:38:52Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -11209,7 +11228,7 @@ function rtRoom(free){const V=window.visualViewport,W=document.documentElement.c
   const cs=getComputedStyle(document.documentElement),st=parseFloat(cs.getPropertyValue("--rtsafe"))||0;return {l:10,t:(key?V.offsetTop:0)+10+st,r:W-10,b:b-10}}
 function rtPlace(){const el=document.getElementById("rtn");if(!el||el.hidden)return;const R=rtRoom();el.style.maxHeight=Math.max(160,R.b-R.t)+"px";const w=el.offsetWidth,h=el.offsetHeight;
   el.style.left=Math.round(R.l+Math.max(0,R.r-R.l-w)*rtP.x)+"px";el.style.top=Math.round(R.t+Math.max(0,R.b-R.t-h)*rtP.y)+"px"}
-const rtGrow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+1+"px"/* +1: its line */};
+const rtGrow=t=>{const b=t.closest(".rtn-b"),y=b?b.scrollTop:0;t.style.height="auto";t.style.height=t.scrollHeight+1+"px"/* +1: its line */;if(b&&b.scrollTop!==y)b.scrollTop=y};
 function rtPaint(force){let el=document.getElementById("rtn");if(!el){el=document.createElement("section");el.id="rtn";el.setAttribute("aria-label","Routine");document.body.append(el);rtWire(el)}
   const a=document.activeElement;if(!force&&rtEd&&a&&el.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))return;/* never redraw under someone typing */
   const hide=(!RT().length&&!rtP.open&&tab!=="dash")||document.body.classList.contains("authing");if(el.hidden!==hide)el.hidden=hide;if(hide)return;
@@ -11218,7 +11237,12 @@ function rtClean(){const L=RT();L.forEach(it=>{it.t=(it.t||"").trim();if(it.n!=n
 function rtCheck(id){const T=today(),A=data.routineDone=data.routineDone||{},K=rtDay;Object.keys(A).forEach(k=>{if(k<T&&k!==hbAgo(1))delete A[k]});const D=A[T]=A[T]||{},it=RT().find(x=>x.id===id);
   const set=(k,v)=>{if(v)D[k]=1;else delete D[k]};
   if(it&&rtPts(it).length){const v=rtFrac(it,D)<1;rtPts(it).forEach(x=>set(x.id,v))}else set(id,!D[id]);rtSave(1);rtPaint(1);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}
-function rtFocus(q){const i=document.querySelector("#rtn "+q);if(i){i.focus();try{i.scrollIntoView({block:"nearest"})}catch(_){}}}
+/* v2072: nothing scrolls by itself. The page behind is locked where it was while you type here (the keyboard pushes it otherwise);
+   only inside the card, and only when the box you type in is out of sight, the list moves just enough to show it */
+function rtSee(i){const b=i&&i.closest(".rtn-b");if(!b)return;const r=i.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.bottom>q.bottom)b.scrollTop+=Math.min(r.bottom-q.bottom+6,r.top-q.top);else if(r.top<q.top)b.scrollTop-=q.top-r.top+6}
+function rtFocus(q){const i=document.querySelector("#rtn "+q);if(i){i.focus({preventScroll:true});rtSee(i)}}
+let rtHold=null,rtHT=0,rtY0=0,rtV0=null;
+function rtLock(){if(!rtHold)return;const v=document.getElementById("view");if(Math.abs(scrollY-rtHold.y)>.5)window.scrollTo(0,rtHold.y);if(v&&Math.abs(v.scrollTop-rtHold.v)>.5)v.scrollTop=rtHold.v}
 function rtAct(a,t){const L=RT(),row=t.closest("[data-rtit]"),it=row&&L.find(x=>x.id===row.dataset.rtit);let f="";if(a!=="undo"&&a!=="del"&&a!=="delp")rtUndo=null;
   if(a==="open"){rtP.open=true;rtKeep()}
   else if(a==="shrink"){if(rtEd){rtClean();rtEd=false;rtSave(1)}rtP.open=false;rtKeep()}
@@ -11234,9 +11258,12 @@ function rtAct(a,t){const L=RT(),row=t.closest("[data-rtit]"),it=row&&L.find(x=>
 function rtWire(el){
   let drag=null,skip=0;
   el.addEventListener("click",e=>{if(Date.now()<skip){e.preventDefault();e.stopPropagation();return}const c=e.target.closest("[data-rtck]"),a=e.target.closest("[data-rt]");if(c)rtCheck(c.dataset.rtck);else if(a)rtAct(a.dataset.rt,a)});
-  el.addEventListener("input",e=>{const k=e.target.dataset.rtf;if(!k)return;/* v2071: every box grows with its words; an item or a point stays one paragraph */if(k!=="n"&&/[\r\n]/.test(e.target.value))e.target.value=e.target.value.replace(/\s*[\r\n]+\s*/g," ");const it=RT().find(x=>x.id===e.target.closest("[data-rtit]").dataset.rtit);if(!it)return;if(k==="p"){const p=rtPts(it).find(x=>x.id===e.target.closest("[data-rtpt]").dataset.rtpt);if(p)p.t=e.target.value}else it[k]=e.target.value;rtGrow(e.target);rtPlace();rtSave()});
+  el.addEventListener("input",e=>{const k=e.target.dataset.rtf;if(!k)return;/* v2071: every box grows with its words; an item or a point stays one paragraph */if(k!=="n"&&/[\r\n]/.test(e.target.value))e.target.value=e.target.value.replace(/\s*[\r\n]+\s*/g," ");const it=RT().find(x=>x.id===e.target.closest("[data-rtit]").dataset.rtit);if(!it)return;if(k==="p"){const p=rtPts(it).find(x=>x.id===e.target.closest("[data-rtpt]").dataset.rtpt);if(p)p.t=e.target.value}else it[k]=e.target.value;rtGrow(e.target);rtPlace();rtSee(e.target);rtSave()});
+  el.addEventListener("focusin",e=>{if(!e.target.matches("textarea"))return;if(!rtHold){const v=document.getElementById("view");rtHold={y:rtY0,v:v?rtV0??v.scrollTop:0}}clearTimeout(rtHT)});
+  el.addEventListener("focusout",()=>{clearTimeout(rtHT);rtHT=setTimeout(()=>{const a=document.activeElement;if(a&&el.contains(a)&&a.matches("textarea"))return;rtLock();rtHold=null},450)});
   el.addEventListener("keydown",e=>{if(e.isComposing)return;if(e.key==="Enter"&&e.target.matches("[data-rtf=t],[data-rtf=p]")){e.preventDefault();if(!e.target.value.trim())rtAct("done",e.target);else rtAct(e.target.dataset.rtf==="p"?"addp":"add",e.target)}else if(e.key==="Escape"){e.stopPropagation();rtAct(rtEd?"done":"shrink",e.target)}});
   /* drag by the head (or the whole tag); a short tap stays a tap. The number of an item drags the item up or down */
+  el.addEventListener("pointerdown",()=>{if(!rtHold){const v=document.getElementById("view");rtY0=scrollY;rtV0=v?v.scrollTop:0}},true);/* where the page was before the keyboard came */
   el.addEventListener("pointerdown",e=>{if(e.button)return;skip=0;/* only the click that ends a drag is swallowed, never a new tap */const g=e.target.closest("[data-rtgrip]"),h=e.target.closest(".rtn-tag,[data-rtdrag]");if(g){e.preventDefault();const row=g.closest("[data-rtit]");drag={row,id:e.pointerId,y:e.clientY};row.classList.add("rtmv")}else if(h){const r=el.getBoundingClientRect();drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,on:false,tag:e.target.closest(".rtn-tag")}}});
   addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;
     if(drag.row){const S=[...el.querySelectorAll("[data-rtit]")],i=S.indexOf(drag.row),up=S[i-1],dn=S[i+1],mid=x=>{const r=x.getBoundingClientRect();return r.top+r.height/2};if(up&&e.clientY<mid(up))up.before(drag.row);else if(dn&&e.clientY>mid(dn))dn.after(drag.row);[...el.querySelectorAll("[data-rtgrip]")].forEach((x,n)=>{x.textContent=n+1});return}
@@ -11248,7 +11275,11 @@ new MutationObserver(()=>{try{rtPaint()}catch(e){console.error(e)}}).observe(doc
 /* midnight, or the app opened again the next day: everything is unchecked */
 const rtTick=()=>{const t=today();if(t!==rtDay){rtDay=t;rtPaint(1)}};
 setInterval(rtTick,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)rtTick()});
-addEventListener("resize",()=>{document.querySelectorAll("#rtn textarea").forEach(rtGrow);rtPlace()});if(window.visualViewport){visualViewport.addEventListener("resize",()=>rtPlace());visualViewport.addEventListener("scroll",()=>rtPlace())}
+addEventListener("resize",()=>{document.querySelectorAll("#rtn textarea").forEach(rtGrow);rtPlace()});
+if(window.visualViewport)["resize","scroll"].forEach(k=>visualViewport.addEventListener(k,()=>{rtLock();rtPlace();if(rtHold)rtSee(document.activeElement)}));
+addEventListener("scroll",e=>{if(rtHold&&(e.target===document||e.target.id==="view"))rtLock()},true);
+/* your own finger or wheel on the page always wins */
+["touchstart","wheel"].forEach(k=>addEventListener(k,e=>{if(rtHold&&!(e.target.closest&&e.target.closest("#rtn")))rtHold=null},{passive:true,capture:true}));
 
 /* ===== src/core/profile-move.js ===== */
 /* v1815: Move your profile - export a profile file (all of it, or only some tabs) and import it into this or another profile.
