@@ -672,8 +672,8 @@ function bCycName(it,C){const c=it.cyc==="cus"?(it.cp||"mo"):it.cyc,d=bDate(C[0]
 function bCycKeys(it,C){let L=[];try{L=bOcc(it,C[0],C[1])}catch(_){}if(it.cyc==="bw"&&L.length>1)L=[L[0]];return L.length?L.map(d=>it.id+"|"+d):[it.id+"|P:"+C[2]]}
 function bPPInfo(it){const P=B().paid||{},T=today(),K=bPPKeys(it),n=K.filter(k=>P[k]).length,inc=it.kind==="inc",PD=inc?"received":"paid";
   if(it.paused||it.cyc==="none")return null;
-  /* v2035: anything with a frequency always shows its due date - weekly and biweekly too, income and expenses alike. No date yet = "Set date" (tap opens the item) */
-  if(!it.start)return {t:"Set date",c:"set",x:[]};
+  /* v2035: anything with a frequency always shows its due date - weekly and biweekly too, income and expenses alike. v2037: no date given = the 1st of the month (the next one, or the 1st of the month you're looking at) */
+  if(!it.start){const [a,z]=bSelRange(),now=a<=T&&T<=z;let d=now?T.slice(0,8)+"01":a.slice(0,8)+"01";if(now&&d<T)d=bAddM(d,1);return {t:bFmtD(bDate(d),{month:"long",day:"numeric"}),c:"next",d,x:[]}}
   if(it.cyc==="cus"&&!BCHK){const n=Math.max(1,+it.cn||1),p=it.cp||"wk",s0=bDate(it.start);let d=it.start;if(d<T){if(n===1&&p!=="wk"){for(let k=1;k<600&&d<T;k++)d=bAddM(it.start,k*(p==="yr"?12:1))}else{const st=({wk:7,mo:30.4375,yr:365.25}[p]||7)/n,k=Math.ceil((bDate(T)-s0)/864e5/st-1e-9);d=ymd(bAddD(s0,Math.round(k*st)))}}return {t:(n>1&&d!==it.start?"~":"")+bFmtD(bDate(d),{month:"long",day:"numeric"}),c:"next",d,x:[]}}
   if(!BCHK&&K.length>1){const [a,z]=bSelRange(),f=a<=T&&T<=z?T:a,x=bDate(f);x.setDate(x.getDate()+400);let d=null;try{d=bOcc(it,f,ymd(x))[0]||null}catch(_){}return d?{t:bFmtD(bDate(d),{month:"long",day:"numeric"}),c:"next",d,x:[]}:null}
   if(K.length>1){const u=bSelUnit(),k=bSelKey(),pn=u==="Y"?k:u==="M"?bFmtD(bDate(k+"-01"),{month:"long"}):"";return {t:`${pn?pn+" · ":""}${n} of ${K.length} ${PD}`,c:n===K.length?"ok":n?"part":"open",x:[]}}
@@ -1365,23 +1365,27 @@ function bLgUndoClear(){clearInterval(bLgUndoT);bLgUndoSt.length=0;const el=docu
 function bLgRemove(ids,label){const L=LG(),set=new Set(ids.map(String)),items=[];for(let i=0;i<L.length;i++)if(set.has(String(L[i].id)))items.push({t:L[i],i});if(!items.length)return;
   for(let k=items.length-1;k>=0;k--)L.splice(items[k].i,1);try{save()}catch(_){}bLgUndoSt.push({items,label});bLgUndoShow(label)}
 /* swipe */
-{let S=null;const thr=w=>Math.min(160,w*.35);
+/* v2037: 1. swipe shows a Delete button (never deletes by itself)  2. tap it  3. it asks  4. only a yes plays the delete animation. Cancel slides the row back */
+{let S=null;const DW=92,BIN='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Delete</span>';
   const reset=(r,anim)=>{if(!r)return;r.style.transition=anim?"transform .22s ease":"";r.style.transform="";const w=r.parentElement;setTimeout(()=>{if(w&&w.classList.contains("blg-sw")&&!r.style.transform){w.replaceWith(r)}},anim?240:0)};
-  const kill=(r)=>{const w=r.parentElement,id=r.dataset.lged;r.style.transition="transform .2s ease-in";r.style.transform="translateX(-110%)";
+  const wrap=r=>{let w=r.parentElement;if(!w.classList.contains("blg-sw")){w=document.createElement("div");w.className="blg-sw";r.before(w);w.append(r);w.insertAdjacentHTML("afterbegin",`<button type="button" class="blg-swd" aria-label="Delete">${BIN}</button>`)}return w};
+  const kill=r=>{const w=wrap(r),id=r.dataset.lged;w.classList.add("go");void w.offsetHeight;r.style.transition="transform .2s ease-in";r.style.transform="translateX(-110%)";
     setTimeout(()=>{w.style.height=w.offsetHeight+"px";void w.offsetHeight;w.style.transition="height .22s ease, opacity .22s ease";w.style.height="0px";w.style.opacity="0";
       setTimeout(()=>{const t=LG().find(x=>String(x.id)===String(id));bLgRemove([id],(t&&t.name?t.name:"Transaction")+" deleted");bLgRe()},230)},200)};
-  window.addEventListener("pointerdown",e=>{const r=e.target.closest&&e.target.closest(".blg-r[data-lged]");document.querySelectorAll(".blg-sw.open").forEach(w=>{if(!r||!w.contains(r)){w.classList.remove("open");reset(w.querySelector(".blg-r"),true)}});
-    if(!r||e.button>0||e.target.closest(".blg-swd"))return;S={r,x:e.clientX,y:e.clientY,lock:null,dx:0,id:e.pointerId,base:r.parentElement&&r.parentElement.classList.contains("open")?-88:0}},true);
+  const close=w=>{w.classList.remove("open");reset(w.querySelector(".blg-r"),true)};
+  window.addEventListener("pointerdown",e=>{if(document.querySelector(".aconf"))return;const r=e.target.closest&&e.target.closest(".blg-r[data-lged]");document.querySelectorAll(".blg-sw.open").forEach(w=>{if(!w.contains(e.target))close(w)});
+    if(!r||e.button>0||e.target.closest(".blg-swd"))return;const k=r.offsetWidth?r.getBoundingClientRect().width/r.offsetWidth:1;S={r,k:k||1,t:Date.now(),x:e.clientX,y:e.clientY,lock:null,dx:0,id:e.pointerId,base:r.parentElement&&r.parentElement.classList.contains("open")?-DW:0}},true);
   window.addEventListener("pointermove",e=>{if(!S||e.pointerId!==S.id)return;const dx=e.clientX-S.x,dy=e.clientY-S.y;
-    if(!S.lock&&(Math.abs(dx)>8||Math.abs(dy)>8))S.lock=Math.abs(dx)>Math.abs(dy)*1.2?"x":"y";if(S.lock!=="x")return;e.preventDefault();
-    if(!S.wrap){const r=S.r;let w=r.parentElement;if(!w.classList.contains("blg-sw")){w=document.createElement("div");w.className="blg-sw";r.before(w);w.append(r);w.insertAdjacentHTML("afterbegin",'<button type="button" class="blg-swd" aria-label="Delete">Delete</button>')}S.wrap=w;r.style.transition="";try{r.setPointerCapture(e.pointerId)}catch(_){}}
-    S.dx=Math.min(0,S.base+dx);S.r.style.transform=`translateX(${S.dx}px)`;S.wrap.classList.toggle("far",-S.dx>thr(S.r.offsetWidth))},{capture:true,passive:false});
-  const up=e=>{if(!S||e.pointerId!==S.id)return;const s=S;S=null;if(s.lock!=="x")return;window.__lgSwSkip=Date.now();const w=s.r.offsetWidth;
-    if(-s.dx>thr(w))kill(s.r);else if(-s.dx>50){s.wrap.classList.add("open");s.r.style.transition="transform .2s ease";s.r.style.transform="translateX(-88px)"}else{s.wrap.classList.remove("open");reset(s.r,true)}};
+    if(!S.lock&&(Math.abs(dx)>6||Math.abs(dy)>8))S.lock=bSideways(dx,dy)?"x":"y";if(S.lock!=="x")return;e.preventDefault();
+    if(!S.wrap){if(!S.base&&dx>0)return;S.wrap=wrap(S.r);S.r.style.transition="";try{S.r.setPointerCapture(e.pointerId)}catch(_){}}
+    S.dx=Math.max(-DW,Math.min(0,S.base+dx/S.k));S.r.style.transform=`translateX(${S.dx}px)`},{capture:true,passive:false});
+  const up=e=>{if(!S||e.pointerId!==S.id)return;const s=S;S=null;if(s.lock!=="x")return;window.__lgSwSkip=Date.now();if(!s.wrap)return;
+    const o=s.base?-s.dx>DW*.7:-s.dx>DW*.4||(-s.dx>16&&Date.now()-s.t<280);if(o){s.wrap.classList.add("open");s.r.style.transition="transform .2s ease";s.r.style.transform=`translateX(${-DW}px)`}else close(s.wrap)};
   window.addEventListener("pointerup",up,true);window.addEventListener("pointercancel",up,true);
-  /* no edit-open right after a swipe; the red Delete button deletes */
-  window.addEventListener("click",e=>{const d=e.target.closest&&e.target.closest(".blg-swd");if(d){e.preventDefault();e.stopImmediatePropagation();const r=d.parentElement.querySelector(".blg-r");if(r)kill(r);return}
-    if(e.target.closest&&e.target.closest(".blg-r[data-lged]")&&(Date.now()-(window.__lgSwSkip||0)<450||e.target.closest(".blg-sw.open"))){e.preventDefault();e.stopImmediatePropagation();const w=e.target.closest(".blg-sw.open");if(w){w.classList.remove("open");reset(w.querySelector(".blg-r"),true)}}},true)}
+  /* no edit-open right after a swipe */
+  window.addEventListener("click",e=>{const d=e.target.closest&&e.target.closest(".blg-swd");if(d){e.preventDefault();e.stopImmediatePropagation();const w=d.parentElement,r=w.querySelector(".blg-r"),id=r&&r.dataset.lged,t=LG().find(x=>String(x.id)===String(id));if(!t||document.querySelector(".aconf"))return;
+      aotConfirm({title:"Delete this transaction?",text:`${bLgNm(t)||"Transaction"} \u00b7 ${bLgAmt(t)} \u00b7 ${bLgDate(t.date)}`,ok:"Delete",no:"Cancel",danger:true}).then(ok=>{const n=document.querySelector(`#bLedger .blg-r[data-lged="${CSS.escape(String(id))}"]`);if(ok){if(n)kill(n);else{bLgRemove([id],(t.name||"Transaction")+" deleted");bLgRe()}}else if(n&&n.parentElement.classList.contains("blg-sw"))close(n.parentElement)});return}
+    if(e.target.closest&&e.target.closest(".blg-r[data-lged]")&&(Date.now()-(window.__lgSwSkip||0)<450||e.target.closest(".blg-sw.open"))){e.preventDefault();e.stopImmediatePropagation();const w=e.target.closest(".blg-sw.open");if(w&&Date.now()-(window.__lgSwSkip||0)>=450)close(w)}},true)}
 /* Clear */
 {const _i=bLgInner;bLgInner=function(){let h=_i.apply(this,arguments);if(LG().length&&h.indexOf('data-lgclr')<0)h=h.replace(/(<button type="button" class="blg-plus blg-impb" data-lgimp[^>]*>[^<]*<\/button>)/,'$1<button type="button" class="blg-plus blg-clrb" data-lgclr aria-label="Clear transactions">Clear</button>');return h}}
 function bLgClrWin(){let w=document.getElementById("bLgClrWin");if(w)w.remove();const mn=["January","February","March","April","May","June","July","August","September","October","November","December"][bLgMo]+" "+bLgYr;
@@ -2646,11 +2650,11 @@ function bGSwSet(S,x,anim){const d=anim?`${anim}ms ${BGEASE}`:"0s";S.x=x;S.h.sty
 function bGSwClose(now){const S=bGSw;if(!S)return;bGSw=null;if(now){S.h.style.transition="";S.h.style.transform="";S.b.remove();return}bGSwSet(S,0,260);setTimeout(()=>{try{S.b.remove();S.h.style.transition=""}catch(_){}},280)}
 (()=>{let st=null;const HS=".bpan .bco-c,.bpan .bl-ch,.bpan .bk-h";
   document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(HS);if(bGSw&&!e.target.closest(".bg-acts")&&bGSw.h!==h)bGSwClose();if(!h)return;
-    st={h,x0:e.clientX,y0:e.clientY,base:bGSw&&bGSw.h===h?bGSw.x:0,on:false,dead:false}},true);
+    st={h,t:Date.now(),x0:e.clientX,y0:e.clientY,base:bGSw&&bGSw.h===h?bGSw.x:0,on:false,dead:false}},true);
   document.addEventListener("pointermove",e=>{if(!st||st.dead)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
-    if(!st.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){st.dead=true;return}if(Math.abs(dx)<6)return;st.on=true;if(!bGSw||bGSw.h!==st.h){bGSwClose(true);bGSw=bGSwMake(st.h);if(!bGSw){st.dead=true;return}}}
+    if(!st.on){if(Math.abs(dy)>8&&!bSideways(dx,dy)){st.dead=true;return}if(Math.abs(dx)<6)return;st.on=true;if(!bGSw||bGSw.h!==st.h){bGSwClose(true);bGSw=bGSwMake(st.h);if(!bGSw){st.dead=true;return}}}
     const S=bGSw,W=S.W;let x=st.base+dx;if(x<0)x=0;if(x>W)x=W+(x-W)*.25;bGSwSet(S,x,0)},true);
-  const end=()=>{const s=st;st=null;if(!s||!s.on||!bGSw)return;window.__bGSwT=Date.now();const S=bGSw;if(S.x>S.W*.45)bGSwSet(S,S.W,260);else bGSwClose()};
+  const end=()=>{const s=st;st=null;if(!s||!s.on||!bGSw)return;window.__bGSwT=Date.now();const S=bGSw;if(S.x>S.W*.45||(!s.base&&S.x>16&&Date.now()-s.t<280))bGSwSet(S,S.W,260);else bGSwClose()};
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".bpan [data-bcat]");if(!t||bGSwOk)return;e.preventDefault();e.stopImmediatePropagation();
     if(Date.now()-(window.__bGSwT||0)<400)return;if(bGSw&&bGSw.h.contains(t))bGSwClose()},true);
@@ -2679,12 +2683,13 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
    - Goal met early: "Done <date>", the check stays until the window ends, and the date pill shows the next due date after the window.
    - Window over: back to ×1 - unless the lock is on, then a new ×N window starts. */
 function bDues(it,a,b){try{return bOcc(it,a,b)||[]}catch(_){return []}}
-function bPerStart(it,D){const x=bDate(D);x.setDate(x.getDate()-800);const L=bDues(it,ymd(x),D);return L.length?L[L.length-1]:D.slice(0,8)+"01"}
+function bPerStart(it,D){const x=bDate(D);x.setDate(x.getDate()-800);const L=bDues(it,ymd(x),D);/* v2037: always from the 1st of the month - every 3 months / yearly: the 1st of the month it was last due. A due date later in the month used to leave out money that came in before it */return ((it.cyc==="qtr"||it.cyc==="yr")&&L.length?L[L.length-1]:D).slice(0,8)+"01"}
 function bPerAfter(it,s,n){const x=bDate(s);x.setFullYear(x.getFullYear()+6);const L=bDues(it,s,ymd(x)).filter(d=>d>=s);if(L[0]!==s)L.unshift(s);if(L.length>n)return L[n];
   if(it.cyc==="wk"||it.cyc==="bw"){const d=bDate(s);d.setDate(d.getDate()+(it.cyc==="bw"?14:7)*n);return ymd(d)}return bAddM(s,n*(it.cyc==="qtr"?3:it.cyc==="yr"?12:1))}
 function bCycAdd(it,s,n){if(it.cyc==="wk"||it.cyc==="bw"){const d=bDate(s);d.setDate(d.getDate()+(it.cyc==="bw"?14:7)*n);return ymd(d)}return bAddM(s,n*(it.cyc==="qtr"?3:it.cyc==="yr"?12:1))}
-function bCalcWin(it){if(!it||!bCalcHas(it.id))return null;const k=bCK(it.id),T=today();let w=bCalcW[k];if(!w||!w.s){w=bCalcW[k]={s:bPerStart(it,T),lock:!!(w&&w.lock)};bCalcWSave()}
-  const n=Math.max(1,+bCalcN[k]||1);const nx=x=>w.custom?bCycAdd(it,x,n):bPerAfter(it,x,n);let e=nx(w.s),g=0;
+function bCalcWin(it){if(!it||!bCalcHas(it.id))return null;const k=bCK(it.id),T=today();let w=bCalcW[k];if(!w||!w.s){w=bCalcW[k]={s:bPerStart(it,T),lock:!!(w&&w.lock),v1:1};bCalcWSave()}
+  if(!w.custom&&!w.v1){w.s=w.s.slice(0,8)+"01";w.v1=1;bCalcWSave()}/* v2037: windows already running move to the 1st too; their length no longer depends on the due date, so editing the date never ends or shifts one */
+  const n=Math.max(1,+bCalcN[k]||1);const nx=x=>bCycAdd(it,x,n);let e=nx(w.s),g=0;
   while(T>=e&&g++<80){if(w.lock){w.s=e;e=nx(w.s);bCalcWSave()}else{delete bCalcN[k];bCalcSave();delete bCalcW[k];bCalcWSave();return null}}
   return {s:w.s,e,n,lock:!!w.lock}}
 {const _ao=bActOf;bActOf=function(it){let W=null;try{W=bCalcWin(it)}catch(_){}if(!W||W.n<2)return _ao.apply(this,arguments);/* v1999: ×1 works exactly as before - only ×2 and up use a window */
@@ -2771,10 +2776,10 @@ function bISwClose(now){const S=bISw;if(!S)return;bISw=null;if(now){S.r.style.tr
     /* the row can be drawn scaled on iPad: finger distance -> row distance */
     const k=r.offsetWidth?r.getBoundingClientRect().width/r.offsetWidth:1;st={r,k:k||1,x0:e.clientX,y0:e.clientY,t:Date.now(),base:bISw&&bISw.r===r?bISw.x:0,on:false,dead:false}},true);
   document.addEventListener("pointermove",e=>{if(!st||st.dead)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
-    if(!st.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){st.dead=true;return}if(Math.abs(dx)<6)return;if(document.querySelector(".cm-menu")||(!st.base&&dx>0)){st.dead=true;return}
+    if(!st.on){if(Math.abs(dy)>8&&!bSideways(dx,dy)){st.dead=true;return}if(Math.abs(dx)<6)return;if(document.querySelector(".cm-menu")||(!st.base&&dx>0)){st.dead=true;return}
       if(!bISw||bISw.r!==st.r){bISwClose(true);bISw=bISwMake(st.r);if(!bISw){st.dead=true;return}}st.on=true}
     const S=bISw;if(!S){st.dead=true;return}const W=S.W;let x=st.base-dx/st.k;if(x<0)x=0;if(x>W)x=W;/* v2015: stops dead at the end, no spring back */bISwSet(S,x,0)},true);
-  const end=()=>{const s=st;st=null;if(s&&s.dead)T=Date.now();if(!s||!s.on||!bISw)return;T=Date.now();const S=bISw,o=s.base?S.x>S.W*.7:S.x>S.W*.4;if(o)bISwSet(S,S.W,260);else bISwClose()};
+  const end=()=>{const s=st;st=null;if(s&&s.dead)T=Date.now();if(!s||!s.on||!bISw)return;T=Date.now();const S=bISw,o=s.base?S.x>S.W*.7:S.x>S.W*.4||(S.x>16&&T-s.t<280);/* v2037: a quick flick opens it too */if(o)bISwSet(S,S.W,260);else bISwClose()};
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   /* a swipe, or a tap on an open row, never opens the item */
   window.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("#view .bco-r");if(!r||!e.isTrusted||e.target.closest(".bkm-menu"))return;const open=bISw&&bISw.r===r;if(!open&&Date.now()-T>400)return;e.preventDefault();e.stopImmediatePropagation();if(open&&Date.now()-T>400)bISwClose()},true)})();
@@ -3020,3 +3025,16 @@ function bRealMonth(M){const T=LG().filter(t=>(t.date||"").slice(0,7)===M),b=B()
 function bCardVs(){const M=today().slice(0,7),d=new Date(+M.slice(0,4),+M.slice(5)-2,1),L=ymd(d).slice(0,7),A=bRealMonth(M),Z=bRealMonth(L),ln=d.toLocaleDateString(undefined,{month:"short"});
   const one=k=>{const x=A[k],y=Z[k];if(!(y>0))return {up:false,txt:""};const df=Math.round((x-y)*100)/100;return {up:df>0,txt:Math.abs(df)<.5?`Same as ${ln}`:`${bMoney(Math.abs(df),0)} ${df>0?"more":"less"} than ${ln}`}};
   return {inc:one("inc"),exp:one("exp")}}
+
+/* v2037: swipes on items, groups and transactions win over scrolling. The first real movement decides: anything up to about 60 degrees off sideways is a swipe and the page is held still for the whole gesture; steeper than that scrolls as usual */
+function bSideways(dx,dy){return Math.abs(dx)>=Math.abs(dy)*.58}
+{let s=null;const SEL="#view .bco-r,.bpan .bco-c,.bpan .bl-ch,.bpan .bk-h,#bLedger .blg-r[data-lged]";
+ document.addEventListener("touchstart",e=>{const t=e.touches.length===1&&e.target.closest&&e.target.closest(SEL);s=t?{x:e.touches[0].clientX,y:e.touches[0].clientY,ax:""}:null},{passive:true,capture:true});
+ document.addEventListener("touchmove",e=>{if(!s)return;if(e.touches.length>1){s=null;return}const dx=e.touches[0].clientX-s.x,dy=e.touches[0].clientY-s.y;if(!s.ax&&Math.max(Math.abs(dx),Math.abs(dy))>=3)s.ax=bSideways(dx,dy)?"x":"y";if(s.ax==="x"&&e.cancelable)e.preventDefault()},{passive:false,capture:true});
+ ["touchend","touchcancel"].forEach(k=>document.addEventListener(k,()=>{s=null},{passive:true,capture:true}))}
+/* v2037: redraw without the screen moving - the row you touched stays exactly where it is, even when something above it gets taller or shorter */
+function bStayAt(row,fn){const id=row&&row.dataset.bid,top=row?row.getBoundingClientRect().top:0,cls=row&&["bco-r","bl-row","bi-card"].find(c=>row.classList.contains(c));if(!id){bKeepScroll(fn);return}
+  const fix=()=>{const n=document.querySelector(`#view .${cls}[data-bid="${CSS.escape(id)}"]`);if(!n)return;const d=n.getBoundingClientRect().top-top;if(Math.abs(d)<.5)return;const v=document.getElementById("view");if(v&&v.scrollHeight>v.clientHeight+1&&getComputedStyle(v).overflowY!=="visible"){v.scrollTop+=d}else window.scrollBy(0,d)};
+  const S=bScrollSnap();fn();bScrollPut(S);try{bStickInit()}catch(_){}fix();let live=true;const stop=()=>{live=false};["touchstart","wheel","pointerdown"].forEach(k=>addEventListener(k,stop,{once:true,passive:true,capture:true}));const t0=performance.now();(function loop(){if(!live)return;fix();if(performance.now()-t0<450)requestAnimationFrame(loop)})()}
+/* v2037: No frequency = never a date pill, also with a calculation */
+{const _z=bPPInfo;bPPInfo=function(it){return it&&it.cyc==="none"?null:_z.apply(this,arguments)}}
