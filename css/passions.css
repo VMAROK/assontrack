@@ -2881,3 +2881,11 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bLgFindWin .blr-list{flex:1 1 auto;min-height:160px;overflow:auto;border:1px solid rgba(255,255,255,.1);border-radius:12px}
 #bLgFindWin .blr-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}#bLgFindWin .blr-d{grid-column:1/-1;font-size:12px;color:var(--muted,#8d9ab3)}#bLgFindWin .blr-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#fff}
 #bLgFindWin .blr-c{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted,#8d9ab3)}#bLgFindWin .blr-c i{font-style:normal}#bLgFindWin .blr-c b{color:#3ddc84}#bLgFindWin .blr-c s{opacity:.8}
+/* v2030: sample transaction - same sizes and colours as a row in the Transactions list */
+#bLgFindWin .blf-ex{grid-column:1/-1;position:sticky;top:0;z-index:2;box-sizing:border-box;grid-template-columns:62px minmax(0,1fr) auto;padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:var(--card,#121726);color:var(--text,#e6ecf7);cursor:default;font-size:15.5px;line-height:1.45}
+#bLgFindWin .blf-ex>.blg-d{display:flex;flex-direction:column;gap:2px;line-height:1.2}#bLgFindWin .blf-ex .blg-tm{font-size:10.5px;opacity:.75}
+#bLgFindWin .blf-ex .blg-sub{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;white-space:nowrap}#bLgFindWin .blf-ex .blg-ctag{flex:none;font-size:10px;padding:2px 7px;border-radius:6px;line-height:1.35}#bLgFindWin .blf-ex .blg-ctag.none{background:rgba(255,255,255,.1);color:var(--muted)}
+#bLgFindWin .blf-ex .blg-subt{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}#bLgFindWin .blf-ex .blg-bank{font-style:normal;color:var(--muted,#8d9ab3)}#bLgFindWin .blf-ex .blfx0{opacity:.45}
+#bLgFindWin .blf-ex .blg-a.in{color:#3ddc84}#bLgFindWin .blf-ex .blg-a.out{color:#ff8a95}
+@media (orientation:landscape){html.tablet #bLgFindWin .blf-ex .blg-a{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:3px}html.tablet #bLgFindWin .blf-ex .blg-tyl{margin:0}}
+#bLgFindWin .blf-body:has(>.blf-ch) .blf-list.all,#bLgFindWin .blf-body:has(>.blf-ch) .blf-list{max-height:min(24vh,220px)!important}
