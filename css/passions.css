@@ -2871,3 +2871,5 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bLgFindWin .blf-body:has(>.blf-ch) .blf-list.all{max-height:min(32vh,300px)!important}
 /* v2026: select all */
 #bLgFindWin .blf-sa{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 11px;font-size:14px;font-weight:600;color:var(--text,#e6ecf7);cursor:pointer;align-self:flex-start}#bLgFindWin .blf-sa input{width:18px;height:18px;margin:0;accent-color:rgb(var(--tL))}
+/* v2027: company (bank) in Find & change */
+#bLgFindWin .blf-bk{font-style:normal;color:var(--muted,#8d9ab3)}#bLgFindWin #lgFBn{margin-top:4px}
