@@ -10819,7 +10819,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2069",APPT="2026-12-28T09:28:01Z";   /* APPT: when this update was made */
+const APPV="2070",APPT="2026-12-28T19:30:22Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -11175,12 +11175,84 @@ function phEditor(){const ph=phOf();const th=k=>ph[k]?`<img class="phthumb sh-${
   const bindUp=()=>document.querySelectorAll("[data-phup]").forEach(i=>{if(!i.__phB){i.__phB=1;i.addEventListener("change",onFile)}});
   {const r1=render;render=function(){const x=r1.apply(this,arguments);try{bindUp()}catch(_){}return x}}})();
 
+/* ===== src/routine/routine.js ===== */
+/* v2070: Routine - a small daily list you carry around: a flat card you can drag anywhere, on every tab, that shrinks to a tag.
+   Items -> points inside them (each can be checked) + notes (just text). Starts over every day.
+   data.routine = {items:[{id,t,n:"notes",s:[{id,t}]}]}; data.routineDone = {"2026-12-28":{<id>:1}} - kept per day, so an old day from another device can never check today's.
+   An item with points holds no check of its own: it is done when all its points are. Place + open/shrunk belong to the device */
+const RT=()=>{const r=(data.routine=data.routine&&typeof data.routine==="object"?data.routine:{});if(!Array.isArray(r.items))r.items=[];return r.items};
+const rtDone=()=>((data.routineDone||{})[today()])||{};
+const rtPts=it=>Array.isArray(it.s)?it.s:[];
+const rtFrac=(it,D)=>{const S=rtPts(it);return S.length?S.filter(x=>D[x.id]).length/S.length:D[it.id]?1:0};
+let rtP={open:false,x:1,y:.05};try{Object.assign(rtP,JSON.parse(localStorage.getItem("aot-rtn")||"{}"))}catch(_){}
+const rtKeep=()=>{try{localStorage.setItem("aot-rtn",JSON.stringify(rtP))}catch(_){}};
+let rtEd=false,rtUndo=null,rtDay=today(),rtSvT=0;
+const rtSave=now=>{clearTimeout(rtSvT);if(now)save();else rtSvT=setTimeout(save,900)};
+const rtI=(p,w=16)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${p}</svg>`;
+const RTCK=rtI('<path d="M4 12.5l5 5L20 6.5"/>',"100%").replace('stroke-width="1.7"','stroke-width="2"'),RTX=rtI('<path d="M6 6l12 12M18 6L6 18"/>',14);
+const rtSeg=D=>`<div class="rtn-sg">${RT().map(it=>`<u><i style="width:${Math.round(rtFrac(it,D)*100)}%"></i></u>`).join("")}</div>`;
+function rtHTML(){const L=RT(),D=rtDone(),n=L.filter(it=>rtFrac(it,D)===1).length;
+  if(!rtP.open)return `<button type="button" class="rtn-tag" data-rt="open" aria-label="Open routine${L.length?`, ${n} of ${L.length} done`:""}"><span>Routine</span><b>${L.length?n+"/"+L.length:"+"}</b>${L.length?rtSeg(D):""}</button>`;
+  const nw=new Date(),day=nw.toLocaleDateString(undefined,{weekday:"short"})+" "+nw.getDate();
+  const head=`<div class="rtn-h" data-rtdrag><span>Routine</span><em>${rtEd?"":esc(day)}</em>${rtEd?"":`<button type="button" data-rt="edit" aria-label="Edit routine" title="Edit">${rtI('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button>`}<button type="button" data-rt="shrink" aria-label="Shrink" title="Shrink">${rtI('<path d="M5 12h14"/>')}</button></div>`;
+  if(rtEd)return head+`<div class="rtn-b">${L.map((it,i)=>`<div class="rtn-e" data-rtit="${it.id}"><div class="rtn-l"><span class="rtn-g" data-rtgrip role="img" aria-label="Drag to reorder" title="Drag to reorder">${i+1}</span><input data-rtf="t" value="${esc(it.t||"")}" placeholder="What do you do every day?" maxlength="200" autocomplete="off" enterkeyhint="next" aria-label="Item ${i+1}"><button type="button" data-rt="del" aria-label="Delete ${esc(it.t||"item")}" title="Delete">${RTX}</button></div>${it.n!=null?`<textarea data-rtf="n" rows="1" placeholder="Notes" maxlength="2000" aria-label="Notes">${esc(it.n)}</textarea>`:""}${rtPts(it).map(x=>`<div class="rtn-l pt" data-rtpt="${x.id}"><input data-rtf="p" value="${esc(x.t||"")}" placeholder="Point" maxlength="200" autocomplete="off" enterkeyhint="next" aria-label="Point"><button type="button" data-rt="delp" aria-label="Delete ${esc(x.t||"point")}" title="Delete">${RTX}</button></div>`).join("")}<div class="rtn-ad"><button type="button" data-rt="addp">+ Point</button>${it.n==null?'<button type="button" data-rt="addn">+ Note</button>':""}</div></div>`).join("")}</div>
+    ${rtUndo?`<div class="rtn-u"><span>Deleted</span><button type="button" data-rt="undo">Undo</button></div>`:""}<div class="rtn-f"><button type="button" data-rt="add">+ Add item</button><button type="button" class="ok" data-rt="done">Done</button></div>`;
+  if(!L.length)return head+`<div class="rtn-0"><p>Things you do every day. The checks clear at midnight.</p><button type="button" data-rt="add">+ Add item</button></div>`;
+  return head+`<div class="rtn-n">${n}<s>/${L.length}</s></div>${rtSeg(D)}<div class="rtn-b">${L.map((it,i)=>{const S=rtPts(it),d=rtFrac(it,D)===1;return `<div class="rtn-i${d?" d":""}"><button type="button" class="rtn-r" role="checkbox" aria-checked="${d}" data-rtck="${it.id}"><b>${i+1}</b><span>${esc(it.t)}</span><i>${d?RTCK:""}</i></button>${it.n?`<p>${esc(it.n)}</p>`:""}${S.map(x=>`<button type="button" class="rtn-r pt${D[x.id]?" d":""}" role="checkbox" aria-checked="${!!D[x.id]}" data-rtck="${x.id}"><span>${esc(x.t)}</span><i>${D[x.id]?RTCK:""}</i></button>`).join("")}</div>`}).join("")}</div>`}
+/* the room it may use: inside the screen, above the bar at the bottom, above the keyboard */
+function rtRoom(){const V=window.visualViewport,W=document.documentElement.clientWidth,H=innerHeight,vh=V&&V.scale<1.01?V.height:H,key=H-vh>120;let b=key?vh+V.offsetTop:H;
+  if(!key){const nb=document.querySelector(".navbtn"),nv=nb&&nb.parentElement,r=nv&&nv.getBoundingClientRect();if(r&&r.width>W*.6&&r.top>H/2)b=Math.min(b,r.top)}
+  const cs=getComputedStyle(document.documentElement),st=parseFloat(cs.getPropertyValue("--rtsafe"))||0;return {l:10,t:(key?V.offsetTop:0)+10+st,r:W-10,b:b-10}}
+function rtPlace(){const el=document.getElementById("rtn");if(!el||el.hidden)return;const R=rtRoom();el.style.maxHeight=Math.max(160,R.b-R.t)+"px";const w=el.offsetWidth,h=el.offsetHeight;
+  el.style.left=Math.round(R.l+Math.max(0,R.r-R.l-w)*rtP.x)+"px";el.style.top=Math.round(R.t+Math.max(0,R.b-R.t-h)*rtP.y)+"px"}
+const rtGrow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
+function rtPaint(force){let el=document.getElementById("rtn");if(!el){el=document.createElement("section");el.id="rtn";el.setAttribute("aria-label","Routine");document.body.append(el);rtWire(el)}
+  const a=document.activeElement;if(!force&&rtEd&&a&&el.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))return;/* never redraw under someone typing */
+  const hide=(!RT().length&&!rtP.open&&tab!=="dash")||document.body.classList.contains("authing");if(el.hidden!==hide)el.hidden=hide;if(hide)return;
+  el.className=(rtP.open?"open":"tag")+(rtEd&&rtP.open?" ed":"");const h=rtHTML();if(force||el.__h!==h){const b=el.querySelector(".rtn-b"),y=b?b.scrollTop:0;el.innerHTML=h;el.__h=h;const c=el.querySelector(".rtn-b");if(c)c.scrollTop=y;el.querySelectorAll("textarea").forEach(rtGrow)}rtPlace()}
+function rtClean(){const L=RT();L.forEach(it=>{it.t=(it.t||"").trim();if(it.n!=null){it.n=it.n.trim();if(!it.n)delete it.n}it.s=rtPts(it).filter(x=>(x.t=(x.t||"").trim()))});data.routine.items=L.filter(it=>it.t||it.n||it.s.length);data.routine.items.forEach(it=>{if(!it.t)it.t="Untitled"})}
+function rtCheck(id){const T=today(),A=data.routineDone=data.routineDone||{},K=rtDay;Object.keys(A).forEach(k=>{if(k<T&&k!==hbAgo(1))delete A[k]});const D=A[T]=A[T]||{},it=RT().find(x=>x.id===id);
+  const set=(k,v)=>{if(v)D[k]=1;else delete D[k]};
+  if(it&&rtPts(it).length){const v=rtFrac(it,D)<1;rtPts(it).forEach(x=>set(x.id,v))}else set(id,!D[id]);rtSave(1);rtPaint(1);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}
+function rtFocus(q){const i=document.querySelector("#rtn "+q);if(i){i.focus();try{i.scrollIntoView({block:"nearest"})}catch(_){}}}
+function rtAct(a,t){const L=RT(),row=t.closest("[data-rtit]"),it=row&&L.find(x=>x.id===row.dataset.rtit);let f="";if(a!=="undo"&&a!=="del"&&a!=="delp")rtUndo=null;
+  if(a==="open"){rtP.open=true;rtKeep()}
+  else if(a==="shrink"){if(rtEd){rtClean();rtEd=false;rtSave(1)}rtP.open=false;rtKeep()}
+  else if(a==="edit")rtEd=true;
+  else if(a==="done"){rtClean();rtEd=false;rtSave(1)}
+  else if(a==="add"){const n={id:uid(),t:"",s:[]};L.push(n);rtEd=true;f=`[data-rtit="${n.id}"] [data-rtf=t]`}
+  else if(a==="addp"&&it){it.s=rtPts(it);const n={id:uid(),t:""},P=t.closest("[data-rtpt]"),i=P?it.s.findIndex(x=>x.id===P.dataset.rtpt):-1;it.s.splice(i<0?it.s.length:i+1,0,n);f=`[data-rtpt="${n.id}"] input`}
+  else if(a==="addn"&&it){it.n="";f=`[data-rtit="${it.id}"] textarea`}
+  else if(a==="del"&&it){rtUndo={i:L.indexOf(it),o:it};L.splice(rtUndo.i,1);rtSave(1)}
+  else if(a==="delp"&&it){const p=t.closest("[data-rtpt]").dataset.rtpt,i=rtPts(it).findIndex(x=>x.id===p);if(i>=0){rtUndo={i,o:it.s[i],p:it.id};it.s.splice(i,1);rtSave(1)}}
+  else if(a==="undo"&&rtUndo){const U=rtUndo,P=U.p&&L.find(x=>x.id===U.p);if(U.p){if(P)(P.s=rtPts(P)).splice(U.i,0,U.o)}else L.splice(U.i,0,U.o);rtUndo=null;rtSave(1)}
+  rtPaint(1);if(f)rtFocus(f)}
+function rtWire(el){
+  let drag=null,skip=0;
+  el.addEventListener("click",e=>{if(Date.now()<skip){e.preventDefault();e.stopPropagation();return}const c=e.target.closest("[data-rtck]"),a=e.target.closest("[data-rt]");if(c)rtCheck(c.dataset.rtck);else if(a)rtAct(a.dataset.rt,a)});
+  el.addEventListener("input",e=>{const k=e.target.dataset.rtf;if(!k)return;const it=RT().find(x=>x.id===e.target.closest("[data-rtit]").dataset.rtit);if(!it)return;if(k==="p"){const p=rtPts(it).find(x=>x.id===e.target.closest("[data-rtpt]").dataset.rtpt);if(p)p.t=e.target.value}else it[k]=e.target.value;if(k==="n")rtGrow(e.target);rtSave()});
+  el.addEventListener("keydown",e=>{if(e.isComposing)return;if(e.key==="Enter"&&e.target.matches("input[data-rtf]")){e.preventDefault();if(!e.target.value.trim())rtAct("done",e.target);else rtAct(e.target.dataset.rtf==="p"?"addp":"add",e.target)}else if(e.key==="Escape"){e.stopPropagation();rtAct(rtEd?"done":"shrink",e.target)}});
+  /* drag by the head (or the whole tag); a short tap stays a tap. The number of an item drags the item up or down */
+  el.addEventListener("pointerdown",e=>{if(e.button)return;skip=0;/* only the click that ends a drag is swallowed, never a new tap */const g=e.target.closest("[data-rtgrip]"),h=e.target.closest(".rtn-tag,[data-rtdrag]");if(g){e.preventDefault();const row=g.closest("[data-rtit]");drag={row,id:e.pointerId,y:e.clientY};row.classList.add("mv")}else if(h){const r=el.getBoundingClientRect();drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,on:false}}});
+  addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;
+    if(drag.row){const S=[...el.querySelectorAll("[data-rtit]")],i=S.indexOf(drag.row),up=S[i-1],dn=S[i+1],mid=x=>{const r=x.getBoundingClientRect();return r.top+r.height/2};if(up&&e.clientY<mid(up))up.before(drag.row);else if(dn&&e.clientY>mid(dn))dn.after(drag.row);[...el.querySelectorAll("[data-rtgrip]")].forEach((x,n)=>{x.textContent=n+1});return}
+    if(!drag.on&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.on=true;el.classList.add("mv");const R=rtRoom(),fw=R.r-R.l-el.offsetWidth,fh=R.b-R.t-el.offsetHeight,cl=v=>Math.min(1,Math.max(0,v));rtP.x=fw>0?cl((e.clientX-drag.dx-R.l)/fw):0;rtP.y=fh>0?cl((e.clientY-drag.dy-R.t)/fh):0;rtPlace()});
+  const end=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;el.classList.remove("mv");if(d.row){d.row.classList.remove("mv");const O=[...el.querySelectorAll("[data-rtit]")].map(x=>x.dataset.rtit);RT().sort((a,b)=>O.indexOf(a.id)-O.indexOf(b.id));rtSave(1);rtPaint(1)}else if(d.on){skip=Date.now()+350;rtKeep()}};
+  addEventListener("pointerup",end);addEventListener("pointercancel",end)}
+{const r0=render;render=function(){const r=r0.apply(this,arguments);try{rtPaint()}catch(e){console.error(e)}return r};Object.assign(render,r0)}
+new MutationObserver(()=>{try{rtPaint()}catch(e){console.error(e)}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+/* midnight, or the app opened again the next day: everything is unchecked */
+const rtTick=()=>{const t=today();if(t!==rtDay){rtDay=t;rtPaint(1)}};
+setInterval(rtTick,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)rtTick()});
+addEventListener("resize",()=>rtPlace());if(window.visualViewport){visualViewport.addEventListener("resize",()=>rtPlace());visualViewport.addEventListener("scroll",()=>rtPlace())}
+
 /* ===== src/core/profile-move.js ===== */
 /* v1815: Move your profile - export a profile file (all of it, or only some tabs) and import it into this or another profile.
    Unlike a backup restore, importing can ADD to what's here (nothing is wiped) and it saves + syncs straight away. */
 const PMSECT=[
   ["passions","Passions & projects",["passions","sessions","projects","plans","passX","categories","events"]],
   ["habits","Habits",["habits","habitPrefs"]],
+  ["routine","Routine",["routine","routineDone"]],
   ["nutrition","Nutrition",["meals","mealsGone","foods","usuals","water","kgroups"]],
   ["body","Body & workouts",["weights","meas","workouts","gym","machines","wsched","wsubs","wcats","health"]],
   ["budget","Budget & transactions",["budget","budgetMock","budgetMockV","budgetMockOld","txns","expenses","banks","bankIds","saveGoals"]],

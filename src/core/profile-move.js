@@ -3,6 +3,7 @@
 const PMSECT=[
   ["passions","Passions & projects",["passions","sessions","projects","plans","passX","categories","events"]],
   ["habits","Habits",["habits","habitPrefs"]],
+  ["routine","Routine",["routine","routineDone"]],
   ["nutrition","Nutrition",["meals","mealsGone","foods","usuals","water","kgroups"]],
   ["body","Body & workouts",["weights","meas","workouts","gym","machines","wsched","wsubs","wcats","health"]],
   ["budget","Budget & transactions",["budget","budgetMock","budgetMockV","budgetMockOld","txns","expenses","banks","bankIds","saveGoals"]],
