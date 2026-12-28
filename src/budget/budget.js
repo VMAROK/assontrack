@@ -3019,10 +3019,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bnkV){e.preventDefa
 /* v2036: one source for the month's numbers - the two cards in Income & expenses and the four cards on top all read this, so they can never disagree */
 function bCardNums(S){S=S||bStatsFor(today().slice(0,7),"M");const exp=S.subs+S.bills+S.spent;return {inc:S.inc,exp,spent:S.spent,left:S.inc-exp}}
 /* what really came in / went out in a month: transactions, plus Extras that aren't also a transaction (same amount within 3 days) */
-function bRealMonth(M){const T=LG().filter(t=>(t.date||"").slice(0,7)===M),b=B(),out={inc:0,exp:0,ni:0,ne:0};T.forEach(t=>{const v=Math.abs(+t.amt||0);if(t.kind==="inc"){out.inc+=v;out.ni++}else if(t.kind==="exp"){out.exp+=v;out.ne++}});
-  const used=new Set();b.spends.filter(s=>(s.d||"").slice(0,7)===M).forEach(s=>{const k=s.kind==="inc"?"inc":"exp",v=k==="inc"?bSpInc(s):bSpAmt(s),m=T.find(t=>t.kind===k&&!used.has(t)&&Math.abs(Math.abs(+t.amt||0)-v)<.005&&Math.abs(bDate(t.date)-bDate(s.d))<=3*864e5);if(m)used.add(m);else out[k]+=v});return out}
+function bRealMonth(M){/* v2039: M = "2026-12" or a whole year "2026" */const T=LG().filter(t=>(t.date||"").slice(0,M.length)===M),b=B(),out={inc:0,exp:0,ni:0,ne:0};T.forEach(t=>{const v=Math.abs(+t.amt||0);if(t.kind==="inc"){out.inc+=v;out.ni++}else if(t.kind==="exp"){out.exp+=v;out.ne++}});
+  const used=new Set();b.spends.filter(s=>(s.d||"").slice(0,M.length)===M).forEach(s=>{const k=s.kind==="inc"?"inc":"exp",v=k==="inc"?bSpInc(s):bSpAmt(s),m=T.find(t=>t.kind===k&&!used.has(t)&&Math.abs(Math.abs(+t.amt||0)-v)<.005&&Math.abs(bDate(t.date)-bDate(s.d))<=3*864e5);if(m)used.add(m);else out[k]+=v});return out}
 /* this month against last month, by the money that really moved. Nothing recorded last month = nothing to compare with, stays yellow */
-function bCardVs(){const M=today().slice(0,7),d=new Date(+M.slice(0,4),+M.slice(5)-2,1),L=ymd(d).slice(0,7),A=bRealMonth(M),Z=bRealMonth(L),ln=d.toLocaleDateString(undefined,{month:"short"});
+function bCardVs(W){W=W||bTopSel();const A=bRealMonth(W.k),Z=bRealMonth(W.prev),ln=W.pl;
   const one=k=>{const x=A[k],y=Z[k];if(!(y>0))return {up:false,txt:""};const df=Math.round((x-y)*100)/100;return {up:df>0,txt:Math.abs(df)<.5?`Same as ${ln}`:`${bMoney(Math.abs(df),0)} ${df>0?"more":"less"} than ${ln}`}};
   return {inc:one("inc"),exp:one("exp")}}
 
