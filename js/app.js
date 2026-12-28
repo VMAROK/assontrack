@@ -3336,8 +3336,7 @@ function bCombined0(S){const b=B(),srt=(a,z)=>((a.ord??1e9)-(z.ord??1e9))||(bLvR
       /* v2060: one slim line instead of the two big cards - Income and Expenses already stand on their own rows right below, only what's left is new here. Goals, like those rows */
       const G=q=>SECS.filter(x=>!x.sum&&!x.spent&&!x.left&&!!x.inc===q).reduce((a,x)=>a+bGoalSum(b.items.filter(i=>bSecOf(b,i)===x.id)),0),IN=G(true),EX=G(false),PC=IN>0?Math.min(100,EX/IN*100):EX>0?100:0;
       /* v2062: income and expenses side by side, whole amounts; what's left is taken from the amounts shown. --w = how wide the row's text is in letters, so it always fits the panel */
-      const per={wk:"a week",mo:"a month",yr:"a year"}[bRate()],i0=Math.round(IN),e0=Math.round(EX),l0=i0-e0,A=bMoney(i0,0),Z=bMoney(e0,0),em=(28*.58+(A.length+Z.length)*.9+2).toFixed(1);
-      return `<div class="bsec bsec-sum bsum-line${l0<0?" over":""}" data-bsec="sum" data-p="${PC.toFixed(2)}" data-i="${i0}" data-e="${e0}"><div style="--w:${em}"><p><span>You make <b>${A}</b></span><span>You have <b class="bsx">${Z}</b> expenses</span></p><i role="img" aria-label="${Math.round(IN>0?EX/IN*100:PC)}% of income goes to expenses"><u style="width:${PC.toFixed(1)}%"></u></i><p class="f"><span>${per}</span><em>${bMoney(Math.abs(l0),0)} ${l0<0?"over":"saved"}</em></p></div></div>`}
+      return bBarHTML(Math.round(IN),Math.round(EX))}
     /* first version of the two cards, kept for reference:
 if(x.sum)return `<div class="bsec bsec-sum" data-bsec="sum"><button type="button" class="bp-grip bsec-grip" data-bsecgrip aria-label="Drag to move" title="Drag to move"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><div class="bsum">
       <div class="bsum-c spent"><span>Spent this month</span><b>−${bMoney(S.spent)}</b><small>Day-to-day spending</small></div>
@@ -6086,15 +6085,26 @@ function bGrBadge(){try{if(bMockLive()||!data.txns)return;const u=bSelUnit(),N={
 
 /* v2067: the income / expenses bar. ONE rule: when its numbers change it glides from what it shows to the new ones, whatever caused it. Nothing calls this: it watches the bar itself, so no button can be forgotten.
    Time is counted in painted frames (at most 40 ms each), so a slow redraw can't eat the animation */
+/* v2069: cut in half: green = money that came in, red = money spent (the Organized totals, like the top cards), each filling up to its goal (the totals of the lists below) */
 let bBarA=null;
-function bBarSet(L,p,I,E){const D=L.dataset;L.querySelector("u").style.width=p.toFixed(2)+"%";const [a,b]=L.querySelectorAll("p b"),em=L.querySelector("em"),i=Math.round(I),e=Math.round(E),l=i-e;a.textContent=bMoney(i,0);b.textContent=bMoney(e,0);em.textContent=bMoney(Math.abs(l),0)+(+D.i<+D.e?" over":" saved")}
-function bBarWatch(){const L=document.querySelector("#view .bsum-line");if(!L)return;const D=L.dataset,to=[+D.p,+D.i,+D.e],key=to.join(),A=bBarA;
+const bBarPc=(v,g)=>g>0?Math.min(100,Math.max(0,v/g*100)):v>0?100:0;
+/* over the goal: the bar stays full, the extra stands behind the number: +$150 made over, −$119 spent over */
+const bBarOv=(v,g,s)=>g>0&&v>g?s+bMoney(v-g,0):"";
+/* how wide the top row is, in letters: the text shrinks so it always fits */
+const bBarW=(I,E,gi,ge)=>(2*(5.8+Math.max(bMoney(I,0).length*1.08+bBarOv(I,gi,"+").length*.75,bMoney(E,0).length*1.08+bBarOv(E,ge,"−").length*.75))+2).toFixed(1);
+function bBarAct(){try{const W=bTopSel(),T=bOrgTot(W.rg||W.k);return [Math.round(T.inc),Math.round(T.exp)]}catch(e){console.error(e);return [0,0]}}
+function bBarHTML(gi,ge){const [I,E]=bBarAct(),l=I-E,A=bMoney(I,0),Z=bMoney(E,0),GI=bMoney(gi,0),GE=bMoney(ge,0),OI=bBarOv(I,gi,"+"),OE=bBarOv(E,ge,"−"),w=bBarW(I,E,gi,ge);
+  return `<div class="bsec bsec-sum bsum-line${l<0?" over":""}" data-bsec="sum" data-i="${I}" data-e="${E}" data-gi="${gi}" data-ge="${ge}"><div style="--w:${w}"><p><span>You made <b>${A}</b><q>${OI}</q></span><span>You spent <b class="bsx">${Z}</b><q class="bsx">${OE}</q></span></p><div class="bsum-2"><i role="img" aria-label="${A} came in, of a ${GI} goal"><u style="width:${bBarPc(I,gi).toFixed(1)}%"></u></i><i class="bex" role="img" aria-label="${Z} spent, of a ${GE} goal"><u style="width:${bBarPc(E,ge).toFixed(1)}%"></u></i></div><p class="f"><span>of <s>${GI}</s> goal</span><em>${bMoney(Math.abs(l),0)} ${l<0?"over":"saved"}</em><span>of <s class="bsx">${GE}</s> goal</span></p></div></div>`}
+function bBarSet(L,pi,pe,I,E){const D=L.dataset,ov=+D.i<+D.e,[u,x]=L.querySelectorAll("i>u"),[a,b]=L.querySelectorAll("p b"),i=Math.round(I),e=Math.round(E);u.style.width=pi.toFixed(2)+"%";x.style.width=pe.toFixed(2)+"%";a.textContent=bMoney(i,0);b.textContent=bMoney(e,0);{const [m,n]=L.querySelectorAll("p q");m.textContent=bBarOv(i,+D.gi,"+");n.textContent=bBarOv(e,+D.ge,"−")}L.querySelector("em").textContent=bMoney(Math.abs(i-e),0)+(ov?" over":" saved");if(L.classList.contains("over")!==ov)L.classList.toggle("over",ov)}
+function bBarWatch(){const L=document.querySelector("#view .bsum-line");if(!L)return;const D=L.dataset,to=[bBarPc(+D.i,+D.gi),bBarPc(+D.e,+D.ge),+D.i,+D.e],key=to.join(),A=bBarA;
   if(A&&A.key===key){if(A.L!==L){A.L=L;if(!A.done)bBarSet(L,...A.now)}return}/* same numbers: only a redraw */
-  const me=bBarA={key,to,L,f:A?A.now.slice():[0,0,0],now:A?A.now.slice():[0,0,0],t:0,last:0,done:false};
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){me.now=to;me.done=true;return}
-  bBarSet(L,...me.now);
+  const me=bBarA={key,to,L,f:A?A.now.slice():[0,0,0,0],now:A?A.now.slice():[0,0,0,0],t:0,last:0,done:false};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){me.now=to;me.done=true;bBarSet(L,...to);return}
+  L.firstElementChild.style.setProperty("--w",bBarW(+D.i,+D.e,+D.gi,+D.ge));bBarSet(L,...me.now);
   const run=ts=>{if(bBarA!==me)return;if(me.last)me.t+=Math.min(40,ts-me.last);me.last=ts;const t=Math.min(1,me.t/700),k=1-Math.pow(1-t,3);me.now=me.f.map((v,i)=>v+(to[i]-v)*k);if(t>=1){me.now=to;me.done=true}const n=me.L;if(n&&n.isConnected)bBarSet(n,...me.now);if(!me.done)requestAnimationFrame(run)};requestAnimationFrame(run)}
-new MutationObserver(()=>{if(tab==="budget")try{bBarWatch()}catch(e){console.error(e)}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["data-p","data-i","data-e"]});
+/* a transaction added, organized, changed or hidden: new totals on the bar, the watcher moves it */
+{const l0=bLgRe;bLgRe=function(){const r=l0.apply(this,arguments);const L=document.querySelector("#view .bsum-line");if(L){const [I,E]=bBarAct();if(L.dataset.i!==String(I))L.dataset.i=I;if(L.dataset.e!==String(E))L.dataset.e=E}return r}}
+new MutationObserver(()=>{if(tab==="budget")try{bBarWatch()}catch(e){console.error(e)}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["data-i","data-e","data-gi","data-ge"]});
 if(typeof render==="function"){const r2=render;render=function(){const r=r2.apply(this,arguments);if(tab==="budget")bPerWas=bPerSig();return r};Object.assign(render,r2)}
 /* v2065: Full list in both views - Organized: the organized ones, Transactions: everything in the period */
 function bLgFwList(){return bLgOrg()?bLgMonth().slice():LG().filter(t=>bPerIn(t.date)&&(bLgShowHid||!bLgHidden(t)))}
@@ -10809,7 +10819,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2068",APPT="2026-12-28T09:16:57Z";   /* APPT: when this update was made */
+const APPV="2069",APPT="2026-12-28T09:28:01Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
