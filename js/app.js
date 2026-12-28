@@ -3679,7 +3679,7 @@ function bPPInfo(it){const P=B().paid||{},T=today(),K=bPPKeys(it),n=K.filter(k=>
   else{let C=C0;for(let k=0;k<24;k++){C=step(C,1);const L=occ(C);if(!isPaid(C,L)){out.push({t:lab(C,L),c:"next",d:dd(C,L)});break}}}
   if(!out.length)return null;return {t:out[0].t,c:out[0].c,d:out[0].d,x:out.slice(1)}}
 function bPLabel(h){const b=B();return h.replace(/(<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?<\/b>)/g,(all,open,id,body)=>{const it=b.items.find(i=>String(i.id)===id);if(!it)return all;const I=bPPInfo(it);if(!I)return all;
-  const em=x=>x.win?`<em class="bpl-${x.c}" role="button" tabindex="0" data-bcalc="${id}" title="Change how many payments">${esc(x.t)}${x.m?`<i class="bwin-m"> \u00b7 ${esc(x.m)}</i>`:""}</em>`:`<em class="bpl-${x.c}"${x.d?` role="button" tabindex="0" data-bpgo="${x.d}" title="Go to ${esc(x.t)}"`:""}>${esc(x.t)}</em>`;return open+body+`<span class="bpl">${em(I)}${(I.x||[]).map(em).join("")}</span>`})}
+  const em=x=>x.win?`<em class="bpl-${x.c}" role="button" tabindex="0" data-bcalc="${id}" title="Change how many payments">${esc(x.t)}</em>`:`<em class="bpl-${x.c}"${x.d?` role="button" tabindex="0" data-bpgo="${x.d}" title="Go to ${esc(x.t)}"`:""}>${esc(x.t)}</em>`;return open+body+`<span class="bpl">${em(I)}${(I.x||[]).map(em).join("")}</span>`})}
 
 /* v1760: items that exist in BOTH the real budget and the mockup are one item: change it (name, amount, how often, paused, excluded...) in either and the other
    follows; delete it in either and it's gone from both. Groups stay separate per world, so an item's group (and its place in the list) is NOT shared.
@@ -3786,7 +3786,10 @@ function bLeftAmt(it){if(bMockLive())return bMo(it);/* v1775: mockup totals are 
 const BCALC=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h.01M15.5 18h.01" stroke-width="2.2"/></svg>`;
 function bCalcMark(h){return bCalcFq(((x)=>x)(h.replace(/<button type="button" class="(?:bco-r|bi-card|bl-row|bpx-r)[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>/g,(open,id)=>open+`<!--bcx:${id}-->`).replace(/<!--bcx:([^>]+?)-->([\s\S]*?)(<span class="bi-x[^"]*"[^>]*data-bxt="\1")/g,(all,id,mid,x)=>mid+bCalcBtn(id)+x).replace(/<!--bcx:([^>]+?)-->/g,(all,id)=>bCalcBtn(id))))}
 /* v2041: the frequency itself opens the calculator - v2043: \u00d7N (when set), calculator icon, frequency */
-function bCalcFq(h){return h.replace(/(<button type="button" class="bco-r[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>open+mid.replace(/<em class="bco-fq">(<i class="bcalc-tag[^>]*>[^<]*<\/i>)?/,(m0,tg)=>`<em class="bco-fq bcfq" role="button" tabindex="0" data-bcalc="${id}" aria-label="Calculator">${tg||""}<i class="bcfq-i">${BCALC}</i>`)+close)}
+/* v2064: top line of an item = \u00d7N (paying ahead), calculator, then the months it covers. Without \u00d7N: how often it really comes, only when that isn't what you're looking at (Month view: nothing on monthly items, "Yearly" on a yearly one) */
+function bFqTop(it){try{const q=bWinInfo(it);if(q)return {n:q.W.n,t:it.cyc==="none"?"":bWinMon(it,q)};const own={wk:"wk",bw:"bw",mo:"mo",qtr:"qtr",yr:"yr"}[it.cyc];return {t:it.cyc==="none"||own===bRate()?"":bPerLblI00(it)}}catch(e){console.error(e);return {t:""}}}
+function bWinMon(it,q){const m=d=>bFmtD(bDate(d),{month:"short"}),a=m(q.W.s),z=m(q.end);return a===z?bWeekLbl(q.W.s,q.end):a+" \u2192 "+z}
+function bCalcFq(h){return h.replace(/(<button type="button" class="bco-r[^"]*"[^>]*?data-bedit="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/g,(all,open,id,mid,close)=>open+mid.replace(/<em class="bco-fq">[\s\S]*?<\/em>/,()=>{const it=B().items.find(i=>String(i.id)===String(id)),F=it?bFqTop(it):{t:""};return `<em class="bco-fq bcfq" role="button" tabindex="0" data-bcalc="${id}" aria-label="Calculator">${F.n?`<i class="bcalc-tag bcalc-fq">\u00d7${F.n}</i>`:""}<i class="bcfq-i${F.t?"":" solo"}">${BCALC}</i>${esc(F.t)}</em>`})+close)}
 const bCalcBtn=id=>`<span class="bcalc-b" role="button" tabindex="0" data-bcalc="${id}" aria-label="Calculator" title="How much for several payments?">${BCALC}</span>`;
 /* v1777: a calculation sticks to the item - its amount shows payment x number until reset */
 const bCalcN=(()=>{try{return JSON.parse(localStorage.getItem("aot-bcalcm")||"{}")||{}}catch(_){return {}}})();
@@ -6051,12 +6054,9 @@ function bPinFab(){let f=document.getElementById("bPinFab");if(!f){f=document.cr
 bStickChk=bPinChk;
 document.addEventListener("scroll",()=>{if(tab==="budget")bPinChk()},{passive:true,capture:true});
 addEventListener("resize",()=>{const el=document.getElementById("bStick");if(tab==="budget"&&el){el.classList.remove("stk");el.style.removeProperty("height");bPinFab()}});
-/* v2061: the bubble of an item paid ahead: ×3 · $1,450 of $4,350 · Dec -> Feb; tapping it opens the calculator */
-{const _w=bPPInfo;bPPInfo=function(it){const q=bWinInfo(it);if(!q)return _w.apply(this,arguments);const {W}=q,m=d=>bFmtD(bDate(d),{month:"short"}),$=v=>bMoney(v,Math.abs(v-Math.round(v))<.005?0:undefined),mm=it.cyc==="none"?"":m(W.s)===m(q.end)?bWeekLbl(W.s,q.end):m(W.s)+" \u2192 "+m(q.end);
-  if(q.full&&q.cov&&q.lastPay)return {t:"Paid in "+bFmtD(bDate(q.lastPay),{month:"long"}),c:"wind",win:1,x:[]};
-  if(q.full)return {t:`\u00d7${W.n} ${q.z<q.end?"paid ahead":"done"}`,m:mm,c:"wind",win:1,x:[]};
-  return {t:`\u00d7${W.n} \u00b7 ${$(q.paid)} of ${$(q.total)}`,m:mm,c:"win",win:1,x:[]}}}
-
+/* v2061 / v2064: under it, plain text in the group's colour: $1,450 of $4,350; tapping it opens the calculator */
+{const _w=bPPInfo;bPPInfo=function(it){const q=bWinInfo(it);if(!q)return _w.apply(this,arguments);const $=v=>bMoney(v,Math.abs(v-Math.round(v))<.005?0:undefined);
+  return {t:q.full?(q.cov&&q.lastPay?"Paid in "+bFmtD(bDate(q.lastPay),{month:"long"}):q.z<q.end?"Paid ahead":"All "+q.W.n+" paid"):`${$(q.paid)} of ${$(q.total)}`,c:"win",win:1,x:[]}}}
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
    and its ingredient prices can go into Budget as a Food expense ---------- */
@@ -10743,7 +10743,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2063",APPT="2026-12-28T07:52:38Z";   /* APPT: when this update was made */
+const APPV="2064",APPT="2026-12-28T08:07:49Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
