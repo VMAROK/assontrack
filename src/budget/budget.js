@@ -2732,7 +2732,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 /* v2008: the over-goal amount sits centred between the check and the December pill - equal gap on both sides */
 /* v2014: a row that is swiped open is measured as if it were closed - so swiping one item never moves another item's over-goal amount */
 function bRowDx(el){const r=el.closest&&el.closest(".bco-r");if(!r||!r.offsetWidth)return 0;const t=getComputedStyle(r).transform;return t&&t!=="none"?new DOMMatrixReadOnly(t).m41*(r.getBoundingClientRect().width/r.offsetWidth):0}
-function bIncUpPos(){try{const us=[...document.querySelectorAll("#view .bco-t>b>.binc-up,#view .bl-t>b>.binc-up")];if(!us.length)return;
+function bIncUpPos(){try{/* v2033: the compact list (.bco-t) centres it by layout alone (css), no measuring */const us=document.documentElement.classList.contains("phone")?[...document.querySelectorAll("#view .bl-t>b>.binc-up")]:[];if(!us.length)return;
   /* v2010: one shared right edge per panel - the left-most date pill among ALL rows (pills differ in width: "December" vs "Jan 15") */
   const edge=new Map();us.forEach(u=>{const pan=u.closest(".panel")||document.body;if(edge.has(pan))return;let m=Infinity;pan.querySelectorAll("[data-bedit] .bpl").forEach(pl=>{const r=pl.getBoundingClientRect();if(r.width)m=Math.min(m,r.left-bRowDx(pl))});edge.set(pan,m)});
   us.forEach(u=>{const b=u.parentElement,pan=u.closest(".panel")||document.body,pr=edge.get(pan);if(!isFinite(pr))return;const bl=b.getBoundingClientRect().left-bRowDx(b);u.style.setProperty("left",(pr-8-u.offsetWidth-bl)+"px","important")})}catch(_){}}

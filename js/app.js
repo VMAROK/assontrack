@@ -5710,7 +5710,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
 /* v2008: the over-goal amount sits centred between the check and the December pill - equal gap on both sides */
 /* v2014: a row that is swiped open is measured as if it were closed - so swiping one item never moves another item's over-goal amount */
 function bRowDx(el){const r=el.closest&&el.closest(".bco-r");if(!r||!r.offsetWidth)return 0;const t=getComputedStyle(r).transform;return t&&t!=="none"?new DOMMatrixReadOnly(t).m41*(r.getBoundingClientRect().width/r.offsetWidth):0}
-function bIncUpPos(){try{const us=[...document.querySelectorAll("#view .bco-t>b>.binc-up,#view .bl-t>b>.binc-up")];if(!us.length)return;
+function bIncUpPos(){try{/* v2033: the compact list (.bco-t) centres it by layout alone (css), no measuring */const us=document.documentElement.classList.contains("phone")?[...document.querySelectorAll("#view .bl-t>b>.binc-up")]:[];if(!us.length)return;
   /* v2010: one shared right edge per panel - the left-most date pill among ALL rows (pills differ in width: "December" vs "Jan 15") */
   const edge=new Map();us.forEach(u=>{const pan=u.closest(".panel")||document.body;if(edge.has(pan))return;let m=Infinity;pan.querySelectorAll("[data-bedit] .bpl").forEach(pl=>{const r=pl.getBoundingClientRect();if(r.width)m=Math.min(m,r.left-bRowDx(pl))});edge.set(pan,m)});
   us.forEach(u=>{const b=u.parentElement,pan=u.closest(".panel")||document.body,pr=edge.get(pan);if(!isFinite(pr))return;const bl=b.getBoundingClientRect().left-bRowDx(b);u.style.setProperty("left",(pr-8-u.offsetWidth-bl)+"px","important")})}catch(_){}}
@@ -10639,7 +10639,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2032",APPT="2026-12-28T01:48:02Z";   /* APPT: when this update was made */
+const APPV="2033",APPT="2026-12-28T02:40:50Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
