@@ -1,7 +1,7 @@
 /* ---------- budget: income, subscriptions, bills, spending. One calendar month at a time ---------- */
 const BDEF=[["Housing","#7c8cff"],["Utilities","#4cc9ff"],["Food","#3ddc84"],["Transport","#ffb648"],["Subscriptions","#ff6fb5"],["Entertainment","#b48cff"],["Health","#ff7a85"],["Shopping","#ffd166"],["Other","#9db0d0"]];
 const BPAL=["#7c8cff","#4cc9ff","#3ddc84","#ffb648","#ff6fb5","#b48cff","#ff7a85","#ffd166","#5ee3d0","#9db0d0","#ff8a4c","#a3e635","#9a6a43","#000000"]/* v1750: brown and black */;
-const BCYC=[["wk","Weekly",52/12],["bw","Biweekly",26/12]/* v1728: biweekly pay */,["mo","Monthly",1],["qtr","Every 3 months",1/3],["yr","Yearly",1/12],["cus","Custom",1]/* v1729: custom - it.cn times per it.cp (wk/mo/yr) */]
+const BCYC=[["wk","Weekly",52/12],["bw","Biweekly",26/12]/* v1728: biweekly pay */,["mo","Monthly",1],["qtr","Every 3 months",1/3],["yr","Yearly",1/12],["cus","Custom",1]/* v1729: custom - it.cn times per it.cp (wk/mo/yr) */,["none","No frequency",1]/* v2035: no schedule, no due date; its amount counts once a month */]
 const BCUSP=[["wk","week",52/12],["mo","month",1],["yr","year",1/12]];const bCusF=it=>(Math.max(0,+it.cn||0))*((BCUSP.find(x=>x[0]===(it.cp||"wk"))||BCUSP[0])[2]);const bCycL=it=>it.cyc==="cus"?`${+it.cn||0}× a ${((BCUSP.find(x=>x[0]===(it.cp||"wk"))||BCUSP[0])[1])}`:((BCYC.find(x=>x[0]===it.cyc)||BCYC[1])[1]);;
 /* v1953: the paid / received check circles on the budget items are off for now. Set to true to bring them back - what was checked off is kept */
 var BCHK=false;
@@ -42,7 +42,7 @@ const bAddM=(ds,k)=>{const x=bDate(ds),d=x.getDate();x.setDate(1);x.setMonth(x.g
 function bEndDate(it){if(it.endMode==="date"&&it.until)return it.until;if(it.endMode==="total"&&+it.total>0&&+it.amt>0&&it.start){const n=Math.ceil(+it.total/+it.amt-1e-9),f=it.from||it.start,x=bDate(f);x.setFullYear(x.getFullYear()+40);const L=bOcc0(it,f,ymd(x));return L[n-1]||null}return null}
 function bOcc(it,from,to){let L=bOcc0(it,from,to);const f0=it.from||(it.endMode==="total"&&+it.total>0?it.start:"");if(f0)L=L.filter(d=>d>=f0);const e=bEndDate(it);if(e)L=L.filter(d=>d<=e);return L}
 function bActiveMonth(it,M){const e=bEndDate(it);return !(it.from&&it.from.slice(0,7)>M)&&!(e&&e.slice(0,7)<M)}
-function bOcc0(it,from,to){if(!it.start||it.cyc==="cus")return [];/* custom has no fixed days to put on the calendar */const out=[];if(it.cyc==="wk"||it.cyc==="bw"){const st=it.cyc==="bw"?14:7,s=bDate(it.start),k0=Math.floor((bDate(from)-s)/(864e5*st));for(let k=k0;k<k0+60;k++){const x=new Date(s);x.setDate(x.getDate()+st*k);const ds=ymd(x);if(ds>to)break;if(ds>=from)out.push(ds)}return out}
+function bOcc0(it,from,to){if(!it.start||it.cyc==="cus"||it.cyc==="none")return [];/* custom has no fixed days to put on the calendar */const out=[];if(it.cyc==="wk"||it.cyc==="bw"){const st=it.cyc==="bw"?14:7,s=bDate(it.start),k0=Math.floor((bDate(from)-s)/(864e5*st));for(let k=k0;k<k0+60;k++){const x=new Date(s);x.setDate(x.getDate()+st*k);const ds=ymd(x);if(ds>to)break;if(ds>=from)out.push(ds)}return out}
   const m=it.cyc==="qtr"?3:it.cyc==="yr"?12:1,s=bDate(it.start),f=bDate(from),k0=Math.floor(((f.getFullYear()-s.getFullYear())*12+f.getMonth()-s.getMonth())/m)-1;for(let k=k0;k<k0+40;k++){const ds=bAddM(it.start,k*m);if(ds>to)break;if(ds>=from)out.push(ds)}return out}
 const bNext=it=>{const T=today(),x=bDate(T);x.setDate(x.getDate()+400);return bOcc(it,T,ymd(x))[0]||null};
 const bDays=ds=>Math.round((bDate(ds)-bDate(today()))/864e5);
@@ -671,8 +671,11 @@ const bFmtS=ds=>bFmtD(bDate(ds),{month:"short",day:"numeric"});
 function bCycName(it,C){const c=it.cyc==="cus"?(it.cp||"mo"):it.cyc,d=bDate(C[0]);if(c==="yr")return String(d.getFullYear());if(c==="qtr")return bFmtD(d,{month:"short"})+"–"+bFmtD(bDate(C[1]),{month:"short"});if(c==="wk"||c==="bw")return "Week of "+bFmtS(C[0]);return bFmtD(d,{month:"long"})}
 function bCycKeys(it,C){let L=[];try{L=bOcc(it,C[0],C[1])}catch(_){}if(it.cyc==="bw"&&L.length>1)L=[L[0]];return L.length?L.map(d=>it.id+"|"+d):[it.id+"|P:"+C[2]]}
 function bPPInfo(it){const P=B().paid||{},T=today(),K=bPPKeys(it),n=K.filter(k=>P[k]).length,inc=it.kind==="inc",PD=inc?"received":"paid";
-  if(it.paused)return null;
-  if(!BCHK&&K.length>1)return null;
+  if(it.paused||it.cyc==="none")return null;
+  /* v2035: anything with a frequency always shows its due date - weekly and biweekly too, income and expenses alike. No date yet = "Set date" (tap opens the item) */
+  if(!it.start)return {t:"Set date",c:"set",x:[]};
+  if(it.cyc==="cus"&&!BCHK){const n=Math.max(1,+it.cn||1),p=it.cp||"wk",s0=bDate(it.start);let d=it.start;if(d<T){if(n===1&&p!=="wk"){for(let k=1;k<600&&d<T;k++)d=bAddM(it.start,k*(p==="yr"?12:1))}else{const st=({wk:7,mo:30.4375,yr:365.25}[p]||7)/n,k=Math.ceil((bDate(T)-s0)/864e5/st-1e-9);d=ymd(bAddD(s0,Math.round(k*st)))}}return {t:(n>1&&d!==it.start?"~":"")+bFmtD(bDate(d),{month:"long",day:"numeric"}),c:"next",d,x:[]}}
+  if(!BCHK&&K.length>1){const [a,z]=bSelRange(),f=a<=T&&T<=z?T:a,x=bDate(f);x.setDate(x.getDate()+400);let d=null;try{d=bOcc(it,f,ymd(x))[0]||null}catch(_){}return d?{t:bFmtD(bDate(d),{month:"long",day:"numeric"}),c:"next",d,x:[]}:null}
   if(K.length>1){const u=bSelUnit(),k=bSelKey(),pn=u==="Y"?k:u==="M"?bFmtD(bDate(k+"-01"),{month:"long"}):"";return {t:`${pn?pn+" · ":""}${n} of ${K.length} ${PD}`,c:n===K.length?"ok":n?"part":"open",x:[]}}
   /* v1768: just dates, oldest on the left. Red = the period before last (unpaid), orange = last period (unpaid), yellow = this period (unpaid),
      green = the next one coming up (shown once this period is paid). Paid periods disappear */
@@ -3005,3 +3008,5 @@ document.addEventListener("input",e=>{if(!bnkV||e.target.id!=="bnvQ")return;bnkV
 window.addEventListener("click",e=>{if(!bnkV)return;const t=e.target.closest&&e.target.closest("#bLgFindWin [data-bnvm],#bLgFindWin [data-bnvy]");if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();if(t.dataset.bnvy){bnkV.y+=+t.dataset.bnvy;if(bnkV.m!=="all"&&!bnkV.q){const y=String(bnkV.y),L=bnkVList(true).map(x=>(x.date||"").slice(0,7)).filter(x=>x.slice(0,4)===y);if(L.length)bnkV.m=L[0]}}else{bnkV.m=t.dataset.bnvm;/* picking a month ends the search */bnkV.q="";const i=document.getElementById("bnvQ");if(i)i.value=""}bnkVRe()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&bnkV){e.preventDefault();e.stopImmediatePropagation();bnkVClose()}},true);
 
+/* v2035: "No frequency" items show no frequency text either */
+{const _p=bPerLblI;bPerLblI=function(it){return it&&it.cyc==="none"&&!it.paused?"":_p.apply(this,arguments)};bPerLblI.__trk=_p.__trk}
