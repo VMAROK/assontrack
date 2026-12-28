@@ -5001,7 +5001,7 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__pa){const pa0=bPaidMark0;bPaidM
     /* v2007 (demo): income over its goal - mark the row and add a "+$X over" badge after the name */const up=inc&&plan>0&&A.sum>plan+0.005;let m2b=m2,tg="";if(up){tg=`<span class="binc-up" aria-label="${bMoney(A.sum-plan)} over the goal">+${bMoney(A.sum-plan)}</span>`;}/* v2007: an overlay badge - nothing else moves */
     let m3=hit?m2b.replace(/(<span class="(?:bco-t|bl-t)"><b>)([\s\S]*?)(<\/b>)/,'$1<span class="bnm">$2</span>$3').replace(/(<b class="bi-nm">)([\s\S]*?)(<\/b>)/,'$1<span class="bnm">$2</span>$3'):m2b;
     if(tg)m3=m3.replace(/(<span class="(?:bco-t|bl-t)"><b>[\s\S]*?)(<\/b>)/,(z,x,y)=>x+tg+y);
-    return open.replace(/class="/,'class="has-pa '+(hit?'bgoal ':'')+(up?'binc-over ':''))+m3+close})};bPaidMark0.__pa=1}
+    return open.replace(/class="/,'class="has-pa '+(hit?'bgoal ':''))+m3+close})};bPaidMark0.__pa=1}
 /* v1875: item buttons (calculator, hide, reset, remove-from-mockup) go into a ⋮ menu to the right of the check */
 const BKM_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
 function bKebab(){try{document.querySelectorAll("#view .bco-r").forEach(r=>{const bs=[...r.querySelectorAll(":scope>.bcalc-b,:scope>.bcalc-rs,:scope>.bi-x,:scope>.bmock-x")];let m=r.querySelector(":scope>.bkm-menu");if(!bs.length&&!m)return;
@@ -6018,6 +6018,7 @@ function bStayAt(row,fn){const id=row&&row.dataset.bid,top=row?row.getBoundingCl
   const S=bScrollSnap();fn();bScrollPut(S);try{bStickInit()}catch(_){}fix();let live=true;const stop=()=>{live=false};["touchstart","wheel","pointerdown"].forEach(k=>addEventListener(k,stop,{once:true,passive:true,capture:true}));const t0=performance.now();(function loop(){if(!live)return;fix();if(performance.now()-t0<450)requestAnimationFrame(loop)})()}
 /* v2037: No frequency = never a date pill, also with a calculation */
 {const _z=bPPInfo;bPPInfo=function(it){return it&&it.cyc==="none"?null:_z.apply(this,arguments)}}
+/* v2042: no green glow for income over its goal - only the goal-met glow remains */
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10693,7 +10694,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2041",APPT="2026-12-28T04:26:32Z";   /* APPT: when this update was made */
+const APPV="2042",APPT="2026-12-28T04:39:50Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

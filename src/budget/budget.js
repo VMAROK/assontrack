@@ -2023,7 +2023,7 @@ if(typeof bPaidMark0==="function"&&!bPaidMark0.__pa){const pa0=bPaidMark0;bPaidM
     /* v2007 (demo): income over its goal - mark the row and add a "+$X over" badge after the name */const up=inc&&plan>0&&A.sum>plan+0.005;let m2b=m2,tg="";if(up){tg=`<span class="binc-up" aria-label="${bMoney(A.sum-plan)} over the goal">+${bMoney(A.sum-plan)}</span>`;}/* v2007: an overlay badge - nothing else moves */
     let m3=hit?m2b.replace(/(<span class="(?:bco-t|bl-t)"><b>)([\s\S]*?)(<\/b>)/,'$1<span class="bnm">$2</span>$3').replace(/(<b class="bi-nm">)([\s\S]*?)(<\/b>)/,'$1<span class="bnm">$2</span>$3'):m2b;
     if(tg)m3=m3.replace(/(<span class="(?:bco-t|bl-t)"><b>[\s\S]*?)(<\/b>)/,(z,x,y)=>x+tg+y);
-    return open.replace(/class="/,'class="has-pa '+(hit?'bgoal ':'')+(up?'binc-over ':''))+m3+close})};bPaidMark0.__pa=1}
+    return open.replace(/class="/,'class="has-pa '+(hit?'bgoal ':''))+m3+close})};bPaidMark0.__pa=1}
 /* v1875: item buttons (calculator, hide, reset, remove-from-mockup) go into a ⋮ menu to the right of the check */
 const BKM_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
 function bKebab(){try{document.querySelectorAll("#view .bco-r").forEach(r=>{const bs=[...r.querySelectorAll(":scope>.bcalc-b,:scope>.bcalc-rs,:scope>.bi-x,:scope>.bmock-x")];let m=r.querySelector(":scope>.bkm-menu");if(!bs.length&&!m)return;
@@ -3040,3 +3040,4 @@ function bStayAt(row,fn){const id=row&&row.dataset.bid,top=row?row.getBoundingCl
   const S=bScrollSnap();fn();bScrollPut(S);try{bStickInit()}catch(_){}fix();let live=true;const stop=()=>{live=false};["touchstart","wheel","pointerdown"].forEach(k=>addEventListener(k,stop,{once:true,passive:true,capture:true}));const t0=performance.now();(function loop(){if(!live)return;fix();if(performance.now()-t0<450)requestAnimationFrame(loop)})()}
 /* v2037: No frequency = never a date pill, also with a calculation */
 {const _z=bPPInfo;bPPInfo=function(it){return it&&it.cyc==="none"?null:_z.apply(this,arguments)}}
+/* v2042: no green glow for income over its goal - only the goal-met glow remains */
