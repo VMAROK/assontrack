@@ -3136,3 +3136,6 @@ html.tpl-light .panel.bchart.gsw-on [data-keys]::after{background-image:linear-g
 /* v2099: goal graph on the graph points = the tiny graph of the bars (bKeepG); thicker line because it is drawn small */
 .bgo{pointer-events:none;color:#ffcf4a}.bgo.up{color:#3ddc84}.bgo.dn{color:#ff5e6c}.bgo .bkg{overflow:visible;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}.bgo .bkg circle{r:3.4px}
 .bx-svg{overflow:visible}
+/* v2102: donut on the picked point (Explore) */
+.bgd{pointer-events:none}.bgd .bg{fill:#0a1120}.bgd .r{fill:none;stroke-width:3}.bgd .k{stroke:#3ddc84}.bgd .m{stroke:#ff4d5e}.bgd path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke:#ff4d5e}.bgd.all path{stroke:#3ddc84}
+.has-bgd .bx-d.on{opacity:0}.bgp.on.hi{transform:translateY(-3px)}.bgp.on.lo{transform:translateY(3px)}html.tpl-light .bgd .bg{fill:#fff}
