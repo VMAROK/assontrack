@@ -3264,7 +3264,17 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 /* v2126: the Income / Expenses headers: the goal stands by the view buttons; the same number again on the right, moving as money moves.
    Expenses start at the goal and go down to $0 as items are paid. Income starts at $0 and goes up to the goal.
    Paid = its transactions, or its check on the calendar, or covered by paying ahead. Per item it never counts more than that item's goal, so paying too much on one doesn't hide another that is still open */
-function bItDone(it){const g=bItGoal(it);if(!(g>0))return 0;const A=bActOf(it),s=A?Math.abs(A.sum):0;if(bItCheck(it,s))return g;let f=0;const P=B().paid;if(P&&Object.keys(P).length)f=bPaidFrac(it);return Math.min(g,Math.max(s,g*f))}
+/* v2128: how often it comes counts. The goal of a weekly bill is a monthly average ($50 a week = $216.67), but a month really has 4 or 5 payments: what's left = the payments still due by their dates x the amount.
+   Only when the picked week / month / year holds whole payments; a yearly bill in one month keeps its monthly share. No dates known (no start date, custom, no frequency) = goal minus what was paid */
+function bItDue(it){const u=bSelUnit(),fits={D:["wk"],M:["wk","bw","mo"],Y:["wk","bw","mo","qtr","yr"]}[u]||[];if(!it.start||!fits.includes(it.cyc))return null;const [a,z]=bSelRange(),L=bOcc(it,a,z);return {L,per:bMo(it)/(bCycF(it)||1)}}
+/* each payment goes to the due date closest to it (what's over goes to the next closest); a due date checked on the calendar counts as paid in full, once, with or without its payment */
+function bItPaid(it,g){const A=bActOf(it),s=A?Math.abs(A.sum):0,D=bItDue(it),P=B().paid||{};if(!D||!(D.per>0))return {s,D:null,v:Math.max(s,Object.keys(P).length?g*bPaidFrac(it):0)};
+  const [a,z]=bSelRange(),got=D.L.map(()=>0),dd=(x,y)=>Math.abs(bDate(x)-bDate(y));let more=0;
+  (data.txns||[]).filter(t=>String(t.item||"")===String(it.id)&&!t.extra&&(t.date||"")>=a&&(t.date||"")<=z).sort((x,y)=>x.date<y.date?-1:1).forEach(t=>{let m=+t.amt||0;if(m<=0){more+=m;return}
+    D.L.map((d,k)=>[dd(d,t.date),k]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(([,k])=>{const c=Math.min(m,D.per-got[k]);if(c>0){got[k]+=c;m-=c}});more+=m});
+  return {s,D,v:more+got.reduce((n,v,k)=>n+(P[it.id+"|"+D.L[k]]?D.per:v),0)}}
+function bItDone(it){const g=bItGoal(it);if(!(g>0))return 0;const p=bItPaid(it,g);return bItCheck(it,p.s)?g:Math.min(g,p.v)}
+function bItLeft(it){const g=bItGoal(it);if(!(g>0))return 0;const p=bItPaid(it,g);if(bItCheck(it,p.s))return 0;return Math.max(0,(p.D?p.D.L.length*p.D.per:g)-p.v)}
 /* v2127: every group has the same two numbers as its Income / Expenses header. One rule for all: a head = where it is, its goal element, its items */
 const BHDS=".bco-h.pos,.bco-h.neg,.bpx-h",BHGS=".bco-c[data-bkcat],.bk-cat[data-bkcat]>.bk-h,.bl-cat[data-bkcat]>.bl-ch,.bpx-ch";
 function bHdOne(h){const b=B(),g=!h.matches(BHDS),ph=h.matches(".bpx-h,.bpx-ch"),sec=h.closest("[data-bsec]"),id=sec&&sec.dataset.bsec;if(sec&&["spent","left","sum"].includes(id))return null;
@@ -3278,7 +3288,7 @@ function bHdPaint(){try{const v=document.getElementById("view");if(tab!=="budget
     if(ph||g){const x=`<i class="bsec-gl">Goal</i>${bMoney(goal)}`;if(t.__x!==x||!t.querySelector(".bsec-gl")){t.__x=x;t.innerHTML=x}}
     if(mock){r&&r.remove();return}
     if(!r){r=document.createElement("strong");r.className="bhd-r";t.after(r)}
-    const done=L.reduce((a,i)=>a+bItDone(i),0),n=Math.max(0,Math.round((inc?done:goal-done)*100)/100),x=`<i class="bsec-gl">${inc?"Got":"Left"}</i>${bMoney(n)}`;h.__now=n;r.title=inc?"Received so far, up to the goal":"Still to pay";if(r.__x!==x){r.__x=x;r.innerHTML=x}});bHdFit()}catch(e){console.error(e)}}
+    const n=Math.round(L.reduce((a,i)=>a+(inc?bItDone(i):bItLeft(i)),0)*100)/100,x=`<i class="bsec-gl">${inc?"Got":"Left"}</i>${bMoney(n)}`;h.__now=n;r.title=inc?"Received so far, up to the goal":"Still to pay";if(r.__x!==x){r.__x=x;r.innerHTML=x}});bHdFit()}catch(e){console.error(e)}}
 /* both numbers the same size, and the row always fits: first tighter buttons and text, then whole dollars. Headers together, groups together, so they always look the same */
 function bHdFit(){const all=[...document.querySelectorAll("#view .bhd")].map(h=>({h,t:h.querySelector(":scope>.bhd-g"),r:h.querySelector(":scope>.bhd-r")})).filter(o=>o.t&&o.h.clientWidth);
   const fit=H=>{const put=whole=>H.forEach(o=>[o.t,o.r].forEach(e=>{const n=e&&e.lastChild,v=e&&(e===o.t?o.h.__goal:o.h.__now);if(n&&n.nodeType===3&&v!=null)n.data=whole?bMoney(Math.round(v),0):bMoney(v)})),
