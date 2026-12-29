@@ -3157,3 +3157,7 @@ html.tpl-light body #view#view#view#view#view .bc-grid .bc-d.nil:not(.sel):not(.
 html.phone body #view#view#view#view[data-tab="budget"] .panel.bm .bc-h:has(>.bc-today){gap:7px!important}html.phone body #view#view#view#view[data-tab="budget"] .panel.bm .bc-h:has(>.bc-today)>b{min-width:0!important}html.phone body #view#view#view#view[data-tab="budget"] .panel.bm .bc-h>.bc-today{height:28px!important;min-height:0!important;padding:0 9px!important;font-size:12.5px!important;right:8px!important}
 /* v2117: Routine: the time next to the date */
 html body #rtn#rtn .rtn-h>em{white-space:nowrap;font-variant-numeric:tabular-nums}html body #rtn#rtn .rtn-h>em u{text-decoration:none}
+/* v2118: Routine: fold an item */
+html body #rtn#rtn .rtn-r>b{display:inline-flex;align-items:center;gap:3px;height:21.6px;position:relative;cursor:pointer}html body #rtn#rtn .rtn-r>b::before{content:"";position:absolute;inset:-8px 0 -8px -20px}html body #rtn#rtn .rtn-r>b s{text-decoration:none}html body #rtn#rtn .rtn-fo{flex:none;color:var(--dim);transition:transform .25s}html body #rtn#rtn .rtn-i.cl .rtn-fo{transform:rotate(-90deg)}
+html body #rtn#rtn .rtn-i.cl>.rtn-ok{right:auto!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%)!important;width:23px!important;height:23px!important}html body #rtn#rtn .rtn-i.cl>.rtn-ok svg{width:100%!important;height:100%!important;display:block}
+html body #rtn#rtn .rtn-i.cl{padding-bottom:0!important}html body #rtn#rtn .rtn-i.cl>.rtn-r{margin-bottom:0!important}
