@@ -45,12 +45,13 @@ function rtRoom(free){const V=window.visualViewport,W=document.documentElement.c
   const cs=getComputedStyle(document.documentElement),st=parseFloat(cs.getPropertyValue("--rtsafe"))||0;return {l:10,t:(key?V.offsetTop:0)+10+st,r:W-10,b:b-10}}
 function rtPlace(){const el=document.getElementById("rtn");if(!el||el.hidden)return;const R=rtRoom();el.style.maxHeight=Math.max(160,R.b-R.t)+"px";const w=el.offsetWidth,h=el.offsetHeight;
   el.style.left=Math.round(R.l+Math.max(0,R.r-R.l-w)*rtP.x)+"px";el.style.top=Math.round(R.t+Math.max(0,R.b-R.t-h)*rtP.y)+"px"}
+let rtStay=()=>{};
 const rtGrow=t=>{const b=t.closest(".rtn-b"),y=b?b.scrollTop:0;const z=parseFloat(getComputedStyle(t).getPropertyValue("--z"))||1;t.style.height="auto";const h=t.scrollHeight;t.style.height=h+"px";t.style.marginBottom=z<1?-(h*(1-z))+"px":"";/* small text is a 16px box drawn smaller: iPhone and iPad zoom the page into anything under 16px */if(b&&b.scrollTop!==y)b.scrollTop=y};
 function rtPaint(force){let el=document.getElementById("rtn");if(!el){el=document.createElement("section");el.id="rtn";el.setAttribute("aria-label","Routine");document.body.append(el);rtWire(el)}
   const a=document.activeElement;if(!force&&rtEd&&a&&el.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))return;/* never redraw under someone typing */
   const hide=(!RT().length&&!rtP.open&&tab!=="dash")||document.body.classList.contains("authing");if(el.hidden!==hide)el.hidden=hide;if(hide)return;
   el.className=(rtP.open?"open":"tag")+(rtEd&&rtP.open?" ed":"")+(el.classList.contains("rtsnap")?" rtsnap":"")+(el.classList.contains("rtmv")?" rtmv":"");const h=rtHTML();if(force||el.__h!==h){const b=el.querySelector(".rtn-b"),y=b?b.scrollTop:0,bt=b?b.getBoundingClientRect().top:0,an=y?[...b.querySelectorAll("[data-rtit]")].find(r=>r.getBoundingClientRect().bottom>bt+1):null,ai=an&&an.dataset.rtit,ao=an?an.getBoundingClientRect().top:0;
-    el.innerHTML=h;el.__h=h;el.querySelectorAll("textarea").forEach(rtGrow);rtPlace();const c=el.querySelector(".rtn-b");if(c&&y){c.scrollTop=y;const n=ai&&[...c.querySelectorAll("[data-rtit]")].find(r=>r.dataset.rtit===ai);if(n)c.scrollTop+=n.getBoundingClientRect().top-ao}}rtPlace()}
+    el.innerHTML=h;el.__h=h;el.querySelectorAll("textarea").forEach(rtGrow);rtPlace();const c=el.querySelector(".rtn-b");if(c&&y){c.scrollTop=y;const n=ai&&[...c.querySelectorAll("[data-rtit]")].find(r=>r.dataset.rtit===ai);if(n)c.scrollTop+=n.getBoundingClientRect().top-ao;rtStay(c,n,ao)}else if(c)rtStay(c,null)}rtPlace()}
 function rtClean(){const L=RT();L.forEach(it=>{it.t=(it.t||"").trim();if(it.n!=null){it.n=it.n.trim();if(!it.n)delete it.n}it.s=rtPts(it).filter(x=>(x.t=(x.t||"").trim()))});data.routine.items=L.filter(it=>it.t||it.n||it.s.length)/* a name is not required */}
 function rtCheck(id){const T=today(),A=data.routineDone=data.routineDone||{},K=rtDay;Object.keys(A).forEach(k=>{if(k<T&&k!==hbAgo(1))delete A[k]});const D=A[T]=A[T]||{},it=RT().find(x=>x.id===id);
   const set=(k,v)=>{if(v)D[k]=1;else delete D[k]};
@@ -95,3 +96,31 @@ const rtTick=()=>{const t=today();if(t!==rtDay){rtDay=t;rtPaint(1)}};
 setInterval(rtTick,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)rtTick()});
 addEventListener("resize",()=>{document.querySelectorAll("#rtn textarea").forEach(rtGrow);rtPlace()});
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>rtPlace());/* the keyboard: the card only stays above it */
+
+/* v2085: ONE rule: when an item's height changes, it slides from the height it had to the new one. The change starts it, nothing calls it: this watches the panel itself (options showing up or going away, a line added, deleted, wrapping while you type...).
+   The item you look at keeps its place on the screen the whole way */
+(function(){const MS=280;let known=null,list=null,run=null,obs=null;/* known: id -> height on the screen now */
+  const items=c=>[...c.children].filter(r=>r.dataset.rtit),hOf=r=>r.getBoundingClientRect().height,EASE={duration:MS,easing:"cubic-bezier(.3,.7,.2,1)"},still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,OPT=".rtn-ad,.rtn-ps,.rtn-sw";
+  const drop=()=>obs.takeRecords();/* our own touches are not changes */
+  const calm=c=>{(run?run.an:[]).forEach(a=>{a.onfinish=null;a.cancel()});c.querySelectorAll("[data-gh]").forEach(x=>x.remove());items(c).forEach(r=>{r.style.clipPath=""})};
+  function look(recs){const el=document.getElementById("rtn"),c=el&&el.querySelector(".rtn-b");if(!c){known=list=run=null;return}
+    if(!recs.some(r=>r.type==="childList"||r.target.tagName==="TEXTAREA"))return;
+    calm(c);const L=items(c),now={},foot=el.querySelector(".rtn-f");L.forEach(r=>now[r.dataset.rtit]=hOf(r));now.__f=foot?hOf(foot):0;const was=known;known=now;run=null;list=c;
+    if(!was||still()||!c.animate){drop();return}
+    const old={};recs.forEach(r=>r.removedNodes.forEach(n=>{if(n.nodeType===1&&n.matches(".rtn-b"))items(n).forEach(q=>old[q.dataset.rtit]=[...q.children].filter(x=>x.matches(OPT)&&!x.dataset.gh))}));
+    const an=[],go=(x,k)=>{const a=x.animate(k,EASE);an.push(a);return a},moved=[];
+    L.forEach(r=>{const id=r.dataset.rtit,a=was[id]||0,b=now[id];if(Math.abs(a-b)<2)return;moved.push(r);const opts=[...r.children].filter(x=>x.matches(OPT)),o=old[id]||[];
+      if(!was[id])go(r,[{opacity:0},{opacity:1}]);else if(opts.length&&old[id]&&!o.length)opts.forEach(x=>go(x,[{opacity:0},{opacity:1}]));else if(!opts.length)o.forEach(x=>{x.dataset.gh=1;x.inert=true;r.append(x);go(x,[{opacity:1},{opacity:0}])});
+      r.style.clipPath="inset(0 -20px)";go(r,[{height:a+"px"},{height:b+"px"}])});
+    let gap=0,pos=0;Object.keys(was).filter(k=>k!=="__f").forEach(id=>{const n=L.findIndex(r=>r.dataset.rtit===id);if(n<0)gap+=was[id];else{if(gap)go(L[n],[{marginTop:gap+"px"},{marginTop:0}]);gap=0;pos=n+1}});if(gap)go(c,[{paddingBottom:gap+"px"},{paddingBottom:0}]);
+    if(foot&&!was.__f)go(foot,[{height:0,opacity:0,paddingTop:0,paddingBottom:0},{height:now.__f+"px",opacity:1}]);else if(!foot&&was.__f)go(c,[{marginBottom:was.__f+"px"},{marginBottom:0}]);
+    if(!an.length){drop();return}
+    const top=c.getBoundingClientRect().top,sy=c.scrollTop,at=keep&&keep.c===c?keep:null,me=run={an},t0=performance.now();
+    (function step(){if(run!==me||!c.isConnected)return;rtPlace();if(at&&!at.off){const d=at.r.getBoundingClientRect().top-at.y;if(Math.abs(d)>.5)c.scrollTop+=d}
+      L.forEach(r=>known[r.dataset.rtit]=hOf(r));
+      if(an.some(a=>a.playState!=="finished")&&performance.now()-t0<MS*4){drop();requestAnimationFrame(step);return}
+      calm(c);L.forEach(r=>known[r.dataset.rtit]=hOf(r));run=null;rtPlace();if(at&&!at.off){const d=at.r.getBoundingClientRect().top-at.y;if(Math.abs(d)>.5)c.scrollTop+=d}drop()})()}
+  let keep=null;rtStay=(c,r,y)=>{keep=r?{c,r,y,off:false}:null};
+  ["touchmove","wheel"].forEach(k=>addEventListener(k,()=>{if(keep)keep.off=true},{passive:true,capture:true}));/* your finger wins */
+  obs=new MutationObserver(r=>{try{look(r)}catch(e){console.error(e)}});
+  const start=()=>{const el=document.getElementById("rtn");if(!el){requestAnimationFrame(start);return}obs.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["style"]});look([{type:"childList",removedNodes:[]}])};start()})();
