@@ -3096,3 +3096,13 @@ html body #rtn#rtn .rtn-i.nn.nn>.rtn-r:not(.pt){background:none;margin-bottom:0}
 /* iPad and iPhone push the page to a box that gets the keyboard; they leave a box alone that is invisible at that instant */
 @keyframes rtnStay{0%{opacity:0}100%{opacity:1}}html body #rtn#rtn textarea:focus{animation:rtnStay .01s}
 html body #rtn#rtn .rtn-b{overflow-anchor:none;scroll-behavior:auto}
+/* v2083: editing = the same look, the words are boxes */
+html body #rtn#rtn .rtn-i textarea{--z:1;display:block;width:100%;height:auto;margin:0;padding:0!important;border:0!important;font:inherit;letter-spacing:inherit;color:inherit!important;background:none!important;caret-color:var(--nc);overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+html body #rtn#rtn .rtn-i textarea::placeholder{color:var(--dim);opacity:.8}
+html body #rtn#rtn .rtn-r.pt textarea{--z:.875;font-size:16px;width:114.2857%;transform:scale(.875);transform-origin:0 0}html body #rtn#rtn .rtn-no .rtn-nt textarea{--z:.84375;font-size:16px;width:118.5185%;transform:scale(.84375);transform-origin:0 0}
+html body #rtn#rtn .rtn-r.pt span{margin-right:30px}html body #rtn#rtn .rtn-r.pt,html body #rtn#rtn .rtn-no{position:relative}
+html body #rtn#rtn .rtn-x{position:absolute;right:-9px;top:0;width:32px;height:30px;display:grid;place-items:center;color:var(--mu);opacity:.75}html body #rtn#rtn .rtn-no .rtn-x{top:-6px}
+html body #rtn#rtn .rtn-m{position:absolute;left:14px;top:0;width:32px;height:100%}html body #rtn#rtn .rtn-m::before,html body #rtn#rtn .rtn-m.k::before{display:none}
+html body #rtn#rtn .rtn-i b[data-rtgrip]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}html body #rtn#rtn .rtn-i i[data-rtck]{cursor:pointer;position:relative}html body #rtn#rtn .rtn-i i[data-rtck]::before{content:"";position:absolute;inset:-12px -14px}
+html body #rtn#rtn .rtn-i.rtmv{outline:1px solid var(--bx);outline-offset:-1px;background:var(--bg0)}html body #rtn#rtn .rtn-h button[aria-pressed="true"]{color:var(--on)}
+html body #rtn#rtn .rtn-ad .de{margin-left:auto}
