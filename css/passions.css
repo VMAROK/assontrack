@@ -3136,9 +3136,9 @@ html.tpl-light .panel.bchart.gsw-on [data-keys]::after{background-image:linear-g
 /* v2099: goal graph on the graph points = the tiny graph of the bars (bKeepG); thicker line because it is drawn small */
 .bgo{pointer-events:none;color:#ffcf4a}.bgo.up{color:#3ddc84}.bgo.dn{color:#ff5e6c}.bgo .bkg{overflow:visible;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}.bgo .bkg circle{r:3.4px}
 .bx-svg,.btr-svg,.bc-svg,.bch-svg{overflow:visible}
-/* v2104: donuts on every point (Explore) */
-.bgd{pointer-events:none}.bgd .bg{fill:#0a1120}.bgd .in{fill:transparent}.bgd .r{fill:none;stroke-width:1.7}.bgd .k{stroke:#3ddc84}.bgd .m{stroke:#ff8a95}.bgd .o{stroke:color-mix(in srgb,var(--accent,#9aaeff) 70%,#fff 30%);opacity:.75}
-.bgd path{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke:#ff8a95}.bgd.all path{stroke:#3ddc84}
-.bgd.on.no .in{fill:#ff8a95}.bgd.on.all .in{fill:#3ddc84}.bgd.on.open .in{fill:color-mix(in srgb,var(--accent,#9aaeff) 70%,#fff 30%)}.bgd.on path{stroke:#0a1120;stroke-width:1.8}html.tpl-light .bgd .bg{fill:#fff}
+/* v2105: donuts on every point (Explore), one color = the line's */
+.bgd{--dc:color-mix(in srgb,var(--accent,#9aaeff) 70%,#fff 30%);pointer-events:none}.bgd .bg{fill:#0a1120}.bgd .in{fill:transparent}.bgd .r{fill:none;stroke-width:1.7;stroke:var(--dc)}.bgd .m{opacity:.28}.bgd path{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke:var(--dc)}
+.bgd.gold{--dc:#f4bd2f}.bgd.on .in{fill:var(--dc)}.bgd.on path{stroke:#0a1120;stroke-width:1.8}html.tpl-light .bgd .bg{fill:#fff}
+.btr-v.in.lo{fill:color-mix(in srgb,#3ddc84 72%,#000)}.btr-v.out.lo{fill:color-mix(in srgb,#ff8a95 72%,#000)}
 /* v2104: two fingers zoom on the graph; zoomed in, one finger moves around */
 .btr-wrap,.bx-wrap,.bc-wrap,.bch-wrap{touch-action:pan-y pinch-zoom}html.vzoom :is(.btr-wrap,.bx-wrap,.bc-wrap,.bch-wrap){touch-action:auto}
