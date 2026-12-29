@@ -3075,3 +3075,5 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 #bKeepBg{position:fixed;inset:0;z-index:9399;background:transparent;cursor:default}
 /* v2077: the part over the goal */
 .bsum-line .bsum-2>i>u.ov,.bsum-line.over .bsum-2>i>u.ov{background:linear-gradient(90deg,#3ddc84 calc(var(--g) - 2px),#070c17 calc(var(--g) - 2px),#070c17 var(--g),#39ff14 var(--g))}.bsum-line .bsum-2>i.bex>u.ov,.bsum-line.over .bsum-2>i.bex>u.ov{background:linear-gradient(90deg,#ff8a95 calc(var(--g) - 2px),#070c17 calc(var(--g) - 2px),#070c17 var(--g),#ff1f38 var(--g))}
+/* v2078: a thin line in the item's color going down from its number, along the note and the points */
+html body #rtn#rtn .rtn-k{position:relative}html body #rtn#rtn .rtn-k::before{content:"";position:absolute;left:3px;top:0;bottom:5px;width:1px;background:var(--nc);opacity:.75;pointer-events:none}html body #rtn#rtn .rtn-i.d .rtn-k::before{opacity:.35}
