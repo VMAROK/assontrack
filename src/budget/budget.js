@@ -3268,13 +3268,16 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
    Only when the picked week / month / year holds whole payments; a yearly bill in one month keeps its monthly share. No dates known (no start date, custom, no frequency) = goal minus what was paid */
 function bItDue(it){const u=bSelUnit(),fits={D:["wk"],M:["wk","bw","mo"],Y:["wk","bw","mo","qtr","yr"]}[u]||[];if(!it.start||!fits.includes(it.cyc))return null;const [a,z]=bSelRange(),L=bOcc(it,a,z);return {L,per:bMo(it)/(bCycF(it)||1)}}
 /* each payment goes to the due date closest to it (what's over goes to the next closest); a due date checked on the calendar counts as paid in full, once, with or without its payment */
-function bItPaid(it,g){const A=bActOf(it),s=A?Math.abs(A.sum):0,D=bItDue(it),P=B().paid||{};if(!D||!(D.per>0))return {s,D:null,v:Math.max(s,Object.keys(P).length?g*bPaidFrac(it):0)};
-  const [a,z]=bSelRange(),got=D.L.map(()=>0),dd=(x,y)=>Math.abs(bDate(x)-bDate(y));let more=0;
+function bPour(it,L,per,a,z){const P=B().paid||{},got=L.map(()=>0),dd=(x,y)=>Math.abs(bDate(x)-bDate(y));let more=0;
   (data.txns||[]).filter(t=>String(t.item||"")===String(it.id)&&!t.extra&&(t.date||"")>=a&&(t.date||"")<=z).sort((x,y)=>x.date<y.date?-1:1).forEach(t=>{let m=+t.amt||0;if(m<=0){more+=m;return}
-    D.L.map((d,k)=>[dd(d,t.date),k]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(([,k])=>{const c=Math.min(m,D.per-got[k]);if(c>0){got[k]+=c;m-=c}});more+=m});
-  return {s,D,v:more+got.reduce((n,v,k)=>n+(P[it.id+"|"+D.L[k]]?D.per:v),0)}}
-function bItDone(it){const g=bItGoal(it);if(!(g>0))return 0;const p=bItPaid(it,g);return bItCheck(it,p.s)?g:Math.min(g,p.v)}
-function bItLeft(it){const g=bItGoal(it);if(!(g>0))return 0;const p=bItPaid(it,g);if(bItCheck(it,p.s))return 0;return Math.max(0,(p.D?p.D.L.length*p.D.per:g)-p.v)}
+    L.map((d,k)=>[dd(d,t.date),k]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(([,k])=>{const c=Math.min(m,per-got[k]);if(c>0){got[k]+=c;m-=c}});more+=m});
+  return more+got.reduce((n,v,k)=>n+(P[it.id+"|"+L[k]]?per:v),0)}
+function bItPaid(it,g){const A=bActOf(it),s=A?Math.abs(A.sum):0,D=bItDue(it),P=B().paid||{};if(!D||!(D.per>0))return {s,D:null,v:Math.max(s,Object.keys(P).length?g*bPaidFrac(it):0)};
+  return {s,D,v:bPour(it,D.L,D.per,...bSelRange())}}
+/* v2130: ×4 on an item = all 4 payments count: $200 ×4 with $200 paid = $600 left, the same as its own "$200 of $800" */
+function bItWin(it){const I=bWinInfo(it);if(!I)return null;const L=it.cyc==="none"||it.cyc==="cus"?[]:bOcc(it,I.W.s,I.end);return {total:I.total,paid:Math.min(I.total,Math.max(0,bPour(it,L,I.per,I.W.s,I.end)))}}
+function bItDone(it){const g=bItGoal(it);if(!(g>0))return 0;const p=bItPaid(it,g),W=bItWin(it),n=bItCheck(it,p.s)?g:Math.min(g,p.v);return W?Math.max(n,W.paid):n}
+function bItLeft(it){const g=bItGoal(it);if(!(g>0))return 0;const p=bItPaid(it,g),W=bItWin(it),n=bItCheck(it,p.s)?0:Math.max(0,(p.D?p.D.L.length*p.D.per:g)-p.v);return W?Math.max(bSelUnit()==="Y"?n:0,W.total-W.paid):n}
 /* v2127: every group has the same two numbers as its Income / Expenses header. One rule for all: a head = where it is, its goal element, its items */
 const BHDS=".bco-h.pos,.bco-h.neg,.bpx-h",BHGS=".bco-c[data-bkcat],.bk-cat[data-bkcat]>.bk-h,.bl-cat[data-bkcat]>.bl-ch,.bpx-ch";
 function bHdOne(h){const b=B(),g=!h.matches(BHDS),ph=h.matches(".bpx-h,.bpx-ch"),sec=h.closest("[data-bsec]"),id=sec&&sec.dataset.bsec;if(sec&&["spent","left","sum"].includes(id))return null;
