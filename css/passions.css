@@ -3120,5 +3120,5 @@ html body #rtn#rtn .rtn-i.d:focus-within>.rtn-r:not(.pt)>span,html body #rtn#rtn
 html.phone .bx-head{gap:18px}html.phone .bx-head>div{white-space:nowrap}html.phone .bx-st,html.phone .bx-tr,html.phone .bx-sel span{font-size:14.5px}html.phone .bx-head small{font-size:10px}html.phone .bx-st{gap:6px}html.phone .bx-st i{width:20px;height:20px}
 /* v2092: one size for the numbers of all four graph types (bGrFS in budget.js); what stands along the edges is one step bigger */
 .panel.bchart svg .btr-v{font-size:var(--gn)}.panel.bchart svg .bx-y,.panel.bchart svg .bx-x,.panel.bchart svg .btr-x,.panel.bchart svg .bc-m,.panel.bchart svg .bc-yr,.panel.bchart svg .bc-min,.panel.bchart svg .bch-x{font-size:calc(var(--gn) + 1px)}.bc-top .bx-sel{line-height:1.25}.bc-top .bx-sel small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.75}
-/* v2093: the arrow by "Saving more / less": more = green, less = red, steady stays as it was */
-.bx-head .bx-st i.up{background:#3ddc84}.bx-head .bx-st i.dn{background:#ff4d5e}
+/* v2094: saving more = green, less = red: one color for the arrow and the number under Trend; steady stays as it was */
+.bx-head.up{--sv:#3ddc84}.bx-head.dn{--sv:#ff4d5e}.bx-head:is(.up,.dn) .bx-st i{background:var(--sv)}.bx-head:is(.up,.dn) .bx-tr{color:var(--sv)}
