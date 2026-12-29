@@ -3108,3 +3108,7 @@ html body #rtn#rtn .rtn-i.rtmv{outline:1px solid var(--bx);outline-offset:-1px;b
 html body #rtn#rtn .rtn-ad .de{margin-left:auto}
 /* v2084: the passion's name stands at the left, right below the thin line */
 html body #rtn#rtn .rtn-i>small{margin-left:0}
+/* v2086: done items */
+html body #rtn#rtn .rtn-i>.rtn-r:not(.pt){position:relative}html body #rtn#rtn .rtn-ok{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);z-index:2;pointer-events:none;text-decoration:none}html body #rtn#rtn .rtn-ok svg{display:block;width:100%;height:100%}
+html body #rtn#rtn .rtn-i.d>.rtn-r:not(.pt)>i{opacity:0}html body #rtn#rtn .rtn-i.d>.rtn-r:not(.pt)>b,html body #rtn#rtn .rtn-i.d>.rtn-r:not(.pt)>span,html body #rtn#rtn .rtn-i.d>.rtn-k,html body #rtn#rtn .rtn-i.d>small{opacity:.4}html body #rtn#rtn .rtn-i.d.d>.rtn-r:not(.pt)>span,html body #rtn#rtn .rtn-i.d .rtn-r.pt:not(.d) span,html body #rtn#rtn .rtn-i.d .rtn-nt{color:var(--on)}html body #rtn#rtn .rtn-i.d .rtn-k::before{opacity:.75}html body #rtn#rtn .rtn-i.d>small>b{opacity:1}html body #rtn#rtn .rtn-i.d::before{opacity:1}
+html body #rtn#rtn .rtn-i.d:focus-within>.rtn-r:not(.pt)>span,html body #rtn#rtn .rtn-i.d:focus-within>.rtn-k{opacity:1}/* while you type in it you can read it */
