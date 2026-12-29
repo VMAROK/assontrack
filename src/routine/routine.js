@@ -5,7 +5,7 @@
 const RT=()=>{const r=(data.routine=data.routine&&typeof data.routine==="object"?data.routine:{});if(!Array.isArray(r.items))r.items=[];r.items.forEach(it=>{if(!it.at){it.at="2026-12-28";/* v2073: made before the date was kept = the day Routine came out */if(it.t==="Untitled"&&(it.n||(it.s||[]).length))it.t=""/* never a made-up name */}});return r.items};
 const RTCOL=["#b99cff","#5a9cff","#2dd4bf","#3ddc84","#ffd54a","#ff9f43","#ff8a95","#e9eefb"];/* the line next to every item (its name, note and points together): lavender unless you pick another */
 const rtCol=it=>/^#[0-9a-f]{6}$/i.test(it.c||"")?it.c:RTCOL[0];
-const rtAdded=it=>{const d=new Date(it.at+"T12:00");return isNaN(d)?"":"Added "+d.toLocaleDateString(undefined,Object.assign({month:"short",day:"numeric"},d.getFullYear()!==new Date().getFullYear()?{year:"numeric"}:{}))};
+const rtAdded=it=>{const d=it.ts?new Date(it.ts):new Date(it.at+"T12:00");return isNaN(d)?"":"Added "+d.toLocaleDateString(undefined,Object.assign({month:"short",day:"numeric"},d.getFullYear()!==new Date().getFullYear()?{year:"numeric"}:{}))+(it.ts?", "+new Date(it.ts).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):""/* v2080: the time too; items from before it was kept only have their day */)};
 const rtDone=()=>((data.routineDone||{})[today()])||{};
 const rtPts=it=>Array.isArray(it.s)?it.s:[];
 /* v2079: a line under an item is a point (a dash, just text) or a checkbox (k:1). Only checkboxes count */
@@ -57,7 +57,7 @@ function rtAct(a,t){const L=RT(),row=t.closest("[data-rtit]"),it=row&&L.find(x=>
   else if(a==="shrink"){if(rtEd){rtClean();rtEd=false;rtSave(1)}rtP.open=false;rtKeep()}
   else if(a==="edit"){rtEd=true;rtC=null}
   else if(a==="done"){rtClean();rtEd=false;rtSave(1)}
-  else if(a==="add"){const n={id:uid(),t:"",s:[],at:today()};L.push(n);rtEd=true;f=`[data-rtit="${n.id}"] [data-rtf=t]`}
+  else if(a==="add"){const n={id:uid(),t:"",s:[],at:today(),ts:Date.now()};L.push(n);rtEd=true;f=`[data-rtit="${n.id}"] [data-rtf=t]`}
   else if(a==="kind"&&it){const x=rtPts(it).find(x=>x.id===t.closest("[data-rtpt]").dataset.rtpt);if(x){if(x.k)delete x.k;else x.k=1;rtSave(1)}}
   else if((a==="addp"||a==="addc")&&it){it.s=rtPts(it);const n={id:uid(),t:""},P=t.closest("[data-rtpt]"),i=P?it.s.findIndex(x=>x.id===P.dataset.rtpt):-1;if(P&&i>=0?it.s[i].k:a==="addc")n.k=1;/* Enter makes another of the same kind */it.s.splice(i<0?it.s.length:i+1,0,n);f=`[data-rtpt="${n.id}"] textarea`}
   else if(a==="addn"&&it){it.n="";f=`[data-rtit="${it.id}"] [data-rtf=n]`}

@@ -10840,7 +10840,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2079",APPT="2026-12-29T00:57:32Z";   /* APPT: when this update was made */
+const APPV="2080",APPT="2026-12-29T01:06:01Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -11204,7 +11204,7 @@ function phEditor(){const ph=phOf();const th=k=>ph[k]?`<img class="phthumb sh-${
 const RT=()=>{const r=(data.routine=data.routine&&typeof data.routine==="object"?data.routine:{});if(!Array.isArray(r.items))r.items=[];r.items.forEach(it=>{if(!it.at){it.at="2026-12-28";/* v2073: made before the date was kept = the day Routine came out */if(it.t==="Untitled"&&(it.n||(it.s||[]).length))it.t=""/* never a made-up name */}});return r.items};
 const RTCOL=["#b99cff","#5a9cff","#2dd4bf","#3ddc84","#ffd54a","#ff9f43","#ff8a95","#e9eefb"];/* the line next to every item (its name, note and points together): lavender unless you pick another */
 const rtCol=it=>/^#[0-9a-f]{6}$/i.test(it.c||"")?it.c:RTCOL[0];
-const rtAdded=it=>{const d=new Date(it.at+"T12:00");return isNaN(d)?"":"Added "+d.toLocaleDateString(undefined,Object.assign({month:"short",day:"numeric"},d.getFullYear()!==new Date().getFullYear()?{year:"numeric"}:{}))};
+const rtAdded=it=>{const d=it.ts?new Date(it.ts):new Date(it.at+"T12:00");return isNaN(d)?"":"Added "+d.toLocaleDateString(undefined,Object.assign({month:"short",day:"numeric"},d.getFullYear()!==new Date().getFullYear()?{year:"numeric"}:{}))+(it.ts?", "+new Date(it.ts).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):""/* v2080: the time too; items from before it was kept only have their day */)};
 const rtDone=()=>((data.routineDone||{})[today()])||{};
 const rtPts=it=>Array.isArray(it.s)?it.s:[];
 /* v2079: a line under an item is a point (a dash, just text) or a checkbox (k:1). Only checkboxes count */
@@ -11256,7 +11256,7 @@ function rtAct(a,t){const L=RT(),row=t.closest("[data-rtit]"),it=row&&L.find(x=>
   else if(a==="shrink"){if(rtEd){rtClean();rtEd=false;rtSave(1)}rtP.open=false;rtKeep()}
   else if(a==="edit"){rtEd=true;rtC=null}
   else if(a==="done"){rtClean();rtEd=false;rtSave(1)}
-  else if(a==="add"){const n={id:uid(),t:"",s:[],at:today()};L.push(n);rtEd=true;f=`[data-rtit="${n.id}"] [data-rtf=t]`}
+  else if(a==="add"){const n={id:uid(),t:"",s:[],at:today(),ts:Date.now()};L.push(n);rtEd=true;f=`[data-rtit="${n.id}"] [data-rtf=t]`}
   else if(a==="kind"&&it){const x=rtPts(it).find(x=>x.id===t.closest("[data-rtpt]").dataset.rtpt);if(x){if(x.k)delete x.k;else x.k=1;rtSave(1)}}
   else if((a==="addp"||a==="addc")&&it){it.s=rtPts(it);const n={id:uid(),t:""},P=t.closest("[data-rtpt]"),i=P?it.s.findIndex(x=>x.id===P.dataset.rtpt):-1;if(P&&i>=0?it.s[i].k:a==="addc")n.k=1;/* Enter makes another of the same kind */it.s.splice(i<0?it.s.length:i+1,0,n);f=`[data-rtpt="${n.id}"] textarea`}
   else if(a==="addn"&&it){it.n="";f=`[data-rtit="${it.id}"] [data-rtf=n]`}
