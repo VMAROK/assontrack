@@ -839,7 +839,7 @@ function barsSync(){const h=document.documentElement;if(!h.classList.contains("t
 /* safety net: files saved on this device that no task points to any more (e.g. after a sync replaced the task list) */
 let attLost=null,attLostBusy=false;
 async function attScanLost(){if(attLostBusy)return;attLostBusy=true;try{const used=new Set();(data.passions||[]).forEach(p=>(p.tasks||[]).forEach(t=>(t.att||[]).forEach(a=>used.add(a.id))));
-  const ks=(await MDB.keys()).filter(k=>typeof k==="string"&&!k.includes(":")&&!used.has(k)),out=[];
+  const ks=(await MDB.keys()).filter(k=>typeof k==="string"&&!k.includes(":")&&!k.startsWith("rc-")/* tax receipts */&&!used.has(k)),out=[];
   for(const k of ks){const r=await MDB.rec(k);const ty=r&&(r.t||r.type)||"";if(!r)continue;out.push({id:k,type:ty,kind:/^video\//.test(ty)?"vid":"img"})}
   const was=JSON.stringify(attLost);attLost=out;if(was!==JSON.stringify(out)&&document.querySelector(".att"))render()}finally{attLostBusy=false}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-attrecover]");if(!b||!attLost)return;e.preventDefault();e.stopPropagation();const t=findTaskAny(b.dataset.attrecover);if(!t)return;

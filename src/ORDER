@@ -46,3 +46,4 @@ app/clock.js
 passions/profile-card.js
 routine/routine.js
 core/profile-move.js
+budget/tax.js

@@ -6,7 +6,7 @@ const PMSECT=[
   ["routine","Routine",["routine","routineDone"]],
   ["nutrition","Nutrition",["meals","mealsGone","foods","usuals","water","kgroups"]],
   ["body","Body & workouts",["weights","meas","workouts","gym","machines","wsched","wsubs","wcats","health"]],
-  ["budget","Budget & transactions",["budget","budgetMock","budgetMockV","budgetMockOld","txns","expenses","banks","bankIds","saveGoals"]],
+  ["budget","Budget & transactions",["budget","budgetMock","budgetMockV","budgetMockOld","txns","expenses","banks","bankIds","saveGoals","tax"]],
   ["reminders","Reminders",["reminders","remCats","remLog"]],
   ["look","Settings & look",["prefs","profile","goals","themeSets","customWalls"]]];
 const PMSKIP=new Set(["_rev","_ver","aotH","type","size","lines"]);
