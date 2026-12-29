@@ -6239,6 +6239,29 @@ if(typeof render==="function"&&!render.__lv){const r3=render;render=function(){t
 if(typeof bSelRe==="function"&&!bSelRe.__lv){const s3=bSelRe;bSelRe=function(){const r=s3.apply(this,arguments);bLvPaint();return r};bSelRe.__lv=1}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-blvt]");if(!t)return;e.preventDefault();e.stopPropagation();const [k,l]=t.dataset.blvt.split("|"),b=B(),O=b.lvOff||(b.lvOff={}),S=O[k]||(O[k]={});if(S[l])delete S[l];else S[l]=1;sfx("blip");const q=`#view [data-blvt="${CSS.escape(t.dataset.blvt)}"]`,v=document.getElementById("view"),y=t.getBoundingClientRect().top,hold=()=>{const n=document.querySelector(q);if(n&&v){const m=n.getBoundingClientRect().top-y;if(Math.abs(m)>1)v.scrollTop+=m}};render();hold();/* the top cards settle a moment after a redraw on the phone: keep the button under the finger until then, unless you scroll */let on=1;const stop=()=>{on=0};["touchstart","wheel","pointerdown"].forEach(x=>addEventListener(x,stop,{once:true,passive:true,capture:true}));const t0=performance.now();(function f(){if(!on||performance.now()-t0>650)return;hold();requestAnimationFrame(f)})();save()},true);
 
+/* v2126: the Income / Expenses headers: the goal stands by the view buttons; the same number again on the right, moving as money moves.
+   Expenses start at the goal and go down to $0 as items are paid. Income starts at $0 and goes up to the goal.
+   Paid = its transactions, or its check on the calendar, or covered by paying ahead. Per item it never counts more than that item's goal, so paying too much on one doesn't hide another that is still open */
+function bItDone(it){const g=bItGoal(it);if(!(g>0))return 0;const A=bActOf(it),s=A?Math.abs(A.sum):0;if(bItCheck(it,s))return g;let f=0;const P=B().paid;if(P&&Object.keys(P).length)f=bPaidFrac(it);return Math.min(g,Math.max(s,g*f))}
+function bHdPaint(){try{const v=document.getElementById("view");if(tab!=="budget"||!v)return;const b=B(),mock=bMockLive();
+  v.querySelectorAll(".bco-h.pos,.bco-h.neg,.bpx-h").forEach(h=>{const inc=h.classList.contains("pos"),ph=h.classList.contains("bpx-h"),sec=h.closest("[data-bsec]"),id=sec&&sec.dataset.bsec;let t=h.querySelector(ph?":scope>b":":scope>.bsec-t");if(!t||(sec&&["spent","left","sum"].includes(id)))return;
+    const L=b.items.filter(i=>sec?bSecOf(b,i)===id:(i.kind==="inc")===inc).filter(i=>!i.paused&&!i.muted),goal=bGoalSum(L);h.classList.add("bhd");h.__goal=goal;
+    if(ph){const x=`<i class="bsec-gl">Goal</i>${bMoney(goal)}`;t.classList.add("bhd-g");if(t.__x!==x){t.__x=x;t.innerHTML=x}}
+    let r=h.querySelector(":scope>.bhd-r");if(mock){r&&r.remove();return}
+    if(!r){r=document.createElement("strong");r.className="bhd-r";t.after(r)}
+    const done=L.reduce((a,i)=>a+bItDone(i),0),n=Math.max(0,Math.round((inc?done:goal-done)*100)/100),x=`<i class="bsec-gl">${inc?"Got":"Left"}</i>${bMoney(n)}`;h.__now=n;r.title=inc?"Received so far, up to the goal":"Still to pay";if(r.__x!==x){r.__x=x;r.innerHTML=x}});bHdFit()}catch(e){console.error(e)}}
+/* both numbers the same size, and the row always fits: first tighter buttons and text, then whole dollars */
+function bHdFit(){const H=[...document.querySelectorAll("#view .bhd")].map(h=>({h,t:h.querySelector(":scope>.bsec-t,:scope>.bhd-g"),r:h.querySelector(":scope>.bhd-r")})).filter(o=>o.t&&o.h.clientWidth);
+  const put=whole=>H.forEach(o=>[o.t,o.r].forEach(e=>{const n=e&&e.lastChild,v=e&&(e===o.t?o.h.__goal:o.h.__now);if(n&&n.nodeType===3&&v!=null)n.data=whole?bMoney(Math.round(v),0):bMoney(v)})),
+   same=()=>H.forEach(o=>{if(o.r)o.r.style.fontSize=getComputedStyle(o.t).fontSize}),
+   over=()=>H.some(o=>o.h.scrollWidth>o.h.clientWidth+1||(o.r&&o.r.getBoundingClientRect().left-o.t.getBoundingClientRect().right<8));
+  /* all rows together, so Income and Expenses always look the same */
+  H.forEach(o=>o.h.classList.remove("bhd-s"));put(false);same();if(over()){H.forEach(o=>o.h.classList.add("bhd-s"));same()}if(over())put(true)}
+addEventListener("resize",()=>{if(tab==="budget")setTimeout(bHdFit,90)});
+if(typeof render==="function"&&!render.__hd){const r4=render;render=function(){const r=r4.apply(this,arguments);bHdPaint();return r};render.__hd=1}
+if(typeof bSelRe==="function"&&!bSelRe.__hd){const s4=bSelRe;bSelRe=function(){const r=s4.apply(this,arguments);bHdPaint();return r};bSelRe.__hd=1}
+setTimeout(()=>{const l4=bLgRe;bLgRe=function(){const r=l4.apply(this,arguments);bHdPaint();return r}},0);
+
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
    and its ingredient prices can go into Budget as a Food expense ---------- */
@@ -10926,7 +10949,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2125",APPT="2026-12-29T19:24:49Z";   /* APPT: when this update was made */
+const APPV="2126",APPT="2026-12-29T22:51:02Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
