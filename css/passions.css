@@ -3138,7 +3138,9 @@ html.tpl-light .panel.bchart.gsw-on [data-keys]::after{background-image:linear-g
 .bx-svg,.btr-svg,.bc-svg,.bch-svg{overflow:visible}
 /* v2105: donuts on every point (Explore), one color = the line's */
 .bgd{--dc:color-mix(in srgb,var(--accent,#9aaeff) 70%,#fff 30%);pointer-events:none}.bgd .bg{fill:#0a1120}.bgd .in{fill:transparent}.bgd .r{fill:none;stroke-width:1.7;stroke:var(--dc)}.bgd .m{opacity:.28}.bgd path{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke:var(--dc)}
-.bgd.gold{--dc:#f4bd2f}.bgd.on .in{fill:var(--dc)}.bgd.on path{stroke:#0a1120;stroke-width:1.8}html.tpl-light .bgd .bg{fill:#fff}
+.bgd .gl{display:none}.bgd.win{--dc:#23dcae}.bgd.win .gl{display:inline}#bgdGl stop{stop-color:#23dcae;stop-opacity:.62}#bgdGl .g2{stop-opacity:.24}#bgdGl .g3{stop-opacity:0}.bgd.on .in{fill:var(--dc)}.bgd.on path{stroke:#0a1120;stroke-width:1.8}html.tpl-light .bgd .bg{fill:#fff}
 .btr-v.in.lo{fill:color-mix(in srgb,#3ddc84 72%,#000)}.btr-v.out.lo{fill:color-mix(in srgb,#ff8a95 72%,#000)}
 /* v2104: two fingers zoom on the graph; zoomed in, one finger moves around */
 .btr-wrap,.bx-wrap,.bc-wrap,.bch-wrap{touch-action:pan-y pinch-zoom}html.vzoom :is(.btr-wrap,.bx-wrap,.bc-wrap,.bch-wrap){touch-action:auto}
+/* v2106: the goals on top of the graph: pastel green and red, their own colors */
+.bgt{height:0;position:relative;z-index:1;pointer-events:none}.bgt p{position:absolute;left:0;right:0;top:-5px;margin:0;display:flex;justify-content:center;align-items:baseline;gap:14px;white-space:nowrap;font:600 13px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:rgba(230,236,247,.62)}.bgt small{font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;opacity:.8}.bgt b{margin-left:4px;font-weight:700}.bgt .i b{color:#9af0bd}.bgt .e b{color:#ffb4bc}html.tpl-light .bgt .i b{color:#1c9a5b}html.tpl-light .bgt .e b{color:#d0525f}html.tpl-light .bgd.win{--dc:#0fa883}html.tpl-light .bgt p{color:rgba(20,30,50,.6)}
