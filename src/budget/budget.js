@@ -3265,20 +3265,32 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
    Expenses start at the goal and go down to $0 as items are paid. Income starts at $0 and goes up to the goal.
    Paid = its transactions, or its check on the calendar, or covered by paying ahead. Per item it never counts more than that item's goal, so paying too much on one doesn't hide another that is still open */
 function bItDone(it){const g=bItGoal(it);if(!(g>0))return 0;const A=bActOf(it),s=A?Math.abs(A.sum):0;if(bItCheck(it,s))return g;let f=0;const P=B().paid;if(P&&Object.keys(P).length)f=bPaidFrac(it);return Math.min(g,Math.max(s,g*f))}
-function bHdPaint(){try{const v=document.getElementById("view");if(tab!=="budget"||!v)return;const b=B(),mock=bMockLive();
-  v.querySelectorAll(".bco-h.pos,.bco-h.neg,.bpx-h").forEach(h=>{const inc=h.classList.contains("pos"),ph=h.classList.contains("bpx-h"),sec=h.closest("[data-bsec]"),id=sec&&sec.dataset.bsec;let t=h.querySelector(ph?":scope>b":":scope>.bsec-t");if(!t||(sec&&["spent","left","sum"].includes(id)))return;
-    const L=b.items.filter(i=>sec?bSecOf(b,i)===id:(i.kind==="inc")===inc).filter(i=>!i.paused&&!i.muted),goal=bGoalSum(L);h.classList.add("bhd");h.__goal=goal;
-    if(ph){const x=`<i class="bsec-gl">Goal</i>${bMoney(goal)}`;t.classList.add("bhd-g");if(t.__x!==x){t.__x=x;t.innerHTML=x}}
-    let r=h.querySelector(":scope>.bhd-r");if(mock){r&&r.remove();return}
+/* v2127: every group has the same two numbers as its Income / Expenses header. One rule for all: a head = where it is, its goal element, its items */
+const BHDS=".bco-h.pos,.bco-h.neg,.bpx-h",BHGS=".bco-c[data-bkcat],.bk-cat[data-bkcat]>.bk-h,.bl-cat[data-bkcat]>.bl-ch,.bpx-ch";
+function bHdOne(h){const b=B(),g=!h.matches(BHDS),ph=h.matches(".bpx-h,.bpx-ch"),sec=h.closest("[data-bsec]"),id=sec&&sec.dataset.bsec;if(sec&&["spent","left","sum"].includes(id))return null;
+  const t=h.querySelector(ph?":scope>b":g?":scope>.bgrp-v":":scope>.bsec-t"),box=h.closest(".bpx-box"),nm=!g?null:ph?(h.querySelector(":scope>span")||{}).textContent:h.closest("[data-bkcat]").dataset.bkcat;if(!t)return null;
+  const incCat=n=>{const c=b.cats.find(c=>c.n===n);return !!(c&&c.inc)},inc=g?(box?box.classList.contains("inc"):id?id==="inc":incCat(nm)):h.classList.contains("pos");
+  return {h,t,g,ph,inc,L:b.items.filter(i=>(id?bSecOf(b,i)===id:(i.kind==="inc")===inc)&&(!g||bItCat(i)===nm)&&!i.paused&&!i.muted)}}
+function bHdPaint(){try{const v=document.getElementById("view");if(tab!=="budget"||!v)return;const mock=bMockLive();
+  v.querySelectorAll(BHDS+","+BHGS).forEach(el=>{const o=bHdOne(el);if(!o)return;const {h,t,g,ph,inc,L}=o;let r=h.querySelector(":scope>.bhd-r");
+    if(mock&&g){r&&r.remove();h.classList.remove("bhd","bgh");return}
+    const goal=bGoalSum(L);h.classList.add("bhd");if(g)h.classList.add("bgh");h.__goal=goal;t.classList.add("bhd-g");
+    if(ph||g){const x=`<i class="bsec-gl">Goal</i>${bMoney(goal)}`;if(t.__x!==x||!t.querySelector(".bsec-gl")){t.__x=x;t.innerHTML=x}}
+    if(mock){r&&r.remove();return}
     if(!r){r=document.createElement("strong");r.className="bhd-r";t.after(r)}
     const done=L.reduce((a,i)=>a+bItDone(i),0),n=Math.max(0,Math.round((inc?done:goal-done)*100)/100),x=`<i class="bsec-gl">${inc?"Got":"Left"}</i>${bMoney(n)}`;h.__now=n;r.title=inc?"Received so far, up to the goal":"Still to pay";if(r.__x!==x){r.__x=x;r.innerHTML=x}});bHdFit()}catch(e){console.error(e)}}
-/* both numbers the same size, and the row always fits: first tighter buttons and text, then whole dollars */
-function bHdFit(){const H=[...document.querySelectorAll("#view .bhd")].map(h=>({h,t:h.querySelector(":scope>.bsec-t,:scope>.bhd-g"),r:h.querySelector(":scope>.bhd-r")})).filter(o=>o.t&&o.h.clientWidth);
-  const put=whole=>H.forEach(o=>[o.t,o.r].forEach(e=>{const n=e&&e.lastChild,v=e&&(e===o.t?o.h.__goal:o.h.__now);if(n&&n.nodeType===3&&v!=null)n.data=whole?bMoney(Math.round(v),0):bMoney(v)})),
-   same=()=>H.forEach(o=>{if(o.r)o.r.style.fontSize=getComputedStyle(o.t).fontSize}),
-   over=()=>H.some(o=>o.h.scrollWidth>o.h.clientWidth+1||(o.r&&o.r.getBoundingClientRect().left-o.t.getBoundingClientRect().right<8));
-  /* all rows together, so Income and Expenses always look the same */
-  H.forEach(o=>o.h.classList.remove("bhd-s"));put(false);same();if(over()){H.forEach(o=>o.h.classList.add("bhd-s"));same()}if(over())put(true)}
+/* both numbers the same size, and the row always fits: first tighter buttons and text, then whole dollars. Headers together, groups together, so they always look the same */
+function bHdFit(){const all=[...document.querySelectorAll("#view .bhd")].map(h=>({h,t:h.querySelector(":scope>.bhd-g"),r:h.querySelector(":scope>.bhd-r")})).filter(o=>o.t&&o.h.clientWidth);
+  const fit=H=>{const put=whole=>H.forEach(o=>[o.t,o.r].forEach(e=>{const n=e&&e.lastChild,v=e&&(e===o.t?o.h.__goal:o.h.__now);if(n&&n.nodeType===3&&v!=null)n.data=whole?bMoney(Math.round(v),0):bMoney(v)})),
+   same=()=>H.forEach(o=>{if(!o.r)return;const c=getComputedStyle(o.t);o.r.style.fontSize=c.fontSize;if(o.h.classList.contains("bgh"))o.r.style.color=c.color}),
+   gap=o=>o.r?o.r.getBoundingClientRect().left-o.t.getBoundingClientRect().right:99,
+   cut=o=>{const n=o.t.previousElementSibling,m=n&&(n.matches("em")?n.previousElementSibling:n);return o.h.classList.contains("bgh")&&m&&m.scrollWidth>m.clientWidth+1},
+   over=()=>H.some(o=>o.h.scrollWidth>o.h.clientWidth+1||gap(o)<8||cut(o));
+   H.forEach(o=>{o.h.classList.remove("bhd-s");if(o.h.classList.contains("bgh"))o.t.style.removeProperty("--ml")});put(false);same();if(over()){H.forEach(o=>o.h.classList.add("bhd-s"));same()}if(over())put(true)};
+  const G=all.filter(o=>o.h.classList.contains("bgh")),H=all.filter(o=>!G.includes(o));fit(H);fit(G);
+  /* a group's goal stands right under its header's goal, when its name leaves room for that */
+  const line=()=>{let ok=true;G.forEach(o=>{o.t.style.removeProperty("--ml");const s=o.h.closest(".bsec,.bpx-box"),k=s&&s.querySelector(".bhd:not(.bgh)>.bhd-g");if(!k||!o.r)return;const w=o.h.getBoundingClientRect().width,z=w?o.h.offsetWidth/w:1,a=o.t.getBoundingClientRect(),d=k.getBoundingClientRect().left-a.left,room=o.r.getBoundingClientRect().left-a.right-10,m=Math.min(d,room);if(room<d-1)ok=false;if(m>0)o.t.style.setProperty("--ml",(m*z).toFixed(1)+"px")});return ok};
+  if(!line()&&!G[0].h.classList.contains("bhd-s")){G.forEach(o=>{o.h.classList.add("bhd-s");if(o.r)o.r.style.fontSize=getComputedStyle(o.t).fontSize});line()}}
 addEventListener("resize",()=>{if(tab==="budget")setTimeout(bHdFit,90)});
 if(typeof render==="function"&&!render.__hd){const r4=render;render=function(){const r=r4.apply(this,arguments);bHdPaint();return r};render.__hd=1}
 if(typeof bSelRe==="function"&&!bSelRe.__hd){const s4=bSelRe;bSelRe=function(){const r=s4.apply(this,arguments);bHdPaint();return r};bSelRe.__hd=1}
