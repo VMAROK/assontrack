@@ -3134,4 +3134,5 @@ html.tpl-light .panel.bchart.gsw-on [data-keys]::after{background-image:linear-g
 /* v2097: the over part of the income / expenses bar sits on the track, at its right end */
 .bsum-line .bsum-2>i.ov{--ov:#39ff14;background-image:linear-gradient(90deg,transparent calc(var(--g) - 2px),#070c17 calc(var(--g) - 2px),#070c17 var(--g),var(--ov) var(--g))}.bsum-line .bsum-2>i.bex.ov{--ov:#ff1f38}.bsum-line .bsum-2>i>u.cut{border-top-right-radius:0;border-bottom-right-radius:0}
 /* v2099: goal graph on the graph points = the tiny graph of the bars (bKeepG); thicker line because it is drawn small */
-.bgo{pointer-events:none;color:#ffcf4a}.bgo.up{color:#3ddc84}.bgo.dn{color:#ff5e6c}.bgo .bkg{overflow:visible;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}.bgo .bkg circle{r:4.6px}
+.bgo{pointer-events:none;color:#ffcf4a}.bgo.up{color:#3ddc84}.bgo.dn{color:#ff5e6c}.bgo .bkg{overflow:visible;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}.bgo .bkg circle{r:3.4px}
+.bx-svg{overflow:visible}
