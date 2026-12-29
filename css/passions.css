@@ -3087,3 +3087,12 @@ html body #rtn#rtn .rtn-i{padding:0 0 7px}html body #rtn#rtn .rtn-i::before{z-in
 html body #rtn#rtn .rtn-i>.rtn-r:not(.pt){width:calc(100% + 40px);margin:0 -20px 7px;padding:9px 20px;background:radial-gradient(110% 220% at 0% 0%,color-mix(in srgb,var(--nc) 56%,var(--bg0)) 0%,color-mix(in srgb,var(--nc) 27%,var(--bg0)) 42%,color-mix(in srgb,var(--nc) 9%,var(--bg0)) 100%)}html body #rtn#rtn .rtn-i>.rtn-r:not(.pt) b{color:#b4bed2}html.tpl-light body #rtn#rtn .rtn-i>.rtn-r:not(.pt) b{color:#4a546a}
 html body #rtn#rtn .rtn-i.d>.rtn-r:not(.pt){background:radial-gradient(110% 220% at 0% 0%,color-mix(in srgb,var(--nc) 24%,var(--bg0)) 0%,color-mix(in srgb,var(--nc) 11%,var(--bg0)) 42%,color-mix(in srgb,var(--nc) 4%,var(--bg0)) 100%)}html body #rtn#rtn .rtn-i.d>.rtn-r:not(.pt) b{color:var(--dim)}
 html body #rtn#rtn .rtn-i:not(.d)>.rtn-r:not(.pt)>i{border-color:rgba(233,238,251,.55)}html.tpl-light body #rtn#rtn .rtn-i:not(.d)>.rtn-r:not(.pt)>i{border-color:rgba(19,26,42,.45)}
+/* v2082: Routine - an item can follow a passion */
+html body #rtn#rtn .rtn-i>small{display:flex;justify-content:space-between;gap:12px;margin-left:24px}html body #rtn#rtn .rtn-i>small>span{margin-left:auto;flex:none}html body #rtn#rtn .rtn-i>small>b{min-width:0;font-weight:600;color:var(--nc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body #rtn#rtn .rtn-i.d>small>b{opacity:.5}
+html body #rtn#rtn .rtn-ad hr{flex:0 0 100%;height:0;margin:0;border:0}
+html body #rtn#rtn .rtn-ps{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 10px 24px}html body #rtn#rtn .rtn-ps button{max-width:100%;padding:7px 11px 7px 9px;border:1px solid var(--ln);border-left:3px solid var(--nc);font-size:13px;line-height:1.2;overflow-wrap:anywhere;background:color-mix(in srgb,var(--nc) 12%,var(--bg0))}html body #rtn#rtn .rtn-ps button[aria-pressed="true"]{background:color-mix(in srgb,var(--nc) 38%,var(--bg0))}html body #rtn#rtn .rtn-ps .no{border-left:1px solid var(--ln);background:none;color:var(--mu);padding-left:11px}
+html.tpl-light body #rtn#rtn .rtn-i>small>b{color:color-mix(in srgb,var(--nc) 60%,#131a2a)}
+html body #rtn#rtn .rtn-i.nn.nn>.rtn-r:not(.pt){background:none;margin-bottom:0}/* no name = no glow */
+/* iPad and iPhone push the page to a box that gets the keyboard; they leave a box alone that is invisible at that instant */
+@keyframes rtnStay{0%{opacity:0}100%{opacity:1}}html body #rtn#rtn textarea:focus{animation:rtnStay .01s}
+html body #rtn#rtn .rtn-b{overflow-anchor:none;scroll-behavior:auto}
