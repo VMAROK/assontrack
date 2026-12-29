@@ -3133,6 +3133,5 @@ html.phone .bx-head{gap:18px}html.phone .bx-head>div{white-space:nowrap}html.pho
 html.tpl-light .panel.bchart.gsw-on [data-keys]::after{background-image:linear-gradient(90deg,transparent,rgba(70,120,255,.06) 45%,rgba(70,120,255,.22) 96%,rgba(70,120,255,.5) 99%,transparent)}
 /* v2097: the over part of the income / expenses bar sits on the track, at its right end */
 .bsum-line .bsum-2>i.ov{--ov:#39ff14;background-image:linear-gradient(90deg,transparent calc(var(--g) - 2px),#070c17 calc(var(--g) - 2px),#070c17 var(--g),var(--ov) var(--g))}.bsum-line .bsum-2>i.bex.ov{--ov:#ff1f38}.bsum-line .bsum-2>i>u.cut{border-top-right-radius:0;border-bottom-right-radius:0}
-/* v2098: goal arrow on the graph points, same colors as Saving more / less */
-.bgo{pointer-events:none}.bgo circle{fill:#ffcf4a;stroke:#0a1120;stroke-width:1.5;paint-order:stroke}.bgo.up circle{fill:#3ddc84}.bgo.dn circle{fill:#ff4d5e}.bgo path{fill:none;stroke:#0a1120;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-html.tpl-light .bgo circle{stroke:#fff}
+/* v2099: goal graph on the graph points = the tiny graph of the bars (bKeepG); thicker line because it is drawn small */
+.bgo{pointer-events:none;color:#ffcf4a}.bgo.up{color:#3ddc84}.bgo.dn{color:#ff5e6c}.bgo .bkg{overflow:visible;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}.bgo .bkg circle{r:4.6px}
