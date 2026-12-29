@@ -6174,6 +6174,8 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(v&&n)bPerHold(v,y0,sel)},true);
 /* v2088 / v2090: a transaction added, organized, changed or deleted: when the numbers of the graph on screen changed, it is drawn again */
 {const l0=bLgRe;bLgRe=function(){const r=l0.apply(this,arguments);try{const w=document.querySelector("#view .panel.bchart [data-act]");if(w&&!bMockLive()){const sig=JSON.parse(w.dataset.keys).map(k=>{const A=k?bOrgTot(k):{inc:0,exp:0};return Math.round(A.inc)+"/"+Math.round(A.exp)}).join();if(sig!==w.dataset.act)bGrHold(bChartRe)}}catch(e){console.error(e)}return r}}
+/* v2095: going from one graph type to another: a light sweeps across and the new graph appears behind it. Nothing calls this; it watches which type stands there, and when that is another one than before it plays. A redraw of the same type plays nothing; a redraw halfway goes on where it was */
+{const DUR=750;let was=null,t0=-1e9;new MutationObserver(()=>{const p=document.querySelector("#view .panel.bchart");if(!p||p.__gsw)return;p.__gsw=1;const v=(p.className.match(/bchv-(\w+)/)||[])[1],n=performance.now();if(was!==null&&v!==was)t0=n;was=v;const el=n-t0;if(el>=DUR)return;p.style.setProperty("--gsD",DUR+"ms");p.style.setProperty("--gsAt",-Math.round(el)+"ms");p.classList.add("gsw-on");setTimeout(()=>p.classList.remove("gsw-on"),DUR-el+60)}).observe(document.documentElement,{childList:true,subtree:true})}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -10862,7 +10864,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2094",APPT="2026-12-29T02:33:54Z";   /* APPT: when this update was made */
+const APPV="2095",APPT="2026-12-29T02:38:16Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

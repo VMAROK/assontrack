@@ -3122,3 +3122,12 @@ html.phone .bx-head{gap:18px}html.phone .bx-head>div{white-space:nowrap}html.pho
 .panel.bchart svg .btr-v{font-size:var(--gn)}.panel.bchart svg .bx-y,.panel.bchart svg .bx-x,.panel.bchart svg .btr-x,.panel.bchart svg .bc-m,.panel.bchart svg .bc-yr,.panel.bchart svg .bc-min,.panel.bchart svg .bch-x{font-size:calc(var(--gn) + 1px)}.bc-top .bx-sel{line-height:1.25}.bc-top .bx-sel small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.75}
 /* v2094: saving more = green, less = red: one color for the arrow and the number under Trend; steady stays as it was */
 .bx-head.up{--sv:#3ddc84}.bx-head.dn{--sv:#ff4d5e}.bx-head:is(.up,.dn) .bx-st i{background:var(--sv)}.bx-head:is(.up,.dn) .bx-tr{color:var(--sv)}
+/* v2095: light sweep when the graph type changes */
+@keyframes gswShow{from{clip-path:inset(-20px 100% -20px -20px);filter:brightness(1.9)}60%{filter:brightness(1.35)}to{clip-path:inset(-20px -20px -20px -20px);filter:none}}
+@keyframes gswLight{0%{background-position:-170px 0;opacity:0}12%{opacity:1}80%{opacity:1}100%{background-position:100% 0;opacity:0}}
+@keyframes gswHead{from{opacity:0}to{opacity:1}}
+.panel.bchart.gsw-on [data-keys]>svg{animation:gswShow var(--gsD) cubic-bezier(.45,.05,.35,1) var(--gsAt) both}
+.panel.bchart.gsw-on [data-keys]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(150,190,255,.04) 45%,rgba(190,215,255,.17) 97%,rgba(235,243,255,.6) 99.2%,transparent) no-repeat;background-size:170px 100%;animation:gswLight var(--gsD) cubic-bezier(.45,.05,.35,1) var(--gsAt) both}
+.panel.bchart.gsw-on .bch-wrap::after{inset:10px 14px 92px}.phone .panel.bchart.gsw-on .bch-wrap::after{inset:8px 8px 96px}
+.panel.bchart.gsw-on :is(.bx-head,.bc-top,.btr-head,.bch-leg2,.bch-tip){animation:gswHead var(--gsD) ease-out var(--gsAt) both}
+html.tpl-light .panel.bchart.gsw-on [data-keys]::after{background-image:linear-gradient(90deg,transparent,rgba(70,120,255,.06) 45%,rgba(70,120,255,.22) 96%,rgba(70,120,255,.5) 99%,transparent)}
