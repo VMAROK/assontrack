@@ -3121,7 +3121,7 @@ html.phone .bx-head{gap:18px}html.phone .bx-head>div{white-space:nowrap}html.pho
 /* v2092: one size for the numbers of all four graph types (bGrFS in budget.js); what stands along the edges is one step bigger */
 .panel.bchart svg .btr-v{font-size:var(--gn)}.panel.bchart svg .bx-y,.panel.bchart svg .bx-x,.panel.bchart svg .btr-x,.panel.bchart svg .bc-m,.panel.bchart svg .bc-yr,.panel.bchart svg .bc-min,.panel.bchart svg .bch-x{font-size:calc(var(--gn) + 1px)}.bc-top .bx-sel{line-height:1.25}.bc-top .bx-sel small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.75}
 /* v2094: saving more = green, less = red: one color for the arrow and the number under Trend; steady stays as it was */
-.bx-head.up{--sv:#3ddc84}.bx-head.dn{--sv:#ff4d5e}.bx-head:is(.up,.dn) .bx-st i{background:var(--sv)}.bx-head:is(.up,.dn) .bx-tr{color:var(--sv)}
+.bx-head.up{--sv:#3ddc84}.bx-head.dn{--sv:#ff8a95}.bx-head:is(.up,.dn) .bx-st i{background:var(--sv)}.bx-head:is(.up,.dn) .bx-tr{color:var(--sv)}
 /* v2095: light sweep when the graph type changes */
 @keyframes gswShow{from{clip-path:inset(-20px 100% -20px -20px);filter:brightness(1.9)}60%{filter:brightness(1.35)}to{clip-path:inset(-20px -20px -20px -20px);filter:none}}
 @keyframes gswLight{0%{background-position:-170px 0;opacity:0}12%{opacity:1}80%{opacity:1}100%{background-position:100% 0;opacity:0}}
@@ -3135,7 +3135,7 @@ html.tpl-light .panel.bchart.gsw-on [data-keys]::after{background-image:linear-g
 .bsum-line .bsum-2>i.ov{--ov:#39ff14;background-image:linear-gradient(90deg,transparent calc(var(--g) - 2px),#070c17 calc(var(--g) - 2px),#070c17 var(--g),var(--ov) var(--g))}.bsum-line .bsum-2>i.bex.ov{--ov:#ff1f38}.bsum-line .bsum-2>i>u.cut{border-top-right-radius:0;border-bottom-right-radius:0}
 /* v2099: goal graph on the graph points = the tiny graph of the bars (bKeepG); thicker line because it is drawn small */
 .bgo{pointer-events:none;color:#ffcf4a}.bgo.up{color:#3ddc84}.bgo.dn{color:#ff5e6c}.bgo .bkg{overflow:visible;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}.bgo .bkg circle{r:3.4px}
-.bx-svg{overflow:visible}
+.bx-svg,.btr-svg,.bc-svg,.bch-svg{overflow:visible}
 /* v2102: donut on the picked point (Explore) */
-.bgd{pointer-events:none}.bgd .bg{fill:#0a1120}.bgd .r{fill:none;stroke-width:3}.bgd .k{stroke:#3ddc84}.bgd .m{stroke:#ff4d5e}.bgd path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke:#ff4d5e}.bgd.all path{stroke:#3ddc84}
+.bgd{pointer-events:none}.bgd .bg{fill:#0a1120}.bgd .r{fill:none;stroke-width:3}.bgd .k{stroke:#3ddc84}.bgd .m{stroke:#ff8a95}.bgd path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke:#ff8a95}.bgd.all path{stroke:#3ddc84}
 .has-bgd .bx-d.on{opacity:0}.bgp.on.hi{transform:translateY(-3px)}.bgp.on.lo{transform:translateY(3px)}html.tpl-light .bgd .bg{fill:#fff}
