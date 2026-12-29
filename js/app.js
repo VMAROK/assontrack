@@ -10901,7 +10901,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2118",APPT="2026-12-29T07:55:50Z";   /* APPT: when this update was made */
+const APPV="2119",APPT="2026-12-29T17:03:48Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -11287,6 +11287,8 @@ const RTOK=`<u class="rtn-ok" aria-hidden="true"><svg viewBox="0 0 48 48" fill="
 /* v2118: an item folds down to just its name (cl:1): tap its number / arrow. Folded and done: the check stands where its box is */
 const RTFO='<svg class="rtn-fo" viewBox="0 0 10 10" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg>';
 const rtFold=it=>{if(it.cl)delete it.cl;else it.cl=1;rtSave(1);rtPaint(1)};
+/* v2119: one button for all of them: anything open = collapse all, everything folded = expand all */
+const rtAllB=L=>{const o=L.some(it=>!it.cl),l=o?"Collapse all":"Expand all";return `<button type="button" class="rtn-all" data-rt="all" aria-label="${l}" title="${l}">${rtI(o?'<path d="M7 4l5 5 5-5M7 20l5-5 5 5"/>':'<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',18)}</button>`};
 const rtSeg=D=>`<div class="rtn-sg">${RT().map(it=>`<u><i style="width:${Math.round(rtFrac(it,D)*100)}%"></i></u>`).join("")}</div>`;
 function rtHTML(){const L=RT(),D=rtDone(),n=L.filter(it=>rtFrac(it,D)===1).length;
   if(!rtP.open)return `<button type="button" class="rtn-tag" data-rt="open" aria-label="Open routine${L.length?`, ${n} of ${L.length} done`:""}"><span>Routine</span><b>${L.length?n+"/"+L.length:"+"}</b>${L.length?rtSeg(D):""}</button>`;
@@ -11302,7 +11304,7 @@ function rtHTML(){const L=RT(),D=rtDone(),n=L.filter(it=>rtFrac(it,D)===1).lengt
       const cl=!!it.cl,F=l=>`<b data-rtfo${E?" data-rtgrip":""} title="${E?"Drag to reorder, tap to ":""}${cl?(E?"open":"Open"):(E?"fold":"Fold")}"><s>${l}</s>${RTFO}</b>`;
       return `<div class="rtn-i${d?" d":""}${it.t?"":" nn"}${cl?" cl":""}" data-rtit="${it.id}" style="--nc:${rtCol(it)}">${E?`<div class="rtn-r">${F(i+1)}<span>${w}</span><i ${ck} tabindex="0" aria-label="Done today"></i></div>`:`<button type="button" class="rtn-r" ${ck}>${F(i+1)}<span>${w}</span><i></i></button>`}${!cl&&(K||S.length)?`<div class="rtn-k">${K?`<div class="rtn-no">${NT(it)}${no("deln","note")}</div>`:""}${S.map(x=>{const c=!!D[x.id],cl=`rtn-r pt${x.k?" ck"+(c?" d":""):""}`,bx=x.k?`<i>${c?RTCK:""}</i>`:"";
         return E?`<div class="${cl}" data-rtpt="${x.id}">${bx}<span>${box("p",x.t,x.k?"Checkbox":"Point",x.k?"Checkbox":"Point",200)}</span><button type="button" class="rtn-m" data-rt="kind" aria-label="${x.k?"Checkbox, tap for a point":"Point, tap for a checkbox"}" title="${x.k?"Make it a point":"Make it a checkbox"}"></button>${no("delp","line")}</div>`:x.k?`<button type="button" class="${cl}" role="checkbox" aria-checked="${c}" data-rtck="${x.id}">${bx}<span>${esc(x.t)}</span></button>`:`<div class="${cl}"><span>${esc(x.t)}</span></div>`}).join("")}</div>`:""}${cl?"":`<small>${rtPass(it)?`<b>${esc(rtPass(it).name)}</b>`:""}<span>${esc(rtAdded(it))}</span></small>`}${d?RTOK:""}${E&&!cl?opt(it,NN):""}</div>`};
-  return head+`<div class="rtn-n">${n}<s>/${L.length}</s></div>${rtSeg(D)}<div class="rtn-b">${L.map(row).join("")}</div>${E?`${rtUndo?`<div class="rtn-u"><span>Deleted</span><button type="button" data-rt="undo">Undo</button></div>`:""}<div class="rtn-f"><button type="button" data-rt="add">+ Add item</button><button type="button" class="ok" data-rt="done">Done</button></div>`:""}`}
+  return head+`<div class="rtn-n">${n}<s>/${L.length}</s>${rtAllB(L)}</div>${rtSeg(D)}<div class="rtn-b">${L.map(row).join("")}</div>${E?`${rtUndo?`<div class="rtn-u"><span>Deleted</span><button type="button" data-rt="undo">Undo</button></div>`:""}<div class="rtn-f"><button type="button" data-rt="add">+ Add item</button><button type="button" class="ok" data-rt="done">Done</button></div>`:""}`}
 /* the room it may use: inside the screen, above the bar at the bottom, above the keyboard */
 function rtRoom(free){const V=window.visualViewport,W=document.documentElement.clientWidth,H=innerHeight,vh=V&&V.scale<1.01?V.height:H,key=H-vh>120;let b=key?vh+V.offsetTop:H;
   if(!key){const nb=document.querySelector(".navbtn"),nv=nb&&nb.parentElement,r=nv&&nv.getBoundingClientRect();if(r&&r.width>W*.6&&r.top>H/2)b=Math.min(b,r.top);
@@ -11338,6 +11340,7 @@ function rtAct(a,t){const L=RT(),row=t.closest("[data-rtit]"),it=row&&L.find(x=>
   else if((a==="addp"||a==="addc")&&it){it.s=rtPts(it);const n={id:uid(),t:""},P=t.closest("[data-rtpt]"),i=P?it.s.findIndex(x=>x.id===P.dataset.rtpt):-1;if(P&&i>=0?it.s[i].k:a==="addc")n.k=1;/* Enter makes another of the same kind */it.s.splice(i<0?it.s.length:i+1,0,n);f=`[data-rtpt="${n.id}"] textarea`}
   else if(a==="addn"&&it){it.n="";f=`[data-rtit="${it.id}"] [data-rtf=n]`}
   else if(a==="deln"&&it){rtUndo={n:it.n,p:it.id,note:1};delete it.n;rtSave(1)}
+  else if(a==="all"){const o=L.some(x=>!x.cl);L.forEach(x=>{if(o)x.cl=1;else delete x.cl});rtSave(1)}
   else if(a==="name"&&it){rtNm=it.id;f=`[data-rtit="${it.id}"] [data-rtf=t]`}
   else if(a==="col"&&it){rtC=rtC===it.id?null:it.id;rtPa=null}
   else if(a==="pas"&&it){rtPa=rtPa===it.id?null:it.id;rtC=null}
