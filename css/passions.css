@@ -3250,3 +3250,6 @@ html.phone .bitx .bitx-m{grid-template-columns:repeat(6,minmax(0,1fr))}html.phon
 .bitx .blw-r.nt>:is(.blw-t,.blw-d){opacity:.45}.bitx .blw-r.nt .baw-amt>span{text-decoration:line-through}
 .bitx .bitx-tt{display:flex;align-items:baseline;gap:7px;flex:none;padding:10px 16px;font:400 13px/1.2 Inter,system-ui,sans-serif;color:#93a0c0;border-bottom:1px solid rgba(150,175,235,.16)}.bitx .bitx-tt span:first-child{flex:1;min-width:0}.bitx .bitx-tt b{font-size:15px;font-weight:700;color:#ffd54a;font-variant-numeric:tabular-nums}.bitx .bitx-tt :is(b,b+span){white-space:nowrap}#bSheet .bitx .bitx-tt{padding:10px 14px}
 html.phone #bActWin .bitx .blw-h .blw-in{display:none}html.phone #bActWin .bitx .blw-h b{max-width:calc(100% - 22px)}
+
+/* v2138: Details under Nickname */
+#bTxWin textarea#txwNt{display:block;width:100%;min-width:0;height:42px;min-height:42px;box-sizing:border-box;margin:0;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text,#e6ecf7);font:500 16px/1.35 inherit;font-family:inherit;font-size:16px;line-height:1.35;letter-spacing:0;text-transform:none;resize:none;overflow:auto;color-scheme:dark}
