@@ -14,7 +14,7 @@ function moneyIn(id,val,cur,sel,ph){const d=curDig(cur),cents=Math.round((+val||
 const mnyEl=id=>document.getElementById(id);
 const mnyVal=id=>{const e=mnyEl(id);if(!e)return 0;return (+e.dataset.cents||0)/Math.pow(10,curDig(e.dataset.cur))};
 const mnyCur=id=>{const e=mnyEl(id);return e?e.dataset.cur:bHome()};
-function mnySet(e,cents){cents=Math.max(0,Math.min(99999999999,Math.round(cents)));e.dataset.cents=cents;const d=curDig(e.dataset.cur);e.value=cents?fmtC(cents/Math.pow(10,d),e.dataset.cur):"";requestAnimationFrame(()=>{try{const n=e.value.length;e.setSelectionRange(n,n)}catch(_){}})}
+function mnySet(e,cents){cents=Math.max(0,Math.min(99999999999,Math.round(cents)));e.dataset.cents=cents;const d=curDig(e.dataset.cur);e.value=cents?fmtC(cents/Math.pow(10,d),e.dataset.cur):"";requestAnimationFrame(()=>{try{const n=e.value.length;e.setSelectionRange(n,n)}catch(_){}});e.dispatchEvent(new CustomEvent("mny",{bubbles:true}))/* says that its number changed, however it was changed */}
 document.addEventListener("beforeinput",e=>{const t=e.target;if(!t.classList||!t.classList.contains("mny-in"))return;e.preventDefault();const c=+t.dataset.cents||0,ty=e.inputType||"";
   if(ty.startsWith("insert")){const dg=String(e.data||(e.dataTransfer&&e.dataTransfer.getData("text"))||"").replace(/\D/g,"");if(!dg)return;mnySet(t,Number(String(c)+dg))}
   else if(ty==="deleteContentBackward"||ty==="deleteContentForward")mnySet(t,Math.floor(c/10));else if(ty.startsWith("delete"))mnySet(t,0)},true);

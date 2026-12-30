@@ -3231,3 +3231,6 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 
 /* v2133: phone: the whole amount fits beside the currency */
 html.phone body #bSheet#bSheet#bSheet .mny.sel .mny-in{padding-left:10px!important;padding-right:4px!important}html.phone body #bSheet#bSheet#bSheet .mny.sel .mny-cur{width:50px!important;min-width:0!important;padding:0 5px!important;font-size:13px!important;text-align:center;-webkit-appearance:none!important;appearance:none!important;background-image:none!important}
+
+/* v2134: Left to pay beside Total to pay */
+#bSheet .bsh-left{display:flex;align-items:center;height:45px;padding:0 13px;font:600 16px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#ffd54a;border:1px dashed rgba(150,175,235,.3);background:none}#bSheet .bsh-tn{margin:-4px 0 0}
