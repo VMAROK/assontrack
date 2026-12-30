@@ -6343,7 +6343,9 @@ function bHdPaint(){try{const v=document.getElementById("view");if(tab!=="budget
     if(ph||g){const x=`<i class="bsec-gl">Goal</i>${bMoney(goal)}`;if(t.__x!==x||!t.querySelector(".bsec-gl")){t.__x=x;t.innerHTML=x}}
     if(mock){r&&r.remove();return}
     if(!r){r=document.createElement("strong");r.className="bhd-r";t.after(r)}
-    const n=Math.round(L.reduce((a,i)=>a+(inc?bItDone(i):bItLeft(i)),0)*100)/100,x=`<i class="bsec-gl">${inc?"Got":"Left"}</i>${bMoney(n)}`;h.__now=n;r.title=inc?"Received so far, up to the goal":"Still to pay";if(r.__x!==x){r.__x=x;r.innerHTML=x}});bHdFit()}catch(e){console.error(e)}}
+    const n=Math.round(L.reduce((a,i)=>a+(inc?bItDone(i):bItLeft(i)),0)*100)/100,x=`<i class="bsec-gl">${inc?"Got":"Left"}</i>${bMoney(n)}`;h.__now=n;r.title=inc?"Received so far, up to the goal":"Still to pay";if(r.__x!==x){r.__x=x;r.innerHTML=x}});
+  /* v2165: a group with nothing in it gets the same strip */
+  if(!mock)v.querySelectorAll(".bk-cat>.bk-h[data-bcat]:not(.bhd),.bl-cat>.bl-ch[data-bcat]:not(.bhd)").forEach(h=>{const t=h.querySelector(":scope>.bk-v,:scope>b");if(!t)return;h.classList.add("bhd","bgh");h.__goal=0;t.classList.add("bhd-g");if(!t.querySelector(".bsec-gl"))t.innerHTML=`<i class="bsec-gl">Goal</i>${bMoney(0)}`});bHdFit()}catch(e){console.error(e)}}
 /* both numbers the same size, and the row always fits: first tighter buttons and text, then whole dollars. Headers together, groups together, so they always look the same */
 function bHdFit(){const all=[...document.querySelectorAll("#view .bhd")].map(h=>({h,t:h.querySelector(":scope>.bhd-g"),r:h.querySelector(":scope>.bhd-r")})).filter(o=>o.t&&o.h.clientWidth);
   /* no room: something sticks out of the row, the name is cut, or the goal touches what stands before it */
@@ -11112,7 +11114,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2164",APPT="2026-12-30T22:04:30Z";   /* APPT: when this update was made */
+const APPV="2165",APPT="2026-12-30T22:11:00Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

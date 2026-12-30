@@ -3333,7 +3333,9 @@ function bHdPaint(){try{const v=document.getElementById("view");if(tab!=="budget
     if(ph||g){const x=`<i class="bsec-gl">Goal</i>${bMoney(goal)}`;if(t.__x!==x||!t.querySelector(".bsec-gl")){t.__x=x;t.innerHTML=x}}
     if(mock){r&&r.remove();return}
     if(!r){r=document.createElement("strong");r.className="bhd-r";t.after(r)}
-    const n=Math.round(L.reduce((a,i)=>a+(inc?bItDone(i):bItLeft(i)),0)*100)/100,x=`<i class="bsec-gl">${inc?"Got":"Left"}</i>${bMoney(n)}`;h.__now=n;r.title=inc?"Received so far, up to the goal":"Still to pay";if(r.__x!==x){r.__x=x;r.innerHTML=x}});bHdFit()}catch(e){console.error(e)}}
+    const n=Math.round(L.reduce((a,i)=>a+(inc?bItDone(i):bItLeft(i)),0)*100)/100,x=`<i class="bsec-gl">${inc?"Got":"Left"}</i>${bMoney(n)}`;h.__now=n;r.title=inc?"Received so far, up to the goal":"Still to pay";if(r.__x!==x){r.__x=x;r.innerHTML=x}});
+  /* v2165: a group with nothing in it gets the same strip */
+  if(!mock)v.querySelectorAll(".bk-cat>.bk-h[data-bcat]:not(.bhd),.bl-cat>.bl-ch[data-bcat]:not(.bhd)").forEach(h=>{const t=h.querySelector(":scope>.bk-v,:scope>b");if(!t)return;h.classList.add("bhd","bgh");h.__goal=0;t.classList.add("bhd-g");if(!t.querySelector(".bsec-gl"))t.innerHTML=`<i class="bsec-gl">Goal</i>${bMoney(0)}`});bHdFit()}catch(e){console.error(e)}}
 /* both numbers the same size, and the row always fits: first tighter buttons and text, then whole dollars. Headers together, groups together, so they always look the same */
 function bHdFit(){const all=[...document.querySelectorAll("#view .bhd")].map(h=>({h,t:h.querySelector(":scope>.bhd-g"),r:h.querySelector(":scope>.bhd-r")})).filter(o=>o.t&&o.h.clientWidth);
   /* no room: something sticks out of the row, the name is cut, or the goal touches what stands before it */
