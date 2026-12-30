@@ -1201,7 +1201,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgimp!=null){bLgImp={bank:"auto",rows:[]};bLgImpWin();return}
   if(d.lgimpx!=null){bLgImp=null;bLgImpWin();return}
   if(!bLgImp)return;
-  if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
+  if(d.lgbank){if(bLgImp.multi||bLgImp.__silent)return;bLgImp.bank=d.lgbank;if(bLgImp.groups&&bLgImp.groups.some(g=>g.file&&!g.img)){bLgBankAll();return}if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
   if(d.lgimpck!=null){const r=bLgRows()[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
   if(d.lgimpk!=null){const r=bLgRows()[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
   if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});{const c={};A.forEach(r=>{const y=+(r.date||"").slice(0,4);if(bLgYearOk(y))c[y]=(c[y]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0],Yb=b?+b[0]:+today().slice(0,4);A.forEach(r=>{if(/^\d{4}-/.test(r.date||"")&&!bLgYearOk(+r.date.slice(0,4)))r.date=Yb+r.date.slice(4)})}let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,bank:r.bname!=null?r.bname:bLgBankName(ibank!=="auto"?ibank:r.bank),at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}try{const NW=LG().slice(-A.length);NW.forEach(t=>{t.lkAsk=1});const ids=new Set(NW.map(t=>t.id));setTimeout(()=>{try{bTxMOpen(ids,"imp")}catch(_){}},900)}catch(_){}
@@ -1750,6 +1750,9 @@ async function bLgAddFiles(files){const I=bLgImp;if(!I)return;bLgToGroups();if(!
   for(let k=0;k<files.length;k++){const f=files[k];I.multi={at:n0+k+1,n:n0+files.length,name:f.name};I.msg=`Adding ${files.length} file${files.length===1?"":"s"}…`;bLgImpWin();
     const {R,meta}=await bLgReadOneQuiet(f);if(!bLgImp)return;const gi=I.groups.length;I.groups.push({...meta,from:I.rows.length,n:R.length});R.forEach(r=>I.rows.push({...r,g:gi,on:true,dup:false}))}
   I.multi=null;I.file=I.groups.length+" files";I._sorted=I.rows;bLgGroupDups();I.msg=`Added ${files.length} - ${I.rows.length} transaction${I.rows.length===1?"":"s"} in ${I.groups.length} section${I.groups.length===1?"":"s"}. Check the list, then import.`;bLgImpWin()}
+/* v2145: picking a bank reads every PDF again with it (it used to keep only the last file's transactions). Photos stay as they are */
+async function bLgBankAll(){const I=bLgImp,G=I.groups;for(let gi=0;gi<G.length;gi++){const g=G[gi];if(!g.file||g.img||g.pdfGarbled)continue;I.multi={at:gi+1,n:G.length,name:g.name};const {R}=await bLgReadOneQuiet(g.file);if(bLgImp!==I)return;bLgGroupSetRows(gi,R)}
+  I.multi=null;const n=I.rows.length;I.msg=n?`Read ${G.length} file${G.length===1?"":"s"} - found ${n} transaction${n===1?"":"s"}. Check the list, then import.`:"No transactions found. Try Auto-detect, or another bank.";bLgImpWin()}
 async function bLgReplaceGroup(gi,f){const I=bLgImp;const g=I.groups&&I.groups[gi];if(!g)return;I.multi={at:gi+1,n:I.groups.length,name:f.name};I.msg="Replacing…";bLgImpWin();
   const {R,meta}=await bLgReadOneQuiet(f);if(!bLgImp)return;if(g.purl&&/^blob:/.test(g.purl))try{URL.revokeObjectURL(g.purl)}catch(_){}bPgDrop(g);Object.assign(g,meta,{purl:"",fk:""});bLgGroupSetRows(gi,R);I.multi=null;I.msg=`Replaced ${meta.img?"screenshot":"file"} ${gi+1} - found ${R.length}.`;bLgImpWin()}
 function bLgRemoveGroup(gi){const I=bLgImp,G=I.groups,g=G&&G[gi];if(!g)return;I.rows.splice(g.from,g.n);G.splice(gi,1);G.forEach((x,k)=>{if(k>=gi)x.from-=g.n});I.rows.forEach(r=>{if(r.g>gi)r.g--});I._sorted=I.rows;bLgGroupDups();
@@ -2160,15 +2163,17 @@ setTimeout(()=>{const a0=window.attHold;window.attHold=()=>{try{if(a0&&a0())retu
 /* v1880: import window - on touch (iPhone / iPad), buttons and checkboxes act on finger-up instead of waiting for the tap Safari can drop.
    The touch's own click is cancelled (touchend preventDefault) so nothing fires twice. A drag/scroll (moved > 10px) is ignored. Mouse clicks are unchanged. */
 (()=>{const SEL="[data-lgimpck],[data-lgfixok],[data-lgfixno],[data-lgfixall],[data-lgfixadd],[data-lgtradd],[data-lgdupg],[data-lgdup],[data-lgimpgo],[data-lgimpk],[data-lgbank],[data-lgimpx]";
-  let down=null,eat=0;
+  let down=null,eat=0,fire=null;
+  /* v2145: the button acts on touchend, not on pointerup: acting redraws the list, and then the touch's own click could no longer be cancelled and pressed the new copy again */
+  const go=()=>{const el=fire;fire=null;if(el&&el.isConnected)el.click()};
   window.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){down=null;return}const t=e.target.closest&&e.target.closest(SEL);down=t&&t.closest("#bLgImpWin,#bLgCmp")?{t,x:e.clientX,y:e.clientY,id:e.pointerId}:null},true);
   window.addEventListener("pointercancel",()=>{down=null},true);
   window.addEventListener("pointerup",e=>{const d=down;down=null;if(!d||e.pointerId!==d.id)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;
     /* the window may have been redrawn while the finger was down (files still loading) - press the same button's new copy */
     let el=d.t;if(!el.isConnected){const a=[...el.attributes].find(x=>/^data-lg/.test(x.name));el=a?document.querySelector(`#bLgImpWin [${a.name}="${CSS.escape(a.value)}"],#bLgCmp [${a.name}="${CSS.escape(a.value)}"]`):null;if(!el)return}
     else{const t=document.elementFromPoint(e.clientX,e.clientY);const hit=t&&t.closest&&t.closest(SEL);if(hit!==el&&!(el.contains&&el.contains(t)))return}
-    eat=Date.now();el.click()},true);
-  window.addEventListener("touchend",e=>{if(eat&&Date.now()-eat<400){e.preventDefault();eat=0}},{capture:true,passive:false});
+    eat=Date.now();fire=el;setTimeout(go,80)},true);
+  window.addEventListener("touchend",e=>{if(eat&&Date.now()-eat<400){e.preventDefault();eat=0;go()}},{capture:true,passive:false});
   /* v1893: if the button closed the window (Import, ✕), the finger-up never reaches the page, so the browser's own click
      would land on whatever is underneath (e.g. the Extras button). Swallow that one leftover click. */
   let eat2=0;window.addEventListener("pointerup",()=>{if(eat&&Date.now()-eat<50)eat2=Date.now()},true);

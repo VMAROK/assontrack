@@ -1,0 +1,14 @@
+/* v2145: the import window on a phone. Top = title, how many were found, + Add, and the banks as their logos (C2). The file line and the statement's picture
+   stay as they were. A transaction = two lines (name + amount, date + In / Out). iPad and computer: unchanged */
+const bIpOn=()=>document.documentElement.classList.contains("phone");
+const BNKDOM={boa:"bankofamerica.com",chase:"chase.com",wf:"wellsfargo.com",truist:"truist.com",alpine:"alpinebank.com",citi:"citi.com",cap1:"capitalone.com",paypal:"paypal.com",cashapp:"cash.app"};
+const BNKSV={auto:'<path d="M11 4l1.700 4.800L17.500 10.500l-4.800 1.700L11 17l-1.700-4.800L4.500 10.500l4.800-1.700z"/><path d="M18.500 15l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/>',other:'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>'};
+function bIpLogo(k,n){const d=BNKDOM[k];return d?`<i class="iph-l${/truist|alpine|citi/.test(k)?" pad":""}"><b>${esc(n.charAt(0))}</b><img src="https://www.google.com/s2/favicons?domain=${d}&sz=128" alt="" decoding="async" data-d="${d}" onerror="ffLogoErr(this)"></i>`:`<i class="iph-l sv"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BNKSV[k]||BNKSV.other}</svg></i>`}
+function bIpPaint(){const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I)return;const on=bIpOn()&&!I.trace;w.classList.toggle("iph",on);if(!on)return;
+  const has=!!w.querySelector(".blim-sec[data-g]"),n=bLgRows().length,fn=(I.allGroups||I.groups||[]).length||1,pick=(BLGBANKS.find(b=>b[0]===I.bank)||["",""])[1];w.classList.toggle("iph-has",has);
+  w.querySelectorAll(".blim-banks [data-lgbank]").forEach(b=>{if(b.querySelector("i"))return;const t=b.textContent,k=b.dataset.lgbank;b.setAttribute("aria-label",t);b.title=t;b.innerHTML=bIpLogo(k,t)});
+  const s=w.querySelector(".blw-h small");if(s&&has&&!I.multi)s.textContent=`${n} found in ${fn} file${fn===1?"":"s"}${I.bank&&I.bank!=="auto"?" \u00b7 "+pick:""}`;else if(s&&!has&&I.bank&&I.bank!=="auto")s.textContent=pick;
+  const m=w.querySelector(".blim-top .blim-msg");if(m)m.hidden=has&&/^(Read \d|Looks like|Added \d|Check the list)/.test(I.msg||"");
+  const more=w.querySelector(".blim-top .blim-more");if(more){if(more.firstChild.nodeType===3)more.firstChild.textContent="+ Add";w.querySelector(".blw-x").before(more)}
+  const bk=w.querySelector(".blim-banks"),p=bk&&bk.querySelector('[aria-pressed="true"]');if(p&&p.offsetLeft+p.offsetWidth>bk.clientWidth)bk.scrollLeft=p.offsetLeft-60}
+{const _w=bLgImpWin;bLgImpWin=function(){const o=document.querySelector("#bLgImpWin .blim-banks"),x=o?o.scrollLeft:0,r=_w.apply(this,arguments);try{bIpPaint();const b=document.querySelector("#bLgImpWin.iph .blim-banks");if(b&&x)b.scrollLeft=x}catch(e){console.error(e)}return r}}

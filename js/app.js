@@ -4179,7 +4179,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(d.lgimp!=null){bLgImp={bank:"auto",rows:[]};bLgImpWin();return}
   if(d.lgimpx!=null){bLgImp=null;bLgImpWin();return}
   if(!bLgImp)return;
-  if(d.lgbank){bLgImp.bank=d.lgbank;if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
+  if(d.lgbank){if(bLgImp.multi||bLgImp.__silent)return;bLgImp.bank=d.lgbank;if(bLgImp.groups&&bLgImp.groups.some(g=>g.file&&!g.img)){bLgBankAll();return}if(bLgImp.lines)bLgImpParse(bLgImp.lines);else bLgImpWin();return}
   if(d.lgimpck!=null){const r=bLgRows()[+d.lgimpck];r.on=!r.on;bLgImpWin();return}
   if(d.lgimpk!=null){const r=bLgRows()[+d.lgimpk];r.kind=r.kind==="exp"?"inc":r.kind==="inc"?"nt":"exp";bLgImpWin();return}
   if(d.lgimpgo!=null){window.__lgNoFlip=Date.now();const A=bLgImp.rows.filter(r=>r.on);A.forEach(r=>{try{bLgNameDate(r)}catch(_){}});{const c={};A.forEach(r=>{const y=+(r.date||"").slice(0,4);if(bLgYearOk(y))c[y]=(c[y]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0],Yb=b?+b[0]:+today().slice(0,4);A.forEach(r=>{if(/^\d{4}-/.test(r.date||"")&&!bLgYearOk(+r.date.slice(0,4)))r.date=Yb+r.date.slice(4)})}let at=Date.now();let no=LG().reduce((m,t)=>Math.max(m,t.no||0),0);const imp=uid(),ibank=bLgImp.bank||"auto";const G=bLgImp.groups&&bLgImp.groups.length>1?bLgImp.groups:null;const gImp=G?G.map(()=>uid()):null;if(G)G.forEach(g=>{if(g.n)bLgImpSize(ibank,g.n)});else bLgImpSize(ibank,bLgImp.rows.length);A.forEach(r=>LG().push({id:uid(),no:++no,imp:G&&r.g!=null?gImp[r.g]:imp,ibank,bank:r.bname!=null?r.bname:bLgBankName(ibank!=="auto"?ibank:r.bank),at:at++,name:r.name,amt:r.amt,date:r.date,time:"",merchant:"",kind:r.kind,cat:"",item:"",ty:r.kind==="inc"?"dep":r.kind==="nt"?"":"tx"}));try{bLgRulesRun(LG().slice(-A.length))}catch(_){}try{const NW=LG().slice(-A.length);NW.forEach(t=>{t.lkAsk=1});const ids=new Set(NW.map(t=>t.id));setTimeout(()=>{try{bTxMOpen(ids,"imp")}catch(_){}},900)}catch(_){}
@@ -4728,6 +4728,9 @@ async function bLgAddFiles(files){const I=bLgImp;if(!I)return;bLgToGroups();if(!
   for(let k=0;k<files.length;k++){const f=files[k];I.multi={at:n0+k+1,n:n0+files.length,name:f.name};I.msg=`Adding ${files.length} file${files.length===1?"":"s"}…`;bLgImpWin();
     const {R,meta}=await bLgReadOneQuiet(f);if(!bLgImp)return;const gi=I.groups.length;I.groups.push({...meta,from:I.rows.length,n:R.length});R.forEach(r=>I.rows.push({...r,g:gi,on:true,dup:false}))}
   I.multi=null;I.file=I.groups.length+" files";I._sorted=I.rows;bLgGroupDups();I.msg=`Added ${files.length} - ${I.rows.length} transaction${I.rows.length===1?"":"s"} in ${I.groups.length} section${I.groups.length===1?"":"s"}. Check the list, then import.`;bLgImpWin()}
+/* v2145: picking a bank reads every PDF again with it (it used to keep only the last file's transactions). Photos stay as they are */
+async function bLgBankAll(){const I=bLgImp,G=I.groups;for(let gi=0;gi<G.length;gi++){const g=G[gi];if(!g.file||g.img||g.pdfGarbled)continue;I.multi={at:gi+1,n:G.length,name:g.name};const {R}=await bLgReadOneQuiet(g.file);if(bLgImp!==I)return;bLgGroupSetRows(gi,R)}
+  I.multi=null;const n=I.rows.length;I.msg=n?`Read ${G.length} file${G.length===1?"":"s"} - found ${n} transaction${n===1?"":"s"}. Check the list, then import.`:"No transactions found. Try Auto-detect, or another bank.";bLgImpWin()}
 async function bLgReplaceGroup(gi,f){const I=bLgImp;const g=I.groups&&I.groups[gi];if(!g)return;I.multi={at:gi+1,n:I.groups.length,name:f.name};I.msg="Replacing…";bLgImpWin();
   const {R,meta}=await bLgReadOneQuiet(f);if(!bLgImp)return;if(g.purl&&/^blob:/.test(g.purl))try{URL.revokeObjectURL(g.purl)}catch(_){}bPgDrop(g);Object.assign(g,meta,{purl:"",fk:""});bLgGroupSetRows(gi,R);I.multi=null;I.msg=`Replaced ${meta.img?"screenshot":"file"} ${gi+1} - found ${R.length}.`;bLgImpWin()}
 function bLgRemoveGroup(gi){const I=bLgImp,G=I.groups,g=G&&G[gi];if(!g)return;I.rows.splice(g.from,g.n);G.splice(gi,1);G.forEach((x,k)=>{if(k>=gi)x.from-=g.n});I.rows.forEach(r=>{if(r.g>gi)r.g--});I._sorted=I.rows;bLgGroupDups();
@@ -5138,15 +5141,17 @@ setTimeout(()=>{const a0=window.attHold;window.attHold=()=>{try{if(a0&&a0())retu
 /* v1880: import window - on touch (iPhone / iPad), buttons and checkboxes act on finger-up instead of waiting for the tap Safari can drop.
    The touch's own click is cancelled (touchend preventDefault) so nothing fires twice. A drag/scroll (moved > 10px) is ignored. Mouse clicks are unchanged. */
 (()=>{const SEL="[data-lgimpck],[data-lgfixok],[data-lgfixno],[data-lgfixall],[data-lgfixadd],[data-lgtradd],[data-lgdupg],[data-lgdup],[data-lgimpgo],[data-lgimpk],[data-lgbank],[data-lgimpx]";
-  let down=null,eat=0;
+  let down=null,eat=0,fire=null;
+  /* v2145: the button acts on touchend, not on pointerup: acting redraws the list, and then the touch's own click could no longer be cancelled and pressed the new copy again */
+  const go=()=>{const el=fire;fire=null;if(el&&el.isConnected)el.click()};
   window.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){down=null;return}const t=e.target.closest&&e.target.closest(SEL);down=t&&t.closest("#bLgImpWin,#bLgCmp")?{t,x:e.clientX,y:e.clientY,id:e.pointerId}:null},true);
   window.addEventListener("pointercancel",()=>{down=null},true);
   window.addEventListener("pointerup",e=>{const d=down;down=null;if(!d||e.pointerId!==d.id)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;
     /* the window may have been redrawn while the finger was down (files still loading) - press the same button's new copy */
     let el=d.t;if(!el.isConnected){const a=[...el.attributes].find(x=>/^data-lg/.test(x.name));el=a?document.querySelector(`#bLgImpWin [${a.name}="${CSS.escape(a.value)}"],#bLgCmp [${a.name}="${CSS.escape(a.value)}"]`):null;if(!el)return}
     else{const t=document.elementFromPoint(e.clientX,e.clientY);const hit=t&&t.closest&&t.closest(SEL);if(hit!==el&&!(el.contains&&el.contains(t)))return}
-    eat=Date.now();el.click()},true);
-  window.addEventListener("touchend",e=>{if(eat&&Date.now()-eat<400){e.preventDefault();eat=0}},{capture:true,passive:false});
+    eat=Date.now();fire=el;setTimeout(go,80)},true);
+  window.addEventListener("touchend",e=>{if(eat&&Date.now()-eat<400){e.preventDefault();eat=0;go()}},{capture:true,passive:false});
   /* v1893: if the button closed the window (Import, ✕), the finger-up never reaches the page, so the browser's own click
      would land on whatever is underneath (e.g. the Extras button). Swallow that one leftover click. */
   let eat2=0;window.addEventListener("pointerup",()=>{if(eat&&Date.now()-eat<50)eat2=Date.now()},true);
@@ -11068,7 +11073,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2144",APPT="2026-12-30T02:31:28Z";   /* APPT: when this update was made */
+const APPV="2145",APPT="2026-12-30T03:15:13Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -11778,7 +11783,7 @@ function bPgGeo(g){if(g.pgP)return g.pgP;const gen=BPG.gen;g.pid=String(++BPG.n)
     for(let i=1;i<=n;i++){const vp=(await d.getPage(i)).getViewport({scale:1.6});A.push({off:H,H:vp.height,W:vp.width,vp});W=Math.max(W,vp.width);H+=vp.height+12}
     g.pgeo=A;g.pw=W;g.ph=H;return g.purl=BPGK}).then(u=>u||"")}
 const bPgHTML=(g,at)=>`<div class="blim-pgs" ${at||""} style="aspect-ratio:${g.pw}/${g.ph}" role="img" aria-label="${esc(g.name)}">${g.pgeo.map((p,i)=>{const k=g.pid+":"+i,u=BPG.urls.get(k);return `<div class="blim-pg" data-pgk="${k}" style="top:${p.off/g.ph*100}%;height:${p.H/g.ph*100}%;width:${p.W/g.pw*100}%">${u?`<img src="${u}" alt="">`:""}</div>`}).join("")}</div>`;
-const bPgPic=g=>g.purl===BPGK?bPgHTML(g):`<img src="${g.purl}" alt="${esc(g.name)}" loading="lazy" decoding="async">`;
+const bPgPic=g=>g.purl===BPGK?bPgHTML(g):`<img src="${g.purl}" alt="${esc(g.name)}" decoding="async">`;
 const bPgEl=grp=>grp.querySelector(".blim-picw .blim-pgs,.blim-picw img"),bPgOK=e=>e.classList.contains("blim-pgs")||!!(e.complete&&e.naturalWidth);
 const bPgEls=k=>[...document.querySelectorAll(`.blim-pg[data-pgk="${k}"]`)],bPgSeen=k=>bPgEls(k).some(e=>e.__vis);
 function bPgFill(k){const u=BPG.urls.get(k);if(u)bPgEls(k).forEach(e=>{if(!e.firstChild)e.innerHTML=`<img src="${u}" alt="">`})}
@@ -11815,3 +11820,19 @@ async function bDrBack(){const b=await MDB.get(BDR);if(!b)return;let D=null;try{
  const _c=bLgCmpRender;bLgCmpRender=function(){const r=_c.apply(this,arguments);bPgWatch();return r}}
 document.addEventListener("input",e=>{if(bLgImp&&e.target&&e.target.closest&&e.target.closest("#bLgImpWin"))bDrSave()},true);
 setTimeout(()=>{bDrBack().catch(()=>{})},1500);
+
+/* ===== src/budget/import-phone.js ===== */
+/* v2145: the import window on a phone. Top = title, how many were found, + Add, and the banks as their logos (C2). The file line and the statement's picture
+   stay as they were. A transaction = two lines (name + amount, date + In / Out). iPad and computer: unchanged */
+const bIpOn=()=>document.documentElement.classList.contains("phone");
+const BNKDOM={boa:"bankofamerica.com",chase:"chase.com",wf:"wellsfargo.com",truist:"truist.com",alpine:"alpinebank.com",citi:"citi.com",cap1:"capitalone.com",paypal:"paypal.com",cashapp:"cash.app"};
+const BNKSV={auto:'<path d="M11 4l1.700 4.800L17.500 10.500l-4.800 1.700L11 17l-1.700-4.800L4.500 10.500l4.800-1.700z"/><path d="M18.500 15l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/>',other:'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>'};
+function bIpLogo(k,n){const d=BNKDOM[k];return d?`<i class="iph-l${/truist|alpine|citi/.test(k)?" pad":""}"><b>${esc(n.charAt(0))}</b><img src="https://www.google.com/s2/favicons?domain=${d}&sz=128" alt="" decoding="async" data-d="${d}" onerror="ffLogoErr(this)"></i>`:`<i class="iph-l sv"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BNKSV[k]||BNKSV.other}</svg></i>`}
+function bIpPaint(){const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I)return;const on=bIpOn()&&!I.trace;w.classList.toggle("iph",on);if(!on)return;
+  const has=!!w.querySelector(".blim-sec[data-g]"),n=bLgRows().length,fn=(I.allGroups||I.groups||[]).length||1,pick=(BLGBANKS.find(b=>b[0]===I.bank)||["",""])[1];w.classList.toggle("iph-has",has);
+  w.querySelectorAll(".blim-banks [data-lgbank]").forEach(b=>{if(b.querySelector("i"))return;const t=b.textContent,k=b.dataset.lgbank;b.setAttribute("aria-label",t);b.title=t;b.innerHTML=bIpLogo(k,t)});
+  const s=w.querySelector(".blw-h small");if(s&&has&&!I.multi)s.textContent=`${n} found in ${fn} file${fn===1?"":"s"}${I.bank&&I.bank!=="auto"?" \u00b7 "+pick:""}`;else if(s&&!has&&I.bank&&I.bank!=="auto")s.textContent=pick;
+  const m=w.querySelector(".blim-top .blim-msg");if(m)m.hidden=has&&/^(Read \d|Looks like|Added \d|Check the list)/.test(I.msg||"");
+  const more=w.querySelector(".blim-top .blim-more");if(more){if(more.firstChild.nodeType===3)more.firstChild.textContent="+ Add";w.querySelector(".blw-x").before(more)}
+  const bk=w.querySelector(".blim-banks"),p=bk&&bk.querySelector('[aria-pressed="true"]');if(p&&p.offsetLeft+p.offsetWidth>bk.clientWidth)bk.scrollLeft=p.offsetLeft-60}
+{const _w=bLgImpWin;bLgImpWin=function(){const o=document.querySelector("#bLgImpWin .blim-banks"),x=o?o.scrollLeft:0,r=_w.apply(this,arguments);try{bIpPaint();const b=document.querySelector("#bLgImpWin.iph .blim-banks");if(b&&x)b.scrollLeft=x}catch(e){console.error(e)}return r}}

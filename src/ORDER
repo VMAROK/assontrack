@@ -48,3 +48,4 @@ routine/routine.js
 core/profile-move.js
 budget/tax.js
 budget/import-pages.js
+budget/import-phone.js

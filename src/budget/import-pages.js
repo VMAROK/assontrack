@@ -13,7 +13,7 @@ function bPgGeo(g){if(g.pgP)return g.pgP;const gen=BPG.gen;g.pid=String(++BPG.n)
     for(let i=1;i<=n;i++){const vp=(await d.getPage(i)).getViewport({scale:1.6});A.push({off:H,H:vp.height,W:vp.width,vp});W=Math.max(W,vp.width);H+=vp.height+12}
     g.pgeo=A;g.pw=W;g.ph=H;return g.purl=BPGK}).then(u=>u||"")}
 const bPgHTML=(g,at)=>`<div class="blim-pgs" ${at||""} style="aspect-ratio:${g.pw}/${g.ph}" role="img" aria-label="${esc(g.name)}">${g.pgeo.map((p,i)=>{const k=g.pid+":"+i,u=BPG.urls.get(k);return `<div class="blim-pg" data-pgk="${k}" style="top:${p.off/g.ph*100}%;height:${p.H/g.ph*100}%;width:${p.W/g.pw*100}%">${u?`<img src="${u}" alt="">`:""}</div>`}).join("")}</div>`;
-const bPgPic=g=>g.purl===BPGK?bPgHTML(g):`<img src="${g.purl}" alt="${esc(g.name)}" loading="lazy" decoding="async">`;
+const bPgPic=g=>g.purl===BPGK?bPgHTML(g):`<img src="${g.purl}" alt="${esc(g.name)}" decoding="async">`;
 const bPgEl=grp=>grp.querySelector(".blim-picw .blim-pgs,.blim-picw img"),bPgOK=e=>e.classList.contains("blim-pgs")||!!(e.complete&&e.naturalWidth);
 const bPgEls=k=>[...document.querySelectorAll(`.blim-pg[data-pgk="${k}"]`)],bPgSeen=k=>bPgEls(k).some(e=>e.__vis);
 function bPgFill(k){const u=BPG.urls.get(k);if(u)bPgEls(k).forEach(e=>{if(!e.firstChild)e.innerHTML=`<img src="${u}" alt="">`})}
