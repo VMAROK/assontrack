@@ -47,5 +47,6 @@ passions/profile-card.js
 routine/routine.js
 core/profile-move.js
 budget/tax.js
+budget/tax-sort.js
 budget/import-pages.js
 budget/import-phone.js
