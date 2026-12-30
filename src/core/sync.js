@@ -6,7 +6,7 @@ const skipAuth=()=>{try{return localStorage.getItem("aot-skip-auth")==="1"}catch
 function setUplink(){const u=$("#uplink");if(u){u.textContent=sbUser?"your account":"this device";u.className=sbUser?"ok":""}}
 function snapshot(d,why){try{const L=JSON.parse(localStorage.getItem("aot-snaps")||"[]");L.unshift({at:Date.now(),why,data:d});while(L.length>8)L.pop();localStorage.setItem("aot-snaps",JSON.stringify(L))}catch(e){try{const L=JSON.parse(localStorage.getItem("aot-snaps")||"[]").slice(0,3);localStorage.setItem("aot-snaps",JSON.stringify(L))}catch(_){}}}
 async function pull(){
-  if(!sb||!sbUser||pulling)return;pulling=true;
+  if(!sb||!sbUser||pulling)return;if(!navigator.onLine){storeNote="You're offline. Changes are kept on this device and will sync when you're back online.";aotShow();return}pulling=true;
   try{
     /* v2147: ask for the version number first; the whole account is only downloaded when it changed since this device last had it */
     let row=null,error=null;const own=(()=>{try{return localStorage.getItem("aot-owner")===sbUser.id}catch(e){return false}})();
@@ -95,7 +95,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
   else if(t.dataset.auth==="skip"){try{localStorage.setItem("aot-skip-auth","1")}catch(_){}hideAuth();toast("Saving on this device only")}
   else if(t.id==="signInBtn")showAuth("in");
   else if(t.id==="signOutBtn"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent=syncDirty?"Unsynced changes will be lost. Tap again":"Tap again to sign out";return}
-    await sb.auth.signOut();if(!isEmpty(data))snapshot(data,"Before signing out");data=EMPTY();try{localStorage.removeItem("aot");localStorage.removeItem("aot-base");localStorage.removeItem("aot-owner")}catch(_){}syncBase=null;LDB.del("copy").catch(()=>{});sbUser=null;saveRef=null;setUplink();render();showAuth("in")}
+    await sb.auth.signOut();try{localStorage.removeItem("aot-auth")}catch(_){}/* also when there is no connection */if(!isEmpty(data))snapshot(data,"Before signing out");data=EMPTY();try{localStorage.removeItem("aot");localStorage.removeItem("aot-base");localStorage.removeItem("aot-owner")}catch(_){}syncBase=null;LDB.del("copy").catch(()=>{});sbUser=null;saveRef=null;setUplink();render();showAuth("in")}
   else if(t.dataset&&t.dataset.snap!==undefined){const i=+t.dataset.snap;if(snapArm!==i){snapArm=i;render();return}snapArm=null;let L=[];try{L=JSON.parse(localStorage.getItem("aot-snaps")||"[]")}catch(e){}const x=L[i];if(!x)return;snapshot(data,"Before restoring an earlier version");data=Object.assign(EMPTY(),x.data);stripCanceled(data);render();save();toast("Earlier version restored")}
   else if(t.id==="exportBtn"){bkExport();return}
   else if(t.id==="exportBtnOld"){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download="assontrack-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Backup downloaded")}

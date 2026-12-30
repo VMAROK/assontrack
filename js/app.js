@@ -118,7 +118,7 @@ const skipAuth=()=>{try{return localStorage.getItem("aot-skip-auth")==="1"}catch
 function setUplink(){const u=$("#uplink");if(u){u.textContent=sbUser?"your account":"this device";u.className=sbUser?"ok":""}}
 function snapshot(d,why){try{const L=JSON.parse(localStorage.getItem("aot-snaps")||"[]");L.unshift({at:Date.now(),why,data:d});while(L.length>8)L.pop();localStorage.setItem("aot-snaps",JSON.stringify(L))}catch(e){try{const L=JSON.parse(localStorage.getItem("aot-snaps")||"[]").slice(0,3);localStorage.setItem("aot-snaps",JSON.stringify(L))}catch(_){}}}
 async function pull(){
-  if(!sb||!sbUser||pulling)return;pulling=true;
+  if(!sb||!sbUser||pulling)return;if(!navigator.onLine){storeNote="You're offline. Changes are kept on this device and will sync when you're back online.";aotShow();return}pulling=true;
   try{
     /* v2147: ask for the version number first; the whole account is only downloaded when it changed since this device last had it */
     let row=null,error=null;const own=(()=>{try{return localStorage.getItem("aot-owner")===sbUser.id}catch(e){return false}})();
@@ -207,7 +207,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
   else if(t.dataset.auth==="skip"){try{localStorage.setItem("aot-skip-auth","1")}catch(_){}hideAuth();toast("Saving on this device only")}
   else if(t.id==="signInBtn")showAuth("in");
   else if(t.id==="signOutBtn"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent=syncDirty?"Unsynced changes will be lost. Tap again":"Tap again to sign out";return}
-    await sb.auth.signOut();if(!isEmpty(data))snapshot(data,"Before signing out");data=EMPTY();try{localStorage.removeItem("aot");localStorage.removeItem("aot-base");localStorage.removeItem("aot-owner")}catch(_){}syncBase=null;LDB.del("copy").catch(()=>{});sbUser=null;saveRef=null;setUplink();render();showAuth("in")}
+    await sb.auth.signOut();try{localStorage.removeItem("aot-auth")}catch(_){}/* also when there is no connection */if(!isEmpty(data))snapshot(data,"Before signing out");data=EMPTY();try{localStorage.removeItem("aot");localStorage.removeItem("aot-base");localStorage.removeItem("aot-owner")}catch(_){}syncBase=null;LDB.del("copy").catch(()=>{});sbUser=null;saveRef=null;setUplink();render();showAuth("in")}
   else if(t.dataset&&t.dataset.snap!==undefined){const i=+t.dataset.snap;if(snapArm!==i){snapArm=i;render();return}snapArm=null;let L=[];try{L=JSON.parse(localStorage.getItem("aot-snaps")||"[]")}catch(e){}const x=L[i];if(!x)return;snapshot(data,"Before restoring an earlier version");data=Object.assign(EMPTY(),x.data);stripCanceled(data);render();save();toast("Earlier version restored")}
   else if(t.id==="exportBtn"){bkExport();return}
   else if(t.id==="exportBtnOld"){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download="assontrack-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Backup downloaded")}
@@ -257,11 +257,16 @@ document.addEventListener("change",async e=>{if(e.target.id!=="importIn")return;
   }catch(_){toast("That file isn't an AssOnTrack backup")}
 });
 const aotStart=aotBoot().catch(e=>{console.error(e);window.aotBooted=true;aotShow()});setTimeout(aotShow,12000);
+/* v2148: who is signed in is known on this device: the app opens as you right away, connected or not. The check with the server happens behind it;
+   only when the server really says the sign-in is over does the sign-in screen come. (Offline for over an hour it used to ask you to sign in.) */
+const aotMe=()=>{try{const s=JSON.parse(localStorage.getItem("aot-auth")||"null");return s&&s.user&&s.user.id&&s.refresh_token?s.user:null}catch(_){return null}};
+const aotPv=()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}};
 if(sb)aotStart.then(()=>{
-  sb.auth.getSession().then(({data:r})=>{if(r&&r.session){Promise.resolve(window.aotPreview&&exitPreview()).then(()=>onSession(r.session))}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
-  sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;onSession(session);showAuth("reset");return}if(ev==="SIGNED_OUT")onSession(null);else if(session)onSession(session)});
+  if(aotMe()&&!recovering&&!aotPv())onSession({user:aotMe()});
+  sb.auth.getSession().then(({data:r,error})=>{if(!(r&&r.session)&&aotMe()&&!aotPv())return;/* no answer from the server: stay signed in, it is asked again when there is a connection */if(r&&r.session){Promise.resolve(window.aotPreview&&exitPreview()).then(()=>onSession(r.session))}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;onSession(session);showAuth("reset");return}if(ev==="SIGNED_OUT"){if(aotMe())return;const was=!!sbUser;onSession(null);if(was&&!skipAuth()&&!window.aotPreview)showAuth("in");return}else if(session)onSession(session)});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull();else if(sbUser&&!writing&&!pending)setTimeout(()=>{if(document.visibilityState!=="visible")pulledOnce=false},60000)});
-  addEventListener("online",()=>{storeNote="";pull()});
+  addEventListener("online",()=>{storeNote="";pull();/* the first try can still be waiting from when there was no connection */[2500,8000,20000].forEach(t=>setTimeout(()=>{if(syncDirty||!pulledOnce)pull()},t))});
   setInterval(()=>{if(document.visibilityState==="visible")pull()},60000);
   /* v1225: changes made on another device show up within a few seconds — a tiny check of the saved version number every 4s, and a full pull only when it changed */
   setInterval(async()=>{try{if(document.visibilityState!=="visible"||!sb||!sbUser||pulling||writing||pending)return;const {data:r,error}=await sb.from("trackers").select("rev:data->_rev").eq("user_id",sbUser.id).maybeSingle();if(error||!r)return;const rv=+r.rev||0;if(rv!==((syncBase&&syncBase._rev)||0))pull()}catch(_){}},4000);
@@ -11100,7 +11105,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2147",APPT="2026-12-30T03:34:57Z";   /* APPT: when this update was made */
+const APPV="2148",APPT="2026-12-30T03:43:43Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

@@ -41,11 +41,16 @@ document.addEventListener("change",async e=>{if(e.target.id!=="importIn")return;
   }catch(_){toast("That file isn't an AssOnTrack backup")}
 });
 const aotStart=aotBoot().catch(e=>{console.error(e);window.aotBooted=true;aotShow()});setTimeout(aotShow,12000);
+/* v2148: who is signed in is known on this device: the app opens as you right away, connected or not. The check with the server happens behind it;
+   only when the server really says the sign-in is over does the sign-in screen come. (Offline for over an hour it used to ask you to sign in.) */
+const aotMe=()=>{try{const s=JSON.parse(localStorage.getItem("aot-auth")||"null");return s&&s.user&&s.user.id&&s.refresh_token?s.user:null}catch(_){return null}};
+const aotPv=()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}};
 if(sb)aotStart.then(()=>{
-  sb.auth.getSession().then(({data:r})=>{if(r&&r.session){Promise.resolve(window.aotPreview&&exitPreview()).then(()=>onSession(r.session))}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
-  sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;onSession(session);showAuth("reset");return}if(ev==="SIGNED_OUT")onSession(null);else if(session)onSession(session)});
+  if(aotMe()&&!recovering&&!aotPv())onSession({user:aotMe()});
+  sb.auth.getSession().then(({data:r,error})=>{if(!(r&&r.session)&&aotMe()&&!aotPv())return;/* no answer from the server: stay signed in, it is asked again when there is a connection */if(r&&r.session){Promise.resolve(window.aotPreview&&exitPreview()).then(()=>onSession(r.session))}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;onSession(session);showAuth("reset");return}if(ev==="SIGNED_OUT"){if(aotMe())return;const was=!!sbUser;onSession(null);if(was&&!skipAuth()&&!window.aotPreview)showAuth("in");return}else if(session)onSession(session)});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull();else if(sbUser&&!writing&&!pending)setTimeout(()=>{if(document.visibilityState!=="visible")pulledOnce=false},60000)});
-  addEventListener("online",()=>{storeNote="";pull()});
+  addEventListener("online",()=>{storeNote="";pull();/* the first try can still be waiting from when there was no connection */[2500,8000,20000].forEach(t=>setTimeout(()=>{if(syncDirty||!pulledOnce)pull()},t))});
   setInterval(()=>{if(document.visibilityState==="visible")pull()},60000);
   /* v1225: changes made on another device show up within a few seconds — a tiny check of the saved version number every 4s, and a full pull only when it changed */
   setInterval(async()=>{try{if(document.visibilityState!=="visible"||!sb||!sbUser||pulling||writing||pending)return;const {data:r,error}=await sb.from("trackers").select("rev:data->_rev").eq("user_id",sbUser.id).maybeSingle();if(error||!r)return;const rv=+r.rev||0;if(rv!==((syncBase&&syncBase._rev)||0))pull()}catch(_){}},4000);
