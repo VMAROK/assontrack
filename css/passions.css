@@ -3490,3 +3490,6 @@ html.phone body #view#view#view#view#view#view#view#view#view#view#view#view#vie
 html.phone body .gl-es.gl-es.gl-es.gl-es{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important}
 html.phone body .gl-es.gl-es.gl-es.gl-es>button{width:100%!important;height:44px!important;min-width:0!important;margin:0!important;padding:0!important;font-size:22px!important}
 html.phone body #bLgFindWin#bLgFindWin#bLgFindWin [aria-label=Close]{width:40px!important;height:40px!important;border-radius:10px!important;border:1px solid rgba(150,175,235,.22)!important;background:none!important;color:#e8ecf6!important}
+/* v2152: phone - the update bar sits above the tabs, full width, one line */
+html.phone body #aotNewVer#aotNewVer{left:12px!important;right:12px!important;width:auto!important;max-width:none!important;transform:none!important;bottom:calc(env(safe-area-inset-bottom,0px) + 104px)!important;box-sizing:border-box;justify-content:space-between;white-space:nowrap;z-index:9999!important}
+html.phone body:has(#aotNewVer) #updBtn{display:none!important}
