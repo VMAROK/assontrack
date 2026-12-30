@@ -57,3 +57,6 @@ function pvAll(){try{if(tab!=="budget"||!document.querySelector("#bLedger .blg-n
 setTimeout(()=>{const r0=render;render=function(){const r=r0.apply(this,arguments);pvAll();return r};const l0=bLgRe;bLgRe=function(){const r=l0.apply(this,arguments);try{pvLed();pvCal()}catch(e){console.error(e)}return r};pvAll()},0);
 {const p0=bLvPaint;bLvPaint=function(){const r=p0.apply(this,arguments);try{pvRows()}catch(e){console.error(e)}return r};const s0=bSelRe;bSelRe=function(){const r=s0.apply(this,arguments);pvAll();return r}}
 addEventListener("resize",()=>setTimeout(pvAll,60));addEventListener("load",()=>setTimeout(pvNav,400));
+/* v2151: phone - the month bar under the stuck cards is measured again once they have settled; the group box in Extras says what it is */
+{let z=0;const c0=bMtChk;bMtChk=function(){const r=c0.apply(this,arguments);if(pvOn()){clearTimeout(z);z=setTimeout(()=>{try{c0()}catch(e){console.error(e)}},160)}return r};
+new MutationObserver(()=>{if(!pvOn())return;const o=document.querySelector("#bxPop #bsCat option[value='']");if(o&&!o.textContent)o.textContent="Group (optional)"}).observe(document.body,{childList:true,subtree:true})}
