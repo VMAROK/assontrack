@@ -6132,11 +6132,11 @@ function bCardNums(S){S=S||bStatsFor(today().slice(0,7),"M");const exp=S.subs+S.
 /* v2044: Income and Expenses on top = the INCOME and EXPENSES totals of the Transactions panel's Organized view (same groups, same eye-hidden groups left out). M = "2026-12" or a whole year "2026" */
 function bOrgTot(M){/* v2059: or a week as [from, to] */const out={inc:0,exp:0},IN=Array.isArray(M)?d=>d>=M[0]&&d<=M[1]:d=>d.slice(0,M.length)===M;try{bLgGroups(LG().filter(t=>t.filed&&IN(t.date||""))).forEach(g=>{if(bLgWif.has(g.k))return;if(g.inc===true)out.inc+=+g.sum||0;else if(g.inc===false)out.exp+=+g.sum||0})}catch(e){console.error(e)}return out}
 /* this month against last month, by the money that really moved. Nothing recorded last month = nothing to compare with, stays yellow */
-/* v2155: ONE rule for the colour of Income and Expenses, everywhere: the goal. Expenses over the goal = red, at it or over it = the red of the graph, under it = dark red (v2166: never green, green is money coming in). Income at the goal or more = green, under it = yellow.
+/* v2155: ONE rule for the colour of Income and Expenses, everywhere: the goal. Expenses over the goal = red, over it = bright red, at it or under it = dark red (v2166: never green, green is money coming in). Income at the goal or more = green, under it = yellow.
    It only looks at the two numbers on screen. Hiding an item changes the goal, so the colour follows by itself. No goal set = income green, expenses the usual red. (was: compared with last month) */
 const bGoalYr=q=>{const b=B();return bSecs(b).filter(x=>!x.sum&&!x.spent&&!x.left&&!!x.inc===q).reduce((a,x)=>a+b.items.filter(i=>bSecOf(b,i)===x.id&&!i.paused&&!i.muted).reduce((s,i)=>s+bMo(i)*12,0),0)};
-function bGoalCol(v,g,q){v=Math.round(v);g=Math.round(g);return q?(g>0&&v<g?"low":"ok"):g>0&&v<g?"under":"over"}
-const BGC={over:"#ff7a85",under:"#c23f4f",ok:"#3ddc84",low:"#ffd54a"};/* two reds only: the graph's red and the dark red */
+function bGoalCol(v,g,q){v=Math.round(v);g=Math.round(g);return q?(g>0&&v<g?"low":"ok"):g>0&&v>g?"over":"under"}
+const BGC={over:"#ff1f38",under:"#c23f4f",ok:"#3ddc84",low:"#ffd54a"};/* two reds only: bright red over the goal, dark red up to it */
 function bCardVs(W){W=W||bTopSel();const A=bOrgTot(W.rg||W.k),Z=bOrgTot(W.prg||W.prev),ln=W.pl;
   const one=k=>{const x=A[k],y=Z[k];if(!(y>0))return {up:false,txt:""};const df=Math.round((x-y)*100)/100;return {up:df>0,txt:Math.abs(df)<.5?`Same as ${ln}`:`${bMoney(Math.abs(df),0)} ${df>0?"more":"less"} than ${ln}`}};
   return {inc:one("inc"),exp:one("exp")}}
@@ -11114,7 +11114,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2167",APPT="2026-12-30T22:25:06Z";   /* APPT: when this update was made */
+const APPV="2168",APPT="2026-12-30T22:29:12Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
