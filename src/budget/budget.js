@@ -1293,7 +1293,7 @@ function bLgHeadRule(lines){const now=new Date(),T0=today(),rows=[];let cur="";c
     const last=amts[amts.length-1];const a=bLgParseAmt(last.s);const name=l.items.filter(i=>!BLGAMT.test(i.s)&&!/^[+=-]$/.test(i.s)).map(i=>i.s).join(" ").replace(/\s+/g," ").trim();if(!name||a.v<=0)return;
     rows.push({date:cur,name,amt:Math.round(a.v*100)/100,neg:a.neg,cr:a.cr,pos:/^\+/.test(last.s.trim())||l.items.some(i=>i.s==="+"),sect:"",kind:""})});
   const anyNeg=rows.some(r=>r.neg),anyPos=rows.some(r=>r.pos);rows.forEach(r=>{r.kind=r.pos?"inc":r.neg?"exp":anyPos?"exp":anyNeg?"inc":"exp"});return rows}
-/* v1818: "Show me one" - the user draws a box around ONE transaction on their own statement/screenshot.
+/* v1818: "Find missed" - the user draws a box around ONE transaction on their own statement/screenshot.
    We learn the layout from it (where the amount column is, which line holds the name, whether the date is in the row
    or a heading above), find every row laid out the same way, and remember the layout for that bank. */
 const BLGTPLK="aot-imptpl";
@@ -1353,7 +1353,7 @@ function bLgApplyTpl(src,t){const W=src.W,words=src.words;const hs=words.map(w=>
     name=name.replace(BLGDATERX,"").replace(/^[\s\-–|·•]+|[\s\-–|·•]+$/g,"").replace(/\s+/g," ").trim();
     if(!date){const h=heads.filter(h=>h.cy<y0+lh*.3).pop();date=h?h.d:lastDate}
     if(!name||/^(beginning|ending|total|available|current)?\s*balance|^total\b|^subtotal/i.test(name))return;
-    /* v1823: use the amount all the reads agreed on (Show me one reads the picture once) */
+    /* v1823: use the amount all the reads agreed on (Find missed reads the picture once) */
     let as=a.s,vit=null;if(bLgImp&&bLgImp.vL){const vk=bLgImp.vK||1;let bestD=1e9;bLgImp.vL.forEach(l=>l.items.forEach(it=>{if(!BLGAMT.test(it.s))return;const dx=Math.abs((it.x+it.w)/vk-a.x1),dy=Math.abs(-it.y/vk-acy);if(dx<Math.max(14,(a.x1-a.x0)*.6)&&dy<Math.max(10,lh*.7)&&dx+dy<bestD){bestD=dx+dy;as=it.s;vit=it}}))}
     /* a separate + or - just left of the amount is its sign */
     if(!/^[+-]/.test(as.trim())){const sg=words.find(w=>/^[+\-\u2212]$/.test(w.s)&&Math.abs((w.y0+w.y1)/2-acy)<lh*.7&&w.x1<=a.x0+2&&a.x0-w.x1<lh*2.5);if(sg)as=(sg.s==="+"?"+":"-")+as}
@@ -1402,8 +1402,8 @@ function bLgTraceHTML(){const I=bLgImp,T=I.trace;if(!T.src)return `<div class="b
   <div class="bltr-act"><button type="button" class="btn" data-lgtrx>Back</button><button type="button" class="btn primary" data-lgtrgo${T.box?"":" disabled"}>Find all like this</button></div></div>`}
 {const _w=bLgImpWin;bLgImpWin=function(){_w();const w=document.getElementById("bLgImpWin");if(!w||!bLgImp)return;
   if(bLgImp.trace){const top=w.querySelector(".blim-top"),list=w.querySelector(".blim-list"),foot=w.querySelector(".blim-f,.blw-f");if(top)top.hidden=true;if(foot)foot.hidden=true;if(list){list.outerHTML=bLgTraceHTML()}bLgTraceBox();return}
-  /* the "Show me one" button: once a file is loaded */
-  if(bLgImp.file&&!/Reading/.test(bLgImp.msg||"")){const top=w.querySelector(".blim-top");if(top&&!top.querySelector("[data-lgtr]")){const none=!(bLgImp.rows||[]).length;top.insertAdjacentHTML("beforeend",`<div class="bltr-ask${none?" none":""}">${none?"<span>It didn't find any. Show it one transaction and it'll find the rest.</span>":"<span>Missing some? Show it one transaction.</span>"}<button type="button" class="btn${none?" primary":""}" data-lgtr>Show me one</button></div>`)}}}}
+  /* the "Find missed" button: once a file is loaded */
+  if(bLgImp.file&&!/Reading/.test(bLgImp.msg||"")){const top=w.querySelector(".blim-top");if(top&&!top.querySelector("[data-lgtr]")){const none=!(bLgImp.rows||[]).length;top.insertAdjacentHTML("beforeend",`<div class="bltr-ask${none?" none":""}">${none?"<span>It didn't find any. Draw a box around one transaction and it'll find the rest.</span>":"<span>Missing some? Draw a box around one.</span>"}<button type="button" class="btn${none?" primary":""}" data-lgtr>Find missed</button></div>`)}}}}
 function bLgTraceBox(){const T=bLgImp&&bLgImp.trace;const b=document.querySelector("#bLgImpWin .bltr-box");if(!T||!b||!T.box||!T.src)return;const B=T.box;b.hidden=false;b.style.left=B.x0/T.src.W*100+"%";b.style.top=B.y0/T.src.H*100+"%";b.style.width=(B.x1-B.x0)/T.src.W*100+"%";b.style.height=(B.y1-B.y0)/T.src.H*100+"%"}
 window.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-lgtr],[data-lgtrx],[data-lgtrgo]");if(!t||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();
   if(t.dataset.lgtr!=null){bLgImp.trace={};bLgImpWin();try{const src=await bLgTraceSrc();if(!bLgImp||!bLgImp.trace)return;bLgImp.trace.src=src;if(!src)bLgImp.trace.err="Couldn't show this file."}catch(_){if(bLgImp&&bLgImp.trace)bLgImp.trace.err="Couldn't show this file."}bLgImpWin();return}
@@ -1548,11 +1548,11 @@ window.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile"|
   I.groups.forEach((g,gi)=>{const on=I.rows.slice(g.from,g.from+g.n).filter(r=>r.on).length;const kind=g.img?"Screenshot":"File";const D=(I.dupRuns||[]).find(d=>d.g===gi);
     let q="";if(D){const n=D.to-D.from+1;q=D.ask?`<div class="bldup" role="alert"><span><b>${D.edge?`The ${D.edge==="top"?"first":"last"} ${n===1?"row":n+" rows"} here ${n===1?"was":"were"} already in ${D.prevShot?`${kind.toLowerCase()} ${gi}`:"your last import"}.`:`${n===g.n?`These ${n}`:`${n} of these`} look already imported.`}</b> ${D.edge?"Looks like they overlap where you scrolled.":"The same transactions are already in your list, in the same order."}</span><div><button type="button" class="btn primary" data-lgdupg="skip" data-g="${gi}">Oops, skip ${n===1?"it":n===g.n?"them":"those "+n}</button><button type="button" class="btn" data-lgdupg="keep" data-g="${gi}">Import anyway</button></div></div>`
       :`<div class="bldup done"><span>${D.skip?`Skipped ${n} repeated row${n===1?"":"s"}.`:`Keeping all, including ${n} that match.`}</span><button type="button" class="btn" data-lgdupg="undo" data-g="${gi}">Change</button></div>`}
-    const h=`<div class="blim-sec" data-g="${gi}"><div class="blim-sec-h"><b>${kind} ${gi+1}</b><span>${esc(g.name)}</span><small>${g.n?`${g.n} found${on!==g.n?` · ${on} selected`:""}`:"nothing found - try Show me one"}</small></div>${q}</div>`;
+    const h=`<div class="blim-sec" data-g="${gi}"><div class="blim-sec-h"><b>${kind} ${gi+1}</b><span>${esc(g.name)}</span><small>${g.n?`${g.n} found${on!==g.n?` · ${on} selected`:""}`:"nothing found - try Find missed"}</small></div>${q}</div>`;
     const first=g.n?rowEl(g.from):null;if(first)first.insertAdjacentHTML("beforebegin",h);else{const nx=I.groups.slice(gi+1).find(x=>x.n);const ne=nx?rowEl(nx.from):null;if(ne)ne.insertAdjacentHTML("beforebegin",h);else list.insertAdjacentHTML("beforeend",h)}})}}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgdupg]");if(!t||!bLgImp||!bLgImp.dupRuns)return;e.preventDefault();e.stopImmediatePropagation();const D=bLgImp.dupRuns.find(d=>d.g===+t.dataset.g);if(!D)return;const v=t.dataset.lgdupg;
   if(v==="undo"){D.ask=1;for(let i=D.from;i<=D.to;i++)bLgImp.rows[i].on=true}else{D.ask=0;D.skip=v==="skip";for(let i=D.from;i<=D.to;i++)bLgImp.rows[i].on=!D.skip}bLgImpWin()},true);
-/* Show me one with several files: show the first one it found nothing in (or the first), then use the layout on all of them */
+/* Find missed with several files: show the first one it found nothing in (or the first), then use the layout on all of them */
 window.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("[data-lgtr]");if(!t||!bLgImp||!bLgImp.groups||bLgImp.groups.length<2)return;const g=bLgImp.groups.find(x=>!x.n&&x.img)||bLgImp.groups.find(x=>x.img)||bLgImp.groups[0];bLgImp.fileObj=g.file;bLgImp.img=g.img;bLgImp.words=null;bLgImp.tsrc=null;bLgImp.buf=g.img?null:bLgImp.buf},true);
 {const _s=bLgImpSetRows;bLgImpSetRows=function(rows,msg){const I=bLgImp;if(!I||!I.groups||I.groups.length<2||I.__tplAll||I.multi)return _s(rows,msg);
   (async()=>{I.__tplAll=1;const t=bLgTplGet()[I.bank];const out=[],groups=[];I.trace=null;I.msg="Using that layout on every screenshot…";bLgImpWin();
@@ -1581,7 +1581,7 @@ function bLgCmpRender(){const C=bLgCmp,I=bLgImp;let w=document.getElementById("b
     <div class="blc-b"><div class="blc-imgw"><div class="blc-img${C.zoom?" z":""}">${C.url?(C.url===BPGK?bPgHTML(g,"data-lgcmpz"):`<img src="${C.url}" alt="${esc(label)}" data-lgcmpz>`):`<p class="blim-msg">Getting the picture ready…</p>`}</div><button type="button" class="blc-fs" ${view?"data-lgcmpx":`data-lgcmp="${C.g}" data-m="view"`} aria-label="${view?"Exit full screen":"Full screen"}" title="${view?"Exit full screen":"Full screen"}">${view?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'}</button></div>${view?"":`<div class="blc-list"></div>`}</div>
     ${view?"":`<div class="blc-f"><span>${I.rows.slice(g.from,g.from+g.n).filter(r=>r.on).length} of ${g.n} selected</span><button type="button" class="btn primary" data-lgcmpx>Done</button></div>`}</div>`;
   if(!view){const L=w.querySelector(".blc-list");const src=document.querySelectorAll("#bLgImpWin .blim-list .blim-r");const rows=[];src.forEach(r=>{const b=r.querySelector("[data-lgimpck]");if(b){const i=+b.dataset.lgimpck;if(i>=g.from&&i<g.from+g.n)rows.push(r.cloneNode(true))}});
-    if(rows.length)rows.forEach(r=>L.appendChild(r));else L.innerHTML=`<p class="blg-empty">Nothing found in this one${g.img?" - close this and try Show me one":""}.</p>`}
+    if(rows.length)rows.forEach(r=>L.appendChild(r));else L.innerHTML=`<p class="blg-empty">Nothing found in this one${g.img?" - close this and try Find missed":""}.</p>`}
   const im2=w.querySelector(".blc-img"),li2=w.querySelector(".blc-list");if(keep.i&&im2){im2.scrollTop=keep.i[0];im2.scrollLeft=keep.i[1]}if(keep.l!=null&&li2)li2.scrollTop=keep.l}
 async function bLgCmpOpen(gi,mode){const G=bLgGroupsUI(),g=G[gi];if(!g)return;bLgCmp={g:gi,mode,url:g.purl||"",zoom:false};bLgCmpRender();if(!g.purl){const u=await bLgPreview(g);if(bLgCmp&&bLgCmp.g===gi){bLgCmp.url=u;bLgCmpRender()}}}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgcmp],[data-lgcmpx],[data-lgcmpz]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();
@@ -1704,7 +1704,7 @@ window.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgImpFile"&&
     /* the question / verdict / fixes go beside the picture too, above the rows - so the picture is right there to check against */
 
     list.querySelectorAll(".blim-r").forEach(r=>{const b=r.querySelector("[data-lgimpck]");if(!b)return;const i=+b.dataset.lgimpck;if(i>=g.from&&i<g.from+g.n)rowsBox.appendChild(r)});
-    if(!rowsBox.children.length)rowsBox.innerHTML=`<p class="blg-empty">Nothing found in this one${g.img?" - try Show me one":""}.</p>`;
+    if(!rowsBox.children.length)rowsBox.innerHTML=`<p class="blg-empty">Nothing found in this one${g.img?" - try Find missed":""}.</p>`;
     if(!g.purl)bLgPreview(g).then(u=>{if(!u)return;const pw=grp.isConnected?grp.querySelector(".blim-picw"):null;if(pw){pw.innerHTML=bPgPic(g);bPgWatch()}})})}}
 addEventListener("resize",()=>{const w=document.getElementById("bLgImpWin");if(w&&w.classList.contains("pics")){const wide=bLgCmpWide();if(w.classList.contains("pics-wide")!==wide)bLgImpWin()}});
 /* v1835: some PDFs (Cash App among them) store text in pieces - single letters, or "$" "303" "." "40" - instead of
@@ -1722,7 +1722,7 @@ function bLgJoinFrags(items,X0,X1,setX1){/* items on one line, sorted by x; retu
   return {...l,items:out,text:out.map(i=>i.s).join(" ").replace(/\s+/g," ").trim()}})}}
 /* v1835: a PDF whose text can't be read directly. Some PDFs use their own internal font codes - the page looks normal
    but the stored text comes out as gibberish, so not one amount (not even "$0.00") is found. Then read the pages as
-   pictures instead, and keep each word's position so Show me one works on any page. */
+   pictures instead, and keep each word's position so Find missed works on any page. */
 async function bLgPdfOcrAll(buf){const lib=await bLgPdfLib();const doc=await lib.getDocument({data:buf.slice(0)}).promise;let all=[];const n=Math.min(doc.numPages,20);if(bLgImp){bLgImp.ocrPages={};bLgImp.pdfGarbled=1}
   for(let pn=1;pn<=n;pn++){const pg=await doc.getPage(pn);const vp=pg.getViewport({scale:2});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
     if(bLgImp){bLgImp.msg=`This PDF's text can't be read directly, so I'm reading its pages as pictures - page ${pn} of ${n}…`;const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg}
@@ -1738,7 +1738,7 @@ async function bLgPdfOcrAll(buf){const lib=await bLgPdfLib();const doc=await lib
     P.words=bLgGlueWords([].concat(...lines.map(l=>bLgJoinFrags(l.ws.sort((a,b)=>a.x0-b.x0),i=>i.x0,i=>i.x1,(i,v)=>{i.x1=v})))) });
   D.words=[].concat(...D.pages.map(p=>p.words.map(w=>({...w,y0:w.y0+p.off,y1:w.y1+p.off}))));D.__joined=1;return D}}
 
-/* v1836: per-section tools - Show me one (just this file), Replace (another photo), Remove - and "+ Add more" files.
+/* v1836: per-section tools - Find missed (just this file), Replace (another photo), Remove - and "+ Add more" files.
    Pages don't always hold the same number of rows: if one section came out wrong, trace that one and only it is redone. */
 function bLgToGroups(){const I=bLgImp;if(!I)return;if(I.groups&&I.groups.length)return;if(!I.fileObj||!I.rows)return;I.groups=[{name:I.file||I.fileObj.name,file:I.fileObj,img:!!I.img,from:0,n:I.rows.length,lh:I.ocrLH||0,pdfGarbled:I.pdfGarbled||0,ocrPages:I.ocrPages||null}];I.rows.forEach(r=>r.g=0);I._sorted=I.rows;I.dupRun=null}
 function bLgGroupSetRows(gi,R){const I=bLgImp,G=I.groups,g=G[gi];if(!g)return;const d=R.length-g.n;R=R.map(r=>({...r,g:gi,on:r.on!==false,dup:false}));I.rows.splice(g.from,g.n,...R);g.n=R.length;G.forEach((x,k)=>{if(k>gi)x.from+=d});I._sorted=I.rows;bLgGroupDups()}
@@ -1770,7 +1770,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
   if(host&&(I.rows&&I.rows.length||I.groups&&I.groups.length)&&!w.querySelector(".blim-more")&&!I.multi){const row=document.createElement("div");row.className="blim-files";host.before(row);row.appendChild(host);row.insertAdjacentHTML("beforeend",`<label class="btn blim-more">+ Add more<input type="file" id="lgImpMore" accept="${acc}" multiple hidden></label>`)}
   if(!I.groups||!I.groups.length||I.multi)return;
   w.querySelectorAll(".blim-sec[data-g]").forEach(sec=>{const h=sec.querySelector(".blim-sec-h");if(!h||h.querySelector(".blim-sa"))return;const gi=+sec.dataset.g;const conf=I.delAsk===gi;
-    h.insertAdjacentHTML("beforeend",`<span class="blim-sa"><button type="button" class="btn" data-lgsec="trace" data-g="${gi}">Show me one</button><label class="btn">Replace<input type="file" data-lgrep="${gi}" accept="${acc}" hidden></label><button type="button" class="btn${conf?" danger":""}" data-lgsec="del" data-g="${gi}">${conf?"Remove it?":"Remove"}</button></span>`)})}}
+    h.insertAdjacentHTML("beforeend",`<span class="blim-sa"><button type="button" class="btn" data-lgsec="trace" data-g="${gi}">Find missed</button><label class="btn">Replace<input type="file" data-lgrep="${gi}" accept="${acc}" hidden></label><button type="button" class="btn${conf?" danger":""}" data-lgsec="del" data-g="${gi}">${conf?"Remove it?":"Remove"}</button></span>`)})}}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgsec]");if(!t||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();const gi=+t.dataset.g,I=bLgImp;
   if(t.dataset.lgsec==="trace"){I.delAsk=null;bLgTraceGroup(gi);return}
   if(t.dataset.lgsec==="del"){if(I.delAsk===gi){I.delAsk=null;bLgRemoveGroup(gi)}else{I.delAsk=gi;bLgImpWin();clearTimeout(I.__delT);I.__delT=setTimeout(()=>{if(bLgImp&&bLgImp.delAsk===gi){bLgImp.delAsk=null;bLgImpWin()}},4000)}}},true);
