@@ -6347,8 +6347,10 @@ function bHdPaint(){try{const v=document.getElementById("view");if(tab!=="budget
 /* both numbers the same size, and the row always fits: first tighter buttons and text, then whole dollars. Headers together, groups together, so they always look the same */
 function bHdFit(){const all=[...document.querySelectorAll("#view .bhd")].map(h=>({h,t:h.querySelector(":scope>.bhd-g"),r:h.querySelector(":scope>.bhd-r")})).filter(o=>o.t&&o.h.clientWidth);
   /* no room: something sticks out of the row, the name is cut, or the goal touches what stands before it */
+  /* v2164: the name has to stay off the slanted end of its tab: its letters end before the padding starts */
+  const txt=(nm,z)=>{const R=document.createRange();R.selectNodeContents(nm);return R.getBoundingClientRect().right>nm.getBoundingClientRect().right-(parseFloat(getComputedStyle(nm).paddingRight)||0)*z+1};
   const tight=o=>{const K=[...o.h.children].filter(e=>e.offsetWidth),k=K.indexOf(o.t),p=K[k-1],l=K[K.length-1],c=o.h.getBoundingClientRect(),z=c.width/o.h.offsetWidth||1,pad=parseFloat(getComputedStyle(o.h).paddingRight)||0,nm=p&&p.matches("em")?K[k-2]:p;
-   return l.getBoundingClientRect().right>c.right-pad*z+1||(p&&o.t.getBoundingClientRect().left-p.getBoundingClientRect().right<6)||(o.h.classList.contains("bgh")&&!!nm&&nm.scrollWidth>nm.clientWidth+1)};
+   return l.getBoundingClientRect().right>c.right-pad*z+1||(p&&o.t.getBoundingClientRect().left-p.getBoundingClientRect().right<6)||(o.h.classList.contains("bgh")&&!!nm&&(nm.scrollWidth>nm.clientWidth+1||txt(nm,z)))};
   const fit=H=>{const put=whole=>H.forEach(o=>[o.t,o.r].forEach(e=>{const n=e&&e.lastChild,v=e&&(e===o.t?o.h.__goal:o.h.__now);if(n&&n.nodeType===3&&v!=null)n.data=whole?bMoney(Math.round(v),0):bMoney(v)})),
    same=()=>H.forEach(o=>{if(!o.r)return;const c=getComputedStyle(o.t);o.r.style.fontSize=c.fontSize;if(o.h.classList.contains("bgh"))o.r.style.color=c.color}),
    over=()=>H.some(tight);
@@ -11110,7 +11112,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2163",APPT="2026-12-30T21:20:12Z";   /* APPT: when this update was made */
+const APPV="2164",APPT="2026-12-30T22:04:30Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

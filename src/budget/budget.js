@@ -3337,8 +3337,10 @@ function bHdPaint(){try{const v=document.getElementById("view");if(tab!=="budget
 /* both numbers the same size, and the row always fits: first tighter buttons and text, then whole dollars. Headers together, groups together, so they always look the same */
 function bHdFit(){const all=[...document.querySelectorAll("#view .bhd")].map(h=>({h,t:h.querySelector(":scope>.bhd-g"),r:h.querySelector(":scope>.bhd-r")})).filter(o=>o.t&&o.h.clientWidth);
   /* no room: something sticks out of the row, the name is cut, or the goal touches what stands before it */
+  /* v2164: the name has to stay off the slanted end of its tab: its letters end before the padding starts */
+  const txt=(nm,z)=>{const R=document.createRange();R.selectNodeContents(nm);return R.getBoundingClientRect().right>nm.getBoundingClientRect().right-(parseFloat(getComputedStyle(nm).paddingRight)||0)*z+1};
   const tight=o=>{const K=[...o.h.children].filter(e=>e.offsetWidth),k=K.indexOf(o.t),p=K[k-1],l=K[K.length-1],c=o.h.getBoundingClientRect(),z=c.width/o.h.offsetWidth||1,pad=parseFloat(getComputedStyle(o.h).paddingRight)||0,nm=p&&p.matches("em")?K[k-2]:p;
-   return l.getBoundingClientRect().right>c.right-pad*z+1||(p&&o.t.getBoundingClientRect().left-p.getBoundingClientRect().right<6)||(o.h.classList.contains("bgh")&&!!nm&&nm.scrollWidth>nm.clientWidth+1)};
+   return l.getBoundingClientRect().right>c.right-pad*z+1||(p&&o.t.getBoundingClientRect().left-p.getBoundingClientRect().right<6)||(o.h.classList.contains("bgh")&&!!nm&&(nm.scrollWidth>nm.clientWidth+1||txt(nm,z)))};
   const fit=H=>{const put=whole=>H.forEach(o=>[o.t,o.r].forEach(e=>{const n=e&&e.lastChild,v=e&&(e===o.t?o.h.__goal:o.h.__now);if(n&&n.nodeType===3&&v!=null)n.data=whole?bMoney(Math.round(v),0):bMoney(v)})),
    same=()=>H.forEach(o=>{if(!o.r)return;const c=getComputedStyle(o.t);o.r.style.fontSize=c.fontSize;if(o.h.classList.contains("bgh"))o.r.style.color=c.color}),
    over=()=>H.some(tight);
