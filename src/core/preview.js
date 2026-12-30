@@ -19,7 +19,7 @@ addEventListener("resize",()=>{if(window.aotPreview)pvPlace()});
 function enterPreview(){window.aotPreview=true;try{sessionStorage.setItem("aot-preview","1")}catch(_){}document.documentElement.classList.add("preview");
   data=Object.assign(EMPTY(),makePreview());if(typeof hideAuth==="function")hideAuth();render();requestAnimationFrame(pvPlace);setTimeout(pvPlace,600)}
 function exitPreview(){window.aotPreview=false;try{sessionStorage.removeItem("aot-preview")}catch(_){}document.documentElement.classList.remove("preview","pv-hid");
-  data=EMPTY();try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(_){}render()}
+  data=EMPTY();try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(_){}render();window.aotBooted=false;return aotBoot()}
 document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("[data-pvhide]")))return;e.preventDefault();document.documentElement.classList.add("pv-hid")},true);   /* × hides the bar; still a preview, still nothing saved */
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-pvx]");if(!t)return;e.preventDefault();exitPreview();if(typeof showAuth==="function")showAuth("up")},true);
 const D=()=>demoOn()?DEMO:data;

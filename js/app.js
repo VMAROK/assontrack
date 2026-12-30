@@ -24,7 +24,7 @@ const stripCanceled=d=>{let n=0;(d.passions||[]).forEach(p=>(p.tasks||[]).forEac
    the two are merged (three-way, by id): new projects / folders / tasks / videos from both sides are kept, deletions are only applied when the other side didn't change that item.
    Before this, the last device to save replaced the whole account copy, so a device with an old copy (or one simply going to the background) erased new work */
 const SJ=x=>JSON.stringify(x);let syncBase=null;try{const b=localStorage.getItem("aot-base");if(b)syncBase=JSON.parse(b)}catch(e){}
-const setBase=d=>{syncBase=JSON.parse(SJ(d));try{localStorage.setItem("aot-base",SJ(syncBase))}catch(e){}};
+const setBase=d=>{syncBase=JSON.parse(SJ(d));keepLocal()};
 const isIdArr=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==="object"&&!Array.isArray(x)&&x.id!=null);
 function merge3(b,l,r,kd){if(SJ(l)===SJ(r))return l;
   /* v1276: kd = the other copy was written by an old app version that saves blindly. It can add and change things, but anything missing from it
@@ -50,7 +50,7 @@ function reconcile(cur,nxt){if(cur===nxt)return cur;
   if(isObj(cur)&&isObj(nxt)){Object.keys(cur).forEach(k=>{if(!(k in nxt))delete cur[k]});Object.keys(nxt).forEach(k=>{cur[k]=reconcile(cur[k],nxt[k])});return cur}
   if(Array.isArray(cur)&&Array.isArray(nxt)){const byId=new Map(cur.filter(x=>isObj(x)&&x.id!=null).map(x=>[x.id,x])),res=nxt.map(x=>isObj(x)&&x.id!=null&&byId.has(x.id)?reconcile(byId.get(x.id),x):x);cur.length=0;res.forEach(x=>cur.push(x));return cur}
   return nxt}
-function adopt(inc){const nx=JSON.parse(SJ(Object.assign(EMPTY(),inc)));reconcile(data,nx);stripCanceled(data);try{localStorage.setItem("aot",SJ(data))}catch(e){}try{soundApply()}catch(_){}/* v1702: settings that came in from your account (like Ambient sound off) take effect at once */}
+function adopt(inc){const nx=JSON.parse(SJ(Object.assign(EMPTY(),inc)));reconcile(data,nx);stripCanceled(data);keepLocal();try{soundApply()}catch(_){}/* v1702: settings that came in from your account (like Ambient sound off) take effect at once */}
 const SYNCV=1276,aotLegacy=d=>!!d&&!((+d._ver||0)>=SYNCV);/* SYNCV = first version that saves safely; _ver = version that wrote it */
 function mergeIn(inc){const before=SJ(data);const m=JSON.parse(SJ(merge3(syncBase===null?undefined:syncBase,data,inc,aotLegacy(inc))));m._rev=Math.max(Date.now(),(inc._rev||0)+1,(data._rev||0)+1);adopt(m);return SJ(data)!==before}
 
@@ -62,8 +62,8 @@ function aotSeeVer(inc){try{const v=+(inc&&inc._ver)||0;if(v<=Math.max(SYNCV,+AP
   const [u,x]=b.querySelectorAll("button");u.onclick=()=>location.reload();x.onclick=()=>b.remove();document.body.appendChild(b)}catch(_){}}
 async function save(){
   if(window.aotPreview)return;   /* preview: sample data lives in memory only, nothing is written anywhere */
-  lastLocal=Date.now();data._rev=Math.max(Date.now(),(data._rev||0)+1);
-  try{localStorage.setItem("aot",JSON.stringify(data))}catch(e){}
+  if(!window.aotBooted)return;/* v2147: this device's copy isn't read yet: nothing to save, and never an empty copy over the real one */
+  lastLocal=Date.now();data._rev=Math.max(Date.now(),(data._rev||0)+1);keepLocal();
   if(!saveRef)return;
   if(!pulledOnce){syncDirty=true;return}
   if(!navigator.onLine){syncDirty=true;if(!storeNote){storeNote="You're offline. Changes are kept on this device and will sync when you're back online.";render()}return}
@@ -81,6 +81,27 @@ async function save(){
   writing=false;lastLocal=Date.now();if(pending){pending=false;save()}
 }
 try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(e){}
+/* v2147: the copy on this device. localStorage only holds a few MB (the backups in it alone can fill it), so a big account was never kept: every start was empty until the whole
+   account had downloaded. The copy now lives in IndexedDB (no such limit) as ONE record {data, base}, so the two always belong together; localStorage still gets it when it fits. */
+const LDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open("aot-local",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>{const d=r.result;d.onclose=()=>{LDB.db=null};d.onversionchange=()=>{try{d.close()}catch(_){}LDB.db=null};ok(d)};r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error("blocked"))}).catch(e=>{LDB.db=null;throw e}))},
+  async run(mode,fn){for(let i=0;;i++){try{const d=await this.open();return await new Promise((ok,no)=>{const t=d.transaction("k",mode),q=fn(t.objectStore("k"));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})}catch(e){this.db=null;if(i)throw e}}},
+  get(k){return this.run("readonly",s=>s.get(k))},set(k,v){return this.run("readwrite",s=>s.put(v,k))},del(k){return this.run("readwrite",s=>s.delete(k))}};
+const aotLs=(k,v)=>{try{if(localStorage.getItem(k)!==v)localStorage.setItem(k,v);return true}catch(e){return false}};
+let ldbBusy=false,ldbAgain=false;
+function keepLocal(){if(window.aotPreview||!window.aotBooted)return;if(ldbBusy){ldbAgain=true;return}ldbBusy=true;
+  Promise.resolve().then(async()=>{do{ldbAgain=false;if(window.aotPreview)break;const D=SJ(data),B=syncBase?SJ(syncBase):"",fit=D.length+B.length<3e6&&aotLs("aot",D)&&(!B||aotLs("aot-base",B));
+    let ok=false;try{await LDB.set("copy",{rev:+data._rev||0,data:D,base:B});ok=true}catch(e){console.warn("local copy",e)}
+    /* no room there: take out what's left of the older copy, it must never be mixed with newer data */if(ok&&!fit)try{localStorage.removeItem("aot");localStorage.removeItem("aot-base")}catch(_){}}while(ldbAgain)}).catch(()=>{}).then(()=>{ldbBusy=false})}
+/* an empty app next to a full account is a copy that got lost, never "I deleted everything" */
+const aotBlank=(d,full)=>!!full&&isEmpty(d)&&!(d.txns||[]).length&&!(d.habits||[]).length&&!(((d.budget||{}).items)||[]).length&&SJ(full).length>SJ(d).length*2+400;
+window.aotBooted=false;
+const aotShow=()=>document.documentElement.classList.remove("aot-wait");
+/* signed in but nothing here yet (first time on this device): wait for the account instead of showing an empty app */
+try{if(isEmpty(data)&&localStorage.getItem("aot-auth"))document.documentElement.classList.add("aot-wait")}catch(_){}
+async function aotBoot(){let r=null;try{r=await Promise.race([LDB.get("copy"),new Promise(k=>setTimeout(()=>k(null),4000))])}catch(e){}
+  let sw=false;try{if(r&&r.data){const d=JSON.parse(r.data);if((+r.rev||0)>=(+data._rev||0)||aotBlank(data,d)){sw=(+r.rev||0)!==(+data._rev||0)||aotBlank(data,d);if(sw)data=Object.assign(EMPTY(),d);syncBase=r.base?JSON.parse(r.base):null}}}catch(e){console.warn("local copy",e)}
+  if(syncBase&&aotBlank(data,syncBase))data=Object.assign(EMPTY(),JSON.parse(SJ(syncBase)));/* the copy was lost but what the account last had is still here */
+  window.aotBooted=true;if(!isEmpty(data)||(data.txns||[]).length)aotShow();if(sw||!(r&&r.data)){try{applyPrefs()}catch(_){}if(!window.aotPreview)render();keepLocal()}else aotShow()}
 /* opening screen + sound: the choice lives with the account (data.prefs), and each device keeps a copy that the opening screen reads before anything else loads.
    It used to live only on the device, so a choice made on the computer (or in Safari) never reached the phone's home-screen app */
 function applyPrefs(){try{const P=data.prefs||{},L=localStorage;
@@ -99,23 +120,27 @@ function snapshot(d,why){try{const L=JSON.parse(localStorage.getItem("aot-snaps"
 async function pull(){
   if(!sb||!sbUser||pulling)return;pulling=true;
   try{
-    const {data:row,error}=await sb.from("trackers").select("data").eq("user_id",sbUser.id).maybeSingle();
+    /* v2147: ask for the version number first; the whole account is only downloaded when it changed since this device last had it */
+    let row=null,error=null;const own=(()=>{try{return localStorage.getItem("aot-owner")===sbUser.id}catch(e){return false}})();
+    if(own&&syncBase&&syncBase._rev){const v=await sb.from("trackers").select("rev:data->_rev").eq("user_id",sbUser.id).maybeSingle();if(!v.error&&v.data&&+v.data.rev===+syncBase._rev)row={data:syncBase}}
+    if(!row)({data:row,error}=await sb.from("trackers").select("data").eq("user_id",sbUser.id).maybeSingle());
     if(error)throw error;
     if(storeNote){storeNote=""}
     const owner=(()=>{try{return localStorage.getItem("aot-owner")}catch(e){return null}})(),mine=owner===sbUser.id;
     if(row&&row.data){const inc=row.data;
       // a copy that was never synced with this account must never replace the account: the account wins, the device copy is kept aside
-      if(!mine){if(!isEmpty(data)&&JSON.stringify(data)!==JSON.stringify(inc))snapshot(data,"Before signing in on this device");data=Object.assign(EMPTY(),inc);stripCanceled(data);syncDirty=false;setBase(inc);try{localStorage.setItem("aot",JSON.stringify(data))}catch(e){}}
+      if(!mine){if(!isEmpty(data)&&JSON.stringify(data)!==JSON.stringify(inc))snapshot(data,"Before signing in on this device");data=Object.assign(EMPTY(),inc);stripCanceled(data);syncDirty=false;setBase(inc)}
+      else if(!pulledOnce&&aotBlank(data,inc)){adopt(inc);setBase(inc);syncDirty=false}
       else if(!writing&&!pending&&(inc._rev||0)!==(syncBase?syncBase._rev||0:-1)&&SJ(inc)!==SJ(data)){aotSeeVer(inc);const localWork=!syncBase||SJ(data)!==SJ(syncBase)||aotLegacy(inc);
         if(localWork){snapshot(data,"Before merging changes from another device");mergeIn(inc);setBase(inc);save()}else{adopt(inc);setBase(inc)}}
       else if(syncDirty||(syncBase&&SJ(data)!==SJ(syncBase)))save();else if(!syncBase)setBase(inc)}
     else if(!isEmpty(data))save();
     try{localStorage.setItem("aot-owner",sbUser.id)}catch(e){}
-    applyPrefs();pulledOnce=true;
+    applyPrefs();pulledOnce=true;if(syncDirty)setTimeout(()=>{if(syncDirty&&!writing)save()},0);/* v2147: changes from last time go up now, not a minute later */
     /* v1702: a pull can change your sound settings (e.g. Ambient sound turned off on another device or before this copy synced). Apply them right away, otherwise the sound that was already playing keeps going while Settings says Off. */
     try{soundApply()}catch(_){}
   }catch(e){storeNote=navigator.onLine?"Couldn't reach your account. Changes are kept on this device and will sync later.":"You're offline. Changes are kept on this device and will sync when you're back online.";syncDirty=true}
-  pulling=false;softRender();
+  pulling=false;aotShow();softRender();
 }
 async function onSession(session){
   const u=session&&session.user||null;if((u&&u.id)===(sbUser&&sbUser.id))return;
@@ -127,7 +152,7 @@ async function onSession(session){
   if(sbUser){if(recovering)showAuth("reset");else hideAuth();await pull()}else render();
 }
 const touchUI=()=>{try{return matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0}catch(e){return false}};
-function showAuth(mode){document.body.classList.add("authing");if(typeof pauseHeavy==="function")pauseHeavy(true);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const a=$("#auth");if(!a)return;a.hidden=false;a.dataset.mode=mode||"in";$("#authMsg").textContent="";paintAuth();if(!touchUI())setTimeout(()=>{const i=$("#authEmail");i&&i.focus()},50)}
+function showAuth(mode){aotShow();document.body.classList.add("authing");if(typeof pauseHeavy==="function")pauseHeavy(true);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const a=$("#auth");if(!a)return;a.hidden=false;a.dataset.mode=mode||"in";$("#authMsg").textContent="";paintAuth();if(!touchUI())setTimeout(()=>{const i=$("#authEmail");i&&i.focus()},50)}
 function hideAuth(){const a=$("#auth");if(a)a.hidden=true;document.body.classList.remove("authing");if(typeof pauseHeavy==="function")pauseHeavy(false)}
 function paintAuth(){const a=$("#auth"),m=a.dataset.mode,up=m==="up",fg=m==="forgot",rs=m==="reset";
   $("#authTitle").textContent=up?"Create your account":fg?"Reset your password":rs?"Choose a new password":"Welcome back";
@@ -182,7 +207,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
   else if(t.dataset.auth==="skip"){try{localStorage.setItem("aot-skip-auth","1")}catch(_){}hideAuth();toast("Saving on this device only")}
   else if(t.id==="signInBtn")showAuth("in");
   else if(t.id==="signOutBtn"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent=syncDirty?"Unsynced changes will be lost. Tap again":"Tap again to sign out";return}
-    await sb.auth.signOut();if(!isEmpty(data))snapshot(data,"Before signing out");data=EMPTY();try{localStorage.removeItem("aot");localStorage.removeItem("aot-owner")}catch(_){}sbUser=null;saveRef=null;setUplink();render();showAuth("in")}
+    await sb.auth.signOut();if(!isEmpty(data))snapshot(data,"Before signing out");data=EMPTY();try{localStorage.removeItem("aot");localStorage.removeItem("aot-base");localStorage.removeItem("aot-owner")}catch(_){}syncBase=null;LDB.del("copy").catch(()=>{});sbUser=null;saveRef=null;setUplink();render();showAuth("in")}
   else if(t.dataset&&t.dataset.snap!==undefined){const i=+t.dataset.snap;if(snapArm!==i){snapArm=i;render();return}snapArm=null;let L=[];try{L=JSON.parse(localStorage.getItem("aot-snaps")||"[]")}catch(e){}const x=L[i];if(!x)return;snapshot(data,"Before restoring an earlier version");data=Object.assign(EMPTY(),x.data);stripCanceled(data);render();save();toast("Earlier version restored")}
   else if(t.id==="exportBtn"){bkExport();return}
   else if(t.id==="exportBtnOld"){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download="assontrack-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Backup downloaded")}
@@ -191,7 +216,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
 /* ===== src/core/backup.js ===== */
 /* ---------- full backup file (.aotbackup): everything on this device in one file ----------
    layout: "AOTBACKUP1\n" + header length + "\n" + header JSON + the raw bytes of each file, one after another */
-const BK_DBS=[["aot-media","f"],["aot-audio","f"],["aot-models","m"]];
+const BK_DBS=[["aot-media","f"],["aot-audio","f"],["aot-models","m"],["aot-local","k"]];
 const bkOpen=(name,st)=>new Promise((ok,no)=>{try{const r=indexedDB.open(name);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(st))r.result.createObjectStore(st)};r.onsuccess=()=>{const d=r.result;if(d.objectStoreNames.contains(st))return ok(d);const v=d.version+1;d.close();const r2=indexedDB.open(name,v);r2.onupgradeneeded=()=>r2.result.createObjectStore(st);r2.onsuccess=()=>ok(r2.result);r2.onerror=()=>no(r2.error)};r.onerror=()=>no(r.error)}catch(e){no(e)}});
 const bkAll=(d,st)=>new Promise(ok=>{const out=[];try{const q=d.transaction(st).objectStore(st).openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok(out);out.push([c.key,c.value]);c.continue()};q.onerror=()=>ok(out)}catch(e){ok(out)}});
 async function bkExport(){toast("Making your backup…");
@@ -221,7 +246,8 @@ async function bkImport(f){const top=new TextDecoder().decode(await f.slice(0,40
       await new Promise(ok=>{const tx=d.transaction(g.st,"readwrite");tx.objectStore(g.st).put(v,x.k);tx.oncomplete=ok;tx.onerror=ok})}
     try{d.close()}catch(e){}}
   Object.entries(h.ls||{}).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(e){}});
-  toast("Backup restored");setTimeout(()=>location.reload(),700)}
+  /* a backup from before v2147 has no aot-local: the copy on this device must not win over it */if(!h.files.some(x=>x.db==="aot-local"))try{await LDB.del("copy")}catch(_){}
+  window.aotBooted=false;toast("Backup restored");setTimeout(()=>location.reload(),700)}
 document.addEventListener("change",async e=>{if(e.target.id!=="importIn")return;const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
   /* new full backup file */ {const top=new TextDecoder().decode(await f.slice(0,12).arrayBuffer());if(top.startsWith("AOTBACKUP1")){try{await bkImport(f)}catch(err){toast("That backup file couldn't be read.")}return}}
   try{let j=JSON.parse(await f.text());if(j&&j.data&&j.data.passions)j=j.data;
@@ -230,15 +256,16 @@ document.addEventListener("change",async e=>{if(e.target.id!=="importIn")return;
     data=Object.assign(EMPTY(),j);data._rev=0;save();render();toast("Data imported"+(sbUser?" · syncing":""))
   }catch(_){toast("That file isn't an AssOnTrack backup")}
 });
-if(sb){
-  sb.auth.getSession().then(({data:r})=>{if(r&&r.session){if(window.aotPreview)exitPreview();onSession(r.session)}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
+const aotStart=aotBoot().catch(e=>{console.error(e);window.aotBooted=true;aotShow()});setTimeout(aotShow,12000);
+if(sb)aotStart.then(()=>{
+  sb.auth.getSession().then(({data:r})=>{if(r&&r.session){Promise.resolve(window.aotPreview&&exitPreview()).then(()=>onSession(r.session))}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;onSession(session);showAuth("reset");return}if(ev==="SIGNED_OUT")onSession(null);else if(session)onSession(session)});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull();else if(sbUser&&!writing&&!pending)setTimeout(()=>{if(document.visibilityState!=="visible")pulledOnce=false},60000)});
   addEventListener("online",()=>{storeNote="";pull()});
   setInterval(()=>{if(document.visibilityState==="visible")pull()},60000);
   /* v1225: changes made on another device show up within a few seconds — a tiny check of the saved version number every 4s, and a full pull only when it changed */
   setInterval(async()=>{try{if(document.visibilityState!=="visible"||!sb||!sbUser||pulling||writing||pending)return;const {data:r,error}=await sb.from("trackers").select("rev:data->_rev").eq("user_id",sbUser.id).maybeSingle();if(error||!r)return;const rv=+r.rev||0;if(rv!==((syncBase&&syncBase._rev)||0))pull()}catch(_){}},4000);
-}
+});
 
 
 /* ===== src/core/demo.js ===== */
@@ -281,7 +308,7 @@ addEventListener("resize",()=>{if(window.aotPreview)pvPlace()});
 function enterPreview(){window.aotPreview=true;try{sessionStorage.setItem("aot-preview","1")}catch(_){}document.documentElement.classList.add("preview");
   data=Object.assign(EMPTY(),makePreview());if(typeof hideAuth==="function")hideAuth();render();requestAnimationFrame(pvPlace);setTimeout(pvPlace,600)}
 function exitPreview(){window.aotPreview=false;try{sessionStorage.removeItem("aot-preview")}catch(_){}document.documentElement.classList.remove("preview","pv-hid");
-  data=EMPTY();try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(_){}render()}
+  data=EMPTY();try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(_){}render();window.aotBooted=false;return aotBoot()}
 document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("[data-pvhide]")))return;e.preventDefault();document.documentElement.classList.add("pv-hid")},true);   /* × hides the bar; still a preview, still nothing saved */
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-pvx]");if(!t)return;e.preventDefault();exitPreview();if(typeof showAuth==="function")showAuth("up")},true);
 const D=()=>demoOn()?DEMO:data;
@@ -11073,7 +11100,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2146",APPT="2026-12-30T03:30:27Z";   /* APPT: when this update was made */
+const APPV="2147",APPT="2026-12-30T03:34:57Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

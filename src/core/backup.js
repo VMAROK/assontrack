@@ -1,6 +1,6 @@
 /* ---------- full backup file (.aotbackup): everything on this device in one file ----------
    layout: "AOTBACKUP1\n" + header length + "\n" + header JSON + the raw bytes of each file, one after another */
-const BK_DBS=[["aot-media","f"],["aot-audio","f"],["aot-models","m"]];
+const BK_DBS=[["aot-media","f"],["aot-audio","f"],["aot-models","m"],["aot-local","k"]];
 const bkOpen=(name,st)=>new Promise((ok,no)=>{try{const r=indexedDB.open(name);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(st))r.result.createObjectStore(st)};r.onsuccess=()=>{const d=r.result;if(d.objectStoreNames.contains(st))return ok(d);const v=d.version+1;d.close();const r2=indexedDB.open(name,v);r2.onupgradeneeded=()=>r2.result.createObjectStore(st);r2.onsuccess=()=>ok(r2.result);r2.onerror=()=>no(r2.error)};r.onerror=()=>no(r.error)}catch(e){no(e)}});
 const bkAll=(d,st)=>new Promise(ok=>{const out=[];try{const q=d.transaction(st).objectStore(st).openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok(out);out.push([c.key,c.value]);c.continue()};q.onerror=()=>ok(out)}catch(e){ok(out)}});
 async function bkExport(){toast("Making your backup…");
@@ -30,7 +30,8 @@ async function bkImport(f){const top=new TextDecoder().decode(await f.slice(0,40
       await new Promise(ok=>{const tx=d.transaction(g.st,"readwrite");tx.objectStore(g.st).put(v,x.k);tx.oncomplete=ok;tx.onerror=ok})}
     try{d.close()}catch(e){}}
   Object.entries(h.ls||{}).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(e){}});
-  toast("Backup restored");setTimeout(()=>location.reload(),700)}
+  /* a backup from before v2147 has no aot-local: the copy on this device must not win over it */if(!h.files.some(x=>x.db==="aot-local"))try{await LDB.del("copy")}catch(_){}
+  window.aotBooted=false;toast("Backup restored");setTimeout(()=>location.reload(),700)}
 document.addEventListener("change",async e=>{if(e.target.id!=="importIn")return;const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
   /* new full backup file */ {const top=new TextDecoder().decode(await f.slice(0,12).arrayBuffer());if(top.startsWith("AOTBACKUP1")){try{await bkImport(f)}catch(err){toast("That backup file couldn't be read.")}return}}
   try{let j=JSON.parse(await f.text());if(j&&j.data&&j.data.passions)j=j.data;
@@ -39,13 +40,14 @@ document.addEventListener("change",async e=>{if(e.target.id!=="importIn")return;
     data=Object.assign(EMPTY(),j);data._rev=0;save();render();toast("Data imported"+(sbUser?" · syncing":""))
   }catch(_){toast("That file isn't an AssOnTrack backup")}
 });
-if(sb){
-  sb.auth.getSession().then(({data:r})=>{if(r&&r.session){if(window.aotPreview)exitPreview();onSession(r.session)}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
+const aotStart=aotBoot().catch(e=>{console.error(e);window.aotBooted=true;aotShow()});setTimeout(aotShow,12000);
+if(sb)aotStart.then(()=>{
+  sb.auth.getSession().then(({data:r})=>{if(r&&r.session){Promise.resolve(window.aotPreview&&exitPreview()).then(()=>onSession(r.session))}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;onSession(session);showAuth("reset");return}if(ev==="SIGNED_OUT")onSession(null);else if(session)onSession(session)});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull();else if(sbUser&&!writing&&!pending)setTimeout(()=>{if(document.visibilityState!=="visible")pulledOnce=false},60000)});
   addEventListener("online",()=>{storeNote="";pull()});
   setInterval(()=>{if(document.visibilityState==="visible")pull()},60000);
   /* v1225: changes made on another device show up within a few seconds — a tiny check of the saved version number every 4s, and a full pull only when it changed */
   setInterval(async()=>{try{if(document.visibilityState!=="visible"||!sb||!sbUser||pulling||writing||pending)return;const {data:r,error}=await sb.from("trackers").select("rev:data->_rev").eq("user_id",sbUser.id).maybeSingle();if(error||!r)return;const rv=+r.rev||0;if(rv!==((syncBase&&syncBase._rev)||0))pull()}catch(_){}},4000);
-}
+});
 

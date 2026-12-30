@@ -21,7 +21,7 @@ const stripCanceled=d=>{let n=0;(d.passions||[]).forEach(p=>(p.tasks||[]).forEac
    the two are merged (three-way, by id): new projects / folders / tasks / videos from both sides are kept, deletions are only applied when the other side didn't change that item.
    Before this, the last device to save replaced the whole account copy, so a device with an old copy (or one simply going to the background) erased new work */
 const SJ=x=>JSON.stringify(x);let syncBase=null;try{const b=localStorage.getItem("aot-base");if(b)syncBase=JSON.parse(b)}catch(e){}
-const setBase=d=>{syncBase=JSON.parse(SJ(d));try{localStorage.setItem("aot-base",SJ(syncBase))}catch(e){}};
+const setBase=d=>{syncBase=JSON.parse(SJ(d));keepLocal()};
 const isIdArr=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==="object"&&!Array.isArray(x)&&x.id!=null);
 function merge3(b,l,r,kd){if(SJ(l)===SJ(r))return l;
   /* v1276: kd = the other copy was written by an old app version that saves blindly. It can add and change things, but anything missing from it
@@ -47,7 +47,7 @@ function reconcile(cur,nxt){if(cur===nxt)return cur;
   if(isObj(cur)&&isObj(nxt)){Object.keys(cur).forEach(k=>{if(!(k in nxt))delete cur[k]});Object.keys(nxt).forEach(k=>{cur[k]=reconcile(cur[k],nxt[k])});return cur}
   if(Array.isArray(cur)&&Array.isArray(nxt)){const byId=new Map(cur.filter(x=>isObj(x)&&x.id!=null).map(x=>[x.id,x])),res=nxt.map(x=>isObj(x)&&x.id!=null&&byId.has(x.id)?reconcile(byId.get(x.id),x):x);cur.length=0;res.forEach(x=>cur.push(x));return cur}
   return nxt}
-function adopt(inc){const nx=JSON.parse(SJ(Object.assign(EMPTY(),inc)));reconcile(data,nx);stripCanceled(data);try{localStorage.setItem("aot",SJ(data))}catch(e){}try{soundApply()}catch(_){}/* v1702: settings that came in from your account (like Ambient sound off) take effect at once */}
+function adopt(inc){const nx=JSON.parse(SJ(Object.assign(EMPTY(),inc)));reconcile(data,nx);stripCanceled(data);keepLocal();try{soundApply()}catch(_){}/* v1702: settings that came in from your account (like Ambient sound off) take effect at once */}
 const SYNCV=1276,aotLegacy=d=>!!d&&!((+d._ver||0)>=SYNCV);/* SYNCV = first version that saves safely; _ver = version that wrote it */
 function mergeIn(inc){const before=SJ(data);const m=JSON.parse(SJ(merge3(syncBase===null?undefined:syncBase,data,inc,aotLegacy(inc))));m._rev=Math.max(Date.now(),(inc._rev||0)+1,(data._rev||0)+1);adopt(m);return SJ(data)!==before}
 
@@ -59,8 +59,8 @@ function aotSeeVer(inc){try{const v=+(inc&&inc._ver)||0;if(v<=Math.max(SYNCV,+AP
   const [u,x]=b.querySelectorAll("button");u.onclick=()=>location.reload();x.onclick=()=>b.remove();document.body.appendChild(b)}catch(_){}}
 async function save(){
   if(window.aotPreview)return;   /* preview: sample data lives in memory only, nothing is written anywhere */
-  lastLocal=Date.now();data._rev=Math.max(Date.now(),(data._rev||0)+1);
-  try{localStorage.setItem("aot",JSON.stringify(data))}catch(e){}
+  if(!window.aotBooted)return;/* v2147: this device's copy isn't read yet: nothing to save, and never an empty copy over the real one */
+  lastLocal=Date.now();data._rev=Math.max(Date.now(),(data._rev||0)+1);keepLocal();
   if(!saveRef)return;
   if(!pulledOnce){syncDirty=true;return}
   if(!navigator.onLine){syncDirty=true;if(!storeNote){storeNote="You're offline. Changes are kept on this device and will sync when you're back online.";render()}return}
@@ -78,6 +78,27 @@ async function save(){
   writing=false;lastLocal=Date.now();if(pending){pending=false;save()}
 }
 try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(e){}
+/* v2147: the copy on this device. localStorage only holds a few MB (the backups in it alone can fill it), so a big account was never kept: every start was empty until the whole
+   account had downloaded. The copy now lives in IndexedDB (no such limit) as ONE record {data, base}, so the two always belong together; localStorage still gets it when it fits. */
+const LDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open("aot-local",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>{const d=r.result;d.onclose=()=>{LDB.db=null};d.onversionchange=()=>{try{d.close()}catch(_){}LDB.db=null};ok(d)};r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error("blocked"))}).catch(e=>{LDB.db=null;throw e}))},
+  async run(mode,fn){for(let i=0;;i++){try{const d=await this.open();return await new Promise((ok,no)=>{const t=d.transaction("k",mode),q=fn(t.objectStore("k"));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})}catch(e){this.db=null;if(i)throw e}}},
+  get(k){return this.run("readonly",s=>s.get(k))},set(k,v){return this.run("readwrite",s=>s.put(v,k))},del(k){return this.run("readwrite",s=>s.delete(k))}};
+const aotLs=(k,v)=>{try{if(localStorage.getItem(k)!==v)localStorage.setItem(k,v);return true}catch(e){return false}};
+let ldbBusy=false,ldbAgain=false;
+function keepLocal(){if(window.aotPreview||!window.aotBooted)return;if(ldbBusy){ldbAgain=true;return}ldbBusy=true;
+  Promise.resolve().then(async()=>{do{ldbAgain=false;if(window.aotPreview)break;const D=SJ(data),B=syncBase?SJ(syncBase):"",fit=D.length+B.length<3e6&&aotLs("aot",D)&&(!B||aotLs("aot-base",B));
+    let ok=false;try{await LDB.set("copy",{rev:+data._rev||0,data:D,base:B});ok=true}catch(e){console.warn("local copy",e)}
+    /* no room there: take out what's left of the older copy, it must never be mixed with newer data */if(ok&&!fit)try{localStorage.removeItem("aot");localStorage.removeItem("aot-base")}catch(_){}}while(ldbAgain)}).catch(()=>{}).then(()=>{ldbBusy=false})}
+/* an empty app next to a full account is a copy that got lost, never "I deleted everything" */
+const aotBlank=(d,full)=>!!full&&isEmpty(d)&&!(d.txns||[]).length&&!(d.habits||[]).length&&!(((d.budget||{}).items)||[]).length&&SJ(full).length>SJ(d).length*2+400;
+window.aotBooted=false;
+const aotShow=()=>document.documentElement.classList.remove("aot-wait");
+/* signed in but nothing here yet (first time on this device): wait for the account instead of showing an empty app */
+try{if(isEmpty(data)&&localStorage.getItem("aot-auth"))document.documentElement.classList.add("aot-wait")}catch(_){}
+async function aotBoot(){let r=null;try{r=await Promise.race([LDB.get("copy"),new Promise(k=>setTimeout(()=>k(null),4000))])}catch(e){}
+  let sw=false;try{if(r&&r.data){const d=JSON.parse(r.data);if((+r.rev||0)>=(+data._rev||0)||aotBlank(data,d)){sw=(+r.rev||0)!==(+data._rev||0)||aotBlank(data,d);if(sw)data=Object.assign(EMPTY(),d);syncBase=r.base?JSON.parse(r.base):null}}}catch(e){console.warn("local copy",e)}
+  if(syncBase&&aotBlank(data,syncBase))data=Object.assign(EMPTY(),JSON.parse(SJ(syncBase)));/* the copy was lost but what the account last had is still here */
+  window.aotBooted=true;if(!isEmpty(data)||(data.txns||[]).length)aotShow();if(sw||!(r&&r.data)){try{applyPrefs()}catch(_){}if(!window.aotPreview)render();keepLocal()}else aotShow()}
 /* opening screen + sound: the choice lives with the account (data.prefs), and each device keeps a copy that the opening screen reads before anything else loads.
    It used to live only on the device, so a choice made on the computer (or in Safari) never reached the phone's home-screen app */
 function applyPrefs(){try{const P=data.prefs||{},L=localStorage;

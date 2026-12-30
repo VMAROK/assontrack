@@ -8,23 +8,27 @@ function snapshot(d,why){try{const L=JSON.parse(localStorage.getItem("aot-snaps"
 async function pull(){
   if(!sb||!sbUser||pulling)return;pulling=true;
   try{
-    const {data:row,error}=await sb.from("trackers").select("data").eq("user_id",sbUser.id).maybeSingle();
+    /* v2147: ask for the version number first; the whole account is only downloaded when it changed since this device last had it */
+    let row=null,error=null;const own=(()=>{try{return localStorage.getItem("aot-owner")===sbUser.id}catch(e){return false}})();
+    if(own&&syncBase&&syncBase._rev){const v=await sb.from("trackers").select("rev:data->_rev").eq("user_id",sbUser.id).maybeSingle();if(!v.error&&v.data&&+v.data.rev===+syncBase._rev)row={data:syncBase}}
+    if(!row)({data:row,error}=await sb.from("trackers").select("data").eq("user_id",sbUser.id).maybeSingle());
     if(error)throw error;
     if(storeNote){storeNote=""}
     const owner=(()=>{try{return localStorage.getItem("aot-owner")}catch(e){return null}})(),mine=owner===sbUser.id;
     if(row&&row.data){const inc=row.data;
       // a copy that was never synced with this account must never replace the account: the account wins, the device copy is kept aside
-      if(!mine){if(!isEmpty(data)&&JSON.stringify(data)!==JSON.stringify(inc))snapshot(data,"Before signing in on this device");data=Object.assign(EMPTY(),inc);stripCanceled(data);syncDirty=false;setBase(inc);try{localStorage.setItem("aot",JSON.stringify(data))}catch(e){}}
+      if(!mine){if(!isEmpty(data)&&JSON.stringify(data)!==JSON.stringify(inc))snapshot(data,"Before signing in on this device");data=Object.assign(EMPTY(),inc);stripCanceled(data);syncDirty=false;setBase(inc)}
+      else if(!pulledOnce&&aotBlank(data,inc)){adopt(inc);setBase(inc);syncDirty=false}
       else if(!writing&&!pending&&(inc._rev||0)!==(syncBase?syncBase._rev||0:-1)&&SJ(inc)!==SJ(data)){aotSeeVer(inc);const localWork=!syncBase||SJ(data)!==SJ(syncBase)||aotLegacy(inc);
         if(localWork){snapshot(data,"Before merging changes from another device");mergeIn(inc);setBase(inc);save()}else{adopt(inc);setBase(inc)}}
       else if(syncDirty||(syncBase&&SJ(data)!==SJ(syncBase)))save();else if(!syncBase)setBase(inc)}
     else if(!isEmpty(data))save();
     try{localStorage.setItem("aot-owner",sbUser.id)}catch(e){}
-    applyPrefs();pulledOnce=true;
+    applyPrefs();pulledOnce=true;if(syncDirty)setTimeout(()=>{if(syncDirty&&!writing)save()},0);/* v2147: changes from last time go up now, not a minute later */
     /* v1702: a pull can change your sound settings (e.g. Ambient sound turned off on another device or before this copy synced). Apply them right away, otherwise the sound that was already playing keeps going while Settings says Off. */
     try{soundApply()}catch(_){}
   }catch(e){storeNote=navigator.onLine?"Couldn't reach your account. Changes are kept on this device and will sync later.":"You're offline. Changes are kept on this device and will sync when you're back online.";syncDirty=true}
-  pulling=false;softRender();
+  pulling=false;aotShow();softRender();
 }
 async function onSession(session){
   const u=session&&session.user||null;if((u&&u.id)===(sbUser&&sbUser.id))return;
@@ -36,7 +40,7 @@ async function onSession(session){
   if(sbUser){if(recovering)showAuth("reset");else hideAuth();await pull()}else render();
 }
 const touchUI=()=>{try{return matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0}catch(e){return false}};
-function showAuth(mode){document.body.classList.add("authing");if(typeof pauseHeavy==="function")pauseHeavy(true);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const a=$("#auth");if(!a)return;a.hidden=false;a.dataset.mode=mode||"in";$("#authMsg").textContent="";paintAuth();if(!touchUI())setTimeout(()=>{const i=$("#authEmail");i&&i.focus()},50)}
+function showAuth(mode){aotShow();document.body.classList.add("authing");if(typeof pauseHeavy==="function")pauseHeavy(true);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const a=$("#auth");if(!a)return;a.hidden=false;a.dataset.mode=mode||"in";$("#authMsg").textContent="";paintAuth();if(!touchUI())setTimeout(()=>{const i=$("#authEmail");i&&i.focus()},50)}
 function hideAuth(){const a=$("#auth");if(a)a.hidden=true;document.body.classList.remove("authing");if(typeof pauseHeavy==="function")pauseHeavy(false)}
 function paintAuth(){const a=$("#auth"),m=a.dataset.mode,up=m==="up",fg=m==="forgot",rs=m==="reset";
   $("#authTitle").textContent=up?"Create your account":fg?"Reset your password":rs?"Choose a new password":"Welcome back";
@@ -91,7 +95,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.c
   else if(t.dataset.auth==="skip"){try{localStorage.setItem("aot-skip-auth","1")}catch(_){}hideAuth();toast("Saving on this device only")}
   else if(t.id==="signInBtn")showAuth("in");
   else if(t.id==="signOutBtn"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent=syncDirty?"Unsynced changes will be lost. Tap again":"Tap again to sign out";return}
-    await sb.auth.signOut();if(!isEmpty(data))snapshot(data,"Before signing out");data=EMPTY();try{localStorage.removeItem("aot");localStorage.removeItem("aot-owner")}catch(_){}sbUser=null;saveRef=null;setUplink();render();showAuth("in")}
+    await sb.auth.signOut();if(!isEmpty(data))snapshot(data,"Before signing out");data=EMPTY();try{localStorage.removeItem("aot");localStorage.removeItem("aot-base");localStorage.removeItem("aot-owner")}catch(_){}syncBase=null;LDB.del("copy").catch(()=>{});sbUser=null;saveRef=null;setUplink();render();showAuth("in")}
   else if(t.dataset&&t.dataset.snap!==undefined){const i=+t.dataset.snap;if(snapArm!==i){snapArm=i;render();return}snapArm=null;let L=[];try{L=JSON.parse(localStorage.getItem("aot-snaps")||"[]")}catch(e){}const x=L[i];if(!x)return;snapshot(data,"Before restoring an earlier version");data=Object.assign(EMPTY(),x.data);stripCanceled(data);render();save();toast("Earlier version restored")}
   else if(t.id==="exportBtn"){bkExport();return}
   else if(t.id==="exportBtnOld"){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download="assontrack-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Backup downloaded")}

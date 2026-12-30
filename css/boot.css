@@ -911,3 +911,7 @@ html.tpl-light body #view#view#view#view#view#view#view#view#view#view#view .ple
 html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft,html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .plist,html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .pl-cats,html body #view#view#view#view#view#view#view#view#view#view#view#view .psum{overflow-x:clip!important;overscroll-behavior-x:none!important}
 html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .plist{overflow-y:auto!important;touch-action:pan-y}
 html body #view#view#view#view#view#view#view#view#view#view#view#view .pleft .plrow{max-width:100%;min-width:0}
+
+/* v2147: signed in, and nothing on this device yet: wait for the account, not an empty default app */
+html.aot-wait body .shell,html.aot-wait #bgimg,html.aot-wait #bgimg2{visibility:hidden!important}
+html.aot-wait body::after{content:"Loading your data\2026";position:fixed;inset:0;display:grid;place-items:center;font:500 16px/1.4 Inter,-apple-system,system-ui,sans-serif;color:#93a0c0;z-index:5;pointer-events:none}
