@@ -60,7 +60,7 @@ const TXI={ck:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" strok
 const txFold=()=>{try{return localStorage.getItem("aot-taxdocs")==="0"}catch(_){return false}};
 function txForm(){const e=txEd,a=e.k==="ast",col=TXCOL[e.k];const hint=e.cat==="Meals"?"Usually only half of a work meal counts.":e.cat==="Car and gas"||e.cat==="Vehicle"?"For a car you use the per-mile rate or the real costs, not both.":a?"Up to $2,500 can often be written off in the same year. Above that it is usually spread over years, or special rules apply.":"";
   return `<div class="tx-f" style="--tc:${col}"><label class="tx-w"><span>What is it?</span><input type="text" data-txf="n" maxlength="80" autocomplete="off" placeholder="${a?"e.g. Laptop":"e.g. Printer paper"}" value="${esc(e.n||"")}"></label>
-  <label><span>Cost</span><input type="text" inputmode="decimal" data-txf="amt" autocomplete="off" placeholder="0.00" value="${esc(e.amt??"")}"></label>
+  <label><span>Cost</span>${moneyIn("txAmt-"+e.id,txNum(e.amt)||"",bHome()).replace("<input ",'<input data-txf="amt" ')}</label>
   <label><span>Date bought</span><input type="date" data-txf="d" value="${esc(e.d||"")}"></label>
   <label><span>Kind</span><select data-txf="cat">${TXC[e.k].concat(e.cat&&!TXC[e.k].includes(e.cat)?[e.cat]:[]).map(c=>`<option${c===e.cat?" selected":""}>${esc(c)}</option>`).join("")}</select></label>
   <label><span>Used for work</span><span class="tx-pc"><input type="text" inputmode="numeric" data-txf="use" autocomplete="off" value="${esc(e.use??100)}"><i>%</i></span></label>
@@ -85,7 +85,8 @@ function txHTML(){const T=txPeek(),ty=TXT.find(x=>x[0]===T.type),setup=!ty||txSe
   return h}
 let txF=null;/* the box being typed in, and where it is on screen: a redraw of the page must not take it away or move it */
 function txFocus(){const A=document.activeElement;if(!A||!txEl||!txEl.contains(A)||!A.dataset.txf)return null;let s=null;try{s=[A.selectionStart,A.selectionEnd]}catch(_){}return {f:A.dataset.txf,s,y:A.getBoundingClientRect().top}}
-function txPaint(){const v=document.getElementById("view");if(tab!=="budget"||!v)return;if(!txEl){txEl=document.createElement("div");txEl.id="bTax";txEl.className="panel bpan"}
+const txAmt=()=>{const i=txEd&&document.getElementById("txAmt-"+txEd.id);if(i)txEd.amt=mnyVal(i.id)||""};/* what is in the money box right now */
+function txPaint(){txAmt();const v=document.getElementById("view");if(tab!=="budget"||!v)return;if(!txEl){txEl=document.createElement("div");txEl.id="bTax";txEl.className="panel bpan"}
   const F=txF||txFocus();
   const h=txHTML();if(txEl.__h!==h){txEl.__h=h;txEl.innerHTML=h}
   const foot=v.querySelector(":scope>.foot");if(txEl.parentNode!==v||(foot?txEl.nextElementSibling!==foot:v.lastElementChild!==txEl)){foot?foot.before(txEl):v.append(txEl)}
@@ -103,7 +104,7 @@ async function txSee(i){if(!i||!i.rc)return;const w=document.createElement("div"
   if(!u)b.innerHTML="<p>This receipt isn't on this device and isn't in your account yet. Open the app on the device you added it with.</p>";
   else if(i.rc.type==="application/pdf")b.innerHTML=`<a class="tx-b go" target="_blank" rel="noopener" href="${esc(u)}">Open the PDF</a>`;
   else{const im=new Image();im.alt="Receipt for "+i.n;im.onerror=()=>{b.innerHTML="<p>This picture can't be shown.</p>"};im.src=u;b.replaceChildren(im)}}
-async function txSave(){if(txBusy||!txEd)return;const e=txEd,amt=txNum(e.amt),use=Math.min(100,Math.max(0,Math.round(txNum(e.use??100))));if(!String(e.n||"").trim())return toast("Type what it is");if(!(amt>=0))return toast("Type how much it cost");if(!/^\d{4}-\d\d-\d\d$/.test(e.d||""))return toast("Pick the date you bought it");
+async function txSave(){if(txBusy||!txEd)return;txAmt();const e=txEd,amt=txNum(e.amt),use=Math.min(100,Math.max(0,Math.round(txNum(e.use??100))));if(!String(e.n||"").trim())return toast("Type what it is");if(!(amt>=0))return toast("Type how much it cost");if(!/^\d{4}-\d\d-\d\d$/.test(e.d||""))return toast("Pick the date you bought it");
   let rc=e.rc||null;const oldRc=e.old?(txPeek().items.find(i=>i.id===e.id)||{}).rc:null;
   if(e.file){txBusy=true;txPaint();try{const f=await attShrink(e.file),id="rc-"+uid()+uid(),good=await MDB.put(id,f);if(!good)throw 0;rc={id,type:f.type||e.file.type||"image/jpeg",name:String(e.file.name||"receipt").slice(0,80)}}catch(_){txBusy=false;txPaint();toast("Couldn't keep that receipt. Try again");return}txBusy=false;if(txEd!==e)return}
   const T=TX(),it=T.items.find(i=>i.id===e.id)||(()=>{const n={id:e.id,k:e.k};T.items.push(n);return n})();it.n=String(e.n).trim();it.amt=amt;it.d=e.d;it.cat=e.cat;it.use=isNaN(use)?100:use;if(rc)it.rc=rc;else delete it.rc;

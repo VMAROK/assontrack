@@ -3228,3 +3228,6 @@ html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view
 
 /* v2131: items of a hidden importance level are gone from the lists */
 html body #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .lv-gone.lv-gone{display:none!important}
+
+/* v2133: phone: the whole amount fits beside the currency */
+html.phone body #bSheet#bSheet#bSheet .mny.sel .mny-in{padding-left:10px!important;padding-right:4px!important}html.phone body #bSheet#bSheet#bSheet .mny.sel .mny-cur{width:50px!important;min-width:0!important;padding:0 5px!important;font-size:13px!important;text-align:center;-webkit-appearance:none!important;appearance:none!important;background-image:none!important}
