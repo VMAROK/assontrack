@@ -11105,7 +11105,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2152",APPT="2026-12-30T04:44:30Z";   /* APPT: when this update was made */
+const APPV="2153",APPT="2026-12-30T05:34:34Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -11983,3 +11983,37 @@ addEventListener("resize",()=>setTimeout(pvAll,60));addEventListener("load",()=>
 /* v2151: phone - the month bar under the stuck cards is measured again once they have settled; the group box in Extras says what it is */
 {let z=0;const c0=bMtChk;bMtChk=function(){const r=c0.apply(this,arguments);if(pvOn()){clearTimeout(z);z=setTimeout(()=>{try{c0()}catch(e){console.error(e)}},160)}return r};
 new MutationObserver(()=>{if(!pvOn())return;const o=document.querySelector("#bxPop #bsCat option[value='']");if(o&&!o.textContent)o.textContent="Group (optional)"}).observe(document.body,{childList:true,subtree:true})}
+/* v2153: 5 the top (A with the bars from C): one big number for what's left, the last months as bars, Income / Expenses / Spent under it.
+   Tap one of the three and the big number and the bars are that one; tap it again to go back. The four cards are still there: they are what stays on top while scrolling */
+let pvTk=null,pvTh=[];
+function pvTopBars(W,yr){const t=today(),ym=(y,m)=>{const d=new Date(y,m,1);return ymd(d).slice(0,7)},mon=(k,w)=>bFmtD(new Date(+k.slice(0,4),+k.slice(5,7)-1,1),{month:w||"short"});
+  if(yr){const y=W.k.slice(0,4);return Array.from({length:12},(_,i)=>{const k=y+"-"+String(i+1).padStart(2,"0");return {k,go:k,l:mon(k,"narrow"),n:mon(k,"long")+" "+y,on:k===t.slice(0,7),fut:k>t.slice(0,7)}})}
+  if(W.rg){const mv=(d,n)=>ymd(bAddD(bDate(d),7*n)),now=bWeekOf(t)[0];let e=now;if(W.rg[0]>now||W.rg[0]<mv(now,-5))e=W.rg[0];return Array.from({length:6},(_,i)=>{const a=mv(e,i-5);return {k:[a,ymd(bAddD(bDate(a),6))],go:a,l:bFmtD(bDate(a),{month:"short",day:"numeric"}),n:"Week of "+bFmtD(bDate(a),{month:"long",day:"numeric"}),on:a===W.rg[0]}})}
+  const mk=(k,n)=>ym(+k.slice(0,4),+k.slice(5,7)-1+n),now=t.slice(0,7);let e=now;if(W.k>now||W.k<mk(now,-5))e=W.k;
+  return Array.from({length:6},(_,i)=>{const k=mk(e,i-5);return {k,go:k,l:mon(k),n:mon(k,"long")+" "+k.slice(0,4),on:k===W.k}})}
+function pvTop(){const S=document.getElementById("bStick");if(!S)return;let e=S.querySelector(":scope>.pvz");
+  if(!pvOn()||tab!=="budget"){if(e)e.remove();pvSeg();return}
+  const W=bTopSel(),yr=W.y||bSavI%2!==0,Y=W.k.slice(0,4),t=today(),per=yr?(Y===t.slice(0,4)?"this year":"in "+Y):W.ph,T=bOrgTot(yr?Y:W.rg||W.k),Z=bOrgTot(yr?String(+Y-1):W.prg||W.prev),pl=yr?String(+Y-1):W.pl,
+    gi=Math.round(bGoalNow(true)),ge=Math.round(bGoalNow(false)),own=!yr||W.y/* the goals are for the period picked in the graph */,sp=Math.max(0,Math.round(bOrgTot(W.rg||W.k).exp)-ge),L=T.inc-T.exp,VS=bCardVs(W),
+    M=v=>(v<0?"\u2212":"")+bMoney(Math.abs(v),0),has=Z.inc||Z.exp,cmp=(a,z,lf)=>{const d=Math.round(a)-Math.round(z);return !has?"":!d?`same as ${esc(pl)}`:`<b${lf?` style="color:${d>0?"#1fd693":"#ff8a95"}"`:""}>${bMoney(Math.abs(d),0)}</b> ${d>0?"more":"less"} than ${esc(pl)}`},
+    C={left:L<0?"#ff8a95":"#1fd693",inc:VS.inc.up||yr?"#3ddc84":"#ffd54a",exp:VS.exp.up||yr?"#ff8a95":"#e3a82b",sp:sp>0?"#ff8a95":"#3ddc84"},sub=W.y||!yr?" goal":" "+W.ph,
+    K={left:{n:"Left",v:L,c:cmp(L,Z.inc-Z.exp,1)},inc:{n:"Income",v:T.inc,c:cmp(T.inc,Z.inc),s:own&&gi?`of ${bMoney(gi,0)} goal`:per},exp:{n:"Expenses",v:T.exp,c:cmp(T.exp,Z.exp),s:own&&ge?`of ${bMoney(ge,0)} goal`:per},sp:{n:"Spent",v:sp,c:sp>0?"over your goal":"not over your goal",s:sp>0?"over"+sub:"not over goal"}},
+    k=pvTk&&K[pvTk]?pvTk:"left",A=K[k],B6=pvTopBars(W,yr),V=B6.map(b=>{if(b.fut)return 0;const x=bOrgTot(b.k);return k==="inc"?x.inc:k==="left"?x.inc-x.exp:x.exp}),line=k==="sp"&&!W.y&&ge>0?ge:0,mx=Math.max(1,line,...V.map(Math.abs)),
+    hs=V.map(v=>Math.max(v?4:2,Math.abs(v)/mx*100));
+  const h=`<div class="pvz-h" style="--c:${C[k]}"><div class="pvz-l"><span>${A.n} ${k==="sp"?W.ph:per}</span><small>${A.c}</small></div><b class="bsav-v pvz-v">${M(A.v)}</b>
+    <div class="pvz-b${yr?" y":""}"><div class="pvz-p">${line?`<i class="pvz-g" style="bottom:${(line/mx*100).toFixed(1)}%"><em>goal</em></i>`:""}${B6.map((b,i)=>`<button type="button" data-pvgo="${b.go}" aria-label="${b.n}: ${M(Math.round(V[i]))}"${b.on?' class="on" aria-current="true"':""}><u data-h="${hs[i].toFixed(1)}"${k==="left"?` style="--c:${V[i]<0?"#ff8a95":"#1fd693"}"`:""}></u></button>`).join("")}</div><div class="pvz-m" aria-hidden="true">${B6.map(b=>`<span${b.on?' class="on"':""}>${b.l}</span>`).join("")}</div></div></div>
+    <div class="pvz-3">${["inc","exp","sp"].map(x=>`<button type="button" data-pvk="${x}" aria-pressed="${k===x}" style="--c:${C[x]}"><small>${K[x].n}</small><b class="bsav-v">${M(K[x].v)}</b><em>${K[x].s}</em></button>`).join("")}</div>`;
+  if(!e){e=document.createElement("div");e.className="pvz";e.setAttribute("data-bsav","")/* swipe sideways = month / year, like the cards */;S.prepend(e)}
+  if(e.__h!==h){e.__h=h;e.innerHTML=h;const U=[...e.querySelectorAll(".pvz-p u")],o=pvTh.length===U.length?pvTh:null;U.forEach((u,i)=>u.style.height=(o?o[i]:hs[i])+"%");pvTh=hs;if(o)requestAnimationFrame(()=>requestAnimationFrame(()=>U.forEach((u,i)=>u.style.height=hs[i]+"%")))}
+  pvSeg()}
+/* Month | Year, in the title row (the header is put together a moment after the page, so it is added whenever the row shows up) */
+function pvSeg(){const H=document.querySelector("#view .phead");if(!H)return;let s=H.querySelector(".pv-seg");if(!pvOn()||tab!=="budget"){if(s)s.remove();return}const W=bTopSel(),yr=W.y||bSavI%2!==0;
+  if(!s){s=document.createElement("div");s.className="pv-seg";s.setAttribute("role","group");s.setAttribute("aria-label","Show");H.append(s)}const g=`<button type="button" data-pvper="0" aria-pressed="${!yr}">${W.rg?"Week":"Month"}</button><button type="button" data-pvper="1" aria-pressed="${yr}">Year</button>`;if(s.__h!==g){s.__h=g;s.innerHTML=g}}
+{const v=document.getElementById("view");if(v)new MutationObserver(()=>{const H=v.querySelector(".phead");if(H&&pvOn()&&tab==="budget"&&!H.querySelector(".pv-seg"))try{pvSeg()}catch(e){console.error(e)}}).observe(v,{childList:true,subtree:true})}
+const pvTopT=()=>{try{pvTop()}catch(e){console.error(e)}};
+window.addEventListener("click",e=>{if(!pvOn()||!e.target.closest)return;const t=e.target.closest("[data-pvk],[data-pvgo],[data-pvper],.pvz");if(!t)return;e.preventDefault();e.stopImmediatePropagation();if(Date.now()-bSavSkip<400)return;const d=t.dataset;
+  const v=document.getElementById("view"),st=v?v.scrollTop:0,back=()=>{if(v)v.scrollTop=st};
+  if(d.pvk){const f=()=>{pvTk=pvTk===d.pvk?null:d.pvk;pvTop()};window.bSavRoll?bSavRoll(f):f()}
+  else if(d.pvgo){if(d.pvgo>today())return;if(bPer())bSavI=0;bGoDate(d.pvgo,d.pvgo.length===7?"M":"D",true);back();pvTopT()}
+  else if(d.pvper){const y=d.pvper==="1",W=bTopSel(),is=W.y||bSavI%2!==0;if(y===is)return;bSavI=y?1:0;if(!y&&W.y)bGoDate(W.k===today().slice(0,4)?today():W.k+"-12","M",true);else (window.bSavRoll||(f=>f()))(render);back()}},true);
+{const a0=pvAll;pvAll=function(){const r=a0.apply(this,arguments);pvTopT();return r};const t0=bTopRe;bTopRe=function(){const r=t0.apply(this,arguments);pvTopT();return r}}
