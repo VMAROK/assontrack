@@ -49,6 +49,7 @@ core/profile-move.js
 budget/tax.js
 budget/tax-sort.js
 budget/tax-sheet.js
+budget/tax-line.js
 budget/import-pages.js
 budget/import-phone.js
 budget/phone-view.js
