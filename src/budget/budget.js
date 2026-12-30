@@ -3122,11 +3122,11 @@ function bCardNums(S){S=S||bStatsFor(today().slice(0,7),"M");const exp=S.subs+S.
 /* v2044: Income and Expenses on top = the INCOME and EXPENSES totals of the Transactions panel's Organized view (same groups, same eye-hidden groups left out). M = "2026-12" or a whole year "2026" */
 function bOrgTot(M){/* v2059: or a week as [from, to] */const out={inc:0,exp:0},IN=Array.isArray(M)?d=>d>=M[0]&&d<=M[1]:d=>d.slice(0,M.length)===M;try{bLgGroups(LG().filter(t=>t.filed&&IN(t.date||""))).forEach(g=>{if(bLgWif.has(g.k))return;if(g.inc===true)out.inc+=+g.sum||0;else if(g.inc===false)out.exp+=+g.sum||0})}catch(e){console.error(e)}return out}
 /* this month against last month, by the money that really moved. Nothing recorded last month = nothing to compare with, stays yellow */
-/* v2155: ONE rule for the colour of Income and Expenses, everywhere: the goal. Expenses over the goal = red, not over = green. Income at the goal or more = green, under it = yellow.
-   It only looks at the two numbers on screen. Hiding an item changes the goal, so the colour follows by itself. No goal set = income green, expenses yellow. (was: compared with last month) */
+/* v2155: ONE rule for the colour of Income and Expenses, everywhere: the goal. Expenses over the goal = red, exactly on it = the usual expense red, under it = dark red, over it = bright red (v2166: never green, green is money coming in). Income at the goal or more = green, under it = yellow.
+   It only looks at the two numbers on screen. Hiding an item changes the goal, so the colour follows by itself. No goal set = income green, expenses the usual red. (was: compared with last month) */
 const bGoalYr=q=>{const b=B();return bSecs(b).filter(x=>!x.sum&&!x.spent&&!x.left&&!!x.inc===q).reduce((a,x)=>a+b.items.filter(i=>bSecOf(b,i)===x.id&&!i.paused&&!i.muted).reduce((s,i)=>s+bMo(i)*12,0),0)};
-function bGoalCol(v,g,q){v=Math.round(v);g=Math.round(g);return q?(g>0&&v<g?"low":"ok"):g>0?(v>g?"over":"ok"):"none"}
-const BGC={over:"#ff5e6c",ok:"#3ddc84",low:"#ffd54a",none:"#e3a82b"};
+function bGoalCol(v,g,q){v=Math.round(v);g=Math.round(g);return q?(g>0&&v<g?"low":"ok"):g>0?(v>g?"over":v<g?"under":"even"):"even"}
+const BGC={over:"#ff2d42",even:"#ff8a95",under:"#c23f4f",ok:"#3ddc84",low:"#ffd54a"};
 function bCardVs(W){W=W||bTopSel();const A=bOrgTot(W.rg||W.k),Z=bOrgTot(W.prg||W.prev),ln=W.pl;
   const one=k=>{const x=A[k],y=Z[k];if(!(y>0))return {up:false,txt:""};const df=Math.round((x-y)*100)/100;return {up:df>0,txt:Math.abs(df)<.5?`Same as ${ln}`:`${bMoney(Math.abs(df),0)} ${df>0?"more":"less"} than ${ln}`}};
   return {inc:one("inc"),exp:one("exp")}}

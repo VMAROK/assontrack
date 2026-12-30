@@ -71,9 +71,9 @@ function pvTopBars(W,yr){const t=today(),ym=(y,m)=>{const d=new Date(y,m,1);retu
 function pvTop(){const S=document.getElementById("bStick");if(!S)return;let e=S.querySelector(":scope>.pvz");
   if(!pvOn()||tab!=="budget"){if(e)e.remove();pvSeg();return}
   const W=bTopSel(),yr=W.y||bSavI%2!==0,Y=W.k.slice(0,4),t=today(),per=yr?(Y===t.slice(0,4)?"this year":"in "+Y):W.ph,T=bOrgTot(yr?Y:W.rg||W.k),Z=bOrgTot(yr?String(+Y-1):W.prg||W.prev),pl=yr?String(+Y-1):W.pl,
-    ge=Math.round(bGoalNow(false)),Gi=Math.round(yr&&!W.y?bGoalYr(true):bGoalNow(true)),Ge=Math.round(yr&&!W.y?bGoalYr(false):ge),sp=Math.max(0,Math.round(bOrgTot(W.rg||W.k).exp)-ge),L=T.inc-T.exp,PC=c=>c==="over"?"#ff8a95":BGC[c],
+    ge=Math.round(bGoalNow(false)),Gi=Math.round(yr&&!W.y?bGoalYr(true):bGoalNow(true)),Ge=Math.round(yr&&!W.y?bGoalYr(false):ge),sp=Math.max(0,Math.round(bOrgTot(W.rg||W.k).exp)-ge),L=T.inc-T.exp,PC=c=>BGC[c],
     M=v=>(v<0?"\u2212":"")+bMoney(Math.abs(v),0),has=Z.inc||Z.exp,cmp=(a,z,lf)=>{const d=Math.round(a)-Math.round(z);return !has?"":!d?`same as ${esc(pl)}`:`<b${lf?` style="color:${d>0?"#1fd693":"#ff8a95"}"`:""}>${bMoney(Math.abs(d),0)}</b> ${d>0?"more":"less"} than ${esc(pl)}`},
-    C={left:L<0?"#ff8a95":"#1fd693",inc:PC(bGoalCol(T.inc,Gi,true)),exp:PC(bGoalCol(T.exp,Ge,false)),sp:sp>0?"#ff8a95":"#3ddc84"},sub=W.y||!yr?" goal":" "+W.ph,
+    C={left:L<0?"#ff8a95":"#1fd693",inc:PC(bGoalCol(T.inc,Gi,true)),exp:PC(bGoalCol(T.exp,Ge,false)),sp:PC(bGoalCol(bOrgTot(W.rg||W.k).exp,ge,false))},sub=W.y||!yr?" goal":" "+W.ph,
     K={left:{n:"Left",v:L,c:cmp(L,Z.inc-Z.exp,1)},inc:{n:"Income",v:T.inc,c:cmp(T.inc,Z.inc),s:Gi?`of ${bMoney(Gi,0)} goal`:per},exp:{n:"Expenses",v:T.exp,c:cmp(T.exp,Z.exp),s:Ge?`of ${bMoney(Ge,0)} goal`:per},sp:{n:"Spent",v:sp,c:sp>0?"over your goal":"not over your goal",s:sp>0?"over"+sub:"not over goal"}},
     k=pvTk&&K[pvTk]?pvTk:"left",A=K[k],B6=pvTopBars(W,yr),V=B6.map(b=>{if(b.fut)return 0;const x=bOrgTot(b.k);return k==="inc"?x.inc:k==="left"?x.inc-x.exp:x.exp}),line=k==="sp"&&!W.y&&ge>0?ge:0,mx=Math.max(1,line,...V.map(Math.abs)),
     gb=yr?bGoalYr(k==="inc")/12:k==="inc"?Gi:Ge/* a bar is one month (or week): its own goal, same rule as the number */,bc=i=>PC(bGoalCol(V[i],gb,k==="inc")),hs=V.map(v=>Math.max(v?4:2,Math.abs(v)/mx*100));
