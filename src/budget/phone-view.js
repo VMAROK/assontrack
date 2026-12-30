@@ -43,7 +43,7 @@ function pvSheet(k){pvClose();if(!k)return;const w=document.createElement("div")
   const bud=tab==="budget",priv=document.documentElement.classList.contains("bpriv");
   w.innerHTML=`<div class="pvs-bg" data-pvx></div><div class="pvs" role="dialog" aria-label="${k==="add"?"Add":"More"}"><div class="pvs-h"><b>${k==="add"?"Add":"More"}</b><button type="button" data-pvx aria-label="Close">\u2715</button></div>${k==="add"
     ?row('data-pvadd="tx"',PVI(PVP.card,23),"Transaction","Money in or out","#5b8cff")+row('data-pvadd="imp"',PVI(PVP.file,23),"Bank statement","Import a PDF, screenshot or photo","#5b8cff")+row('data-pvadd="ext"',PVI(PVP.bag,23),"Extra","Something you bought","#ff8a95")+row('data-pvadd="meal"',pvIc(pvBtn("fuel")),"Meal","","#2f7bff")+row('data-pvadd="pass"',pvIc(pvBtn("pass")),"Passion","","#b99cff")
-    :pvRest().map(b=>row(`data-pvtab="${b.dataset.tab}"`,pvIc(b),esc(pvLab(b)),"",b.style.getPropertyValue("--c"))).join("")+(bud?`<hr>`+row('data-pvset="priv"',PVI(PVP.eye,23),priv?"Show names and amounts":"Hide names and amounts")+(document.getElementById("bPinFab")?row('data-pvset="pin"',PVI(PVP.pin,23),bPinOn?"Let the top cards scroll away":"Keep the top cards on screen"):""):"")}</div>`;
+    :pvRest().map(b=>row(`data-pvtab="${b.dataset.tab}"`,pvIc(b),esc(pvLab(b)),"",b.style.getPropertyValue("--c"))).join("")+(bud?`<hr>`+row('data-pvset="priv"',PVI(PVP.eye,23),priv?"Show names and amounts":"Hide names and amounts"):"")}</div>`;
   document.body.append(w);requestAnimationFrame(()=>w.classList.add("in"))}
 function pvClose(){const w=document.getElementById("pvSh");if(w)w.remove()}
 function pvAdd(k){pvClose();if(k==="meal")return go("fuel");if(k==="pass")return go("pass");const was=tab;if(was!=="budget")go("budget");
