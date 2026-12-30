@@ -4108,7 +4108,7 @@ async function bLgPdfLines(buf){const lib=await bLgPdfLib();const doc=await lib.
   for(let pn=1;pn<=doc.numPages;pn++){const pg=await doc.getPage(pn);const tc=await pg.getTextContent();const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0}));
     items.sort((a,b)=>b.y-a.y||a.x-b.x);const L=[];items.forEach(it=>{let l=L.find(l=>Math.abs(l.y-it.y)<3);if(!l)L.push(l={y:it.y,items:[]});l.items.push(it)});
     L.sort((a,b)=>b.y-a.y).forEach(l=>{l.items.sort((a,b)=>a.x-b.x);out.push({page:pn,items:l.items,text:l.items.map(i=>i.s).join(" ").replace(/\s+/g," ").trim()})})}
-  return out}
+  try{doc.destroy()}catch(_){}return out}
 const BLGMON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
 const BLGAMT=/^\(?[-+]?\s?\$?\s?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?-?(?:\s?(?:CR|DR))?$/i;
 function bLgParseAmt(s){let t=s.replace(/\s/g,"");const neg=/^\(.*\)$/.test(t)||/^-/.test(t)||/-$/.test(t)||/^\$?-/.test(t)||/DR$/i.test(t);const cr=/CR$/i.test(t);const v=parseFloat(t.replace(/[^\d.]/g,""));return {v,neg:neg&&!cr,cr}}
@@ -4171,10 +4171,10 @@ function bLgImpWin(){let w=document.getElementById("bLgImpWin");if(!bLgImp){if(w
     <div class="blw-list blim-list">${R.length?R.map((r,i)=>`<div class="blim-r${r.on?"":" off"}"><button type="button" class="blim-ck" data-lgimpck="${i}" aria-pressed="${r.on}" aria-label="Include">${r.on?"✓":""}</button><span class="blim-d">${esc(bLgDate(r.date).replace(/,? \d{4}$/,""))}<small class="blim-y">${esc((r.date||"").slice(0,4))}</small></span><span class="blim-n"><span class="blim-nt" contenteditable="true" spellcheck="false" enterkeyhint="done" data-lgimpn="${i}">${esc(r.name)}</span>${r.dup?`<small>Already in your transactions</small>`:""}</span><button type="button" class="blim-k ${r.kind}" data-lgimpk="${i}">${kindLbl(r.kind)}</button><span class="blim-a ${r.kind==="inc"?"in":r.kind==="nt"?"nt":"out"}">${r.kind==="inc"?"+":r.kind==="nt"?"":"\u2212"}$<span class="blim-at" contenteditable="true" inputmode="decimal" enterkeyhint="done" data-lgimpa="${i}">${(+r.amt).toFixed(2)}</span></span></div>`).join(""):`<p class="blg-empty">Pick your bank (or leave Auto-detect), then choose the statement PDF you downloaded from your bank. It's read on this device - nothing is uploaded.</p>`}</div>
     <div class="blw-f">${R.length?`<span>${R.length} found · ${on} selected</span><button type="button" class="btn" data-lgimpgo${on?"":" disabled"}>Import ${on}</button>`:`<span></span>`}</div></div>`;
   if(!w){w=document.createElement("div");w.id="bLgImpWin";document.body.appendChild(w)}w.innerHTML=h}
-async function bLgImpRead(file){bLgImp.file=file.name;bLgImp.msg="Reading…";bLgImp.rows=[];bLgImpWin();try{const buf=await file.arrayBuffer();bLgImp.buf=buf;const lines=await bLgPdfLines(buf);bLgImpParse(lines)}catch(e){bLgImp.msg="Couldn't read that PDF. If it's a scan or photo of a paper statement, download the statement from your bank's website instead.";bLgImpWin()}}
+async function bLgImpRead(file){bLgImp.file=file.name;bLgImp.msg="Reading…";bLgImp.rows=[];bLgImp.__silent||bLgImpWin();try{const buf=await file.arrayBuffer();bLgImp.buf=buf;const lines=await bLgPdfLines(buf);bLgImpParse(lines)}catch(e){bLgImp.msg="Couldn't read that PDF. If it's a scan or photo of a paper statement, download the statement from your bank's website instead.";bLgImpWin()}}
 function bLgImpParse(lines){bLgImp.lines=lines;const S=bLgStatement(lines,bLgImp.bank);const have=new Set(LG().map(t=>t.date+"|"+(+t.amt).toFixed(2)+"|"+(t.name||"").toLowerCase().slice(0,12)));
   bLgImp.rows=bLgDupMark(S.rows);
-  const bn=S.bname!=null?S.bname||"a bank I don't recognize":(BLGBANKS.find(b=>b[0]===S.bank)||["","Other bank"])[1];bLgImp.msg=bLgImp.rows.length?`${bLgImp.bank==="auto"?"Looks like "+bn+". ":""}Check the list - untick anything that isn't a transaction, tap In / Out to fix a type.`:`No transactions found. If it's a scan or photo, download the statement from your bank's website instead${bLgImp.bank==="auto"?", or pick your bank above":""}.`;bLgImpWin()}
+  const bn=S.bname!=null?S.bname||"a bank I don't recognize":(BLGBANKS.find(b=>b[0]===S.bank)||["","Other bank"])[1];bLgImp.msg=bLgImp.rows.length?`${bLgImp.bank==="auto"?"Looks like "+bn+". ":""}Check the list - untick anything that isn't a transaction, tap In / Out to fix a type.`:`No transactions found. If it's a scan or photo, download the statement from your bank's website instead${bLgImp.bank==="auto"?", or pick your bank above":""}.`;bLgImp.__silent||bLgImpWin()}
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-lgimp],[data-lgimpx],[data-lgbank],[data-lgimpck],[data-lgimpk],[data-lgimpgo]");if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
   if(d.lgimp!=null){bLgImp={bank:"auto",rows:[]};bLgImpWin();return}
   if(d.lgimpx!=null){bLgImp=null;bLgImpWin();return}
@@ -4227,8 +4227,8 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="lgImpFile
   const lib=await bLgPdfLib();const doc=await lib.getDocument({data:buf.slice(0)}).promise;let all=[];
   for(let pn=1;pn<=Math.min(doc.numPages,12);pn++){const pg=await doc.getPage(pn);const vp=pg.getViewport({scale:2});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
     if(bLgImp){bLgImp.msg="This PDF is a scan - reading page "+pn+" of "+doc.numPages+"…";const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg}
-    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const L=await bLgOcrLines(blob);all=all.concat(L.map(l=>({...l,page:pn})))}
-  if(bLgImp)bLgImp.img=true;return all}}
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));cv.width=cv.height=0;const L=await bLgOcrLines(blob);all=all.concat(L.map(l=>({...l,page:pn})))}
+  try{doc.destroy()}catch(_){}if(bLgImp)bLgImp.img=true;return all}}
 /* v1817: picture reading - review fixes.
    - Rebuild rows from the words' positions ourselves: the reader sometimes treats the amount column as a separate block, which split merchants from their amounts and lost those rows.
    - Keep low-confidence words (amounts were being thrown away), fix common misreads (O→0, S→$, long dashes → minus).
@@ -4353,7 +4353,7 @@ async function bLgPrepImg(file,K){bLgPrepImg.k=1;try{const bm=await createImageB
     const dark=sum/n<110;const hist=new Uint32Array(256);for(let j=0;j<g.length;j+=7)hist[dark?255-g[j]:g[j]]++;
     let tot=0;for(const h of hist)tot+=h;let lo=0,hi=255,c=0;for(let v=0;v<256;v++){c+=hist[v];if(c>tot*.01){lo=v;break}}c=0;for(let v=255;v>=0;v--){c+=hist[v];if(c>tot*.01){hi=v;break}}const span=Math.max(40,hi-lo);
     for(let i=0,j=0;i<d.length;i+=4,j++){let v=dark?255-g[j]:g[j];v=(v-lo)*255/span;d[i]=d[i+1]=d[i+2]=v}cx.putImageData(id,0,0);bLgPrepImg.k=cv.width/bm.width;
-    return await new Promise(r=>cv.toBlob(r,"image/png"))}catch(_){}return file}
+    const B=await new Promise(r=>cv.toBlob(r,"image/png"));cv.width=cv.height=0;return B}catch(_){}return file}
 /* dark-mode screenshots: flip to dark text on light before reading - the reader is much better at that */
 /* v1821: read the picture a couple of ways and keep the best:
    - two layout modes: "sparse" (finds every word, good for statement tables with wide gaps) and "block"
@@ -4556,7 +4556,7 @@ function bLgCmpRender(){const C=bLgCmp,I=bLgImp;let w=document.getElementById("b
   const keep={};const im=w.querySelector(".blc-img"),li=w.querySelector(".blc-list");if(im)keep.i=[im.scrollTop,im.scrollLeft];if(li)keep.l=li.scrollTop;
   w.innerHTML=`<div class="blc-bg" data-lgcmpx></div><div class="blc" role="dialog" aria-label="${esc(label)}"><div class="blc-h"><span><b>${esc(label)}</b><small>${esc(g.name)}${g.n?` · ${g.n} found`:""}</small></span>
     <div class="blc-hb"><button type="button" class="blw-x" data-lgcmpx aria-label="Close">✕</button></div></div>
-    <div class="blc-b"><div class="blc-imgw"><div class="blc-img${C.zoom?" z":""}">${C.url?`<img src="${C.url}" alt="${esc(label)}" data-lgcmpz>`:`<p class="blim-msg">Getting the picture ready…</p>`}</div><button type="button" class="blc-fs" ${view?"data-lgcmpx":`data-lgcmp="${C.g}" data-m="view"`} aria-label="${view?"Exit full screen":"Full screen"}" title="${view?"Exit full screen":"Full screen"}">${view?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'}</button></div>${view?"":`<div class="blc-list"></div>`}</div>
+    <div class="blc-b"><div class="blc-imgw"><div class="blc-img${C.zoom?" z":""}">${C.url?(C.url===BPGK?bPgHTML(g,"data-lgcmpz"):`<img src="${C.url}" alt="${esc(label)}" data-lgcmpz>`):`<p class="blim-msg">Getting the picture ready…</p>`}</div><button type="button" class="blc-fs" ${view?"data-lgcmpx":`data-lgcmp="${C.g}" data-m="view"`} aria-label="${view?"Exit full screen":"Full screen"}" title="${view?"Exit full screen":"Full screen"}">${view?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'}</button></div>${view?"":`<div class="blc-list"></div>`}</div>
     ${view?"":`<div class="blc-f"><span>${I.rows.slice(g.from,g.from+g.n).filter(r=>r.on).length} of ${g.n} selected</span><button type="button" class="btn primary" data-lgcmpx>Done</button></div>`}</div>`;
   if(!view){const L=w.querySelector(".blc-list");const src=document.querySelectorAll("#bLgImpWin .blim-list .blim-r");const rows=[];src.forEach(r=>{const b=r.querySelector("[data-lgimpck]");if(b){const i=+b.dataset.lgimpck;if(i>=g.from&&i<g.from+g.n)rows.push(r.cloneNode(true))}});
     if(rows.length)rows.forEach(r=>L.appendChild(r));else L.innerHTML=`<p class="blg-empty">Nothing found in this one${g.img?" - close this and try Show me one":""}.</p>`}
@@ -4677,13 +4677,13 @@ window.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="lgImpFile"&&
 {const _w=bLgImpWin;bLgImpWin=function(){_w.apply(this,arguments);const w=document.getElementById("bLgImpWin"),I=bLgImp;if(!w||!I||I.trace||I.__silent)return;const G=bLgGroupsUI();const list=w.querySelector(".blim-list");if(!list||!G.length)return;
   const wide=false;w.classList.toggle("pics",true);w.classList.toggle("pics-wide",false);w.classList.toggle("pics-tall",true);
   G.forEach((g,gi)=>{if(!g.file)return;const sec=list.querySelector(`.blim-sec[data-g="${gi}"]`)||(g.single?list.querySelector(".blim-sec"):null);if(!sec||sec.nextElementSibling&&sec.nextElementSibling.classList.contains("blim-grp"))return;
-    const grp=document.createElement("div");grp.className="blim-grp";grp.innerHTML=`<div class="blim-pic"><div class="blim-picw">${g.purl?`<img src="${g.purl}" alt="${esc(g.name)}">`:`<p class="blim-msg">Loading picture…</p>`}</div><button type="button" class="blc-fs" data-lgcmp="${gi}" data-m="view" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="blim-rows"></div>`;
+    const grp=document.createElement("div");grp.className="blim-grp";grp.innerHTML=`<div class="blim-pic"><div class="blim-picw">${g.purl?bPgPic(g):`<p class="blim-msg">Loading picture…</p>`}</div><button type="button" class="blc-fs" data-lgcmp="${gi}" data-m="view" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="blim-rows"></div>`;
     sec.after(grp);const rowsBox=grp.querySelector(".blim-rows");
     /* the question / verdict / fixes go beside the picture too, above the rows - so the picture is right there to check against */
 
     list.querySelectorAll(".blim-r").forEach(r=>{const b=r.querySelector("[data-lgimpck]");if(!b)return;const i=+b.dataset.lgimpck;if(i>=g.from&&i<g.from+g.n)rowsBox.appendChild(r)});
     if(!rowsBox.children.length)rowsBox.innerHTML=`<p class="blg-empty">Nothing found in this one${g.img?" - try Show me one":""}.</p>`;
-    if(!g.purl)bLgPreview(g).then(u=>{if(!u)return;const pw=grp.isConnected?grp.querySelector(".blim-picw"):null;if(pw)pw.innerHTML=`<img src="${u}" alt="${esc(g.name)}">`})})}}
+    if(!g.purl)bLgPreview(g).then(u=>{if(!u)return;const pw=grp.isConnected?grp.querySelector(".blim-picw"):null;if(pw){pw.innerHTML=bPgPic(g);bPgWatch()}})})}}
 addEventListener("resize",()=>{const w=document.getElementById("bLgImpWin");if(w&&w.classList.contains("pics")){const wide=bLgCmpWide();if(w.classList.contains("pics-wide")!==wide)bLgImpWin()}});
 /* v1835: some PDFs (Cash App among them) store text in pieces - single letters, or "$" "303" "." "40" - instead of
    words. Pieces that sit right next to each other on a line (no space gap) are joined back into words, so amounts and
@@ -4704,9 +4704,9 @@ function bLgJoinFrags(items,X0,X1,setX1){/* items on one line, sorted by x; retu
 async function bLgPdfOcrAll(buf){const lib=await bLgPdfLib();const doc=await lib.getDocument({data:buf.slice(0)}).promise;let all=[];const n=Math.min(doc.numPages,20);if(bLgImp){bLgImp.ocrPages={};bLgImp.pdfGarbled=1}
   for(let pn=1;pn<=n;pn++){const pg=await doc.getPage(pn);const vp=pg.getViewport({scale:2});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
     if(bLgImp){bLgImp.msg=`This PDF's text can't be read directly, so I'm reading its pages as pictures - page ${pn} of ${n}…`;const m=document.querySelector("#bLgImpWin .blim-msg");if(m)m.textContent=bLgImp.msg}
-    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const L=await bLgOcrLines(blob);const kk=bLgImp?(bLgImp.vK||bLgImp.ocrK||1):1;all=all.concat(L.map(l=>({...l,page:pn,norm:1,items:l.items.map(it=>({...it,x:it.x/kk,w:it.w/kk,y:it.y/kk}))})));
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));cv.width=cv.height=0;const L=await bLgOcrLines(blob);const kk=bLgImp?(bLgImp.vK||bLgImp.ocrK||1):1;all=all.concat(L.map(l=>({...l,page:pn,norm:1,items:l.items.map(it=>({...it,x:it.x/kk,w:it.w/kk,y:it.y/kk}))})));
     if(bLgImp){const k=bLgImp.vK||bLgImp.ocrK||1,h=Math.max(8,bLgImp.ocrLH||14);bLgImp.ocrPages[pn]=[].concat(...L.map(l=>l.items.map(it=>({s:it.s,x0:it.x/k,x1:(it.x+it.w)/k,y0:-it.y/k-h/2,y1:-it.y/k+h/2,c:it.c}))))}}
-  if(bLgImp){bLgImp.img=true;bLgImp.pdfP=null;bLgImp.tsrc=null}return all}
+  try{doc.destroy()}catch(_){}if(bLgImp){bLgImp.img=true;bLgImp.pdfP=null;bLgImp.tsrc=null}return all}
 {const _pl=bLgPdfLines;bLgPdfLines=async function(buf){const keep=buf.slice(0);const lines=await _pl(buf);
   const amts=lines.reduce((n,l)=>n+l.items.filter(i=>BLGAMT.test(i.s)).length,0);const text=lines.some(l=>/[a-z0-9]/i.test(l.text));
   if(!amts&&text&&!(bLgImp&&bLgImp.img))return await bLgPdfOcrAll(keep);return lines}}
@@ -4729,7 +4729,7 @@ async function bLgAddFiles(files){const I=bLgImp;if(!I)return;bLgToGroups();if(!
     const {R,meta}=await bLgReadOneQuiet(f);if(!bLgImp)return;const gi=I.groups.length;I.groups.push({...meta,from:I.rows.length,n:R.length});R.forEach(r=>I.rows.push({...r,g:gi,on:true,dup:false}))}
   I.multi=null;I.file=I.groups.length+" files";I._sorted=I.rows;bLgGroupDups();I.msg=`Added ${files.length} - ${I.rows.length} transaction${I.rows.length===1?"":"s"} in ${I.groups.length} section${I.groups.length===1?"":"s"}. Check the list, then import.`;bLgImpWin()}
 async function bLgReplaceGroup(gi,f){const I=bLgImp;const g=I.groups&&I.groups[gi];if(!g)return;I.multi={at:gi+1,n:I.groups.length,name:f.name};I.msg="Replacing…";bLgImpWin();
-  const {R,meta}=await bLgReadOneQuiet(f);if(!bLgImp)return;if(g.purl&&/^blob:/.test(g.purl))try{URL.revokeObjectURL(g.purl)}catch(_){}Object.assign(g,meta,{purl:""});bLgGroupSetRows(gi,R);I.multi=null;I.msg=`Replaced ${meta.img?"screenshot":"file"} ${gi+1} - found ${R.length}.`;bLgImpWin()}
+  const {R,meta}=await bLgReadOneQuiet(f);if(!bLgImp)return;if(g.purl&&/^blob:/.test(g.purl))try{URL.revokeObjectURL(g.purl)}catch(_){}bPgDrop(g);Object.assign(g,meta,{purl:"",fk:""});bLgGroupSetRows(gi,R);I.multi=null;I.msg=`Replaced ${meta.img?"screenshot":"file"} ${gi+1} - found ${R.length}.`;bLgImpWin()}
 function bLgRemoveGroup(gi){const I=bLgImp,G=I.groups,g=G&&G[gi];if(!g)return;I.rows.splice(g.from,g.n);G.splice(gi,1);G.forEach((x,k)=>{if(k>=gi)x.from-=g.n});I.rows.forEach(r=>{if(r.g>gi)r.g--});I._sorted=I.rows;bLgGroupDups();
   I.msg=G.length?`Removed it - ${I.rows.length} transaction${I.rows.length===1?"":"s"} left in ${G.length} section${G.length===1?"":"s"}.`:"Removed it. Choose a file to start again.";if(!G.length){I.groups=null;I.file="";I.fileObj=null}bLgImpWin()}
 /* trace one section */
@@ -4759,13 +4759,10 @@ window.addEventListener("change",e=>{const t=e.target;if(!t||!bLgImp||!t.files||
 {const _st=bLgStatement;bLgStatement=function(lines,bank){const S=_st(lines,bank);try{if(bLgImp&&!bLgImp.img&&S&&S.rows){const taken=new Set();S.rows.forEach(r=>{if(r.loc)return;const a=r.amt.toFixed(2),w=(r.name||"").split(" ")[0].toLowerCase();
   let li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a)&&l.text.toLowerCase().includes(w));if(li<0)li=lines.findIndex((l,i)=>!taken.has(i)&&l.text.replace(/,/g,"").includes(a));if(li<0)return;taken.add(li);const it0=lines[li].items[0];r.loc={pg:lines[li].page||1,yPt:it0.y,xPt:it0.x,kind:"pdf"}})}}catch(_){}return S}}
 /* the PDF preview remembers where each page sits */
-{const _pv=bLgPreview;bLgPreview=async function(g){if(g.purl||g.img||!g.file||/^image\//.test(g.file.type))return _pv(g);
-  try{const lib=await bLgPdfLib();const doc=await lib.getDocument({data:await g.file.arrayBuffer()}).promise;const n=Math.min(doc.numPages,20),sc=1.6;const cvs=[];let W=0,H=0;g.pgeo=[];
-    for(let i=1;i<=n;i++){const pg=await doc.getPage(i);const vp=pg.getViewport({scale:sc});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;cvs.push(cv);g.pgeo.push({off:H,H:vp.height,vp});W=Math.max(W,vp.width);H+=vp.height+12}
-    const all=document.createElement("canvas");all.width=W;all.height=H;const cx=all.getContext("2d");cx.fillStyle="#e9ebf0";cx.fillRect(0,0,W,H);let y=0;cvs.forEach(c=>{cx.drawImage(c,0,y);y+=c.height+12});g.pw=W;g.ph=H;return g.purl=all.toDataURL("image/jpeg",.88)}catch(_){return ""}}}
+{const _pv=bLgPreview;bLgPreview=function(g){return g.purl||g.img||!g.file||/^image\//.test(g.file.type)?_pv(g):bPgGeo(g)}}
 function bLgPosPx(g,p){if(!p)return null;if(p.kind==="img"||p.kind==="stack")return {x:p.x,y:p.y};const G=g.pgeo&&g.pgeo[(p.pg||1)-1];if(!G)return null;
   if(p.kind==="pdf"){const [x,y]=G.vp.convertToViewportPoint(p.xPt,p.yPt);return {x,y:G.off+y-6}}if(p.kind==="ocr2")return {x:p.x*.8,y:G.off+p.y*.8};return null}
-function bLgMarks(grp,g){const I=bLgImp;const im=grp.querySelector(".blim-picw img");if(!im)return;const W=g.pw||im.naturalWidth,H=g.ph||im.naturalHeight;if(!W||!H)return;
+function bLgMarks(grp,g){const I=bLgImp;const im=bPgEl(grp);if(!im)return;const W=g.pw||im.naturalWidth,H=g.ph||im.naturalHeight;if(!W||!H)return;
   let box=grp.querySelector(".blim-marks");if(!box){const wrap=document.createElement("div");wrap.className="blim-pimg";im.before(wrap);wrap.appendChild(im);wrap.insertAdjacentHTML("beforeend",'<div class="blim-marks"></div>');box=wrap.querySelector(".blim-marks")}
   let h="";for(let i=g.from;i<g.from+g.n;i++){const r=I.rows[i];const P=bLgPosPx(g,r&&r.loc);if(!P)continue;const k=i-g.from+1;
     h+=`<button type="button" class="blim-mk${r.on?"":" off"}${r.unsure?" uns":""}" data-lgmk="${i}" style="top:${Math.max(0,Math.min(100,P.y/H*100))}%;left:max(32px,calc(${Math.max(0,Math.min(100,P.x/W*100))}% - 6px))" aria-label="Transaction ${k}">${k}</button>`}box.innerHTML=h}
@@ -4773,9 +4770,9 @@ function bLgMarks(grp,g){const I=bLgImp;const im=grp.querySelector(".blim-picw i
   w.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling;const gi=sec&&sec.dataset?+sec.dataset.g:0;const g=G[gi]||G[0];if(!g)return;
     /* numbers on the rows */
     grp.querySelectorAll(".blim-r").forEach(r=>{const b=r.querySelector("[data-lgimpck]");if(!b||r.querySelector(".blim-no"))return;const i=+b.dataset.lgimpck;r.insertAdjacentHTML("afterbegin",`<b class="blim-no" data-lgno="${i}">${i-g.from+1}</b>`)});
-    const im=grp.querySelector(".blim-picw img");if(!im)return;if(im.complete&&im.naturalWidth)bLgMarks(grp,g);else im.addEventListener("load",()=>bLgMarks(grp,g),{once:true})});
+    const im=bPgEl(grp);if(!im)return;if(bPgOK(im))bLgMarks(grp,g);else im.addEventListener("load",()=>bLgMarks(grp,g),{once:true})});
   /* the picture loads after the first draw - put the markers on when it arrives */
-  if(!w.__mkObs){w.__mkObs=new MutationObserver(()=>{w.querySelectorAll(".blim-grp").forEach(grp=>{const im=grp.querySelector(".blim-picw img");if(im&&!grp.querySelector(".blim-marks")){const sec=grp.previousElementSibling;const gi=sec&&sec.dataset?+sec.dataset.g:0;const g=bLgGroupsUI()[gi];if(g){if(im.complete&&im.naturalWidth)bLgMarks(grp,g);else im.addEventListener("load",()=>bLgMarks(grp,g),{once:true})}}})});w.__mkObs.observe(w,{childList:true,subtree:true})}}}
+  if(!w.__mkObs){w.__mkObs=new MutationObserver(()=>{w.querySelectorAll(".blim-grp").forEach(grp=>{const im=bPgEl(grp);if(im&&!grp.querySelector(".blim-marks")){const sec=grp.previousElementSibling;const gi=sec&&sec.dataset?+sec.dataset.g:0;const g=bLgGroupsUI()[gi];if(g){if(bPgOK(im))bLgMarks(grp,g);else im.addEventListener("load",()=>bLgMarks(grp,g),{once:true})}}})});w.__mkObs.observe(w,{childList:true,subtree:true})}}}
 /* tap a marker -> its row; tap a row number -> its marker */
 window.addEventListener("click",e=>{const m=e.target.closest&&e.target.closest("[data-lgmk],[data-lgno]");if(!m||!bLgImp)return;e.preventDefault();e.stopImmediatePropagation();const i=m.dataset.lgmk!=null?m.dataset.lgmk:m.dataset.lgno;const w=document.getElementById("bLgImpWin");if(!w)return;
   const flash=el=>{if(!el)return;el.classList.remove("blim-flash");void el.offsetWidth;el.classList.add("blim-flash")};
@@ -5298,13 +5295,13 @@ window.__lgPicH=window.__lgPicH||{};let bLgUserT=0;["pointerdown","wheel","touch
 function bLgListEl(){return document.querySelector("#bLgImpWin .blw-list")}
 function bLgAnchorGet(){const sc=bLgListEl();if(!sc||sc.scrollTop<2)return null;const R0=sc.getBoundingClientRect();const mid=(Math.max(R0.top,0)+Math.min(R0.bottom,innerHeight))/2;let best=null,bd=1e9;
   sc.querySelectorAll(".blim-r [data-lgimpck]").forEach(el=>{const r=el.closest(".blim-r").getBoundingClientRect();if(r.bottom<R0.top||r.top>R0.bottom)return;const d=Math.abs((r.top+r.bottom)/2-mid);if(d<bd){bd=d;const row=bLgRows()[+el.dataset.lgimpck];best={row,sig:row?[row.date,row.name,row.amt].join("|"):"",off:r.top}}});return best}
-function bLgPicRemember(){const sc=bLgListEl();if(!sc)return;sc.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling,im=grp.querySelector(".blim-picw img");if(sec&&sec.dataset&&im&&im.offsetHeight>20)window.__lgPicH[sec.dataset.g+"|"+(im.getAttribute("src")||"").slice(-40)]=im.offsetHeight})}
-function bLgPicHold(){const sc=bLgListEl();if(!sc)return;sc.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling,im=grp.querySelector(".blim-picw img");if(!sec||!sec.dataset||!im)return;const h=window.__lgPicH[sec.dataset.g+"|"+(im.getAttribute("src")||"").slice(-40)];const pw=im.closest(".blim-picw");
+function bLgPicRemember(){const sc=bLgListEl();if(!sc)return;sc.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling,im=bPgEl(grp);if(sec&&sec.dataset&&im&&im.offsetHeight>20)window.__lgPicH[sec.dataset.g+"|"+(im.getAttribute("src")||"").slice(-40)]=im.offsetHeight})}
+function bLgPicHold(){const sc=bLgListEl();if(!sc)return;sc.querySelectorAll(".blim-grp").forEach(grp=>{const sec=grp.previousElementSibling,im=bPgEl(grp);if(!sec||!sec.dataset||!im||bPgOK(im))return;const h=window.__lgPicH[sec.dataset.g+"|"+(im.getAttribute("src")||"").slice(-40)];const pw=im.closest(".blim-picw");
   if(h&&pw&&!(im.complete&&im.naturalWidth)){pw.style.minHeight=h+"px";im.addEventListener("load",()=>{pw.style.minHeight=""},{once:true})}})}
 {const _w=bLgImpWin;bLgImpWin=function(){const I=bLgImp;if(!I||I.trace){return _w.apply(this,arguments)}
   bLgPicRemember();if(!window.__lgPin||window.__lgPin.u!==bLgUserT){const a0=bLgAnchorGet();window.__lgPin=a0?Object.assign(a0,{u:bLgUserT}):null}const A=window.__lgPin,t0=Date.now();const gen=window.__lgPinGen=(window.__lgPinGen||0)+1;const r=_w.apply(this,arguments);bLgPicHold();
   if(A&&!window.__lgAnchor){const fix=()=>{if(bLgUserT>t0||gen!==window.__lgPinGen&&Date.now()-t0>2000)return;const sc=bLgListEl();if(!sc)return;const R=bLgRows();let ix=R.indexOf(A.row);if(ix<0&&A.sig)ix=R.findIndex(r=>[r.date,r.name,r.amt].join("|")===A.sig);if(ix<0)return;const el=sc.querySelector(`.blim-r [data-lgimpck="${ix}"]`);if(!el)return;const box=el.classList&&el.classList.contains("blim-sec")?el:el.closest(".blim-r");const d=box.getBoundingClientRect().top-A.off;if(Math.abs(d)>0.5)sc.scrollTop+=d};
-    fix();requestAnimationFrame(fix);[60,150,300,600,1000,1600].forEach(ms=>setTimeout(fix,ms));const sc=bLgListEl();if(sc)sc.querySelectorAll("img").forEach(im=>{if(!(im.complete&&im.naturalWidth))im.addEventListener("load",()=>{fix();requestAnimationFrame(fix)},{once:true})})}
+    fix();requestAnimationFrame(fix);[60,150,300,600,1000,1600].forEach(ms=>setTimeout(fix,ms));const sc=bLgListEl();if(sc)sc.querySelectorAll(".blim-picw img:not(.blim-pgs img)").forEach(im=>{if(!(im.complete&&im.naturalWidth))im.addEventListener("load",()=>{fix();requestAnimationFrame(fix)},{once:true})})}
   return r}}
 /* v1892: Sort and Names are dropdowns (like house-search filters): one row - [Sort: Date ▾] [Names: Real ▾] [Hide…].
    The menu items are the same buttons as before (data-lgsort / data-lgnick), so everything they do stays the same. */
@@ -11071,7 +11068,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2143",APPT="2026-12-30T02:02:14Z";   /* APPT: when this update was made */
+const APPV="2144",APPT="2026-12-30T02:31:28Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -11764,3 +11761,57 @@ document.addEventListener("click",async ev=>{const t=ev.target.closest&&ev.targe
   txPaint();if(d.txadd){const n=txEl.querySelector('[data-txf="n"]');n&&n.focus({preventScroll:true})}});
 document.addEventListener("input",ev=>{const f=ev.target.dataset&&ev.target.dataset.txf;if(!f||!txEd)return;txEd[f]=ev.target.value});
 document.addEventListener("change",ev=>{const t=ev.target;if(!t.dataset||!txEd)return;if(t.dataset.txf==="cat"){txEd.cat=t.value;txPaint()}else if("txfile" in t.dataset){const f=t.files&&t.files[0];if(!f)return;if(!/^image\/|pdf$/i.test(f.type)){toast("Pick a photo or a PDF");return}txEd.file=f;txPaint()}});
+
+/* ===== src/budget/import-pages.js ===== */
+/* v2144: importing big statements made the iPad restart the page: every page of every file was drawn at once (6 statements = 1.4 GB).
+   Now a PDF's "picture" is an empty strip of the right size, and a page is drawn when it comes on screen: one at a time, on one shared
+   canvas, and only the last few are kept. Sizes (g.pgeo, g.pw, g.ph) are known at once, so the numbered markers sit right away */
+const BPGK="pdf-pages",BPG={max:8,n:0,gen:0,G:new Map(),urls:new Map(),docs:new Map(),want:new Set(),first:[],q:[],run:0,cv:null,io:null};
+/* one job at a time; a page you are looking at goes before measuring the next file */
+const bPgJob=(fn,first)=>new Promise(ok=>{const j=async()=>{try{ok(await fn())}catch(e){console.warn("statement page",e);ok()}};first?BPG.first.push(j):BPG.q.push(j);bPgRun()});
+async function bPgRun(){if(BPG.run)return;BPG.run=1;let j;while(j=BPG.first.shift()||BPG.q.shift())await j();BPG.run=0}
+async function bPgDoc(g){let d=BPG.docs.get(g.pid);if(d){BPG.docs.delete(g.pid);BPG.docs.set(g.pid,d);return d}
+  const lib=await bLgPdfLib();d=await lib.getDocument({data:await g.file.arrayBuffer()}).promise;BPG.docs.set(g.pid,d);
+  while(BPG.docs.size>2){const [k,o]=BPG.docs.entries().next().value;BPG.docs.delete(k);try{o.destroy()}catch(_){}}return d}
+function bPgGeo(g){if(g.pgP)return g.pgP;const gen=BPG.gen;g.pid=String(++BPG.n);BPG.G.set(g.pid,g);
+  return g.pgP=bPgJob(async()=>{if(gen!==BPG.gen)return "";const d=await bPgDoc(g),n=Math.min(d.numPages,40),A=[];let W=0,H=0;
+    for(let i=1;i<=n;i++){const vp=(await d.getPage(i)).getViewport({scale:1.6});A.push({off:H,H:vp.height,W:vp.width,vp});W=Math.max(W,vp.width);H+=vp.height+12}
+    g.pgeo=A;g.pw=W;g.ph=H;return g.purl=BPGK}).then(u=>u||"")}
+const bPgHTML=(g,at)=>`<div class="blim-pgs" ${at||""} style="aspect-ratio:${g.pw}/${g.ph}" role="img" aria-label="${esc(g.name)}">${g.pgeo.map((p,i)=>{const k=g.pid+":"+i,u=BPG.urls.get(k);return `<div class="blim-pg" data-pgk="${k}" style="top:${p.off/g.ph*100}%;height:${p.H/g.ph*100}%;width:${p.W/g.pw*100}%">${u?`<img src="${u}" alt="">`:""}</div>`}).join("")}</div>`;
+const bPgPic=g=>g.purl===BPGK?bPgHTML(g):`<img src="${g.purl}" alt="${esc(g.name)}" loading="lazy" decoding="async">`;
+const bPgEl=grp=>grp.querySelector(".blim-picw .blim-pgs,.blim-picw img"),bPgOK=e=>e.classList.contains("blim-pgs")||!!(e.complete&&e.naturalWidth);
+const bPgEls=k=>[...document.querySelectorAll(`.blim-pg[data-pgk="${k}"]`)],bPgSeen=k=>bPgEls(k).some(e=>e.__vis);
+function bPgFill(k){const u=BPG.urls.get(k);if(u)bPgEls(k).forEach(e=>{if(!e.firstChild)e.innerHTML=`<img src="${u}" alt="">`})}
+function bPgTrim(){for(const [k,u] of [...BPG.urls]){if(BPG.urls.size<=BPG.max)return;if(bPgSeen(k))continue;BPG.urls.delete(k);bPgEls(k).forEach(e=>e.textContent="");URL.revokeObjectURL(u)}}
+function bPgWant(k,ahead){if(BPG.urls.has(k)){const u=BPG.urls.get(k);BPG.urls.delete(k);BPG.urls.set(k,u);bPgFill(k);return}
+  if(BPG.want.has(k))return;const [pid,i]=k.split(":"),g=BPG.G.get(pid);if(!g||!g.pgeo||!g.pgeo[+i])return;BPG.want.add(k);const gen=BPG.gen;
+  bPgJob(async()=>{BPG.want.delete(k);if(gen!==BPG.gen||!ahead&&!bPgSeen(k))return;/* scrolled past already */
+    const d=await bPgDoc(g),pg=await d.getPage(+i+1),vp=g.pgeo[+i].vp,cv=BPG.cv||(BPG.cv=document.createElement("canvas"));cv.width=vp.width;cv.height=vp.height;
+    await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;const b=await new Promise(r=>cv.toBlob(r,"image/jpeg",.88));try{pg.cleanup()}catch(_){}
+    if(!BPG.want.size)cv.width=cv.height=0;if(!b||gen!==BPG.gen)return;BPG.urls.set(k,URL.createObjectURL(b));bPgFill(k);bPgTrim();
+    if(!ahead&&BPG.max>4)bPgWant(pid+":"+(+i+1),true)},!ahead)}
+function bPgWatch(){if(BPG.io)BPG.io.disconnect();const L=document.querySelectorAll(".blim-pg");if(!L.length)return;
+  BPG.io=new IntersectionObserver(E=>E.forEach(e=>{e.target.__vis=e.isIntersecting;if(e.isIntersecting)bPgWant(e.target.dataset.pgk)}));L.forEach(e=>BPG.io.observe(e))}
+function bPgDrop(g){const p=g.pid;g.pid="";g.pgP=null;g.pgeo=null;g.pw=g.ph=0;if(!p)return;BPG.G.delete(p);[...BPG.urls].forEach(([k,u])=>{if(k.startsWith(p+":")){URL.revokeObjectURL(u);BPG.urls.delete(k)}})}
+function bPgClose(){BPG.gen++;if(BPG.io)BPG.io.disconnect();BPG.urls.forEach(u=>URL.revokeObjectURL(u));BPG.urls.clear();BPG.G.clear();BPG.want.clear();const D=[...BPG.docs.values()];BPG.docs.clear();bPgJob(()=>{D.forEach(d=>{try{d.destroy()}catch(_){}});if(BPG.cv)BPG.cv.width=BPG.cv.height=0})}
+
+/* the import survives a restart of the page: what's read (and your changes) is kept on this device until you import or close, and comes back by itself */
+const BDR="imp:draft",bDrWho=()=>{try{return sbUser&&sbUser.id||(window.aotPreview?"preview":"")}catch(_){return ""}};let bDrT=0,bDrOn=false,bDrQ=Promise.resolve();
+function bDrSave(){clearTimeout(bDrT);bDrT=setTimeout(()=>{bDrQ=bDrQ.then(async()=>{const I=bLgImp;if(!I)return;const S=!!I.__silent,rows=S?I.allRows:I.rows,G=S?I.allGroups:I.groups;if(!rows||!rows.length||!G||!G.length)return;
+    bDrOn=true;const g2=G.slice(),R=JSON.stringify({t:Date.now(),who:bDrWho(),bank:I.bank,file:I.file,left:I.multi?Math.max(0,I.multi.n-g2.length):0,tries:I.__tries||0,rows:rows.slice(0,g2.reduce((n,g)=>n+g.n,0)),
+      groups:g2.map(g=>({name:g.name,img:g.img,from:g.from,n:g.n,lh:g.lh,pdfGarbled:g.pdfGarbled,ocrPages:g.ocrPages,fk:g.fk||(g.file?(g.fk="imp:f"+uid()):"")}))});
+    for(const g of g2)if(g.file&&g.fk&&!g.fkOK){g.fkOK=1;await MDB.put(g.fk,g.file)}
+    if(bLgImp===I)await MDB.put(BDR,new Blob([R],{type:"application/json"}))}).catch(()=>{})},400)}
+function bDrClear(){clearTimeout(bDrT);if(!bDrOn)return;bDrOn=false;bDrQ=bDrQ.then(async()=>{for(const k of await MDB.keys())if(typeof k==="string"&&k.startsWith("imp:"))await MDB.del(k)}).catch(()=>{})}
+async function bDrBack(){const b=await MDB.get(BDR);if(!b)return;let D=null;try{D=JSON.parse(await b.text())}catch(_){}bDrOn=true;
+  if(!D||!D.rows||!D.rows.length||Date.now()-D.t>36e5||D.tries>3){bDrClear();return}
+  for(let i=0;i<90&&(bDrWho()!==D.who||!(typeof data!=="undefined"&&data&&data.budget)||document.getElementById("splash"));i++)await new Promise(r=>setTimeout(r,1000));
+  if(bDrWho()!==D.who||bLgImp)return;/* if the page dies on it again, the next time it comes back without the pictures */
+  D.tries=(D.tries||0)+1;await MDB.put(BDR,new Blob([JSON.stringify(D)],{type:"application/json"}));
+  const G=[];for(const g of D.groups){if(D.tries<2&&g.fk){const f=await MDB.get(g.fk);if(f){try{g.file=new File([f],g.name,{type:f.type})}catch(_){g.file=f}g.fkOK=1}}G.push(g)}if(bLgImp)return;
+  bLgImp={bank:D.bank||"auto",file:D.file||G.length+" files",rows:D.rows,groups:G,__tries:D.tries,msg:`The page restarted, but nothing was lost. Here's everything that was read${D.left?`. ${D.left} file${D.left===1?" wasn't":"s weren't"} read yet: add ${D.left===1?"it":"them"} with + Add more`:""}.`};
+  bLgImp._sorted=bLgImp.rows;bLgGroupDups();try{if(tab!=="budget")go("budget")}catch(_){}bLgImpWin()}
+{const _w=bLgImpWin;bLgImpWin=function(){const r=_w.apply(this,arguments);if(!bLgImp){bPgClose();bDrClear();const o=bLgOcrW;bLgOcrW=null;if(o)try{o.terminate()}catch(_){}}else{bPgWatch();bDrSave()}return r};
+ const _c=bLgCmpRender;bLgCmpRender=function(){const r=_c.apply(this,arguments);bPgWatch();return r}}
+document.addEventListener("input",e=>{if(bLgImp&&e.target&&e.target.closest&&e.target.closest("#bLgImpWin"))bDrSave()},true);
+setTimeout(()=>{bDrBack().catch(()=>{})},1500);
