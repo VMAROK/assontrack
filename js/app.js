@@ -6378,10 +6378,11 @@ document.addEventListener("input",e=>{if(e.target.id==="txwNt")bNtFit()});
 
 /* v2139: "$14,880 left of $18,600" on an item that ends after a total (see bTotPaid) */
 function bTotTag(it){if(!it||it.endMode!=="total"||!(+it.total>0)||bMockLive())return "";/* v2142: counts UP - what is paid so far, of the total */const L=bTotLeft(it),P=bTotPaid(it),w=it.kind==="inc"?"received":"paid",$=v=>fmtC(v,it.cur||bHome(),Math.abs(v-Math.round(v))<.005?0:undefined);
-  return L>0?`<span class="btot" data-l="${P}" data-w="${w}" data-t="${+it.total}" data-c="${it.cur||bHome()}" style="--tc:${bTotCol(it)};--ic:${bItCol(it)}"><b>${$(P)}</b> <u>${w}</u> <u>of <s>${$(+it.total)}</s></u></span>`:`<span class="btot ok" style="--tc:${bTotCol(it)};--ic:${bItCol(it)}"><b>${it.kind==="inc"?"All received":"Paid off"}</b> <u><s>${$(+it.total)}</s></u></span>`}
+  return L>0?`<span class="btot" data-l="${P}" data-r="${L}" data-w="${w}" data-t="${+it.total}" data-c="${it.cur||bHome()}" style="--tc:${bTotCol(it)};--ic:${bItCol(it)}"><b>${$(P)}</b> <u>${w}</u> <u>of <s>${$(+it.total)}</s></u><i class="btl"><b>${$(L)}</b> left</i></span>`:`<span class="btot ok" style="--tc:${bTotCol(it)};--ic:${bItCol(it)}"><b>${it.kind==="inc"?"All received":"Paid off"}</b> <u><s>${$(+it.total)}</s></u></span>`}
 /* not enough room beside the date: shorter numbers ($14.9k left of $18.6k), then only what's left */
 function bTotFit(v){v.querySelectorAll(".bco-r .btot[data-l]").forEach(e=>{const r=e.closest(".bco-r"),p=r.querySelector(".bpl,.bco-nx"),k=n=>{const c=e.dataset.c;try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c,currencyDisplay:"narrowSymbol",notation:"compact",maximumFractionDigits:1}).format(n)}catch(_){return fmtC(n,c,0)}},bad=()=>p&&p.offsetWidth&&e.getBoundingClientRect().right>p.getBoundingClientRect().left-6;if(!r.offsetWidth||!bad())return;
-  const o=e.closest(".blv");e.innerHTML=`<b>${k(+e.dataset.l)}</b> <u>${e.dataset.w} of <s>${k(+e.dataset.t)}</s></u>`;if(bad())e.innerHTML=`<b>${k(+e.dataset.l)}</b> <u>${e.dataset.w}</u>`;if(o)o.__h=null})}
+  /* too tight: without the word "paid", then short numbers, then without what's left */
+  const o=e.closest(".blv"),D=e.dataset,x=(f,w,l)=>`<b>${f(+D.l)}</b> ${w?`<u>${D.w}</u> `:""}<u>of <s>${f(+D.t)}</s></u>${l?`<i class="btl"><b>${f(+D.r)}</b> left</i>`:""}`,F=n=>fmtC(n,D.c,Math.abs(n-Math.round(n))<.005?0:undefined);e.classList.add("tight");for(const h of [x(F,0,1),x(k,1,1),x(k,0,1),x(k,1,0),`<b>${k(+D.l)}</b> <u>${D.w}</u>`]){e.innerHTML=h;if(!bad())break}if(o)o.__h=null})}
 
 /* ===== src/nutrition/kitchen.js ===== */
 /* ---------- Kitchen: your own dishes. Each is saved as a food (kind "dish", per serving) so it shows up when you add food,
@@ -11070,7 +11071,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2142",APPT="2026-12-30T01:52:30Z";   /* APPT: when this update was made */
+const APPV="2143",APPT="2026-12-30T02:02:14Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
