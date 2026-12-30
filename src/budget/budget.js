@@ -3243,8 +3243,9 @@ const bMtFl={ms:650,k:[{filter:"saturate(.5) brightness(1.75) drop-shadow(0 0 13
 /* v2125: importance. An item is Priority, Moderate or Optional (it.lvl). Under Income and under Expenses: one button per level that hides all of them at once.
    Hidden = exactly what hiding one item does (it.muted: dimmed, left out of the totals). b.lvOff = {inc:{level:1},exp:{level:1}}.
    it.lvBy marks the ones a level hid, so showing the level again leaves the ones you hid yourself hidden. it.lvKeep = you brought this one back by hand while its level is hidden */
-const bLvK=it=>it.kind==="inc"?"inc":"exp",bLvOff=(b,k,l)=>!!(l&&b.lvOff&&b.lvOff[k]&&b.lvOff[k][l]);
-function bLvSync(b){(b.items||[]).forEach(it=>{const off=bLvOff(b,bLvK(it),it.lvl);
+const bLvK=it=>it.kind==="inc"?"inc":"exp",bLvOff=(b,k,l)=>{const O=(b.lvOff&&b.lvOff[k])||{};return l?!!O[l]:BLV.some(([x])=>O[x])};/* v2131: an item with no level shows only while every level shows: hide one and the list keeps just the levels that are on */
+const bLvIds=new WeakMap();/* an item just added stays in sight, whatever is hidden, until its level is shown again */
+function bLvSync(b){const had=bLvIds.get(b);bLvIds.set(b,new Set((b.items||[]).map(i=>i.id)));(b.items||[]).forEach(it=>{const off=bLvOff(b,bLvK(it),it.lvl);if(off&&had&&!had.has(it.id)&&!it.muted)it.lvKeep=1;
   if(!off){if(it.lvBy)delete it.muted;delete it.lvBy;delete it.lvKeep;return}
   if(it.lvBy&&!it.muted){delete it.lvBy;it.lvKeep=1}
   else if(!it.muted&&!it.lvKeep){it.muted=true;it.lvBy=1}
@@ -3255,6 +3256,11 @@ function bLvPaint(){try{const v=document.getElementById("view");if(tab!=="budget
   v.querySelectorAll(".bco-h.pos,.bco-h.neg,.bpx-h").forEach(h=>{const sec=h.closest("[data-bsec]");if(sec&&!["inc","exp"].includes(sec.dataset.bsec))return;const k=h.classList.contains("pos")?"inc":"exp",L=b.items.filter(i=>bLvK(i)===k);if(!L.length)return;
     let r=h.nextElementSibling;if(!r||!r.classList.contains("blvs")){r=document.createElement("div");r.className="bpx-lvs blvs";r.setAttribute("role","group");r.setAttribute("aria-label","Hide by importance");h.after(r)}
     const x=BLV.map(([l,c])=>{const n=L.filter(i=>i.lvl===l).length,off=bLvOff(b,k,l);return `<button type="button" data-blvt="${k}|${l}" style="--lc:${c}" aria-pressed="${!off}"${n||off?"":" disabled"} title="${off?"Show":"Hide"} all ${bLvN(l)}">${BLVE(off)}<span>${bLvN(l)}</span></button>`}).join("");if(r.__x!==x){r.__x=x;r.innerHTML=x}});
+  /* v2131: items of a hidden level are not on the page at all; a group with nothing left to show goes too. One you brought back by hand stays; one you hid by itself stays grey, so you can bring it back */
+  const gone=it=>!!it&&bLvOff(b,bLvK(it),it.lvl)&&!it.lvKeep,R=".bco-r[data-bedit],.bpx-r[data-bedit],.bl-row[data-bedit],.bi-card[data-bedit]",none=L=>L.length>0&&L.every(r=>r.classList.contains("lv-gone"));
+  v.querySelectorAll(R).forEach(r=>r.classList.toggle("lv-gone",gone(by.get(r.dataset.bedit))));
+  v.querySelectorAll(".bk-cat[data-bkcat],.bl-cat[data-bkcat]").forEach(g=>g.classList.toggle("lv-gone",none([...g.querySelectorAll(R)])));
+  v.querySelectorAll(".bpx-ch,.bco-c[data-bkcat]").forEach(h=>{const L=[...h.querySelectorAll(R)];for(let n=h.nextElementSibling;n&&!n.matches(".bpx-ch,.bpx-h,.bco-c,.bco-act");n=n.nextElementSibling)if(n.matches(R))L.push(n);h.classList.toggle("lv-gone",none(L))});
   /* the tag on each item (the cards and the detailed list already have one) */
   v.querySelectorAll(".bco-r[data-bedit],.bpx-r[data-bedit]").forEach(r=>{const it=by.get(r.dataset.bedit),l=it&&it.lvl,box=r.querySelector(".bco-t,.bpx-t");if(!box)return;let e=box.querySelector(":scope>.blv");r.classList.toggle("has-lv",!!l);if(!l){e&&e.remove();return}if(!e){e=document.createElement("em");e.className="blv";box.append(e)}if(e.dataset.l!==l){e.dataset.l=l;e.textContent=bLvN(l);e.style.color=(BLV.find(q=>q[0]===l)||[])[1]||""}})}catch(e){console.error(e)}}
 if(typeof render==="function"&&!render.__lv){const r3=render;render=function(){try{if(data.budget)bLvSync(B())}catch(e){console.error(e)}const r=r3.apply(this,arguments);bLvPaint();return r};render.__lv=1}
