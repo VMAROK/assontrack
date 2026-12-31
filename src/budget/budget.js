@@ -3162,7 +3162,9 @@ bStickChk=bPinChk;
 document.addEventListener("scroll",()=>{if(tab==="budget")bPinChk()},{passive:true,capture:true});
 addEventListener("resize",()=>{const el=document.getElementById("bStick");if(tab==="budget"&&el){el.classList.remove("stk");el.style.removeProperty("height");bPinFab()}});
 /* v2061 / v2064: under it, plain text in the group's colour: $1,450 of $4,350; tapping it opens the calculator */
-{const _w=bPPInfo;bPPInfo=function(it){const q=bWinInfo(it);if(!q)return _w.apply(this,arguments);const $=v=>bMoney(v,Math.abs(v-Math.round(v))<.005?0:undefined);
+/* v2176: a total that isn't fully paid when its last planned payment has passed keeps its dates (it used to say just "December") */
+function bDueL(it,a,z){const L=bOcc(it,a,z);return L.length||it.endMode!=="total"||!(+it.total>0)||bTotLeft(it)<=0?L:bOcc0(it,it.from&&it.from>a?it.from:a,z)}
+{const _w=bPPInfo;bPPInfo=function(it){const q=bWinInfo(it);if(!q){const I=_w.apply(this,arguments);if(I&&I.c==="next"&&!I.d&&it.start){const [a,z]=bSelRange(),T=today(),f=a<=T&&T<=z?T:a,x=bDate(f);x.setDate(x.getDate()+400);const d=bDueL(it,f,ymd(x))[0];if(d)return {t:bFmtD(bDate(d),{month:"long",day:"numeric"}),c:"next",d,x:[]}}return I}const $=v=>bMoney(v,Math.abs(v-Math.round(v))<.005?0:undefined);
   return {t:q.full?(q.cov&&q.lastPay?"Paid in "+bFmtD(bDate(q.lastPay),{month:"long"}):q.z<q.end?"Paid ahead":"All "+q.W.n+" paid"):`${$(q.paid)} of ${$(q.total)}`,c:"win",win:1,x:[]}}}
 /* v2065: the calendar shows the picked month (a week = its picked day's month; a year = this month, or that year's December) */
 function bMonSync(){try{const k=bSelKey(),t=today(),m=k.length===4?(k===t.slice(0,4)?t.slice(0,7):k+"-12"):k.slice(0,7);bMon=(+m.slice(0,4)-+t.slice(0,4))*12+(+m.slice(5,7)-+t.slice(5,7))}catch(_){}}

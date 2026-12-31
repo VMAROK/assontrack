@@ -6172,7 +6172,9 @@ bStickChk=bPinChk;
 document.addEventListener("scroll",()=>{if(tab==="budget")bPinChk()},{passive:true,capture:true});
 addEventListener("resize",()=>{const el=document.getElementById("bStick");if(tab==="budget"&&el){el.classList.remove("stk");el.style.removeProperty("height");bPinFab()}});
 /* v2061 / v2064: under it, plain text in the group's colour: $1,450 of $4,350; tapping it opens the calculator */
-{const _w=bPPInfo;bPPInfo=function(it){const q=bWinInfo(it);if(!q)return _w.apply(this,arguments);const $=v=>bMoney(v,Math.abs(v-Math.round(v))<.005?0:undefined);
+/* v2176: a total that isn't fully paid when its last planned payment has passed keeps its dates (it used to say just "December") */
+function bDueL(it,a,z){const L=bOcc(it,a,z);return L.length||it.endMode!=="total"||!(+it.total>0)||bTotLeft(it)<=0?L:bOcc0(it,it.from&&it.from>a?it.from:a,z)}
+{const _w=bPPInfo;bPPInfo=function(it){const q=bWinInfo(it);if(!q){const I=_w.apply(this,arguments);if(I&&I.c==="next"&&!I.d&&it.start){const [a,z]=bSelRange(),T=today(),f=a<=T&&T<=z?T:a,x=bDate(f);x.setDate(x.getDate()+400);const d=bDueL(it,f,ymd(x))[0];if(d)return {t:bFmtD(bDate(d),{month:"long",day:"numeric"}),c:"next",d,x:[]}}return I}const $=v=>bMoney(v,Math.abs(v-Math.round(v))<.005?0:undefined);
   return {t:q.full?(q.cov&&q.lastPay?"Paid in "+bFmtD(bDate(q.lastPay),{month:"long"}):q.z<q.end?"Paid ahead":"All "+q.W.n+" paid"):`${$(q.paid)} of ${$(q.total)}`,c:"win",win:1,x:[]}}}
 /* v2065: the calendar shows the picked month (a week = its picked day's month; a year = this month, or that year's December) */
 function bMonSync(){try{const k=bSelKey(),t=today(),m=k.length===4?(k===t.slice(0,4)?t.slice(0,7):k+"-12"):k.slice(0,7);bMon=(+m.slice(0,4)-+t.slice(0,4))*12+(+m.slice(5,7)-+t.slice(5,7))}catch(_){}}
@@ -11116,7 +11118,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2175",APPT="2026-12-31T08:56:33Z";   /* APPT: when this update was made */
+const APPV="2176",APPT="2026-12-31T21:51:12Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -12081,12 +12083,18 @@ const PVI=(d,s=20,w=2)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fil
 const PVP={plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',ck:'<path d="M5 12.5l4.600 4.600L19 7.500"/>',filt:'<path d="M4 6h16M7 12h10M10 18h4"/>',eye:'<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',pin:'<path d="M9 3h6l-1 7 3.500 3.500h-11L10 10z"/><path d="M12 13.500V21"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3 10h18"/>',bag:'<path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',file:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M12 17v-6M9.500 13.500L12 11l2.500 2.500"/>'};
 const pvNum=s=>parseFloat(String(s||"").replace(/[^0-9.]/g,""))||0,pvPct={};
 /* 1 */
+/* v2176: the day of the next payment. Paid = the one after the month you're looking at; paying \u00d73 = the first one after those 3 */
+function pvNext(it,W,done){try{if(it.paused||it.cyc==="none"||it.endMode==="total"&&+it.total>0&&bTotLeft(it)<=0)return "";const [a,z]=bSelRange(),T=today(),I=bPPInfo(it);let f=W?W.W.e:done?ymd(bAddD(bDate(z),1)):"";
+  if(!f)return I&&I.c==="next"&&I.d||"";if(f<T)f=T;if(!it.start)return f.slice(8)==="01"?f:bAddM(f.slice(0,8)+"01",1);if(it.cyc==="cus")return I&&I.d||"";const x=bDate(f);x.setDate(x.getDate()+800);return bDueL(it,f,ymd(x))[0]||""}catch(e){console.error(e);return ""}}
 function pvRows(){if(!pvOn()||tab!=="budget")return;const by=new Map(B().items.map(i=>[String(i.id),i])),mv=[];
   document.querySelectorAll("#view .panel.bpx .bpx-r[data-bedit]").forEach(r=>{const it=by.get(r.dataset.bedit),q=s=>r.querySelector(s),N=q(".bpx-t>b"),A=q(".bpx-a .bpa.act b"),G=q(".bpx-a .bpa.plan b");if(!it||!N)return;
     const inc=it.kind==="inc",done=r.classList.contains("bgoal"),at=A?A.textContent.trim():"",none=!A||/none/i.test(at)||!pvNum(at),a=none?0:pvNum(at),g=G?pvNum(G.textContent):0,over=!inc&&g>0&&a>g+.004,
       z=G?G.textContent.replace(/[\d.,]+/,"0"):"$0",pl=q(".bpx-t>.bpl"),nx=pl&&pl.querySelector(".bpl-next"),cal=q(":scope>.bcalc-b"),x=q(".bpa-x"),tot=q(".btotw .btb");
-    const w=nx?`${done?(inc?"Received":"Paid")+" \u00b7 next ":inc?"Expected ":"Due "}${nx.outerHTML}`:pl?pl.innerHTML:done?(inc?"Received":"Paid"):"";
-    const h=`<span class="pv-1"><b class="pv-n">${N.innerHTML}</b>${done?`<i class="pv-ck" role="img" aria-label="Done">${PVI(PVP.ck,17,3.2)}</i>`:""}<span class="pv-a${none?" no":""}${over?" ov":""}" data-pvact><b>${none?z:esc(at)}</b>${g?` <i>of ${esc(G.textContent.trim())}</i>`:""}</span></span>${tot?tot.outerHTML:""}<span class="pv-2"><span class="pv-w">${w}</span>${x?`<span class="pv-x">${x.textContent}</span>`:""}<span class="pv-s">${cal?cal.outerHTML:""}</span></span>`;
+    const W=bWinInfo(it),nd=pvNext(it,W,done||!!(W&&W.full)),pd=inc?"Received":"Paid",ok=W?W.full:done,
+      em=nd?`<em class="bpl-next" role="button" tabindex="0" data-bpgo="${nd}">${bFmtD(bDate(nd),{month:"long",day:"numeric"})}</em>`:"",
+      w=em?(W?`${ok?pd+" ":""}\u00d7${W.W.n} \u00b7 next ${em}`:done?`${pd} \u00b7 next ${em}`:`${inc?"Expected":"Due"} ${em}`):nx?`${done?pd+" \u00b7 next ":inc?"Expected ":"Due "}${nx.outerHTML}`:pl?pl.innerHTML:done?pd:"";
+    const tl=it.endMode==="total"&&+it.total>0&&!bMockLive(),lf=tl?bTotLeft(it):W?W.total-W.paid:g-a,lt=lf>.004?`${bMoney(lf,Math.abs(lf-Math.round(lf))<.005?0:undefined)} left`:"";
+    const h=`<span class="pv-1"><b class="pv-n">${N.innerHTML}</b>${done?`<i class="pv-ck" role="img" aria-label="Done">${PVI(PVP.ck,17,3.2)}</i>`:""}<span class="pv-a${none?" no":""}${over?" ov":""}" data-pvact><b>${none?z:esc(at)}</b>${g?` <i>of ${esc(G.textContent.trim())}</i>`:""}</span></span>${tot?tot.outerHTML:""}<span class="pv-2"><span class="pv-w">${w}</span>${x?`<span class="pv-x">${x.textContent}</span>`:""}<span class="pv-s">${lt?`<b class="pv-l">${lt}</b>`:""}${cal?cal.outerHTML:""}</span></span>`;
     let e=q(":scope>.pv");if(!e){e=document.createElement("span");e.className="pv";r.append(e);r.classList.add("pvr")}if(e.__h!==h){e.__h=h;e.innerHTML=h;const b=e.querySelector(".btb-b>i");if(b){const p=+b.dataset.p,o=pvPct[it.id];b.style.width=(o==null?p:o)+"%";if(o!=null&&Math.abs(o-p)>.05)mv.push([b,p]);pvPct[it.id]=p}}});
   if(mv.length)requestAnimationFrame(()=>requestAnimationFrame(()=>mv.forEach(([b,p])=>b.style.width=p+"%")))}
 /* 2: Sort, Names, Hide, the month and the full list sit behind one button */
