@@ -7,8 +7,8 @@ const PVI=(d,s=20,w=2)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fil
 const PVP={plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',ck:'<path d="M5 12.5l4.600 4.600L19 7.500"/>',filt:'<path d="M4 6h16M7 12h10M10 18h4"/>',eye:'<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',pin:'<path d="M9 3h6l-1 7 3.500 3.500h-11L10 10z"/><path d="M12 13.500V21"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3 10h18"/>',bag:'<path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',file:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M12 17v-6M9.500 13.500L12 11l2.500 2.500"/>'};
 const pvNum=s=>parseFloat(String(s||"").replace(/[^0-9.]/g,""))||0,pvPct={};
 /* 1 */
-/* v2177: an item's dates are numbers, 1/5 instead of January 5 */
-const bMD=d=>`${+d.slice(5,7)}/${+d.slice(8,10)}`;
+/* v2178: an item's dates are numbers with the year, 01/05/2027 instead of January 5 */
+const bMD=d=>`${d.slice(5,7)}/${d.slice(8,10)}/${d.slice(0,4)}`;
 {const p0=bPPInfo;bPPInfo=function(){const I=p0.apply(this,arguments);if(I)[I,...(I.x||[])].forEach(o=>{if(o.d&&!o.win)o.t=(o.t.startsWith("~")?"~":"")+bMD(o.d)});return I}}
 /* v2176: the day of the next payment. Paid = the one after the month you're looking at; paying \u00d73 = the first one after those 3 */
 function pvNext(it,W,done){try{if(it.paused||it.cyc==="none"||it.endMode==="total"&&+it.total>0&&bTotLeft(it)<=0)return "";const [a,z]=bSelRange(),T=today(),I=bPPInfo(it);let f=W?W.W.e:done?ymd(bAddD(bDate(z),1)):"";

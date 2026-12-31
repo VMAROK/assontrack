@@ -715,7 +715,7 @@ document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.tar
 /* v1742: every item shows its own amount and how often it's paid (Rent $1,200 Monthly), never converted to the graph's day / year */
 const bCycF=it=>{const c=(BCYC.find(x=>x[0]===it.cyc)||[0,0,1])[2];return it.cyc==="cus"?((+it.cn||1)*({wk:52/12,mo:1,yr:1/12}[it.cp||"mo"]||1)):c};
 function bPXi(it,v){if(bSelF&&bRateOn())return v*BRATE[bRate()][1];return bSelF?v/(bCycF(it)||1):bPX(v)}
-function bPerLblI(it){if(!bSelF)return bPerLbl();try{const nx=it.paused?null:(()=>{/* v1768: next due that is not paid yet */const P=B().paid||{},T=today(),x=bDate(T);x.setDate(x.getDate()+800);let L=[];try{L=bOcc(it,T,ymd(x))}catch(_){}return L.find(d=>!BCHK||!P[it.id+"|"+d])||null})();if(nx){const f=bPerLblI0(it);return `${f} · next ${bMD(nx)}`}}catch(_){}return bPerLblI0(it)}
+function bPerLblI(it){if(!bSelF)return bPerLbl();try{const nx=it.paused?null:(()=>{/* v1768: next due that is not paid yet */const P=B().paid||{},T=today(),x=bDate(T);x.setDate(x.getDate()+800);let L=[];try{L=bOcc(it,T,ymd(x))}catch(_){}return L.find(d=>!BCHK||!P[it.id+"|"+d])||null})();if(nx){const f=bPerLblI0(it);return `${f} · ${bMD(nx)}`}}catch(_){}return bPerLblI0(it)}
 function bPerLblI0(it){if(bRateOn()){const own=bPerLblI00(it);return BRATE[bRate()][0]===own?own:`${BRATE[bRate()][0]} (${own.toLowerCase()})`}return bPerLblI00(it)}
 function bPerLblI00(it){if(it.cyc==="cus"){const n=+it.cn||1;return `${n}× a ${({wk:"week",mo:"month",yr:"year"})[it.cp||"mo"]}`}return (BCYC.find(x=>x[0]===it.cyc)||[0,"Monthly"])[1]}
 
