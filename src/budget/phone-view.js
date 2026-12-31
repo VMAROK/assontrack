@@ -7,6 +7,9 @@ const PVI=(d,s=20,w=2)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fil
 const PVP={plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',ck:'<path d="M5 12.5l4.600 4.600L19 7.500"/>',filt:'<path d="M4 6h16M7 12h10M10 18h4"/>',eye:'<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',pin:'<path d="M9 3h6l-1 7 3.500 3.500h-11L10 10z"/><path d="M12 13.500V21"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3 10h18"/>',bag:'<path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',file:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M12 17v-6M9.500 13.500L12 11l2.500 2.500"/>'};
 const pvNum=s=>parseFloat(String(s||"").replace(/[^0-9.]/g,""))||0,pvPct={};
 /* 1 */
+/* v2177: an item's dates are numbers, 1/5 instead of January 5 */
+const bMD=d=>`${+d.slice(5,7)}/${+d.slice(8,10)}`;
+{const p0=bPPInfo;bPPInfo=function(){const I=p0.apply(this,arguments);if(I)[I,...(I.x||[])].forEach(o=>{if(o.d&&!o.win)o.t=(o.t.startsWith("~")?"~":"")+bMD(o.d)});return I}}
 /* v2176: the day of the next payment. Paid = the one after the month you're looking at; paying \u00d73 = the first one after those 3 */
 function pvNext(it,W,done){try{if(it.paused||it.cyc==="none"||it.endMode==="total"&&+it.total>0&&bTotLeft(it)<=0)return "";const [a,z]=bSelRange(),T=today(),I=bPPInfo(it);let f=W?W.W.e:done?ymd(bAddD(bDate(z),1)):"";
   if(!f)return I&&I.c==="next"&&I.d||"";if(f<T)f=T;if(!it.start)return f.slice(8)==="01"?f:bAddM(f.slice(0,8)+"01",1);if(it.cyc==="cus")return I&&I.d||"";const x=bDate(f);x.setDate(x.getDate()+800);return bDueL(it,f,ymd(x))[0]||""}catch(e){console.error(e);return ""}}
@@ -15,7 +18,7 @@ function pvRows(){if(!pvOn()||tab!=="budget")return;const by=new Map(B().items.m
     const inc=it.kind==="inc",done=r.classList.contains("bgoal"),at=A?A.textContent.trim():"",none=!A||/none/i.test(at)||!pvNum(at),a=none?0:pvNum(at),g=G?pvNum(G.textContent):0,over=!inc&&g>0&&a>g+.004,
       z=G?G.textContent.replace(/[\d.,]+/,"0"):"$0",pl=q(".bpx-t>.bpl"),nx=pl&&pl.querySelector(".bpl-next"),cal=q(":scope>.bcalc-b"),x=q(".bpa-x"),tot=q(".btotw .btb");
     const W=bWinInfo(it),nd=pvNext(it,W,done||!!(W&&W.full)),pd=inc?"Received":"Paid",ok=W?W.full:done,
-      em=nd?`<em class="bpl-next" role="button" tabindex="0" data-bpgo="${nd}">${bFmtD(bDate(nd),{month:"long",day:"numeric"})}</em>`:"",
+      em=nd?`<em class="bpl-next" role="button" tabindex="0" data-bpgo="${nd}">${bMD(nd)}</em>`:"",
       w=em?(W?`${ok?pd+" ":""}\u00d7${W.W.n} \u00b7 next ${em}`:done?`${pd} \u00b7 next ${em}`:`${inc?"Expected":"Due"} ${em}`):nx?`${done?pd+" \u00b7 next ":inc?"Expected ":"Due "}${nx.outerHTML}`:pl?pl.innerHTML:done?pd:"";
     const tl=it.endMode==="total"&&+it.total>0&&!bMockLive(),lf=tl?bTotLeft(it):W?W.total-W.paid:g-a,lt=lf>.004?`${bMoney(lf,Math.abs(lf-Math.round(lf))<.005?0:undefined)} left`:"";
     const h=`<span class="pv-1"><b class="pv-n">${N.innerHTML}</b>${done?`<i class="pv-ck" role="img" aria-label="Done">${PVI(PVP.ck,17,3.2)}</i>`:""}<span class="pv-a${none?" no":""}${over?" ov":""}" data-pvact><b>${none?z:esc(at)}</b>${g?` <i>of ${esc(G.textContent.trim())}</i>`:""}</span></span>${tot?tot.outerHTML:""}<span class="pv-2"><span class="pv-w">${w}</span>${x?`<span class="pv-x">${x.textContent}</span>`:""}<span class="pv-s">${lt?`<b class="pv-l">${lt}</b>`:""}${cal?cal.outerHTML:""}</span></span>`;
