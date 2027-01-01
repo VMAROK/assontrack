@@ -11118,7 +11118,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2186",APPT="2027-01-01T23:28:11Z";   /* APPT: when this update was made */
+const APPV="2187",APPT="2027-01-01T23:30:40Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -12091,7 +12091,7 @@ function pvNext(it,W,done){try{if(it.paused||it.cyc==="none"||it.endMode==="tota
   if(!f){if(I&&I.c==="next"&&I.d)return I.d;if(!it.start||it.cyc==="cus"||bMockLive())return "";f=a>T||z<T?a:T;const x=bDate(f);x.setDate(x.getDate()+800);return bDueL(it,f,ymd(x))[0]||""}if(f<T)f=T;if(!it.start)return f.slice(8)==="01"?f:bAddM(f.slice(0,8)+"01",1);if(it.cyc==="cus")return I&&I.d||"";const x=bDate(f);x.setDate(x.getDate()+800);return bDueL(it,f,ymd(x))[0]||""}catch(e){console.error(e);return ""}}
 /* paid, owe and monthly pay each share one width, so every bar and line runs straight */
 function pvFit(){const R=document.createRange(),tw=n=>{R.selectNodeContents(n);return R.getBoundingClientRect().width},E=[...document.querySelectorAll("#view .pvr>.pv")].filter(e=>e.offsetWidth);if(!E.length)return;const st=document.documentElement.style,mx=(q,x)=>Math.ceil(Math.max(0,...E.map(e=>{return Math.max(0,...[...e.querySelectorAll(q)].map(tw))})))+x+"px";
-  [["--pva",".pvq-a>b,.pvq-lo",17],["--pvp",".pvq-pd b",1],["--pvo",".pvq-ow b",1]].forEach(([k,q,x])=>{const v=mx(q,x);if(st.getPropertyValue(k)!==v)st.setProperty(k,v)})}
+  [["--pva",".pvq-a>b,.pvq-lo",17],["--pvp",".pvq-pd b",0],["--pvo",".pvq-ow b",1]].forEach(([k,q,x])=>{const v=mx(q,x);if(st.getPropertyValue(k)!==v)st.setProperty(k,v)})}
 addEventListener("resize",()=>{if(pvOn()&&tab==="budget")pvFit()});
 function pvRows(){if(!pvOn()||tab!=="budget")return;const by=new Map(B().items.map(i=>[String(i.id),i])),mv=[];
   document.querySelectorAll("#view .panel.bpx .bpx-r[data-bedit]").forEach(r=>{const it=by.get(r.dataset.bedit),q=s=>r.querySelector(s),N=q(".bpx-t>b"),A=q(".bpx-a .bpa.act b"),G=q(".bpx-a .bpa.plan b");if(!it||!N)return;

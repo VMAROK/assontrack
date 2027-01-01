@@ -15,7 +15,7 @@ function pvNext(it,W,done){try{if(it.paused||it.cyc==="none"||it.endMode==="tota
   if(!f){if(I&&I.c==="next"&&I.d)return I.d;if(!it.start||it.cyc==="cus"||bMockLive())return "";f=a>T||z<T?a:T;const x=bDate(f);x.setDate(x.getDate()+800);return bDueL(it,f,ymd(x))[0]||""}if(f<T)f=T;if(!it.start)return f.slice(8)==="01"?f:bAddM(f.slice(0,8)+"01",1);if(it.cyc==="cus")return I&&I.d||"";const x=bDate(f);x.setDate(x.getDate()+800);return bDueL(it,f,ymd(x))[0]||""}catch(e){console.error(e);return ""}}
 /* paid, owe and monthly pay each share one width, so every bar and line runs straight */
 function pvFit(){const R=document.createRange(),tw=n=>{R.selectNodeContents(n);return R.getBoundingClientRect().width},E=[...document.querySelectorAll("#view .pvr>.pv")].filter(e=>e.offsetWidth);if(!E.length)return;const st=document.documentElement.style,mx=(q,x)=>Math.ceil(Math.max(0,...E.map(e=>{return Math.max(0,...[...e.querySelectorAll(q)].map(tw))})))+x+"px";
-  [["--pva",".pvq-a>b,.pvq-lo",17],["--pvp",".pvq-pd b",1],["--pvo",".pvq-ow b",1]].forEach(([k,q,x])=>{const v=mx(q,x);if(st.getPropertyValue(k)!==v)st.setProperty(k,v)})}
+  [["--pva",".pvq-a>b,.pvq-lo",17],["--pvp",".pvq-pd b",0],["--pvo",".pvq-ow b",1]].forEach(([k,q,x])=>{const v=mx(q,x);if(st.getPropertyValue(k)!==v)st.setProperty(k,v)})}
 addEventListener("resize",()=>{if(pvOn()&&tab==="budget")pvFit()});
 function pvRows(){if(!pvOn()||tab!=="budget")return;const by=new Map(B().items.map(i=>[String(i.id),i])),mv=[];
   document.querySelectorAll("#view .panel.bpx .bpx-r[data-bedit]").forEach(r=>{const it=by.get(r.dataset.bedit),q=s=>r.querySelector(s),N=q(".bpx-t>b"),A=q(".bpx-a .bpa.act b"),G=q(".bpx-a .bpa.plan b");if(!it||!N)return;
