@@ -54,3 +54,4 @@ budget/tax-line.js
 budget/import-pages.js
 budget/import-phone.js
 budget/phone-view.js
+budget/budget-tabs.js

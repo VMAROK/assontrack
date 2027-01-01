@@ -49,7 +49,7 @@ const pvIc=b=>{const s=b.querySelector("svg");return s?`<svg viewBox="0 0 24 24"
 function pvNav(){const A=document.querySelector("aside");if(!A)return;let n=document.getElementById("pNav");const on=pvOn();A.classList.toggle("pvn",on);if(!on){n&&n.remove();return}
   if(!n){n=document.createElement("nav");n.id="pNav";n.setAttribute("aria-label","Sections");document.body.append(n)}
   const bg=document.querySelector('aside .navbtn[data-tab="rem"] .nbadge'),nb=bg&&bg.textContent.trim();
-  const h=PVT.map(k=>{if(k==="+")return `<button type="button" class="pn-p" data-pvsheet="add" aria-label="Add"><i>${PVI(PVP.plus,26,2.6)}</i></button>`;
+  const h=(tab==="budget"?["home","b:main","+","b:ie","more"]:PVT).map(k=>{if(k.startsWith("b:")){const x=BSUB.find(q=>q[0]===k.slice(2)),on=bSub===x[0];return `<button type="button" data-bsub="${x[0]}" class="${on?"on":""}" ${on?'aria-current="page"':""} style="--c:#3ddc84" aria-label="${esc(x[1])}">${bSubIc(x[2])}<span>${x[0]==="ie"?"Income & exp.":x[1]}</span></button>`}if(k==="+")return `<button type="button" class="pn-p" data-pvsheet="add" aria-label="Add"><i>${PVI(PVP.plus,26,2.6)}</i></button>`;
     if(k==="more")return `<button type="button" data-pvsheet="more" style="--c:#93a0c0">${PVI(PVP.more,24,2.6)}<span>More</span></button>`;
     const b=pvBtn(k);return b?`<button type="button" data-pvtab="${k}" class="${tab===k?"on":""}" ${tab===k?'aria-current="page"':""} style="--c:${b.style.getPropertyValue("--c")}">${pvIc(b)}<span>${esc(pvLab(b))}</span>${k==="home"&&nb&&nb!=="0"?`<em>${esc(nb)}</em>`:""}</button>`:""}).join("");
   if(n.__h!==h){n.__h=h;n.innerHTML=h}const r=A.getBoundingClientRect(),H=Math.round(r.height)+"px";if(r.height&&n.style.height!==H)n.style.height=H}
@@ -60,7 +60,7 @@ function pvSheet(k){pvClose();if(!k)return;const w=document.createElement("div")
     :(bud?row('data-pvset="priv"',PVI(PVP.eye,23),priv?"Show names and amounts":"Hide names and amounts"):"")}${row("data-forceupd",'<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg>',"Get the newest version","You have v"+APPV)}</div>`;
   document.body.append(w);requestAnimationFrame(()=>w.classList.add("in"))}
 function pvClose(){const w=document.getElementById("pvSh");if(w)w.remove()}
-function pvAdd(k){pvClose();if(k==="meal")return go("fuel");if(k==="pass")return go("pass");const was=tab;if(was!=="budget")go("budget");
+function pvAdd(k){pvClose();if(k==="meal")return go("fuel");if(k==="pass")return go("pass");const was=tab;/* its window lives on the Budget page */if(k!=="ext"&&bSub!=="main"){bSub="main";if(was==="budget")render()}if(was!=="budget")go("budget");
   setTimeout(()=>{if(k==="tx"){bLgForm={kind:"exp",date:bLgLastDate()};bLgRe();setTimeout(()=>{const i=document.getElementById("lgN");i&&i.focus({preventScroll:true})},30)}else if(k==="imp"){bLgImp={bank:"auto",rows:[]};bLgImpWin()}else if(k==="ext"){const f=document.getElementById("bxFab");if(f)f.click()}},was==="budget"?0:350)}
 window.addEventListener("click",e=>{if(!pvOn())return;const t=e.target.closest&&e.target.closest("[data-pvact],[data-pvfl],[data-pvadd],[data-pvtab],[data-pvsheet],[data-pvset],[data-pvx]");if(!t)return;const d=t.dataset;
   if(d.pvact!=null){const r=t.closest(".bpx-r"),a=r&&r.querySelector(".bpx-a .bpa.act");if(!a)return;e.preventDefault();e.stopImmediatePropagation();a.click();return}

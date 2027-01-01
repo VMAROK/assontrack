@@ -11124,7 +11124,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2190",APPT="2027-01-01T23:43:41Z";   /* APPT: when this update was made */
+const APPV="2191",APPT="2027-01-01T23:54:00Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});
@@ -12131,7 +12131,7 @@ const pvIc=b=>{const s=b.querySelector("svg");return s?`<svg viewBox="0 0 24 24"
 function pvNav(){const A=document.querySelector("aside");if(!A)return;let n=document.getElementById("pNav");const on=pvOn();A.classList.toggle("pvn",on);if(!on){n&&n.remove();return}
   if(!n){n=document.createElement("nav");n.id="pNav";n.setAttribute("aria-label","Sections");document.body.append(n)}
   const bg=document.querySelector('aside .navbtn[data-tab="rem"] .nbadge'),nb=bg&&bg.textContent.trim();
-  const h=PVT.map(k=>{if(k==="+")return `<button type="button" class="pn-p" data-pvsheet="add" aria-label="Add"><i>${PVI(PVP.plus,26,2.6)}</i></button>`;
+  const h=(tab==="budget"?["home","b:main","+","b:ie","more"]:PVT).map(k=>{if(k.startsWith("b:")){const x=BSUB.find(q=>q[0]===k.slice(2)),on=bSub===x[0];return `<button type="button" data-bsub="${x[0]}" class="${on?"on":""}" ${on?'aria-current="page"':""} style="--c:#3ddc84" aria-label="${esc(x[1])}">${bSubIc(x[2])}<span>${x[0]==="ie"?"Income & exp.":x[1]}</span></button>`}if(k==="+")return `<button type="button" class="pn-p" data-pvsheet="add" aria-label="Add"><i>${PVI(PVP.plus,26,2.6)}</i></button>`;
     if(k==="more")return `<button type="button" data-pvsheet="more" style="--c:#93a0c0">${PVI(PVP.more,24,2.6)}<span>More</span></button>`;
     const b=pvBtn(k);return b?`<button type="button" data-pvtab="${k}" class="${tab===k?"on":""}" ${tab===k?'aria-current="page"':""} style="--c:${b.style.getPropertyValue("--c")}">${pvIc(b)}<span>${esc(pvLab(b))}</span>${k==="home"&&nb&&nb!=="0"?`<em>${esc(nb)}</em>`:""}</button>`:""}).join("");
   if(n.__h!==h){n.__h=h;n.innerHTML=h}const r=A.getBoundingClientRect(),H=Math.round(r.height)+"px";if(r.height&&n.style.height!==H)n.style.height=H}
@@ -12142,7 +12142,7 @@ function pvSheet(k){pvClose();if(!k)return;const w=document.createElement("div")
     :(bud?row('data-pvset="priv"',PVI(PVP.eye,23),priv?"Show names and amounts":"Hide names and amounts"):"")}${row("data-forceupd",'<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg>',"Get the newest version","You have v"+APPV)}</div>`;
   document.body.append(w);requestAnimationFrame(()=>w.classList.add("in"))}
 function pvClose(){const w=document.getElementById("pvSh");if(w)w.remove()}
-function pvAdd(k){pvClose();if(k==="meal")return go("fuel");if(k==="pass")return go("pass");const was=tab;if(was!=="budget")go("budget");
+function pvAdd(k){pvClose();if(k==="meal")return go("fuel");if(k==="pass")return go("pass");const was=tab;/* its window lives on the Budget page */if(k!=="ext"&&bSub!=="main"){bSub="main";if(was==="budget")render()}if(was!=="budget")go("budget");
   setTimeout(()=>{if(k==="tx"){bLgForm={kind:"exp",date:bLgLastDate()};bLgRe();setTimeout(()=>{const i=document.getElementById("lgN");i&&i.focus({preventScroll:true})},30)}else if(k==="imp"){bLgImp={bank:"auto",rows:[]};bLgImpWin()}else if(k==="ext"){const f=document.getElementById("bxFab");if(f)f.click()}},was==="budget"?0:350)}
 window.addEventListener("click",e=>{if(!pvOn())return;const t=e.target.closest&&e.target.closest("[data-pvact],[data-pvfl],[data-pvadd],[data-pvtab],[data-pvsheet],[data-pvset],[data-pvx]");if(!t)return;const d=t.dataset;
   if(d.pvact!=null){const r=t.closest(".bpx-r"),a=r&&r.querySelector(".bpx-a .bpa.act");if(!a)return;e.preventDefault();e.stopImmediatePropagation();a.click();return}
@@ -12190,3 +12190,24 @@ window.addEventListener("click",e=>{if(!pvOn()||!e.target.closest)return;const t
   else if(d.pvgo){if(d.pvgo>today())return;if(bPer())bSavI=0;bGoDate(d.pvgo,d.pvgo.length===7?"M":"D",true);back();pvTopT()}
   else if(d.pvper){const y=d.pvper==="1",W=bTopSel(),is=W.y||bSavI%2!==0;if(y===is)return;bSavI=y?1:0;if(!y&&W.y)bGoDate(W.k===today().slice(0,4)?today():W.k+"-12","M",true);else (window.bSavRoll||(f=>f()))(render);back()}},true);
 {const a0=pvAll;pvAll=function(){const r=a0.apply(this,arguments);pvTopT();return r};const t0=bTopRe;bTopRe=function(){const r=t0.apply(this,arguments);pvTopT();return r}}
+
+/* ===== src/budget/budget-tabs.js ===== */
+/* ---------- Budget's own tabs in the bar (v2191, from the notebook drawing). Income & expenses is a page of its own, no longer a panel on the Budget page; it looks the same.
+   Both pages are the same drawn page: #view[data-bsub] says which part of it shows (passions.css), so everything that reads the list keeps working ---------- */
+const BSUB=[["main","Budget",'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12v6c0 1.700 3.100 3 7 3s7-1.300 7-3v-6"/>'],["ie","Income & expenses",'<path d="M7 20V5M3.500 8.500L7 5l3.500 3.500M17 4v15M13.500 15.500L17 19l3.500-3.500"/>']];
+let bSub="main";
+const bSubIc=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+/* the month this page is showing, with arrows (the calendar and graph that used to pick it are on the other page) */
+function bSubHead(){const v=document.getElementById("view");if(!v)return;let h=document.getElementById("bIeM");if(tab!=="budget"||bSub!=="ie"){if(h)h.remove();return}
+  const P=v.querySelector(":scope>.bpan.bpx,:scope>.bsplit");if(!P)return;if(!h||h.nextElementSibling!==P){if(h)h.remove();h=document.createElement("div");h.id="bIeM";P.before(h)}
+  const u=bSelUnit(),k=bSelKey(),l=u==="Y"?k.slice(0,4):u==="D"?"Week of "+bFmtD(bDate(bWeekOf(k)[0]),{month:"long",day:"numeric"}):bFmtD(bDate(k.slice(0,7)+"-15"),{month:"long",year:"numeric"}),n=u==="Y"?"year":u==="D"?"week":"month";
+  const H=`<button type="button" data-biem="-1" aria-label="Previous ${n}">\u2039</button><b>${l}</b><button type="button" data-biem="1" aria-label="Next ${n}">\u203a</button>${u==="D"?'<button type="button" class="bie-m" data-biem="0">Month</button>':""}`;if(h.__h!==H){h.__h=H;h.innerHTML=H}}
+function bSubStep(d){const u=bSelUnit(),k=bSelKey();if(!d)return bGoDate(k.slice(0,7),"M",true);if(u==="D"){const x=bDate(k);x.setDate(x.getDate()+7*d);return bGoDate(ymd(x),"D",true)}if(u==="Y")return bGoDate(String(+k.slice(0,4)+d)+"-01","Y",true);bGoDate(bAddM(k.slice(0,7)+"-01",d).slice(0,7),"M",true)}
+function bSubBar(){const A=document.querySelector("aside"),H=document.documentElement,on=tab==="budget",v=document.getElementById("view");if(!A)return;H.classList.toggle("in-budget",on);if(on)v.dataset.bsub=bSub;else delete v.dataset.bsub;
+  if(!A.querySelector("[data-bsub]"))A.querySelector('.navbtn[data-tab="home"]').insertAdjacentHTML("afterend",BSUB.map(([k,n,p])=>`<button type="button" class="navbtn" data-bsub="${k}" style="--c:#3ddc84">${bSubIc(p)}${esc(n)}</button>`).join(""));
+  A.querySelectorAll("[data-bsub]").forEach(b=>b.setAttribute("aria-selected",on&&b.dataset.bsub===bSub));bSubHead()}
+function bSubGo(k){if(tab!=="budget"){bSub=k;return go("budget")}if(k===bSub){$("#view").scrollTo({top:0});return}bSub=k;sfx("whoosh");render();$("#view").scrollTop=0}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bsub].navbtn,#pNav [data-bsub],[data-biem]");if(t){e.preventDefault();e.stopImmediatePropagation();if(t.dataset.biem!=null){bSubStep(+t.dataset.biem);setTimeout(bSubHead,0)}else bSubGo(t.dataset.bsub);return}
+  /* a card or link to Budget opens its first page */const g=e.target.closest&&e.target.closest('[data-tab="budget"]:not(#view),[data-go="budget"]');if(g)bSub="main"},true);
+/* in place before the page is painted, so the other page never flashes */
+{const r0=render;render=function(){if(tab==="budget"){const v=document.getElementById("view");if(v)v.dataset.bsub=bSub}const r=r0.apply(this,arguments);try{bSubBar()}catch(e){console.error(e)}return r};const s0=bSelRe;bSelRe=Object.assign(function(){const r=s0.apply(this,arguments);try{bSubHead()}catch(e){console.error(e)}return r},s0)}
