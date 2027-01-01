@@ -43,22 +43,21 @@ function pvCal(){if(!pvOn()||tab!=="budget")return;const C=[...document.querySel
   C.forEach(c=>{const v=Math.round(S[c.dataset.bday]||0),has=S[c.dataset.bday]!=null&&v!==0;let e=c.querySelector(".pv-am");c.classList.toggle("pv-has",has);if(!has){e&&e.remove();return}if(!e){e=document.createElement("span");c.append(e)}
     const f=Math.abs(v)>=10000?(Math.abs(v)/1000).toFixed(Math.abs(v)>=1e5?0:1)+"k":Math.abs(v).toLocaleString("en-US");e.className="pv-am "+(v>0?"in":"out");const tx=(v>0?"+":"\u2212")+((typeof bSym==="string"&&bSym)||"$")+f;if(e.textContent!==tx)e.textContent=tx})}
 /* 4 */
-const PVT=["dash","budget","+","habit","more"];
+const PVT=["home","+","more"];/* v2190: every section is a card in Home; a section's own tabs will go in here next */
 const pvBtn=k=>document.querySelector(`aside .navbtn[data-tab="${k}"]`),pvLab=b=>{const n=[...b.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join("").trim();return n||b.dataset.tab};
 const pvIc=b=>{const s=b.querySelector("svg");return s?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.innerHTML}</svg>`:""};
-const pvRest=()=>["fuel","pass","rem","set"].map(pvBtn).filter(Boolean);
 function pvNav(){const A=document.querySelector("aside");if(!A)return;let n=document.getElementById("pNav");const on=pvOn();A.classList.toggle("pvn",on);if(!on){n&&n.remove();return}
   if(!n){n=document.createElement("nav");n.id="pNav";n.setAttribute("aria-label","Sections");document.body.append(n)}
-  const R=pvRest(),cur=R.find(b=>b.dataset.tab===tab),bg=document.querySelector('aside .navbtn[data-tab="rem"] .nbadge'),nb=bg&&bg.textContent.trim();
+  const bg=document.querySelector('aside .navbtn[data-tab="rem"] .nbadge'),nb=bg&&bg.textContent.trim();
   const h=PVT.map(k=>{if(k==="+")return `<button type="button" class="pn-p" data-pvsheet="add" aria-label="Add"><i>${PVI(PVP.plus,26,2.6)}</i></button>`;
-    if(k==="more")return `<button type="button" data-pvsheet="more" class="${cur?"on":""}" style="--c:${cur?cur.style.getPropertyValue("--c"):"#93a0c0"}">${cur?pvIc(cur):PVI(PVP.more,24,2.6)}<span>${cur?esc(pvLab(cur)):"More"}</span>${nb&&nb!=="0"&&!(cur&&cur.dataset.tab==="rem")?`<em>${esc(nb)}</em>`:""}</button>`;
-    const b=pvBtn(k);return b?`<button type="button" data-pvtab="${k}" class="${tab===k?"on":""}" ${tab===k?'aria-current="page"':""} style="--c:${b.style.getPropertyValue("--c")}">${pvIc(b)}<span>${esc(pvLab(b))}</span></button>`:""}).join("");
+    if(k==="more")return `<button type="button" data-pvsheet="more" style="--c:#93a0c0">${PVI(PVP.more,24,2.6)}<span>More</span></button>`;
+    const b=pvBtn(k);return b?`<button type="button" data-pvtab="${k}" class="${tab===k?"on":""}" ${tab===k?'aria-current="page"':""} style="--c:${b.style.getPropertyValue("--c")}">${pvIc(b)}<span>${esc(pvLab(b))}</span>${k==="home"&&nb&&nb!=="0"?`<em>${esc(nb)}</em>`:""}</button>`:""}).join("");
   if(n.__h!==h){n.__h=h;n.innerHTML=h}const r=A.getBoundingClientRect(),H=Math.round(r.height)+"px";if(r.height&&n.style.height!==H)n.style.height=H}
 function pvSheet(k){pvClose();if(!k)return;const w=document.createElement("div"),row=(a,ic,n,s,c)=>`<button type="button" ${a}>${`<i style="color:${c||"#cfdaf3"}">${ic}</i>`}<span><b>${n}</b>${s?`<small>${s}</small>`:""}</span></button>`;w.id="pvSh";
   const bud=tab==="budget",priv=document.documentElement.classList.contains("bpriv");
   w.innerHTML=`<div class="pvs-bg" data-pvx></div><div class="pvs" role="dialog" aria-label="${k==="add"?"Add":"More"}"><div class="pvs-h"><b>${k==="add"?"Add":"More"}</b><button type="button" data-pvx aria-label="Close">\u2715</button></div>${k==="add"
     ?row('data-pvadd="tx"',PVI(PVP.card,23),"Transaction","Money in or out","#5b8cff")+row('data-pvadd="imp"',PVI(PVP.file,23),"Bank statement","Import a PDF, screenshot or photo","#5b8cff")+row('data-pvadd="ext"',PVI(PVP.bag,23),"Extra","Something you bought","#ff8a95")+row('data-pvadd="meal"',pvIc(pvBtn("fuel")),"Meal","","#2f7bff")+row('data-pvadd="pass"',pvIc(pvBtn("pass")),"Passion","","#b99cff")
-    :pvRest().map(b=>row(`data-pvtab="${b.dataset.tab}"`,pvIc(b),esc(pvLab(b)),"",b.style.getPropertyValue("--c"))).join("")+(bud?`<hr>`+row('data-pvset="priv"',PVI(PVP.eye,23),priv?"Show names and amounts":"Hide names and amounts"):"")}${row("data-forceupd",'<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg>',"Get the newest version","You have v"+APPV)}</div>`;
+    :(bud?row('data-pvset="priv"',PVI(PVP.eye,23),priv?"Show names and amounts":"Hide names and amounts"):"")}${row("data-forceupd",'<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg>',"Get the newest version","You have v"+APPV)}</div>`;
   document.body.append(w);requestAnimationFrame(()=>w.classList.add("in"))}
 function pvClose(){const w=document.getElementById("pvSh");if(w)w.remove()}
 function pvAdd(k){pvClose();if(k==="meal")return go("fuel");if(k==="pass")return go("pass");const was=tab;if(was!=="budget")go("budget");
