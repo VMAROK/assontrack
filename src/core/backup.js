@@ -3,15 +3,18 @@
 const BK_DBS=[["aot-media","f"],["aot-audio","f"],["aot-models","m"],["aot-local","k"]];
 const bkOpen=(name,st)=>new Promise((ok,no)=>{try{const r=indexedDB.open(name);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(st))r.result.createObjectStore(st)};r.onsuccess=()=>{const d=r.result;if(d.objectStoreNames.contains(st))return ok(d);const v=d.version+1;d.close();const r2=indexedDB.open(name,v);r2.onupgradeneeded=()=>r2.result.createObjectStore(st);r2.onsuccess=()=>ok(r2.result);r2.onerror=()=>no(r2.error)};r.onerror=()=>no(r.error)}catch(e){no(e)}});
 const bkAll=(d,st)=>new Promise(ok=>{const out=[];try{const q=d.transaction(st).objectStore(st).openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok(out);out.push([c.key,c.value]);c.continue()};q.onerror=()=>ok(out)}catch(e){ok(out)}});
+/* v2192: these belong to the device and the account signed in on it, never to a backup. They used to travel along: restoring in another account signed you back in to the old one,
+   and restoring in the same account was undone by the next sync */
+const BKOWN=new Set(["aot-auth","aot-owner","aot-base","aot-skip-auth","aot-snaps"]);
 async function bkExport(){toast("Making your backup…");
-  try{const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^aot/.test(k)&&k!=="aot-snaps")ls[k]=localStorage.getItem(k)}
+  try{const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^aot/.test(k)&&!BKOWN.has(k))ls[k]=localStorage.getItem(k)}
     const files=[],parts=[];
     for(const [name,st] of BK_DBS){let d;try{d=await bkOpen(name,st)}catch(e){continue}
       for(const [k,v] of await bkAll(d,st)){
         if(v instanceof Blob){files.push({db:name,st,k,kind:"blob",t:v.type||"",n:v.size});parts.push(v)}
         else if(v&&v.b instanceof ArrayBuffer){files.push({db:name,st,k,kind:"tb",t:v.t||"",n:v.b.byteLength});parts.push(new Blob([v.b]))}
         else if(v instanceof ArrayBuffer){files.push({db:name,st,k,kind:"ab",n:v.byteLength});parts.push(new Blob([v]))}
-        else{try{files.push({db:name,st,k,kind:"json",v:JSON.parse(JSON.stringify(v)),n:0})}catch(e){}}}
+        else{try{const j=JSON.parse(JSON.stringify(v));if(name==="aot-local"&&j)j.base="";files.push({db:name,st,k,kind:"json",v:j,n:0})}catch(e){}}}
       try{d.close()}catch(e){}}
     const head=new TextEncoder().encode(JSON.stringify({app:"AssOnTrack",type:"backup",version:1,exported:new Date().toISOString(),ls,files}));
     const blob=new Blob(["AOTBACKUP1\n"+head.length+"\n",head,...parts],{type:"application/octet-stream"}),name="assontrack-backup-"+today()+".aotbackup";
@@ -23,15 +26,21 @@ async function bkImport(f){const top=new TextDecoder().decode(await f.slice(0,40
   const start=m[0].length,hl=+m[1],h=JSON.parse(new TextDecoder().decode(await f.slice(start,start+hl).arrayBuffer()));if(!h||h.type!=="backup")throw 0;
   const nMedia=h.files.filter(x=>x.kind!=="json").length;
   if(!(await aotConfirm({title:"Restore this backup?",text:`From ${new Date(h.exported).toLocaleString()} · everything you logged${nMedia?` plus ${nMedia} photo/video file${nMedia===1?"":"s"}`:""}. This replaces what's in the app now.`,ok:"Restore",no:"Cancel"})))return;
-  toast("Restoring…");let off=start+hl;const by={};
+  toast("Restoring…");
+  /* the saved copy: the newest of the two places it can be in */let inn=null;[(h.ls||{}).aot,((h.files.find(x=>x.db==="aot-local"&&x.k==="copy")||{}).v||{}).data].forEach(s=>{try{const d=JSON.parse(s);if(d&&typeof d==="object"&&(!inn||(isEmpty(inn)&&!isEmpty(Object.assign(EMPTY(),d)))||(+d._rev||0)>=(+inn._rev||0)&&!isEmpty(Object.assign(EMPTY(),d))))inn=Object.assign(EMPTY(),d)}catch(_){}});
+  if(!inn)throw 0;if(!isEmpty(data)&&!window.aotPreview)snapshot(data,"Before restoring a backup");
+  let off=start+hl;const by={};
   for(const x of h.files){const key=x.db+"|"+x.st;(by[key]=by[key]||{db:x.db,st:x.st,L:[]}).L.push([x,off]);off+=x.n}
   for(const g of Object.values(by)){const d=await bkOpen(g.db,g.st);
-    for(const [x,o] of g.L){let v;if(x.kind==="json")v=x.v;else{const bl=f.slice(o,o+x.n);v=x.kind==="blob"?new Blob([await bl.arrayBuffer()],{type:x.t}):x.kind==="tb"?{t:x.t,b:await bl.arrayBuffer()}:await bl.arrayBuffer()}
+    for(const [x,o] of g.L){if(x.db==="aot-local"&&x.k==="copy")continue;let v;if(x.kind==="json")v=x.v;else{const bl=f.slice(o,o+x.n);v=x.kind==="blob"?new Blob([await bl.arrayBuffer()],{type:x.t}):x.kind==="tb"?{t:x.t,b:await bl.arrayBuffer()}:await bl.arrayBuffer()}
       await new Promise(ok=>{const tx=d.transaction(g.st,"readwrite");tx.objectStore(g.st).put(v,x.k);tx.oncomplete=ok;tx.onerror=ok})}
     try{d.close()}catch(e){}}
-  Object.entries(h.ls||{}).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(e){}});
-  /* a backup from before v2147 has no aot-local: the copy on this device must not win over it */if(!h.files.some(x=>x.db==="aot-local"))try{await LDB.del("copy")}catch(_){}
-  window.aotBooted=false;toast("Backup restored");setTimeout(()=>location.reload(),700)}
+  Object.entries(h.ls||{}).forEach(([k,v])=>{if(k==="aot"||BKOWN.has(k))return;try{localStorage.setItem(k,v)}catch(e){}});
+  /* it goes in as a change made on this device, in the account signed in here: the next sync sends it up instead of undoing it */
+  window.aotBooted=false;for(let i=0;i<100&&ldbBusy;i++)await new Promise(r=>setTimeout(r,50));
+  inn._rev=Math.max(Date.now(),(+data._rev||0)+1,((syncBase&&+syncBase._rev)||0)+1);const D=SJ(inn),b0=syncBase?SJ(syncBase):"";let kept=false;try{await LDB.set("copy",{rev:inn._rev,data:D,base:b0});kept=true}catch(_){}
+  try{localStorage.setItem("aot",D)}catch(_){try{localStorage.removeItem("aot");localStorage.removeItem("aot-base")}catch(e){}if(!kept){window.aotBooted=true;throw 0}}
+  toast("Backup restored");setTimeout(()=>location.reload(),700)}
 document.addEventListener("change",async e=>{if(e.target.id!=="importIn")return;const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
   /* new full backup file */ {const top=new TextDecoder().decode(await f.slice(0,12).arrayBuffer());if(top.startsWith("AOTBACKUP1")){try{await bkImport(f)}catch(err){toast("That backup file couldn't be read.")}return}}
   try{let j=JSON.parse(await f.text());if(j&&j.data&&j.data.passions)j=j.data;

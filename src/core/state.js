@@ -12,7 +12,8 @@ const fmtDate=s=>new Date(s+"T12:00").toLocaleDateString(undefined,{month:"short
 const uid=()=>Math.random().toString(36).slice(2,10);
 const n0=v=>Math.round(v).toLocaleString();
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800)}
-const isEmpty=d=>!d.meals.length&&!d.weights.length&&!d.meas.length&&!d.workouts.length&&!d.passions.length&&!d.sessions.length&&!(d.events||[]).length;
+const isEmpty=d=>!d.meals.length&&!d.weights.length&&!d.meas.length&&!d.workouts.length&&!d.passions.length&&!d.sessions.length&&!(d.events||[]).length
+  /* v2192: an account with only budget, habits or reminders in it is not empty either: it was not sent up on sign-up and not kept aside on sign-in */&&!["txns","habits","reminders","banks","saveGoals","projects","foods"].some(k=>Array.isArray(d[k])&&d[k].length)&&!["items","spends"].some(k=>Array.isArray((d.budget||{})[k])&&d.budget[k].length);
 const demoOn=()=>false;
 
 let writing=false,pending=false,lastLocal=0,pulledOnce=false;const canceledRuns=new Set();
