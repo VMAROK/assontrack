@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Dropbox test - AssOnTrack</title>
+<style>
+body{margin:0;background:#060b17;color:#e9eefb;font:17px/1.5 Inter,-apple-system,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 40px}
+h1{font-size:26px;margin:0 0 6px}p{margin:0 0 18px;color:#aebbd8}
+button{font:600 17px/1 inherit;font-family:inherit;min-height:52px;padding:0 22px;border:0;background:#5b9cff;color:#06122b;width:100%;cursor:pointer}
+button.q{background:none;color:#cfdaf3;border:1px solid rgba(150,175,235,.3);margin-top:12px}
+button.t{background:none;color:#8fb6ff;min-height:44px;margin-top:10px;font-weight:500;text-decoration:underline}
+ul{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid rgba(150,175,235,.18)}
+li{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid rgba(150,175,235,.18)}
+li b{flex:none;width:24px;text-align:center}li.ok b{color:#3ddc84}li.no b{color:#ff8a95}li.wait b{color:#7f8aa6}li small{display:block;color:#aebbd8;font-size:15px;overflow-wrap:anywhere}
+input{box-sizing:border-box;width:100%;min-height:52px;font:17px inherit;background:#0d1428;color:#e9eefb;border:1px solid rgba(150,175,235,.3);padding:0 14px;margin:0 0 12px}
+#sum{font-weight:600;color:#e9eefb}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Dropbox test</h1><p>Saves one small test file to your Dropbox and reads it back. Your real data isn't used.</p>
+<div id="off"><button id="go">Connect Dropbox</button><button class="t" id="alt">Didn't come back here? Use a code instead</button>
+<div id="cd" hidden><p>Dropbox shows you a code. Paste it here.</p><label for="code" hidden>Code</label><input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Code from Dropbox"><button id="cgo">Use this code</button></div></div>
+<div id="on" hidden><ul id="L"></ul><button id="re">Run the test again</button><button class="q" id="out">Disconnect</button></div>
+<p id="sum" role="status" style="margin-top:18px"></p>
+</main><script>
+/* v2193: proof that the app can keep a file in the user's own Dropbox with no server: sign in (PKCE, no secret), renew, save, read, and refuse to overwrite a newer copy */
+const KEY="2i2xn51hyub7c82",HOME=new URL("./",location.href).href.split("?")[0],$=i=>document.getElementById(i),S=localStorage;
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),rnd=n=>b64(crypto.getRandomValues(new Uint8Array(n)));
+const dev=()=>{let d=S.getItem("dbxtest-dev");if(!d){const u=navigator.userAgent;d=(/iPhone/.test(u)?"iPhone":/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"iPad":/Android/.test(u)?"Android":"Computer")+"-"+Math.random().toString(36).slice(2,5);S.setItem("dbxtest-dev",d)}return d};
+let at="";
+async function start(code){const v=rnd(48),st="dbxtest-"+rnd(12);S.setItem("dbxtest-v",v);S.setItem("dbxtest-s",st);const ch=b64(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v))));
+  const q=new URLSearchParams({client_id:KEY,response_type:"code",code_challenge:ch,code_challenge_method:"S256",token_access_type:"offline"});if(!code){q.set("redirect_uri",HOME);q.set("state",st)}return "https://www.dropbox.com/oauth2/authorize?"+q}
+async function token(o){const r=await fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",body:new URLSearchParams(Object.assign({client_id:KEY},o))}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error_description||j.error||"Dropbox answered "+r.status);return j}
+async function swap(code,viaPage){const o={grant_type:"authorization_code",code,code_verifier:S.getItem("dbxtest-v")||""};if(viaPage)o.redirect_uri=HOME;const j=await token(o);if(!j.refresh_token)throw Error("Dropbox gave no lasting login");S.setItem("dbxtest-rt",j.refresh_token);S.removeItem("dbxtest-v");S.removeItem("dbxtest-s");at=j.access_token}
+async function renew(){at=(await token({grant_type:"refresh_token",refresh_token:S.getItem("dbxtest-rt")})).access_token}
+async function bad(r){const t=await r.text();const e=Error(/missing_scope/.test(t)?"A permission isn't ticked. Tick the three files permissions in Dropbox, tap Submit, then Disconnect here and connect again.":"Dropbox answered "+r.status+": "+t.slice(0,160));e.st=r.status;e.t=t;return e}
+async function up(path,obj,mode){const r=await fetch("https://content.dropboxapi.com/2/files/upload",{method:"POST",headers:{Authorization:"Bearer "+at,"Content-Type":"application/octet-stream","Dropbox-API-Arg":JSON.stringify({path,mode:mode||"overwrite",mute:true})},body:JSON.stringify(obj)});if(!r.ok)throw await bad(r);return r.json()}
+async function down(path){const r=await fetch("https://content.dropboxapi.com/2/files/download",{method:"POST",headers:{Authorization:"Bearer "+at,"Dropbox-API-Arg":JSON.stringify({path})}});if(!r.ok)throw await bad(r);return r.json()}
+async function list(){const r=await fetch("https://api.dropboxapi.com/2/files/list_folder",{method:"POST",headers:{Authorization:"Bearer "+at,"Content-Type":"application/json"},body:JSON.stringify({path:""})});if(!r.ok)throw await bad(r);return (await r.json()).entries}
+function row(t){const l=document.createElement("li"),b=document.createElement("b"),d=document.createElement("div"),s=document.createElement("small");l.className="wait";b.textContent="…";d.textContent=t;d.append(s);l.append(b,d);$("L").append(l);return(ok,x)=>{l.className=ok?"ok":"no";b.textContent=ok?"✓":"✕";s.textContent=x||""}}
+let busy=false;
+async function run(){if(busy)return;busy=true;$("off").hidden=true;$("on").hidden=false;$("L").textContent="";$("sum").textContent="";const me=dev(),p="/test-"+me+".json",mark={from:me,at:new Date().toISOString(),n:Math.floor(Math.random()*1e6)};let good=0,total=5,rev;
+  const step=async(t,f)=>{const d=row(t);try{d(true,await f());good++;return true}catch(e){d(false,e.message==="Failed to fetch"||e.message==="Load failed"?"Couldn't reach Dropbox. Check your connection.":e.message);return false}};
+  const go=await step("Stays logged in",async()=>{await renew();return "The login can renew itself"});
+  if(go&&await step("Saves a file",async()=>{rev=(await up(p,mark)).rev;return "From this device: "+me})&&await step("Reads it back",async()=>{const g=await down(p);if(g.n!==mark.n||g.from!==me)throw Error("What came back is different");return "Exactly the same"})){
+    await step("Won't overwrite a newer copy",async()=>{await up(p,Object.assign({},mark,{second:1}),{".tag":"update",update:rev});try{await up(p,{old:1},{".tag":"update",update:rev})}catch(e){if(e.st===409&&/conflict/.test(e.t))return "An old copy was refused";throw e}throw Error("An old copy was accepted")});
+    await step("Sees your other devices",async()=>{const o=(await list()).filter(f=>/^test-.*\.json$/.test(f.name)&&f.name!=="test-"+me+".json"),n=[];for(const f of o.slice(0,6)){const g=await down(f.path_lower);n.push(g.from+" ("+new Date(g.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+")")}return n.length?"Found: "+n.join(", "):"None yet. Run this on another device, then again here."})}
+  $("sum").textContent=good===total?"Everything passed on this device.":"Send a screenshot of this.";busy=false}
+$("go").onclick=async()=>{location.href=await start(false)};
+$("alt").onclick=()=>{const w=window.open("","_blank");$("cd").hidden=false;start(true).then(u=>{if(w){try{w.opener=null}catch(_){}w.location.href=u}else location.href=u})};
+$("cgo").onclick=async()=>{const c=$("code").value.trim();if(!c){$("sum").textContent="Paste the code first.";return}try{await swap(c,false);run()}catch(e){$("sum").textContent="That code didn't work: "+e.message}};
+$("re").onclick=run;
+$("out").onclick=async()=>{try{if(!at)await renew();await fetch("https://api.dropboxapi.com/2/auth/token/revoke",{method:"POST",headers:{Authorization:"Bearer "+at}})}catch(_){}S.removeItem("dbxtest-rt");at="";$("on").hidden=true;$("off").hidden=false;$("sum").textContent="Disconnected."};
+(async()=>{const q=new URLSearchParams(location.search),c=q.get("code");if(c||q.get("error")){const same=q.get("state")===S.getItem("dbxtest-s");history.replaceState(null,"",location.pathname);
+    if(!c){$("sum").textContent="Dropbox wasn't connected: "+(q.get("error_description")||q.get("error"));return}
+    if(!same){$("sum").textContent="That login started somewhere else. Tap Connect Dropbox again here.";return}
+    try{await swap(c,true)}catch(e){$("sum").textContent="Couldn't finish connecting: "+e.message;return}}
+  if(S.getItem("dbxtest-rt"))run()})();
+</script></body></html>
