@@ -1,6 +1,7 @@
 
 /* ---------- state + storage (same data shape as before, so saved logs carry over) ---------- */
 const EMPTY=()=>({goals:{kcal:2000,protein:130,weight:null,unit:"lb",len:"in"},meals:[],weights:[],meas:[],workouts:[],passions:[],sessions:[],events:[],projects:[],profile:{figure:"woman"}});
+const DBX=((window.AOT_CONFIG||{}).cloud)==="dropbox",SESSK=DBX?"aot-dbx":"aot-auth";/* where this device keeps who is connected */
 let data=EMPTY(),tab="dash",saveRef=null,storeNote="",demoOff=false;
 try{demoOff=localStorage.getItem("aot-demo-off")==="1"}catch(e){}
 const $=s=>document.querySelector(s);
@@ -58,12 +59,15 @@ function aotSeeVer(inc){try{const v=+(inc&&inc._ver)||0;if(v<=Math.max(SYNCV,+AP
   const b=document.createElement("div");b.id="aotNewVer";b.setAttribute("role","status");b.style.cssText="position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2000;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:99px;background:#0d1428;border:1px solid rgba(91,140,255,.6);color:#e9edf7;font:600 13.5px/1.2 Inter,-apple-system,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.5)";
   b.innerHTML='<span>A newer version is available</span><button style="font:inherit;border:0;border-radius:99px;padding:7px 14px;background:#5b8cff;color:#fff;cursor:pointer">Update</button><button aria-label="Dismiss" style="font:inherit;border:0;background:none;color:#7f8aa6;cursor:pointer;padding:4px 6px">\u00d7</button>';
   const [u,x]=b.querySelectorAll("button");u.onclick=()=>location.reload();x.onclick=()=>b.remove();document.body.appendChild(b)}catch(_){}}
+let upAt=0,upT=null;if(DBX)document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"&&upT){clearTimeout(upT);upT=null;upAt=0;save()}});
 async function save(){
   if(window.aotPreview)return;   /* preview: sample data lives in memory only, nothing is written anywhere */
   if(!window.aotBooted)return;/* v2147: this device's copy isn't read yet: nothing to save, and never an empty copy over the real one */
   lastLocal=Date.now();data._rev=Math.max(Date.now(),(data._rev||0)+1);keepLocal();
   if(!saveRef)return;
   if(!pulledOnce){syncDirty=true;return}
+  /* v2194: a burst of changes goes up as one: at most one upload every 4 seconds (the copy on this device is always written at once) */
+  if(DBX&&Date.now()-upAt<4000){syncDirty=true;if(!upT)upT=setTimeout(()=>{upT=null;save()},4050-(Date.now()-upAt));return}
   if(!navigator.onLine){syncDirty=true;if(!storeNote){storeNote="You're offline. Changes are kept on this device and will sync when you're back online.";render()}return}
   if(writing){pending=true;return}
   writing=true;
@@ -75,7 +79,7 @@ async function save(){
         if(inc&&(!syncBase||(inc._rev||0)!==(syncBase._rev||0)||aotLegacy(inc))&&SJ(inc)!==SJ(data)){snapshot(data,"Before merging changes from another device");if(mergeIn(inc))changed=true}aotSeeVer(inc)}
       data._ver=Math.max(SYNCV,+APPV||0);out=JSON.parse(SJ(data));
       const ok=await saveRef.set(out,exp);if(ok!==false)break;if(tries>=6)throw new Error("busy")}
-    setBase(out);syncDirty=false;if(storeNote){storeNote="";render()}else if(changed&&typeof softRender==="function")softRender()}catch(e){syncDirty=true;toast("Couldn't sync right now · saved on this device")}
+    upAt=Date.now();setBase(out);syncDirty=false;if(storeNote){storeNote="";render()}else if(changed&&typeof softRender==="function")softRender()}catch(e){syncDirty=true;toast(e&&e.full?"Your Dropbox is full · saved on this device only":"Couldn't sync right now · saved on this device")}
   writing=false;lastLocal=Date.now();if(pending){pending=false;save()}
 }
 try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(e){}
@@ -95,7 +99,7 @@ const aotBlank=(d,full)=>!!full&&isEmpty(d)&&!(d.txns||[]).length&&!(d.habits||[
 window.aotBooted=false;
 const aotShow=()=>document.documentElement.classList.remove("aot-wait");
 /* signed in but nothing here yet (first time on this device): wait for the account instead of showing an empty app */
-try{if(isEmpty(data)&&localStorage.getItem("aot-auth"))document.documentElement.classList.add("aot-wait")}catch(_){}
+try{if(isEmpty(data)&&(localStorage.getItem(SESSK)||/[?&]state=aot-/.test(location.search)))document.documentElement.classList.add("aot-wait")}catch(_){}
 async function aotBoot(){let r=null;try{r=await Promise.race([LDB.get("copy"),new Promise(k=>setTimeout(()=>k(null),4000))])}catch(e){}
   let sw=false;try{if(r&&r.data){const d=JSON.parse(r.data);if((+r.rev||0)>=(+data._rev||0)||aotBlank(data,d)){sw=(+r.rev||0)!==(+data._rev||0)||aotBlank(data,d);if(sw)data=Object.assign(EMPTY(),d);syncBase=r.base?JSON.parse(r.base):null}}}catch(e){console.warn("local copy",e)}
   if(syncBase&&aotBlank(data,syncBase))data=Object.assign(EMPTY(),JSON.parse(SJ(syncBase)));/* the copy was lost but what the account last had is still here */

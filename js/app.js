@@ -4,6 +4,7 @@
 
 /* ---------- state + storage (same data shape as before, so saved logs carry over) ---------- */
 const EMPTY=()=>({goals:{kcal:2000,protein:130,weight:null,unit:"lb",len:"in"},meals:[],weights:[],meas:[],workouts:[],passions:[],sessions:[],events:[],projects:[],profile:{figure:"woman"}});
+const DBX=((window.AOT_CONFIG||{}).cloud)==="dropbox",SESSK=DBX?"aot-dbx":"aot-auth";/* where this device keeps who is connected */
 let data=EMPTY(),tab="dash",saveRef=null,storeNote="",demoOff=false;
 try{demoOff=localStorage.getItem("aot-demo-off")==="1"}catch(e){}
 const $=s=>document.querySelector(s);
@@ -61,12 +62,15 @@ function aotSeeVer(inc){try{const v=+(inc&&inc._ver)||0;if(v<=Math.max(SYNCV,+AP
   const b=document.createElement("div");b.id="aotNewVer";b.setAttribute("role","status");b.style.cssText="position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2000;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:99px;background:#0d1428;border:1px solid rgba(91,140,255,.6);color:#e9edf7;font:600 13.5px/1.2 Inter,-apple-system,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.5)";
   b.innerHTML='<span>A newer version is available</span><button style="font:inherit;border:0;border-radius:99px;padding:7px 14px;background:#5b8cff;color:#fff;cursor:pointer">Update</button><button aria-label="Dismiss" style="font:inherit;border:0;background:none;color:#7f8aa6;cursor:pointer;padding:4px 6px">\u00d7</button>';
   const [u,x]=b.querySelectorAll("button");u.onclick=()=>location.reload();x.onclick=()=>b.remove();document.body.appendChild(b)}catch(_){}}
+let upAt=0,upT=null;if(DBX)document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"&&upT){clearTimeout(upT);upT=null;upAt=0;save()}});
 async function save(){
   if(window.aotPreview)return;   /* preview: sample data lives in memory only, nothing is written anywhere */
   if(!window.aotBooted)return;/* v2147: this device's copy isn't read yet: nothing to save, and never an empty copy over the real one */
   lastLocal=Date.now();data._rev=Math.max(Date.now(),(data._rev||0)+1);keepLocal();
   if(!saveRef)return;
   if(!pulledOnce){syncDirty=true;return}
+  /* v2194: a burst of changes goes up as one: at most one upload every 4 seconds (the copy on this device is always written at once) */
+  if(DBX&&Date.now()-upAt<4000){syncDirty=true;if(!upT)upT=setTimeout(()=>{upT=null;save()},4050-(Date.now()-upAt));return}
   if(!navigator.onLine){syncDirty=true;if(!storeNote){storeNote="You're offline. Changes are kept on this device and will sync when you're back online.";render()}return}
   if(writing){pending=true;return}
   writing=true;
@@ -78,7 +82,7 @@ async function save(){
         if(inc&&(!syncBase||(inc._rev||0)!==(syncBase._rev||0)||aotLegacy(inc))&&SJ(inc)!==SJ(data)){snapshot(data,"Before merging changes from another device");if(mergeIn(inc))changed=true}aotSeeVer(inc)}
       data._ver=Math.max(SYNCV,+APPV||0);out=JSON.parse(SJ(data));
       const ok=await saveRef.set(out,exp);if(ok!==false)break;if(tries>=6)throw new Error("busy")}
-    setBase(out);syncDirty=false;if(storeNote){storeNote="";render()}else if(changed&&typeof softRender==="function")softRender()}catch(e){syncDirty=true;toast("Couldn't sync right now · saved on this device")}
+    upAt=Date.now();setBase(out);syncDirty=false;if(storeNote){storeNote="";render()}else if(changed&&typeof softRender==="function")softRender()}catch(e){syncDirty=true;toast(e&&e.full?"Your Dropbox is full · saved on this device only":"Couldn't sync right now · saved on this device")}
   writing=false;lastLocal=Date.now();if(pending){pending=false;save()}
 }
 try{const s=localStorage.getItem("aot");if(s)data=Object.assign(EMPTY(),JSON.parse(s))}catch(e){}
@@ -98,7 +102,7 @@ const aotBlank=(d,full)=>!!full&&isEmpty(d)&&!(d.txns||[]).length&&!(d.habits||[
 window.aotBooted=false;
 const aotShow=()=>document.documentElement.classList.remove("aot-wait");
 /* signed in but nothing here yet (first time on this device): wait for the account instead of showing an empty app */
-try{if(isEmpty(data)&&localStorage.getItem("aot-auth"))document.documentElement.classList.add("aot-wait")}catch(_){}
+try{if(isEmpty(data)&&(localStorage.getItem(SESSK)||/[?&]state=aot-/.test(location.search)))document.documentElement.classList.add("aot-wait")}catch(_){}
 async function aotBoot(){let r=null;try{r=await Promise.race([LDB.get("copy"),new Promise(k=>setTimeout(()=>k(null),4000))])}catch(e){}
   let sw=false;try{if(r&&r.data){const d=JSON.parse(r.data);if((+r.rev||0)>=(+data._rev||0)||aotBlank(data,d)){sw=(+r.rev||0)!==(+data._rev||0)||aotBlank(data,d);if(sw)data=Object.assign(EMPTY(),d);syncBase=r.base?JSON.parse(r.base):null}}}catch(e){console.warn("local copy",e)}
   if(syncBase&&aotBlank(data,syncBase))data=Object.assign(EMPTY(),JSON.parse(SJ(syncBase)));/* the copy was lost but what the account last had is still here */
@@ -110,10 +114,82 @@ function applyPrefs(){try{const P=data.prefs||{},L=localStorage;
   if(P.sound){if(L.getItem("aot-sound")!==P.sound)L.setItem("aot-sound",P.sound)}else{const v=L.getItem("aot-sound");if(v)data.prefs=Object.assign({},data.prefs,{sound:v})}}catch(e){}}
 applyPrefs();
 
+/* ===== src/core/cloud-dropbox.js ===== */
+/* ---------- your data in your own Dropbox (v2194), instead of a server of ours ----------
+   The rest of the app keeps talking to "sb" exactly as it did: sb.auth (who is connected), sb.from("trackers") (the one row with your data) and sb.storage (photos, videos, 3D model).
+   Here those are files in the app's own folder in the user's Dropbox:  /assontrack-data.json  and  /files/...
+   No secret and no server: sign-in is PKCE, the login renews itself. A save names the revision it was based on, so Dropbox refuses it when another device saved first; the app then reads, merges and tries again. */
+const DBX_FILE="/assontrack-data.json",DBX_POLL=12000,DBX_ROOM=100*1048576;
+function dbxClient(key,sessKey){
+  const S=localStorage,HOME=new URL("./",location.href).href.split(/[?#]/)[0],cbs=[];let at=null,atEnd=0,renewing=null,entering=null;
+  const J=(k,v)=>{try{if(v===undefined)return JSON.parse(S.getItem(k)||"null");if(v===null)S.removeItem(k);else S.setItem(k,JSON.stringify(v))}catch(_){return null}};
+  const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),rnd=n=>b64(crypto.getRandomValues(new Uint8Array(n)));
+  const emit=(e,s)=>cbs.forEach(f=>{try{f(e,s)}catch(x){console.error(x)}}),wait=ms=>new Promise(r=>setTimeout(r,ms)),arg=o=>JSON.stringify(o).replace(/[\u007f-\uffff]/g,c=>"\\u"+("000"+c.charCodeAt(0).toString(16)).slice(-4));
+  const err=(m,x)=>Object.assign(new Error(m),x||{});
+  /* ---- sign in ---- */
+  async function link(byCode){const v=rnd(48),st="aot-"+rnd(12);J("aot-dbx-go",{v,st,at:Date.now()});const ch=b64(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v))));
+    const q=new URLSearchParams({client_id:key,response_type:"code",code_challenge:ch,code_challenge_method:"S256",token_access_type:"offline"});if(!byCode){q.set("redirect_uri",HOME);q.set("state",st)}return "https://www.dropbox.com/oauth2/authorize?"+q}
+  async function token(o){const r=await fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",body:new URLSearchParams(Object.assign({client_id:key},o))}),j=await r.json().catch(()=>({}));if(!r.ok)throw err(j.error_description||"Dropbox answered "+r.status,{over:j.error==="invalid_grant",st:r.status});at=j.access_token;atEnd=Date.now()+(j.expires_in||14400)*1000-120000;return j}
+  async function enter(code,byPage){const g=J("aot-dbx-go")||{},o={grant_type:"authorization_code",code,code_verifier:g.v||""};if(byPage)o.redirect_uri=HOME;const j=await token(o);if(!j.refresh_token)throw err("Dropbox didn't finish connecting. Try again.");J("aot-dbx-go",null);
+    let email="";try{const r=await call("https://api.dropboxapi.com/2/users/get_current_account",{},null,j.access_token);email=(await r.json()).email||""}catch(_){}
+    const old=J(sessKey);if(!old||old.user.id!==j.account_id)keep(null);const s={refresh_token:j.refresh_token,user:{id:j.account_id,email}};J(sessKey,s);try{S.removeItem("aot-skip-auth")}catch(_){}return s}
+  /* coming back from Dropbox: the code is taken out of the address at once */
+  {const q=new URLSearchParams(location.search),st=q.get("state")||"";if(/^aot-/.test(st)){const g=J("aot-dbx-go");try{history.replaceState(null,"",location.pathname)}catch(_){}
+    if(q.get("code")&&g&&g.st===st)entering=enter(q.get("code"),true).catch(e=>{api.note=e.over?"That login ran out. Tap Connect Dropbox again.":e instanceof TypeError?"Couldn't reach Dropbox. Check your connection and try again.":e.message;return null});
+    if(!entering)entering=Promise.resolve().then(()=>{api.note=q.get("error")?"Dropbox wasn't connected. Tap Connect Dropbox to try again.":"That login started somewhere else. Tap Connect Dropbox here.";return null})}}
+  function gone(){at=null;J(sessKey,null);keep(null);emit("SIGNED_OUT",null)}
+  async function access(fresh){if(at&&!fresh&&Date.now()<atEnd)return at;const s=J(sessKey);if(!s||!s.refresh_token)throw err("not connected");
+    if(!renewing)renewing=token({grant_type:"refresh_token",refresh_token:s.refresh_token}).then(()=>at).catch(e=>{if(e.over)gone();throw e}).finally(()=>{renewing=null});return renewing}
+  /* ---- one request: renews the login when needed, waits when Dropbox asks for it ---- */
+  async function call(url,body,a,tok){const content=/^https:\/\/content/.test(url);for(let n=0;;n++){const t=tok||await access(n>0&&call.re),H={Authorization:"Bearer "+t};call.re=false;if(content){H["Dropbox-API-Arg"]=arg(a);if(body!=null)H["Content-Type"]="application/octet-stream"}else if(body&&Object.keys(body).length)H["Content-Type"]="application/json";
+      const r=await fetch(url,{method:"POST",headers:H,body:content?(body==null?undefined:body):(body&&Object.keys(body).length?JSON.stringify(body):undefined)});if(r.ok)return r;
+      const txt=await r.text().catch(()=>"");if(r.status===401&&!tok&&n<2&&!/missing_scope/.test(txt)){call.re=true;continue}
+      if((r.status===429||r.status>=500)&&n<3){let s=+r.headers.get("retry-after")||0;try{s=s||(JSON.parse(txt).error||{}).retry_after||0}catch(_){}await wait(Math.min(20,s||1+n*2)*1000);continue}
+      throw err(/missing_scope/.test(txt)?"A Dropbox permission is missing":/insufficient_space/.test(txt)?"Your Dropbox is full":"Dropbox answered "+r.status,{st:r.status,miss:/not_found/.test(txt),clash:r.status===409&&/conflict/.test(txt),full:/insufficient_space/.test(txt)})}}
+  const rpc=async(p,b)=>(await call("https://api.dropboxapi.com/2/"+p,b)).json(),put=async(path,body,mode)=>(await call("https://content.dropboxapi.com/2/files/upload",body,{path,mode,autorename:false,mute:true})).json(),get=(path)=>call("https://content.dropboxapi.com/2/files/download",null,{path});
+  /* ---- the data file ---- K = what this device knows of it: rev (Dropbox's), dr (the app's own number in it), old (the account it came from), text (the data itself, only while the app is open) */
+  let K=J("aot-dbx-rev"),looked=0,newer=false;/* newer: another device saved, and it isn't read yet */const keep=k=>{K=k;newer=false;J("aot-dbx-rev",k?{rev:k.rev,dr:k.dr,old:k.old||null}:null)};
+  const meta=async()=>{const t=Date.now();try{const m=await rpc("files/get_metadata",{path:DBX_FILE});looked=t;return m}catch(e){if(e.miss){looked=t;return null}throw e}};
+  async function read(){const m=await meta();if(!m){keep(null);return null}if(K&&K.rev===m.rev&&K.text)return JSON.parse(K.text);
+    const env=JSON.parse(await (await get("rev:"+m.rev)).text());if(!env||env.app!=="AssOnTrack"||!env.data)throw err("The data file in Dropbox can't be read");keep({rev:m.rev,dr:+env.data._rev||0,old:env.old||null,text:JSON.stringify(env.data)});return env.data}
+  async function peek(){if(newer)return {rev:"new"};if(K&&Date.now()-looked<DBX_POLL)return {rev:K.dr};const m=await meta();if(!m)return null;if(K&&K.rev===m.rev)return {rev:K.dr};newer=true;return {rev:"new"}}
+  async function write(d,exp){if(exp!=null&&(!K||String(K.dr)!==String(exp)))return false;const old=exp!=null?K.old:J("aot-oldown");
+    const text=JSON.stringify(d),body='{"app":"AssOnTrack","v":1,"saved":'+JSON.stringify(new Date().toISOString())+',"old":'+JSON.stringify(old||null)+',"data":'+text+"}";
+    try{const m=await put(DBX_FILE,new Blob([body]),exp==null?"add":{".tag":"update",update:K.rev});keep({rev:m.rev,dr:+d._rev||0,old:old||null,text});looked=Date.now();return true}catch(e){if(e.clash){keep(null);return false}throw e}}
+  const from=()=>{let op="get",sel="",one=false,body=null,exp=null;const q={select(s){sel=s;return q},eq(k,v){if(/_rev/.test(k))exp=v;return q},maybeSingle(){one=true;return q},update(b){op="up";body=b;return q},upsert(b){op="add";body=b;return q},
+    async run(){try{if(op==="get"){if(/^rev/.test(sel))return {data:await peek(),error:null};const d=await read();return {data:d?{data:d}:null,error:null}}
+      const ok=await write(body.data,op==="add"?null:exp);return op==="add"&&!ok?{data:null,error:err("another device saved first",{conflict:true})}:{data:ok?[{}]:[],error:null}}catch(e){return {data:null,error:e}}},
+    then(a,b){return q.run().then(a,b)}};return q};
+  /* ---- photos, videos, 3D model ---- the first part of a path is the account's id (also of the account it had before): here everything is in /files */
+  const P=p=>"/files/"+String(p).split("/").slice(1).join("/");let room=null,roomAt=0,fullSaid=0;
+  const left=async()=>{if(room==null||Date.now()-roomAt>300000){const u=await rpc("users/get_space_usage"),a=u.allocation||{};room=a.allocated?a.allocated-u.used:1e15;roomAt=Date.now()}return room};
+  const box={async upload(p,b){try{/* always leave room for the data itself */if(await left().catch(()=>1e15)<b.size+DBX_ROOM){if(Date.now()-fullSaid>600000){fullSaid=Date.now();try{toast("Your Dropbox is almost full · new photos and videos stay on this device")}catch(_){}}return {error:err("Your Dropbox is almost full")}}
+      const m=await put(P(p),b,"overwrite");if(room!=null)room-=b.size;return {data:m,error:null}}catch(e){return {error:e}}},
+    async download(p){try{return {data:await (await get(P(p))).blob(),error:null}}catch(e){return {data:null,error:e}}},
+    async remove(L){for(const p of L){try{await rpc("files/delete_v2",{path:P(p)})}catch(e){if(!e.miss)return {error:e}}}room=null;return {error:null}},
+    async createSignedUrl(p){try{return {data:{signedUrl:(await rpc("files/get_temporary_link",{path:P(p)})).link,ms:3.5*3600000},error:null}}catch(e){return {data:null,error:e}}},
+    async list(p,o){if(o&&o.offset)return {data:[],error:null};try{const out=[];let r=await rpc("files/list_folder",{path:P(p+"/").replace(/\/$/,""),limit:2000});for(;;){r.entries.forEach(x=>{if(x[".tag"]==="file")out.push({name:x.name,size:x.size})});if(!r.has_more)break;r=await rpc("files/list_folder/continue",{cursor:r.cursor})}return {data:out,error:null}}catch(e){return e.miss?{data:[],error:null}:{data:null,error:e}}}};
+  const api={kind:"dropbox",note:"",link,enter,old:()=>K&&K.old||null,look(){looked=0},from,storage:{from:()=>box},
+    auth:{async getSession(){if(entering){const s=await entering;entering=null;if(s)return {data:{session:s}}}return {data:{session:J(sessKey)}}},onAuthStateChange(f){cbs.push(f);return {data:{subscription:{unsubscribe(){}}}}},
+      async signOut(){try{await call("https://api.dropboxapi.com/2/auth/token/revoke",{})}catch(_){}at=null;J(sessKey,null);keep(null);emit("SIGNED_OUT",null);return {error:null}}}};
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")looked=0},true);addEventListener("online",()=>{looked=0},true);
+  return api}
+/* files that were kept with the account this data came from: each device sends up the ones it still has, under the same name, so every device finds them again */
+let dbxMvRun=false;
+async function dbxMoveFiles(){if(dbxMvRun||!sb||sb.kind!=="dropbox"||!sbUser||!pulledOnce||!navigator.onLine||document.visibilityState!=="visible")return;dbxMvRun=true;let up=0;
+  try{const todo=new Map(),seen=new Set(),walk=o=>{if(!o||typeof o!=="object"||seen.has(o))return;seen.add(o);if(typeof o.path==="string"&&o.id!=null&&/^[^/]+\/att\/[^/]+$/.test(o.path)&&o.path.split("/")[0]!==sbUser.id)todo.set(o.path,o);Object.values(o).forEach(walk)};walk(data);
+    const m=((data.profile||{}).avatar||{}).model,md=m&&/^[^/]+\/model\./.test(m.path||"")&&m.path.split("/")[0]!==sbUser.id?m:null;if(!todo.size&&!md)return;const B=sb.storage.from("models");
+    if(todo.size){const {data:L}=await B.list(sbUser.id+"/att",{});if(!L)return;const have=new Set(L.map(f=>f.name));
+      for(const [p,a] of todo){const n=p.split("/")[2];if(have.has(a.parts?n+".p"+(a.parts-1):n))continue;const bl=await MDB.get(a.id)||(a.src?await MDB.get(a.src):null);if(!bl)continue;let bad=null;
+        if(a.parts){for(let i=0;i<a.parts&&!bad;i++)bad=(await B.upload(p+".p"+i,bl.slice(i*ATT_PART,Math.min(bl.size,(i+1)*ATT_PART)))).error}else bad=(await B.upload(p,bl)).error;if(bad)break;up++}attCloudL=null}
+    if(md){const k="aot-dbx-mdl",mk=mKey(md);let done=null;try{done=localStorage.getItem(k)}catch(_){}if(done!==mk){const bf=await IDB.get(mk);if(bf&&!(await B.upload(md.path,new Blob([bf]))).error)try{localStorage.setItem(k,mk)}catch(_){}}}
+    if(up)toast(up+" photo"+(up===1?" or video":"s and videos")+" moved to your Dropbox")}catch(e){console.warn("files",e)}finally{dbxMvRun=false}}
+setTimeout(dbxMoveFiles,12000);setInterval(dbxMoveFiles,300000);
+
 /* ===== src/core/sync.js ===== */
 /* ---------- account sync (Supabase) ---------- */
 const CFG=window.AOT_CONFIG||{};
-const sb=(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase&&supabase.createClient)?supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"aot-auth"}}):null;
+const sb=DBX?dbxClient(CFG.dropboxKey,SESSK):(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase&&supabase.createClient)?supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"aot-auth"}}):null;
 let snapArm=null,sbUser=null,syncDirty=false,pulling=false,pwOpen=false,recovering=/type=recovery/.test(location.hash);
 const skipAuth=()=>{try{return localStorage.getItem("aot-skip-auth")==="1"}catch(e){return false}};
 function setUplink(){const u=$("#uplink");if(u){u.textContent=sbUser?"your account":"this device";u.className=sbUser?"ok":""}}
@@ -121,6 +197,7 @@ function snapshot(d,why){try{const L=JSON.parse(localStorage.getItem("aot-snaps"
 async function pull(){
   if(!sb||!sbUser||pulling)return;if(!navigator.onLine){storeNote="You're offline. Changes are kept on this device and will sync when you're back online.";aotShow();return}pulling=true;
   try{
+    if(DBX)try{const o=localStorage.getItem("aot-owner");if(o&&!/^dbid:/.test(o))localStorage.setItem("aot-oldown",JSON.stringify({id:o,rev:syncBase?+syncBase._rev||0:0}))}catch(_){}
     /* v2147: ask for the version number first; the whole account is only downloaded when it changed since this device last had it */
     let row=null,error=null;const own=(()=>{try{return localStorage.getItem("aot-owner")===sbUser.id}catch(e){return false}})();
     if(own&&syncBase&&syncBase._rev){const v=await sb.from("trackers").select("rev:data->_rev").eq("user_id",sbUser.id).maybeSingle();if(!v.error&&v.data&&+v.data.rev===+syncBase._rev)row={data:syncBase}}
@@ -130,8 +207,12 @@ async function pull(){
     const owner=(()=>{try{return localStorage.getItem("aot-owner")}catch(e){return null}})(),mine=owner===sbUser.id;
     if(row&&row.data){const inc=row.data;
       // a copy that was never synced with this account must never replace the account: the account wins, the device copy is kept aside
-      if(!mine){if(!isEmpty(data)&&JSON.stringify(data)!==JSON.stringify(inc))snapshot(data,"Before signing in on this device");data=Object.assign(EMPTY(),inc);stripCanceled(data);syncDirty=false;setBase(inc)}
-      else if(!pulledOnce&&aotBlank(data,inc)){adopt(inc);setBase(inc);syncDirty=false}
+      /* v2194: first time in this Dropbox with data already on the device: both are put together, nothing is replaced. Same earlier account = no question */
+      const was=(()=>{try{return JSON.parse(localStorage.getItem("aot-oldown")||"null")}catch(_){return null}})(),fo=DBX&&sb.old(),kin=!!(was&&fo&&was.id===fo.id);
+      if(DBX&&!mine&&!isEmpty(data)&&SJ(data)!==SJ(inc)&&(kin||isEmpty(Object.assign(EMPTY(),inc))||!await aotConfirm({title:"Combine your data?",text:"This device and your Dropbox both have data. Combine both keeps everything. Only Dropbox's switches this device to what's in Dropbox, and its own copy is kept in Settings, under Earlier versions.",ok:"Only Dropbox's",no:"Combine both",danger:true}))){
+        snapshot(data,"Before combining with your Dropbox");if(!(kin&&(+fo.rev||0)>=(+was.rev||0)))syncBase=null;mergeIn(inc);setBase(inc);syncDirty=true}
+      else if(!mine){if(!isEmpty(data)&&JSON.stringify(data)!==JSON.stringify(inc))snapshot(data,"Before signing in on this device");data=Object.assign(EMPTY(),inc);stripCanceled(data);syncDirty=false;setBase(inc)}
+      else if((!pulledOnce||(DBX&&!syncBase))&&aotBlank(data,inc)){adopt(inc);setBase(inc);syncDirty=false}
       else if(!writing&&!pending&&(inc._rev||0)!==(syncBase?syncBase._rev||0:-1)&&SJ(inc)!==SJ(data)){aotSeeVer(inc);const localWork=!syncBase||SJ(data)!==SJ(syncBase)||aotLegacy(inc);
         if(localWork){snapshot(data,"Before merging changes from another device");mergeIn(inc);setBase(inc);save()}else{adopt(inc);setBase(inc)}}
       else if(syncDirty||(syncBase&&SJ(data)!==SJ(syncBase)))save();else if(!syncBase)setBase(inc)}
@@ -140,14 +221,14 @@ async function pull(){
     applyPrefs();pulledOnce=true;if(syncDirty)setTimeout(()=>{if(syncDirty&&!writing)save()},0);/* v2147: changes from last time go up now, not a minute later */
     /* v1702: a pull can change your sound settings (e.g. Ambient sound turned off on another device or before this copy synced). Apply them right away, otherwise the sound that was already playing keeps going while Settings says Off. */
     try{soundApply()}catch(_){}
-  }catch(e){storeNote=navigator.onLine?"Couldn't reach your account. Changes are kept on this device and will sync later.":"You're offline. Changes are kept on this device and will sync when you're back online.";syncDirty=true}
+  }catch(e){storeNote=navigator.onLine?"Couldn't reach your "+(DBX?"Dropbox":"account")+". Changes are kept on this device and will sync later.":"You're offline. Changes are kept on this device and will sync when you're back online.";syncDirty=true}
   pulling=false;aotShow();softRender();
 }
 async function onSession(session){
   const u=session&&session.user||null;if((u&&u.id)===(sbUser&&sbUser.id))return;
   sbUser=u;pulledOnce=false;
   saveRef=sbUser?{set:async(v,exp)=>{const at=new Date().toISOString();
-      if(exp==null){const {error}=await sb.from("trackers").upsert({user_id:sbUser.id,data:v,updated_at:at});if(error)throw error;return true}
+      if(exp==null){const {error}=await sb.from("trackers").upsert({user_id:sbUser.id,data:v,updated_at:at});if(error){if(error.conflict)return false;throw error}return true}
       const {data:rows,error}=await sb.from("trackers").update({data:v,updated_at:at}).eq("user_id",sbUser.id).eq("data->>_rev",String(exp)).select("user_id");if(error)throw error;return !!(rows&&rows.length)}}:null;
   setUplink();
   if(sbUser){if(recovering)showAuth("reset");else hideAuth();await pull()}else render();
@@ -155,7 +236,16 @@ async function onSession(session){
 const touchUI=()=>{try{return matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0}catch(e){return false}};
 function showAuth(mode){aotShow();document.body.classList.add("authing");if(typeof pauseHeavy==="function")pauseHeavy(true);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const a=$("#auth");if(!a)return;a.hidden=false;a.dataset.mode=mode||"in";$("#authMsg").textContent="";paintAuth();if(!touchUI())setTimeout(()=>{const i=$("#authEmail");i&&i.focus()},50)}
 function hideAuth(){const a=$("#auth");if(a)a.hidden=true;document.body.classList.remove("authing");if(typeof pauseHeavy==="function")pauseHeavy(false)}
-function paintAuth(){const a=$("#auth"),m=a.dataset.mode,up=m==="up",fg=m==="forgot",rs=m==="reset";
+/* v2194: with Dropbox there is no password here: one button, or a code when the phone doesn't come back by itself */
+function paintDbx(){const a=$("#auth"),c=a.dataset.mode==="code";$("#authForm").classList.add("dbx");["authEmailL","authPwL","authPw2L","authForgot","pwMatch"].forEach(i=>{$("#"+i).hidden=true});
+  let l=$("#authCodeL");if(!l){l=document.createElement("label");l.id="authCodeL";l.innerHTML='Code from Dropbox<input id="authCode" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">';$("#authMsg").before(l)}l.hidden=!c;
+  $("#authTitle").textContent=c?"Paste your code":"Connect your Dropbox";$("#authSub").textContent=c?"Dropbox opened in another window. Tap Allow there, copy the code and paste it here.":"Your data is kept in your own Dropbox, in a folder only this app uses. That keeps your phone, iPad and computer in sync.";
+  const g=$("#authGo");g.disabled=false;g.textContent=c?"Use this code":"Connect Dropbox";const w=$("#authSwap");w.hidden=false;w.textContent=c?"Back":"Didn't come back here? Use a code";if(sb.note&&!$("#authMsg").textContent){$("#authMsg").className="auth-msg";$("#authMsg").textContent=sb.note;sb.note=""}}
+async function dbxGo(){const a=$("#auth"),msg=$("#authMsg"),g=$("#authGo");msg.className="auth-msg";msg.textContent="";g.disabled=true;
+  if(a.dataset.mode!=="code"){g.textContent="Opening Dropbox…";try{const u=await sb.link(false);location.href=u;setTimeout(paintDbx,6000)}catch(_){msg.textContent="Couldn't open Dropbox. Try again.";paintDbx()}return}
+  const c=$("#authCode").value.trim();if(!c){msg.textContent="Paste the code first.";paintDbx();return}g.textContent="Connecting…";
+  try{const s=await sb.enter(c,false);$("#authCode").value="";if(window.aotPreview)await exitPreview();await onSession(s);toast("Dropbox connected")}catch(e){msg.textContent=e.over?"That code didn't work. Go back and get a new one.":e instanceof TypeError?"Couldn't reach Dropbox. Check your connection.":e.message;paintDbx()}}
+function paintAuth(){if(DBX)return paintDbx();const a=$("#auth"),m=a.dataset.mode,up=m==="up",fg=m==="forgot",rs=m==="reset";
   $("#authTitle").textContent=up?"Create your account":fg?"Reset your password":rs?"Choose a new password":"Welcome back";
   $("#authSub").textContent=up?"Your logs will sync between your phone and computer.":fg?"Enter your email and we'll send you a link to set a new password.":rs?"Type your new password twice, then you're back in.":"Sign in to sync your logs across your devices.";
   $("#authGo").textContent=up?"Create account":fg?"Send reset link":rs?"Save new password":"Sign in";
@@ -176,7 +266,7 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="pwForm")return;e.
     pwOpen=false;render();toast("Password changed")}
   catch(err){msg.textContent=err.message||"Couldn't change the password. Try again.";go.disabled=false;go.textContent="Save new password"}
 },true);
-document.addEventListener("submit",async e=>{if(e.target.id!=="authForm")return;e.preventDefault();e.stopImmediatePropagation();if(!sb)return;
+document.addEventListener("submit",async e=>{if(e.target.id!=="authForm")return;e.preventDefault();e.stopImmediatePropagation();if(!sb)return;if(DBX)return dbxGo();
   const a=$("#auth"),up=a.dataset.mode==="up",email=$("#authEmail").value.trim(),pw=$("#authPw").value,msg=$("#authMsg"),go=$("#authGo");
   if(a.dataset.mode==="forgot"){if(!/\S+@\S+\.\S+/.test(email)){msg.className="auth-msg";msg.textContent="Enter the email you signed up with.";return}go.disabled=true;go.textContent="Sending…";
     const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});go.disabled=false;
@@ -202,13 +292,14 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="authForm")return;
 document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-auth],#signInBtn,#signOutBtn,#exportBtn,#pwBtn,#pwCancel,[data-snap]");if(!t)return;
   if(t.id==="pwBtn"){pwOpen=true;render();if(!touchUI())setTimeout(()=>{const i=$("#pwCur");i&&i.focus()},50);return}
   if(t.id==="pwCancel"){pwOpen=false;render();return}
+  if(DBX&&t.dataset.auth==="swap"){const a=$("#auth"),c=a.dataset.mode==="code";$("#authMsg").textContent="";if(c){a.dataset.mode="in";paintAuth();return}const w=window.open("","_blank");a.dataset.mode="code";paintAuth();sb.link(true).then(u=>{if(w){try{w.opener=null}catch(_){}w.location.href=u}else location.href=u});return}
   if(t.dataset.auth==="swap"){const a=$("#auth"),m=a.dataset.mode;a.dataset.mode=m==="up"||m==="forgot"?"in":"up";$("#authMsg").textContent="";paintAuth()}
   else if(t.dataset.auth==="forgot"){const a=$("#auth");a.dataset.mode="forgot";$("#authMsg").textContent="";paintAuth();$("#authEmail").focus()}
   else if(t.dataset.auth==="preview"){enterPreview()}
   else if(t.dataset.auth==="skip"){try{localStorage.setItem("aot-skip-auth","1")}catch(_){}hideAuth();toast("Saving on this device only")}
   else if(t.id==="signInBtn")showAuth("in");
-  else if(t.id==="signOutBtn"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent=syncDirty?"Unsynced changes will be lost. Tap again":"Tap again to sign out";return}
-    await sb.auth.signOut();try{localStorage.removeItem("aot-auth")}catch(_){}/* also when there is no connection */if(!isEmpty(data))snapshot(data,"Before signing out");data=EMPTY();try{localStorage.removeItem("aot");localStorage.removeItem("aot-base");localStorage.removeItem("aot-owner")}catch(_){}syncBase=null;LDB.del("copy").catch(()=>{});sbUser=null;saveRef=null;setUplink();render();showAuth("in")}
+  else if(t.id==="signOutBtn"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent=syncDirty?"Unsynced changes will be lost. Tap again":DBX?"Tap again to disconnect":"Tap again to sign out";return}
+    await sb.auth.signOut();try{localStorage.removeItem(SESSK);localStorage.removeItem("aot-oldown")}catch(_){}/* also when there is no connection */if(!isEmpty(data))snapshot(data,"Before signing out");data=EMPTY();try{localStorage.removeItem("aot");localStorage.removeItem("aot-base");localStorage.removeItem("aot-owner")}catch(_){}syncBase=null;LDB.del("copy").catch(()=>{});sbUser=null;saveRef=null;setUplink();render();showAuth("in")}
   else if(t.dataset&&t.dataset.snap!==undefined){const i=+t.dataset.snap;if(snapArm!==i){snapArm=i;render();return}snapArm=null;let L=[];try{L=JSON.parse(localStorage.getItem("aot-snaps")||"[]")}catch(e){}const x=L[i];if(!x)return;snapshot(data,"Before restoring an earlier version");data=Object.assign(EMPTY(),x.data);stripCanceled(data);render();save();toast("Earlier version restored")}
   else if(t.id==="exportBtn"){bkExport();return}
   else if(t.id==="exportBtnOld"){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download="assontrack-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Backup downloaded")}
@@ -222,7 +313,7 @@ const bkOpen=(name,st)=>new Promise((ok,no)=>{try{const r=indexedDB.open(name);r
 const bkAll=(d,st)=>new Promise(ok=>{const out=[];try{const q=d.transaction(st).objectStore(st).openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok(out);out.push([c.key,c.value]);c.continue()};q.onerror=()=>ok(out)}catch(e){ok(out)}});
 /* v2192: these belong to the device and the account signed in on it, never to a backup. They used to travel along: restoring in another account signed you back in to the old one,
    and restoring in the same account was undone by the next sync */
-const BKOWN=new Set(["aot-auth","aot-owner","aot-base","aot-skip-auth","aot-snaps"]);
+const BKOWN=new Set(["aot-auth","aot-owner","aot-base","aot-skip-auth","aot-snaps","aot-dbx","aot-dbx-go","aot-dbx-rev","aot-dbx-mdl","aot-oldown"]);
 async function bkExport(){toast("Making your backup…");
   try{const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^aot/.test(k)&&!BKOWN.has(k))ls[k]=localStorage.getItem(k)}
     const files=[],parts=[];
@@ -269,11 +360,11 @@ document.addEventListener("change",async e=>{if(e.target.id!=="importIn")return;
 const aotStart=aotBoot().catch(e=>{console.error(e);window.aotBooted=true;aotShow()});setTimeout(aotShow,12000);
 /* v2148: who is signed in is known on this device: the app opens as you right away, connected or not. The check with the server happens behind it;
    only when the server really says the sign-in is over does the sign-in screen come. (Offline for over an hour it used to ask you to sign in.) */
-const aotMe=()=>{try{const s=JSON.parse(localStorage.getItem("aot-auth")||"null");return s&&s.user&&s.user.id&&s.refresh_token?s.user:null}catch(_){return null}};
+const aotMe=()=>{try{const s=JSON.parse(localStorage.getItem(SESSK)||"null");return s&&s.user&&s.user.id&&s.refresh_token?s.user:null}catch(_){return null}};
 const aotPv=()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}};
 if(sb)aotStart.then(()=>{
   if(aotMe()&&!recovering&&!aotPv())onSession({user:aotMe()});
-  sb.auth.getSession().then(({data:r,error})=>{if(!(r&&r.session)&&aotMe()&&!aotPv())return;/* no answer from the server: stay signed in, it is asked again when there is a connection */if(r&&r.session){Promise.resolve(window.aotPreview&&exitPreview()).then(()=>onSession(r.session))}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
+  sb.auth.getSession().then(({data:r,error})=>{if(!(r&&r.session)&&aotMe()&&!aotPv())return;/* no answer from the server: stay signed in, it is asked again when there is a connection */if(r&&r.session){Promise.resolve(window.aotPreview&&exitPreview()).then(()=>onSession(r.session))}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth()||(DBX&&sb.note))showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;onSession(session);showAuth("reset");return}if(ev==="SIGNED_OUT"){if(aotMe())return;const was=!!sbUser;onSession(null);if(was&&!skipAuth()&&!window.aotPreview)showAuth("in");return}else if(session)onSession(session)});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull();else if(sbUser&&!writing&&!pending)setTimeout(()=>{if(document.visibilityState!=="visible")pulledOnce=false},60000)});
   addEventListener("online",()=>{storeNote="";pull();/* the first try can still be waiting from when there was no connection */[2500,8000,20000].forEach(t=>setTimeout(()=>{if(syncDirty||!pulledOnce)pull()},t))});
@@ -8242,7 +8333,7 @@ function cmpSwap(){const c=cmpRec();if(!c||!attCmp)return;if(typeof cmpDirty==="
 const attURLp=new Map(),attDLp=new Map();
 function attURL(a){if(attURLs.has(a.id))return Promise.resolve(attURLs.get(a.id));if(attURLp.has(a.id))return attURLp.get(a.id);const pr=attURL0(a).finally(()=>attURLp.delete(a.id));attURLp.set(a.id,pr);return pr}
 function attKeep(a,pth){/* save a copy on this device in the background, once */if(attDLp.has(a.id))return;attDLp.set(a.id,(async()=>{for(let i=0;i<3;i++){try{const {data:d}=await sb.storage.from("models").download(pth);if(d){const bl=a.type&&d.type!==a.type?new Blob([d],{type:a.type}):d;await MDB.put(a.id,bl);return}}catch(_){}await new Promise(r=>setTimeout(r,4000))}})().finally(()=>attDLp.delete(a.id)))}
-async function attStream(a,pth,why){try{const {data:sd,error:se}=await sb.storage.from("models").createSignedUrl(pth,21600);if(se){why.dl=String(se.message||se.error||se.statusCode||"error");return null}const u=sd&&(sd.signedUrl||sd.signedURL);if(!u)return null;attURLs.set(a.id,u);setTimeout(()=>{if(attURLs.get(a.id)===u)attURLs.delete(a.id)},21000000);attKeep(a,pth);return u}catch(e){why.dl=String(e&&e.message||e||"network error");return null}}
+async function attStream(a,pth,why){try{const {data:sd,error:se}=await sb.storage.from("models").createSignedUrl(pth,21600);if(se){why.dl=String(se.message||se.error||se.statusCode||"error");return null}const u=sd&&(sd.signedUrl||sd.signedURL);if(!u)return null;attURLs.set(a.id,u);setTimeout(()=>{if(attURLs.get(a.id)===u)attURLs.delete(a.id)},sd.ms||21000000);attKeep(a,pth);return u}catch(e){why.dl=String(e&&e.message||e||"network error");return null}}
 async function attURL0(a){if(a.flk&&a.url)return a.url;if(attURLs.has(a.id))return attURLs.get(a.id);let blob=await MDB.get(a.id);const why={local:!!blob,path:!!a.path,online:navigator.onLine,signed:!!(typeof sbOn==="function"&&sbOn())};
   if(!blob&&a.parts&&a.path&&typeof sbOn==="function"&&sbOn()){blob=await attDownParts(a);if(blob)MDB.put(a.id,blob);else why.dl="couldn't download all of it"}
   if(!blob&&a.path&&!a.parts&&typeof sbOn==="function"&&sbOn()){if(sb.storage.from("models").createSignedUrl){const u=await attStream(a,a.path,why);if(u)return u}else{try{const {data,error:de}=await sb.storage.from("models").download(a.path);if(de)why.dl=String(de.message||de.error||de.statusCode||"error");if(data){blob=a.type&&data.type!==a.type?new Blob([data],{type:a.type}):data;MDB.put(a.id,blob)}}catch(e){why.dl=String(e&&e.message||"network error")}}}
@@ -8288,7 +8379,7 @@ function attStageEl(tid,a){const k=tid+":"+a.id;if(attStageEls.has(k))return att
   else if(a.kind==="yt")w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${y}?playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video" loading="lazy"></iframe>`;
   else{const m=document.createElement(a.kind==="vid"?"video":"img");if(a.kind==="vid"){m.dataset.attid=a.id;m.controls=true;m.playsInline=true;m.setAttribute("playsinline","");m.setAttribute("webkit-playsinline","");m.preload="auto"}else m.alt=a.name||"Photo";w.appendChild(m);
     if(a.combo){m.controls=true;attPoster(a).then(pu=>{if(pu)m.poster=pu});{const px=attComboPlay(m,a,false);if(px.__cmb)px.__cmb.onend=()=>attvOnEnd(tid,a,px);px.addEventListener("play",()=>{px.__ae=0});tvBar(px,m.parentNode,true);if(window.__attpAuto===a.id){window.__attpAuto=null;setTimeout(()=>{const q=px.play();q&&q.catch(()=>{})},60)}}attStageEls.set(k,w);return w}
-    attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?"Sign in to load this video from your account.":!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video file isn't on this device or in your account. Pick it again from your Photos and it goes back in place, with its trim, name and section kept.")+'</p>'+(!wy.dl&&!wy.path?'<div class="attv-btns"><button type="button" class="attv-relink" data-attrelink>Find my videos in Photos</button>'+(attMissInfo(a)?'<button type="button" class="attv-relink attv-det" data-attinfo="'+esc(a.id)+'">Video details</button>':"")+'</div>':"");attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
+    attURL(a).then(u=>{if(!u){const wy=attWhy.get(a.id)||{};w.innerHTML='<p class="attv-miss">'+(!wy.signed?(DBX?"Connect your Dropbox to load this video.":"Sign in to load this video from your account."):!wy.online?"You're offline · this video isn't stored on this device.":wy.dl?"Couldn't download this video from your account ("+esc(wy.dl)+"). Retrying…":wy.path?"Getting this video from your account…":"This video file isn't on this device or in your account. Pick it again from your Photos and it goes back in place, with its trim, name and section kept.")+'</p>'+(!wy.dl&&!wy.path?'<div class="attv-btns"><button type="button" class="attv-relink" data-attrelink>Find my videos in Photos</button>'+(attMissInfo(a)?'<button type="button" class="attv-relink attv-det" data-attinfo="'+esc(a.id)+'">Video details</button>':"")+'</div>':"");attStageEls.delete(k);/* v1264: try again shortly — the other device may still be backing it up */const tries=(attMissTry.get(k)||0)+1;attMissTry.set(k,tries);if(tries>24){w.innerHTML='<p class="attv-miss">This video never finished backing up from the device it was added on. Open it there, or add it again.</p>';return}setTimeout(()=>{if(w.isConnected&&typeof softRender==="function")softRender()},tries<6?3000:10000);return}
       if(a.kind!=="vid"){m.src=u;return}/* same as the full-screen player (which plays on iPhone): plain file address, no "#t=" on it — iPhone won't play a saved video addressed that way */
       attPoster(a).then(pu=>{if(pu)m.poster=pu});
       const so=document.createElement("source");so.src=u;so.type=a.type||"video/mp4";m.appendChild(so);tvBar(m,m.parentNode,true);attWarmNext(findTaskAny(tid),a);
@@ -10633,8 +10724,8 @@ function vSet(){
    <!-- Goals panel removed from Settings (moving to Nutrition: daily intake from weight etc.). Its old markup is in git history. The space stays, with a little animation -->
    <div class="set-art" aria-hidden="true"><canvas></canvas></div>
    <div class="panel"><div class="ph"><span>Account &amp; sync</span><i>${sbUser?"Synced":"This device"}</i></div>
-    ${sb?(sbUser?`<p class="note" style="margin-top:0">Signed in as <b style="color:var(--fg)">${esc(sbUser.email||"")}</b>. Your logs sync between your devices.</p><div class="stack" style="margin-top:14px;gap:10px">${pwOpen?`<form class="f pwform" id="pwForm"><label>Current password<input id="pwCur" type="password" autocomplete="current-password" required></label><label>New password<input id="pwNew" type="password" autocomplete="new-password" required minlength="6"></label><label>Confirm new password<input id="pwNew2" type="password" autocomplete="new-password" required minlength="6"></label><p id="pwMatch2" class="pw-match" aria-live="polite"></p><p id="pwMsg" class="auth-msg" role="alert"></p><div class="pw-btns"><button class="btn" id="pwGo">Save new password</button><button type="button" class="mv" id="pwCancel">Cancel</button></div></form>`:`<button class="btn mag" id="pwBtn">Change password</button>`}<button class="btn" id="signOutBtn">Sign out</button></div>`
-      :`<p class="note" style="margin-top:0">You're saving on this device only. Sign in to keep your logs safe and synced between your phone and computer.</p><div class="stack" style="margin-top:14px;gap:10px"><button class="btn" id="signInBtn">Sign in or create account</button></div>`)
+    ${sb?(sbUser?`<p class="note" style="margin-top:0">${DBX?"Connected to Dropbox as":"Signed in as"} <b style="color:var(--fg)">${esc(sbUser.email||"")}</b>. Your logs sync between your devices.</p><div class="stack" style="margin-top:14px;gap:10px">${pwOpen?`<form class="f pwform" id="pwForm"><label>Current password<input id="pwCur" type="password" autocomplete="current-password" required></label><label>New password<input id="pwNew" type="password" autocomplete="new-password" required minlength="6"></label><label>Confirm new password<input id="pwNew2" type="password" autocomplete="new-password" required minlength="6"></label><p id="pwMatch2" class="pw-match" aria-live="polite"></p><p id="pwMsg" class="auth-msg" role="alert"></p><div class="pw-btns"><button class="btn" id="pwGo">Save new password</button><button type="button" class="mv" id="pwCancel">Cancel</button></div></form>`:DBX?"":`<button class="btn mag" id="pwBtn">Change password</button>`}<button class="btn" id="signOutBtn">${DBX?"Disconnect Dropbox":"Sign out"}</button></div>`
+      :`<p class="note" style="margin-top:0">You're saving on this device only. ${DBX?"Connect your Dropbox":"Sign in"} to keep your logs safe and synced between your phone and computer.</p><div class="stack" style="margin-top:14px;gap:10px"><button class="btn" id="signInBtn">${DBX?"Connect Dropbox":"Sign in or create account"}</button></div>`)
       :`<p class="note" style="margin-top:0">Your logs are saved on this device.</p>`}
     <div class="ph" style="margin:20px 0 10px"><span>Backup</span></div>
     <div class="stack" style="gap:10px"><button class="btn mag" id="exportBtn">Save a backup</button><label class="btn mag imp">Restore from a backup<input id="importIn" type="file"></label></div><div class="ph" style="margin:20px 0 10px"><span>Move your profile</span></div><div class="stack" style="gap:10px"><button class="btn mag" data-pmopen="out">Export profile</button><button class="btn mag" data-pmopen="in">Import profile</button></div><p class="note">Export your profile - all of it or just some tabs - and import it into another account, or back into this one if something went missing. Importing can add to what's here instead of replacing it.</p>${(()=>{let L=[];try{L=JSON.parse(localStorage.getItem("aot-snaps")||"[]")}catch(e){}return L.length?`<div class="ph" style="margin:20px 0 10px"><span>Earlier versions on this device</span></div><div class="snaps">${L.map((x,i)=>`<div class="snap"><span><b>${new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</b><small>${esc(x.why||"")} · ${(x.data.passions||[]).length} passions${(x.data.categories||[]).length?", "+x.data.categories.length+" categories":""}</small></span><button class="mv${snapArm===i?" armed":""}" data-snap="${i}">${snapArm===i?"Tap again to restore":"Restore"}</button></div>`).join("")}</div><p class="note">The app keeps the last few copies it replaced, so nothing is lost if a sync goes the wrong way.</p>`:""})()}
@@ -11134,7 +11225,7 @@ const num=id=>{const v=$(id).value;return v===""?null:+v};
 document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("[data-selp]");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
 let wSavedAt=0,wFlash=null;
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest("[data-waslot]");if(!w)return;const [pid,sid,ds]=w.dataset.waslot.split(":");if(demoOn()&&!data.passions.some(p=>p.id===pid))return;selP=pid;pTab="schedule";selSlot={id:sid,ds};editSlot=null;go("pass");setTimeout(()=>{void 0},350)});
-const APPV="2193",APPT="2027-01-02T00:35:20Z";   /* APPT: when this update was made */
+const APPV="2194",APPT="2027-01-02T00:48:52Z";   /* APPT: when this update was made */
 /* v1680: if something breaks, show the error at the top for a few seconds instead of failing silently */
 (function(){let last="",t=0;const show=m=>{m=String(m||"").slice(0,160);if(!m||m===last&&Date.now()-t<15000)return;last=m;t=Date.now();let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:99999;max-width:92vw;background:#b3261e;color:#fff;font:600 12px/1.35 system-ui,sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none";document.body.appendChild(b)}b.textContent="Error: "+m;b.style.display="block";clearTimeout(b.__t);b.__t=setTimeout(()=>{b.style.display="none"},9000)};
   addEventListener("error",e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))show(e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))});

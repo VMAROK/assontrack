@@ -5,7 +5,7 @@ const bkOpen=(name,st)=>new Promise((ok,no)=>{try{const r=indexedDB.open(name);r
 const bkAll=(d,st)=>new Promise(ok=>{const out=[];try{const q=d.transaction(st).objectStore(st).openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok(out);out.push([c.key,c.value]);c.continue()};q.onerror=()=>ok(out)}catch(e){ok(out)}});
 /* v2192: these belong to the device and the account signed in on it, never to a backup. They used to travel along: restoring in another account signed you back in to the old one,
    and restoring in the same account was undone by the next sync */
-const BKOWN=new Set(["aot-auth","aot-owner","aot-base","aot-skip-auth","aot-snaps"]);
+const BKOWN=new Set(["aot-auth","aot-owner","aot-base","aot-skip-auth","aot-snaps","aot-dbx","aot-dbx-go","aot-dbx-rev","aot-dbx-mdl","aot-oldown"]);
 async function bkExport(){toast("Making your backup…");
   try{const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^aot/.test(k)&&!BKOWN.has(k))ls[k]=localStorage.getItem(k)}
     const files=[],parts=[];
@@ -52,11 +52,11 @@ document.addEventListener("change",async e=>{if(e.target.id!=="importIn")return;
 const aotStart=aotBoot().catch(e=>{console.error(e);window.aotBooted=true;aotShow()});setTimeout(aotShow,12000);
 /* v2148: who is signed in is known on this device: the app opens as you right away, connected or not. The check with the server happens behind it;
    only when the server really says the sign-in is over does the sign-in screen come. (Offline for over an hour it used to ask you to sign in.) */
-const aotMe=()=>{try{const s=JSON.parse(localStorage.getItem("aot-auth")||"null");return s&&s.user&&s.user.id&&s.refresh_token?s.user:null}catch(_){return null}};
+const aotMe=()=>{try{const s=JSON.parse(localStorage.getItem(SESSK)||"null");return s&&s.user&&s.user.id&&s.refresh_token?s.user:null}catch(_){return null}};
 const aotPv=()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}};
 if(sb)aotStart.then(()=>{
   if(aotMe()&&!recovering&&!aotPv())onSession({user:aotMe()});
-  sb.auth.getSession().then(({data:r,error})=>{if(!(r&&r.session)&&aotMe()&&!aotPv())return;/* no answer from the server: stay signed in, it is asked again when there is a connection */if(r&&r.session){Promise.resolve(window.aotPreview&&exitPreview()).then(()=>onSession(r.session))}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth())showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
+  sb.auth.getSession().then(({data:r,error})=>{if(!(r&&r.session)&&aotMe()&&!aotPv())return;/* no answer from the server: stay signed in, it is asked again when there is a connection */if(r&&r.session){Promise.resolve(window.aotPreview&&exitPreview()).then(()=>onSession(r.session))}else if((()=>{try{return sessionStorage.getItem("aot-preview")==="1"}catch(_){return false}})())enterPreview();else if(!skipAuth()||(DBX&&sb.note))showAuth(isEmpty(data)?"up":"in")}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;onSession(session);showAuth("reset");return}if(ev==="SIGNED_OUT"){if(aotMe())return;const was=!!sbUser;onSession(null);if(was&&!skipAuth()&&!window.aotPreview)showAuth("in");return}else if(session)onSession(session)});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull();else if(sbUser&&!writing&&!pending)setTimeout(()=>{if(document.visibilityState!=="visible")pulledOnce=false},60000)});
   addEventListener("online",()=>{storeNote="";pull();/* the first try can still be waiting from when there was no connection */[2500,8000,20000].forEach(t=>setTimeout(()=>{if(syncDirty||!pulledOnce)pull()},t))});

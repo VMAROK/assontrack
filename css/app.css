@@ -5455,7 +5455,7 @@ body.dbg-off .dbg-n{display:none}body.dbg-off .dbg-box{outline:none}
 #authGo{width:100%}#authGo:disabled{opacity:.6}
 .auth-forgot{justify-self:end;margin-top:-6px;font:inherit;font-size:13px;font-weight:600;color:var(--cyan);background:none;border:0;padding:2px 0;cursor:pointer}
 #auth label[hidden],#auth button[hidden]{display:none!important}
-#auth[data-mode="reset"] [data-auth="skip"]{display:none}
+#auth[data-mode="reset"] [data-auth="skip"]{display:none}#authForm.dbx :is(p,label)[hidden]{display:none!important}
 .auth-link{font:inherit;font-size:14px;font-weight:600;color:var(--cyan);background:none;border:0;padding:8px;cursor:pointer}
 .auth-link.dim{color:var(--muted);font-weight:500;font-size:13px;padding-top:0}
 .imp{position:relative;display:block;text-align:center;overflow:hidden}
